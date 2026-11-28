@@ -129,7 +129,7 @@ export default {
     league: 'Ligue',
     round: 'Tour',
     svrzPush: 'Calendrier officiel',
-    notInVolleymanager: 'Pas dans le calendrier officiel',
+    notInOfficialSchedule: 'Pas dans le calendrier officiel',
     copySvrz: 'Copier les details SVRZ',
     copied: 'Copie !',
     sourceSVRZ: 'Gere par SVRZ',

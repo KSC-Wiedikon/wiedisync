@@ -200,7 +200,7 @@ export default function GameDetailDrawer({
               <>
                 <dt className="text-muted-foreground">{t('spielplanung:drawer.svrzPush', 'Official schedule')}</dt>
                 <dd className="text-amber-600 dark:text-amber-400">
-                  {t('spielplanung:drawer.notInVolleymanager', 'Not in the official schedule')}
+                  {t('spielplanung:drawer.notInOfficialSchedule', 'Not in the official schedule')}
                 </dd>
               </>
             )}

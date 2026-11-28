@@ -150,7 +150,7 @@ export default {
     league: 'Liga',
     round: 'Runde',
     svrzPush: 'Offizieller Spielplan',
-    notInVolleymanager: 'Nicht im offiziellen Spielplan',
+    notInOfficialSchedule: 'Nicht im offiziellen Spielplan',
     copySvrz: 'SVRZ-Details kopieren',
     copied: 'Kopiert!',
     sourceSVRZ: 'Verwaltet via SVRZ',

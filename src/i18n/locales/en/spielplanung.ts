@@ -152,7 +152,7 @@ export default {
     league: 'League',
     round: 'Round',
     svrzPush: 'Official schedule',
-    notInVolleymanager: 'Not in the official schedule',
+    notInOfficialSchedule: 'Not in the official schedule',
     copySvrz: 'Copy SVRZ details',
     copied: 'Copied!',
     sourceSVRZ: 'Managed by SVRZ',

@@ -6,7 +6,7 @@
 //     window, so they render "20:00".
 //   • Weekend slots (Spielsamstag / junior Sunday) keep their actual start time.
 //
-// Mirrors the backend (vm-push, emails) so every surface agrees.
+// Mirrors the backend (emails) so every surface agrees.
 
 const hm = (s: string | null | undefined): string => (s ? String(s).slice(0, 5) : '')
 
