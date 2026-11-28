@@ -271,8 +271,8 @@ export default function RosterEditor() {
     setUploadingPicture(false)
   }
 
-  // Einsatzliste officials (C / AC1 / AC2) are picked from the team's COACHES only —
-  // Volleymanager wants licensed coaches there. Team responsibles used to be offered
+  // Bench officials (C / AC1 / AC2) are picked from the team's COACHES only —
+  // the scoresheet wants licensed coaches there. Team responsibles used to be offered
   // too; they are team management, not bench officials (owner, 13.10.2026).
   const staffIds = new Set(
     ((team?.coach ?? []) as unknown[]).map((j) =>
@@ -977,9 +977,6 @@ function TeamSettingsSection({ team, staff, onUpdate }: {
           <SettingRow label={t('featureAutoConfirmGame')} hint={t('featureAutoConfirmGameHint')}>
             <SwitchToggle checked={settings.game_auto_confirm === true} onChange={() => requestAutoConfirmToggle('game')} />
           </SettingRow>
-          {/* No "Auto Einsatzliste" switch any more: the automatic list is off for every
-              team (owner, 13.11.2026). Volleymanager is only written from the match sheet or
-              the button; the kickoff −2 h / −45 min check still compares and emails. */}
           {team.sport === 'volleyball' && (
             <div className="px-4 py-3">
               <div className="text-sm font-medium text-foreground">{t('nominationOfficials')}</div>
@@ -1000,7 +997,7 @@ function TeamSettingsSection({ team, staff, onUpdate }: {
                         className="w-full rounded-md border border-input bg-card px-2 py-1 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-gray-800"
                         style={{ minHeight: 44 }}
                       >
-                        <option value="">{t(role === 'coach' ? 'nominationOfficialNotSet' : 'nominationOfficialNone')}</option>
+                        <option value="">{t('nominationOfficialNotSet')}</option>
                         {options.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                       </select>
                     </label>

@@ -1,6 +1,6 @@
 /**
  * The cross-register lookups `/admin/transfers` runs against FIVB's federation
- * directory (`vis_federations`) and Swiss Volley's Volleymanager register
+ * directory (`vis_federations`) and Swiss Volley's licence register
  * (`sv_vm_check`).
  *
  * Pure and React-free. Every ISO / FIVB code used as a map key is normalised
@@ -60,7 +60,7 @@ export function indexIsoByFivbCode(
  * only leaves a member in the visible "on no team" tally.
  *
  * The rows this reads come from the UNFILTERED `sv_vm_check` query — everyone
- * Volleymanager licenses for KSC Wiedikon. Cohort-INDEPENDENT on purpose, and
+ * Swiss Volley licenses for KSC Wiedikon. Cohort-INDEPENDENT on purpose, and
  * therefore a second query rather than a reuse of the filtered one behind
  * `indexVmRows` below: that one is filtered to the licence numbers of the
  * members who are ALREADY on the page, so it can confirm a row but can never
@@ -87,7 +87,7 @@ export function indexIsoByFivbCode(
  * VM licence is that claim being false.
  *
  * ⚠ `nationality_code` is NOT citizenship, despite the name — it is the
- * SPORTING nationality, i.e. Volleymanager's own federation of origin. The
+ * SPORTING nationality, i.e. Swiss Volley's own federation of origin. The
  * citizenship is the sibling `nationality` column, and the two genuinely
  * disagree: verified on prod 2026-08-13, "Italien"→SUI, "Kolumbien"→SUI,
  * "Polen"→SUI, "Deutschland"→SUI and one reverse "Schweiz"→GER. `is_foreigner`
@@ -148,7 +148,7 @@ export function vmMatchKeys(rows: readonly TransferMember[]): { licences: string
 }
 
 /**
- * Volleymanager row per member, matched on the two DETERMINISTIC steps of the
+ * Swiss Volley row per member, matched on the two DETERMINISTIC steps of the
  * `vm-sync-check.mjs` cascade: `association_id = license_nr`, then email. The
  * name-based tail of that cascade is deliberately NOT replicated here — it can
  * bind the wrong VM person, and a *wrong* validation date on a transfer page is
@@ -182,7 +182,7 @@ export function indexVmRows(
   return map
 }
 
-/** Validation state shown per row. `unknown` = Volleymanager has no licence for
+/** Validation state shown per row. `unknown` = Swiss Volley has no licence for
  *  this person at all, which is NOT the same as an explicit "not validated". */
 export function validationStateOf(m: TransferMember, vmRow: VmRow | undefined): ValidationState {
   if (m.licence_validated === true) return 'validated'

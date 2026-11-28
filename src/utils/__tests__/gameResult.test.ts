@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  applyProvisionalToRankings, dedupeProvisionalGames, displayResult, pickResultPrefill, setsEqual, validateSets, vmReasonKey,
+  applyProvisionalToRankings, dedupeProvisionalGames, displayResult, pickResultPrefill, validateSets,
 } from '../gameResult'
 import type { Ranking } from '../../types'
 
@@ -79,15 +79,6 @@ describe('validateSets', () => {
     expect(validateSets(S([25, 20], [25, 20]), 3)).toMatchObject({ ok: false, error: 'not_decided' })
     expect(validateSets(S([25, 20], [25, 20], [20, 25]), 2)).toMatchObject({ error: 'set_after_decided', set: 3 })
     expect(validateSets(S([25, 20], [25, 20], [25, 20], [20, 25]), 3)).toMatchObject({ error: 'set_after_decided', set: 4 })
-  })
-})
-
-describe('setsEqual', () => {
-  it('compares in order', () => {
-    expect(setsEqual(S([25, 20], [25, 18]), S([25, 20], [25, 18]))).toBe(true)
-    expect(setsEqual(S([25, 20], [25, 18]), S([25, 18], [25, 20]))).toBe(false)
-    expect(setsEqual(S([25, 20]), S([25, 20], [25, 18]))).toBe(false)
-    expect(setsEqual(null, [])).toBe(false)
   })
 })
 
@@ -198,67 +189,17 @@ describe('dedupeProvisionalGames', () => {
   })
 })
 
-describe('pickResultPrefill — a saved live score', () => {
-  it('still reads as the live score', () => {
-    const sets = [{ home: 19, away: 25 }, { home: 23, away: 25 }, { home: 24, away: 26 }]
-    expect(pickResultPrefill({ opponent: null, own: null, provisional: { sets, source: 'live' }, live: null })).toEqual({ sets, from: 'live' })
-  })
-})
-
 describe('pickResultPrefill', () => {
-  const theirs = S([25, 20], [25, 20], [25, 20])
   const ours = S([25, 20], [20, 25], [25, 20], [25, 20])
 
-  it('prefers our own differing report over the opponent\'s', () => {
-    expect(pickResultPrefill({ opponent: { sets: theirs }, own: null, provisional: { sets: ours, source: 'own' }, live: null }))
-      .toEqual({ sets: ours, from: 'own' })
-    expect(pickResultPrefill({ opponent: { sets: theirs }, own: { sets: ours }, provisional: { sets: theirs, source: 'opponent' }, live: null }))
-      .toEqual({ sets: ours, from: 'own' })
-  })
-
-  it('uses the opponent report when ours matches or there is none', () => {
-    expect(pickResultPrefill({ opponent: { sets: theirs }, own: { sets: theirs }, provisional: null, live: null }))
-      .toEqual({ sets: theirs, from: 'opponent' })
-    expect(pickResultPrefill({ opponent: { sets: theirs }, own: null, provisional: { sets: theirs, source: 'opponent' }, live: null }))
-      .toEqual({ sets: theirs, from: 'opponent' })
+  it('a saved live score still reads as the live score', () => {
+    const sets = [{ home: 19, away: 25 }, { home: 23, away: 25 }, { home: 24, away: 26 }]
+    expect(pickResultPrefill({ provisional: { sets, source: 'live' }, live: null })).toEqual({ sets, from: 'live' })
   })
 
   it('falls back to the provisional, then the final live score, then nothing', () => {
-    expect(pickResultPrefill({ opponent: null, own: null, provisional: { sets: ours, source: 'own' }, live: null })).toEqual({ sets: ours, from: null })
-    expect(pickResultPrefill({ opponent: null, own: null, provisional: null, live: { sets: ours, final: true } })).toEqual({ sets: ours, from: 'live' })
-    expect(pickResultPrefill({ opponent: null, own: null, provisional: null, live: { sets: ours, final: false } })).toEqual({ sets: null, from: null })
-  })
-})
-
-describe('vmReasonKey', () => {
-  it('maps known codes, folds worker_exit_*, and never passes raw text through', () => {
-    expect(vmReasonKey(null)).toBeNull()
-    expect(vmReasonKey('')).toBeNull()
-    expect(vmReasonKey('derby')).toBe('result_reason_derby')
-    expect(vmReasonKey('vm_not_configured')).toBe('result_reason_vm_not_configured')
-    expect(vmReasonKey('queued_window')).toBe('result_reason_queued_window')
-    expect(vmReasonKey('worker_exit_1')).toBe('result_reason_worker_exit')
-    expect(vmReasonKey('worker_exit_137')).toBe('result_reason_worker_exit')
-    expect(vmReasonKey('TypeError: cannot read x of undefined')).toBe('result_reason_unknown')
-  })
-
-  it('maps the worker\'s suffixed party_changed message (vm-push-result.mjs)', () => {
-    expect(vmReasonKey('party_changed (hometeam → awayteam)')).toBe('result_reason_party_changed')
-    expect(vmReasonKey('party_changed (hometeam → null)')).toBe('result_reason_party_changed')
-    expect(vmReasonKey('party_changed')).toBe('result_reason_party_changed')
-  })
-})
-
-describe('vmReasonKey ↔ locales', () => {
-  it('every key it can return exists in all five locales', async () => {
-    const codes = [
-      'derby', 'home_team_reports', 'not_reportable', 'no_vm_game', 'vm_not_configured', 'dry_run', 'worker_lost',
-      'opponent_differs', 'spawn_failed', 'queued_window', 'party_changed', 'timeout', 'worker_exit_1', 'something_new',
-    ]
-    for (const loc of ['en', 'de', 'fr', 'gsw', 'it']) {
-      const dict = (await import(`../../i18n/locales/${loc}/live.ts`)).default as Record<string, string>
-      for (const c of codes) expect(dict[vmReasonKey(c)!], `${loc}: ${c}`).toBeTruthy()
-      expect(dict.result_replacesOurs, `${loc}: result_replacesOurs`).toBeTruthy()
-    }
+    expect(pickResultPrefill({ provisional: { sets: ours, source: 'own' }, live: null })).toEqual({ sets: ours, from: null })
+    expect(pickResultPrefill({ provisional: null, live: { sets: ours, final: true } })).toEqual({ sets: ours, from: 'live' })
+    expect(pickResultPrefill({ provisional: null, live: { sets: ours, final: false } })).toEqual({ sets: null, from: null })
   })
 })

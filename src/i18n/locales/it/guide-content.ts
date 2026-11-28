@@ -1480,9 +1480,7 @@ export default {
         {
           "t": "ul",
           "items": [
-            "**Dall'Einsatzliste registrata in Volleymanager.** Questa lista decide chi gioca. La colonna **✓** confronta ogni giocatore con la sua risposta: verde confermato, ambra forse o nessuna risposta, croce rossa declinato.",
-            "**Dalle presenze confermate — nessuna Einsatzliste disponibile.** La soluzione di riserva per il basket e per le liste non registrate (senza colonna **✓**).",
-            "Un segnale di avvertimento indica che Volleymanager segnala quel giocatore come non qualificato."
+            "**Dalle presenze confermate.** I giocatori che hanno detto Sì, più le modifiche che l'allenatore ha salvato sul referto."
           ]
         },
         {
@@ -1500,11 +1498,11 @@ export default {
         },
         {
           "t": "note",
-          "text": "Salvato solo per questa partita: rosa, capitano della squadra e Volleymanager non vengono toccati. Il referto è sempre ordinato per numero, i giocatori senza numero in fondo."
+          "text": "Salvato solo per questa partita: rosa e capitano della squadra non vengono toccati. Il referto è sempre ordinato per numero, i giocatori senza numero in fondo."
         },
         {
           "t": "p",
-          "text": "Cambiare chi gioca: durante la modifica, **Aggiungi dalla squadra** elenca il resto della rosa. **+** aggiunge un giocatore, **✕** ne cancella uno (barrato) e **↺** lo rimette. **Salva** mostra cosa cambia, poi imposta le risposte (rimosso diventa No, aggiunto diventa Sì, senza multa né e-mail) e salva subito l'Einsatzliste in Volleymanager; il riquadro in alto mostra com'è andata. Se qualcuno modifica la lista direttamente in Volleymanager, il referto segue alla lettura successiva e mantiene numeri, capitano e libero. Dall'inizio della partita la lista è dell'arbitro: una modifica resta su questo referto e fa comparire il banner rosso **La lista dei giocatori differisce dall'Einsatzliste**. **Ripristina l'Einsatzliste** (visibile dopo aver salvato) rimuove ogni adattamento per questa partita, numeri compresi."
+          "text": "Cambiare chi gioca: durante la modifica, **Aggiungi dalla squadra** elenca il resto della rosa. **+** aggiunge un giocatore, **✕** ne cancella uno (barrato) e **↺** lo rimette. **Salva** imposta le risposte (rimosso diventa No, aggiunto diventa Sì, senza multa né e-mail). **Ripristina le presenze confermate** (visibile dopo aver salvato) rimuove ogni adattamento per questa partita, numeri compresi."
         },
         {
           "t": "h",
@@ -2031,7 +2029,7 @@ export default {
     },
     "spielplanung": {
       "title": "Spielplanung",
-      "summary": "Pianificare le partite della stagione con i club avversari: fasce, inviti, conferme, Volleymanager e la posta.",
+      "summary": "Pianificare le partite della stagione con i club avversari: fasce, inviti, conferme e la posta.",
       "body": [
         {
           "t": "p",
@@ -2064,11 +2062,11 @@ export default {
         },
         {
           "t": "p",
-          "text": "Nel **Pannello**, espandi una squadra e apri le **Prenotazioni casa** o le **Proposte trasferta** di un avversario. **Conferma proposta** prenota la fascia, avvisa l'avversario per e-mail, ottimizza le palestre del sabato e trasmette la partita in casa a Volleymanager. **Inserisci manualmente una partita concordata** registra un accordo telefonico senza e-mail. **Avvisa gli allenatori** invia il calendario per e-mail e chiede conferma se restano accoppiamenti aperti."
+          "text": "Nel **Pannello**, espandi una squadra e apri le **Prenotazioni casa** o le **Proposte trasferta** di un avversario. **Conferma proposta** prenota la fascia, avvisa l'avversario per e-mail, ottimizza le palestre del sabato. **Inserisci manualmente una partita concordata** registra un accordo telefonico senza e-mail. **Avvisa gli allenatori** invia il calendario per e-mail e chiede conferma se restano accoppiamenti aperti."
         },
         {
           "t": "note",
-          "text": "**Elimina partita** libera la fascia ma lascia la partita in Volleymanager: rimuovila lì a mano. Le partite diverse da Volleymanager vengono segnalate dopo la sincronizzazione notturna: **Reinvia a VM** o **Sincronizza con VM**."
+          "text": "**Elimina partita** libera la fascia. Il calendario ufficiale non viene modificato."
         },
         {
           "t": "p",
@@ -2201,11 +2199,11 @@ export default {
         },
         {
           "t": "h",
-          "text": "La formazione del segnapunti e l'Einsatzliste"
+          "text": "La formazione del segnapunti"
         },
         {
           "t": "p",
-          "text": "Poco prima dell'inizio, il segnapunti assegnato vede un pulsante **Formazione**: il referto di gara salvato dall'allenatore, altrimenti l'Einsatzliste depositata in Volleymanager, altrimenti i giocatori confermati. Le squadre di pallavolo possono depositarla automaticamente 24 ore prima dell'inizio: **Invia automaticamente l'Einsatzliste** sotto **Impostazioni partita predefinite** nell'editor della formazione, modificabile per singola partita con **Einsatzliste automatica**. Vedi le sezioni Referto di gara ed Editor del roster."
+          "text": "Poco prima dell'inizio, il segnapunti assegnato vede un pulsante **Formazione**: il referto di gara salvato dall'allenatore, altrimenti i giocatori confermati. Vedi la sezione Referto di gara."
         }
       ]
     },
@@ -2484,7 +2482,7 @@ export default {
           "t": "ul",
           "items": [
             "**Infrastruttura**: stato di servizi, sincronizzazioni e job pianificati; **Esegui ora** avvia subito una sincronizzazione.",
-            "**Qualità dei dati**: la scheda **ClubDesk sync** segue il percorso guidato (da **1. Sync down** a **5. Fix groups**) con **Do the next step**; per ogni differenza decidi se vince **ClubDesk** o **Wiedisync**. **Tutto il club** controlla partite, membri, quote e licenze segnapunti, con **Correggi tutto**.",
+            "**Qualità dei dati**: la scheda **ClubDesk sync** segue il percorso guidato (da **1. Sync down** a **5. Fix groups**) con **Do the next step**; per ogni differenza decidi se vince **ClubDesk** o **Wiedisync**. **Tutto il club** controlla partite, membri e quote, con **Correggi tutto**.",
             "**Nuclei familiari** (vedi la sezione Nuclei familiari e account famiglia).",
             "**Audit log**: modifiche, accessi ed eventi di sistema degli ultimi 90 giorni.",
             "**Log degli errori**: errori in tempo reale di app e sito, con **Archivia**, **Importante** e **Silenzia tutti quelli di questo tipo**.",

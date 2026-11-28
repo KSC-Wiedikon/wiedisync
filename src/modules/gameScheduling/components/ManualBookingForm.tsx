@@ -83,7 +83,7 @@ export default function ManualBookingForm({ halls, defaultHomeHall, homeFixtures
   const [homeStart, setHomeStart] = useState('')
   const [homeHall, setHomeHall] = useState<string>('')
   // Extra courts for a multi-hall game (e.g. an H1/H3 derby across KWI A+B with
-  // the divider open). VolleyManager takes the whole set as ONE combo gym.
+  // the divider open).
   const [homeExtraHalls, setHomeExtraHalls] = useState<string[]>([])
 
   const [awayOn, setAwayOn] = useState(false)

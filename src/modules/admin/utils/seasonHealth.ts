@@ -59,7 +59,7 @@ export interface TeamSummaryRow {
   players?: number | string | null
   guests?: number | string | null
   players_with_login?: number | string | null
-  /** VB: validated in Volleymanager; BB: licensed in Basketplan this season. */
+  /** VB: validated by Swiss Volley; BB: licensed in Basketplan this season. */
   licence_ok?: number | string | null
   /** VB only (activated, validated or not); null for BB. */
   licence_activated?: number | string | null
@@ -106,7 +106,6 @@ export interface SeasonHealthReport {
   generated_at: string
   anchors?: { rollover: string; season_start: string; season_end: string; today: string }
   registers?: {
-    vm_synced_at?: string | null
     basketplan_scraped_at?: string | null
     clubdesk_imported_at?: string | null
     finance_synced_at?: string | null

@@ -1177,14 +1177,11 @@ const EXPECTED_ERROR_CODES = new Set([
   'carpool_offer_other_teams',
   'carpool_invalid_teams',
   'missing_location',
-  // Game result entry (game-result.js): the opponent's VM report differs, the
-  // official result landed first, the shared VM account / the row's push is
-  // busy, the sets fail the rules, or the member is not on the sheet
-  // (`outside_window` is already listed above). Each is an inline panel state.
+  // Game result entry (game-result.js): the official result landed first, the
+  // sets fail the rules, or the member is not on the sheet (`outside_window` is
+  // already listed above). Each is an inline panel state.
   'conflict',
   'already_official',
-  'vm_account_busy',
-  'push_running',
   'invalid_sets',
   'not_participant',
   // Scorer duty self-claim (scorer-claim.js): already on a clashing seat.

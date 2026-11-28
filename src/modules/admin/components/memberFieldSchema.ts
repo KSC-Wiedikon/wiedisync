@@ -251,7 +251,7 @@ function block(
 
 // Reused provenance strings — one wording, one place to fix it.
 const P_VM_MIRROR =
-  'Mirrored from Swiss Volley VM every Monday 04:00 UTC — a hand edit is overwritten within a week.'
+  'Copied from Swiss Volley\'s licence register. Read-only here.'
 const P_DANGER_ZONE = 'Managed in the danger zone below.'
 const P_DIRECTUS_STAMP =
   'Stamped by Directus on every write. Any value written here is overwritten in the same request.'
@@ -262,7 +262,7 @@ const P_DUES_DERIVED =
 const O_CLUBDESK_OFFICIALS =
   'Set to Yes (never back to No) by the ClubDesk officials-licence sync.'
 const O_LICENCE_FLAG =
-  'Set to Yes (never back to No) by the ClubDesk sync and the VM sync. Turning it off here comes back if ClubDesk still carries the group.'
+  'Set to Yes (never back to No) by the ClubDesk sync. Turning it off here comes back if ClubDesk still carries the group.'
 const P_GLOBAL_ADMIN_ONLY =
   "Only a global admin can change this. A sport admin's write is silently discarded by the server, so the field is locked rather than pretending to save."
 
@@ -291,7 +291,6 @@ const IDENTITY = block('identity', undefined, [
   {
     key: 'sex', label: 'Sex', kind: 'select',
     help: "Drives the team picker (women's / men's teams).",
-    overwrittenBy: 'Swiss Volley VM overwrites this every Monday 04:00 for licensed volleyball players.',
   },
   { key: 'birthdate', label: 'Birthdate', kind: 'date', bulkUnsafe: B_PERSONAL_FACT },
   {
@@ -468,7 +467,7 @@ const ASSOC_COMMON = block('association', 'assoc_common', [
     help: 'Leading zeros are part of the number. Swiss Volley and Swiss Basketball licences share this column.',
     readOnly: true,
     provenance:
-      'Filled once by the Swiss Volley VM sync (Mondays 04:00 UTC) or the Basketplan people scrape, only when empty. It is the join key for every licence lookup — a wrong value breaks them all permanently.',
+      'Filled once from Swiss Volley\'s licence register or the Basketplan people scrape, only when empty. It is the join key for every licence lookup — a wrong value breaks them all permanently.',
   },
   {
     key: 'js_id', label: 'J+S / SALTO number', kind: 'text',
@@ -512,7 +511,7 @@ const ASSOC_VB = block('association', 'assoc_vb', [
   { key: 'licence_activated', label: 'Licence activated', kind: 'bool', readOnly: true, provenance: P_VM_MIRROR },
   { key: 'licence_validated', label: 'Licence validated', kind: 'bool', readOnly: true, provenance: P_VM_MIRROR },
   {
-    key: 'vm_email', label: 'Swiss Volley VM email', kind: 'email',
+    key: 'vm_email', label: 'Swiss Volley email', kind: 'email',
     help: 'The address Swiss Volley has on file, which may differ from the club one.',
     readOnly: true, provenance: P_VM_MIRROR,
   },

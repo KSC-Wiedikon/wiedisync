@@ -19,7 +19,7 @@ interface Props {
   bookings: ExpandedBooking[]
   team: Team
   season: GameSchedulingSeason
-  /** Fixtures from `games` (VolleyManager / Swiss Volley). */
+  /** Fixtures from `games` (Swiss Volley). */
   games?: CalendarGame[]
   /** Hide the team-name heading — for a caller that already has one above. */
   showHeading?: boolean

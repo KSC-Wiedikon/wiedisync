@@ -43,7 +43,7 @@ export interface TransferMember {
   federation_of_origin?: string | null
   kscw_membership_active?: boolean
   /** Mirrored onto `members` by vm-sync-check.mjs; `sv_vm_check` stays the source
-   *  of truth. Null/undefined = Volleymanager knows no licence for this person. */
+   *  of truth. Null/undefined = Swiss Volley knows no licence for this person. */
   licence_validated?: boolean | null
   transfer_status?: TransferStatus | null
   transfer_done_at?: string | null
@@ -151,7 +151,7 @@ export interface VisTransfer {
   deleted_at?: string | null
 }
 
-/** One `sv_vm_check` row — Swiss Volley's Volleymanager register as we last
+/** One `sv_vm_check` row — Swiss Volley's licence register as we last
  *  scraped it. The cross-CHECK behind the licence column, never a replacement
  *  for it. */
 export interface VmRow {
@@ -160,13 +160,13 @@ export interface VmRow {
   email?: string | null
   licence_validated?: boolean | null
   licence_validation_date?: string | null
-  /** German country name — the person's CITIZENSHIP as Volleymanager records it. */
+  /** German country name — the person's CITIZENSHIP as Swiss Volley records it. */
   nationality?: string | null
   /**
    * IOC alpha-3 PLAYING nationality of the licence. 'SUI' on a foreign citizen
    * means Swiss Volley already counts them as Swiss for eligibility — it does
    * NOT mean Swiss citizenship, and neither column is a federation of origin
-   * (Volleymanager stores none; its `federation` column is the REGIONAL
+   * (Swiss Volley stores none; its `federation` column is the REGIONAL
    * association of the current licence club). Shown for comparison only, never
    * fed back into `federation_of_origin`.
    */
@@ -177,7 +177,7 @@ export interface VmRow {
  *  by `visTransferState()` — never read off `status_label`. */
 export type VisTransferState = 'complete' | 'in_progress' | 'dead'
 
-/** Validation state shown per row. `unknown` = Volleymanager has no licence for
+/** Validation state shown per row. `unknown` = Swiss Volley has no licence for
  *  this person at all, which is NOT the same as an explicit "not validated". */
 export type ValidationState = 'validated' | 'not_validated' | 'unknown'
 
@@ -218,7 +218,7 @@ export interface VisCheckStatus {
 }
 
 /**
- * Which way our `federation_of_origin` and Volleymanager's playing nationality
+ * Which way our `federation_of_origin` and Swiss Volley's playing nationality
  * disagree.
  *
  *   'vmSaysForeign' — we record CH and Swiss Volley records a foreign
