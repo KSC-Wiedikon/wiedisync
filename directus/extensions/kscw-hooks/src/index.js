@@ -7340,13 +7340,11 @@ export default ({ action, filter, init, schedule }, { services, database, logger
   })
 
   // ── Endpoint-owned games columns: never through /items below full admin ──
-  // The provisional result (migration 395) and the VolleyManager result /
-  // Einsatzliste journals are written only by the endpoints (raw knex) and by the
-  // vm-push-* workers (as the sync admin). The hourly :35 sweep files whatever a
-  // 'pending' row holds, so a Sport Admin PATCHing these columns — `games` is
-  // fields:* for that policy — could file any score in VolleyManager under the
-  // club account (audit 2026-10-11, H3). Refused, not stripped: a silent strip
-  // would hide the attempt.
+  // The provisional result (migration 395) is written only by the endpoints (raw
+  // knex); a Sport Admin PATCHing it — `games` is fields:* for that policy — could
+  // post any score as the game's result (audit 2026-10-11, H3). The old
+  // VolleyManager journal columns (vm_*) are frozen and stay refused too. Refused,
+  // not stripped: a silent strip would hide the attempt.
   const GAME_ENDPOINT_OWNED = /^(provisional_|vm_result_|vm_opponent_report$|vm_nomination_)/
   const refuseEndpointOwnedGameFields = (payload, accountability) => {
     if (!accountability || accountability.admin) return payload
