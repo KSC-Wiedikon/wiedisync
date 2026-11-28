@@ -103,7 +103,7 @@ export function TransferRowDetail({
             )}
           </DetailBlock>
 
-          {/* Swiss Volley's answer, in full: the validation date, Volleymanager's
+          {/* Swiss Volley's answer, in full: the validation date, its
               own origin line verbatim, and both call-outs — the red "not
               eligible" and the blue "probably done" with its inline Mark done.
               The Evidence column carries only the pill. */}

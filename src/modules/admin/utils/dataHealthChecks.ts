@@ -413,7 +413,7 @@ async function checkMembers(): Promise<CollectionHealth> {
 
   // Missing sex → manual review (m/f is a choice, not a deterministic auto-fix).
   // Independent of the team-assignment filter above: surface EVERY member without
-  // a sex so it can be set by hand. The Volleymanager sync only ever set sex for
+  // a sex so it can be set by hand. The former weekly licence sync only ever set sex for
   // licensed volleyball players, and ClubDesk sync-down never propagated it — so
   // anyone outside that path (basketball, passive, new signups) lands here.
   // Skip the service/system account(s) — they aren't people and would be permanent

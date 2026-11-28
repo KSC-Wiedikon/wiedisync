@@ -4,7 +4,7 @@
  * The page reads five registers and reconciles them: the club's own roster
  * (`teams` + `member_teams`), the member register (`members`), FIVB's federation
  * directory and transfer records (`vis_federations`, `vis_transfers`) and Swiss
- * Volley's Volleymanager licence list (`sv_vm_check`). Everything a view needs is
+ * Volley's licence list (`sv_vm_check`). Everything a view needs is
  * derived ONCE here and handed down, so no component can re-derive a cohort or a
  * state for itself and disagree with the numbers bar.
  *
@@ -202,7 +202,7 @@ export function useTransferData(): TransferData {
   const u20OnlyMembers = useMemo(() => u20OnlyMemberIds(teamNamesByMember), [teamNamesByMember])
 
   /**
-   * Everyone Volleymanager licenses for KSC Wiedikon, by `association_id`.
+   * Everyone Swiss Volley licenses for KSC Wiedikon, by `association_id`.
    *
    * Cohort-INDEPENDENT on purpose, and therefore a second query rather than a
    * reuse of `vmRaw` further down: that one is filtered to the licence numbers
@@ -229,7 +229,7 @@ export function useTransferData(): TransferData {
   /**
    * A member appears on this page when EITHER the club's own roster puts them in
    * VOLLEYBALL as a PLAYER (guest memberships do not count — see
-   * `indexSportsByMember`), OR Volleymanager licenses them for the club.
+   * `indexSportsByMember`), OR Swiss Volley licenses them for the club.
    *
    * Members on NO team used to surface so nothing could hide — but a transfer
    * is only owed by someone who plays, and the register carries enough
@@ -237,7 +237,7 @@ export function useTransferData(): TransferData {
    * this page exists for. They are counted in Diagnostics instead, so dropping
    * them stays visible rather than silent: give them a team and they reappear.
    *
-   * ⚠ The Volleymanager half is not a convenience — it is the AUTHORITATIVE
+   * ⚠ The Swiss Volley half is not a convenience — it is the AUTHORITATIVE
    * half. A Swiss Volley licence IS the thing an ITC clears, so somebody VM
    * licenses owes the transfer whether or not the club ever got round to
    * entering a `member_teams` row. Roster bookkeeping lags reality every
@@ -257,7 +257,7 @@ export function useTransferData(): TransferData {
   )
 
   /**
-   * On the page only because Volleymanager licenses them — the club's own roster
+   * On the page only because Swiss Volley licenses them — the club's own roster
    * has no volleyball player row for them.
    *
    * Surfaced rather than smoothed over: admitting them fixes the worklist, but

@@ -44,7 +44,7 @@ export function leagueShort(league: string): string {
 
 /**
  * Tighter label for the activity-row date rail (one fixed narrow width), in
- * VolleyManager's own shape: tier, gender mark, group. The mark is a plain
+ * The official schedule's own shape: tier, gender mark, group. The mark is a plain
  * ♂/♀ here — <RailLeague> draws it as an icon.
  *
  *   "Männer 3. Liga Gruppe A"                 → "3L ♂ A"

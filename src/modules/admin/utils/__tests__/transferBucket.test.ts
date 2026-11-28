@@ -1,7 +1,7 @@
 // The cohort rule for /admin/transfers.
 //
 // What is actually being defended here is one property: the two overrides
-// (migration 320's stored `not_needed`, and the Volleymanager derivation) may
+// (migration 320's stored `not_needed`, and the Swiss Volley derivation) may
 // only ever take a member OFF the worklist. An override that could put somebody
 // on it would be a transfer invented out of a register disagreement; an override
 // that reached past the worklist would empty the Swiss reference list or revive
@@ -89,7 +89,7 @@ describe('bucketOf — the overrides', () => {
   })
 
   it('records work in progress in place rather than moving it', () => {
-    // 'pending' on a Swiss-origin member is the dangerous Volleymanager
+    // 'pending' on a Swiss-origin member is the dangerous Swiss Volley
     // direction being chased — it must show up in the Swiss table, not spawn a
     // second group under the same federation in the worklist.
     expect(bucketOf(member({ federation_of_origin: 'CH', transfer_status: 'pending' })))

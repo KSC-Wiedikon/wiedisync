@@ -1,11 +1,11 @@
 /**
- * Venue → Hall: "Sync" / "Overwrite" for a game whose hall comes from Volleymanager
- * or Basketplan (migration 455). Admins and the sport admin of the game's sport only —
+ * Venue → Hall: "Sync" / "Overwrite" for a game whose hall comes from the official
+ * schedule (Swiss Volley) or Basketplan (migration 455). Admins and the sport admin of the game's sport only —
  * the parent decides who sees it, POST /kscw/games/:id/hall-source decides who may.
  *
  * Sync shows the synced hall read-only; Overwrite asks for a hall. Saving moves the
  * game everywhere at once: the app, kscw.ch and the KWI hall calendar (the server
- * pushes the calendar right after the change). Volleymanager / Basketplan are never
+ * pushes the calendar right after the change). Swiss Volley / Basketplan are never
  * changed — they stay the official source.
  */
 import { useState } from 'react'
@@ -73,7 +73,7 @@ export default function GameHallSource({ gameId, onSaved, indent = true }: GameH
   if (!row) return null
 
   const overridden = row.hall_override === true
-  const sourceName = row.source === 'basketplan' ? 'Basketplan' : 'Volleymanager'
+  const sourceName = row.source === 'basketplan' ? 'Basketplan' : 'Swiss Volley'
   const syncedLabel = courtLabel(row.synced_hall, row.synced_additional_halls, hallList) || '–'
   const fromSource = t(syncSourceKey(row.source), { hall: syncedLabel })
 

@@ -57,7 +57,7 @@ export default {
   derbyBoundaryHint: 'Vorrunde vor dem {{date}}, Rückrunde ab dem {{date}}.',
   derbyEmpty: 'Diese Saison spielen keine zwei KSCW-Teams in derselben Gruppe. Nichts festzulegen.',
   derbyHosts: '{{home}} empfängt {{away}}',
-  derbyFeedRound: 'Aktuell im Volleymanager als {{round}} angesetzt – muss nach vorne verschoben werden.',
+  derbyFeedRound: 'Aktuell im offiziellen Spielplan als {{round}} angesetzt – muss nach vorne verschoben werden.',
   derbyVorrunde: 'Vorrunde',
   derbyRueckrunde: 'Rückrunde',
   derbyConfirm: 'Daten bestätigen',
@@ -422,7 +422,7 @@ export default {
   seasonWindowSaved: 'Saisonfenster gespeichert',
   vmAuthorityLabel: 'Swiss-Volley-Feed-Hoheit',
   vmAuthorityDate: 'Übernahmedatum Feed',
-  vmAuthorityHelp: 'Bis zu diesem Datum sind die im Tool geplanten Termine vor dem Swiss-Volley-Feed geschützt (der bis zur Eingabe der Auswärtsspiele durch die Gegner in Volleymanager noch ein Platzhalterdatum zeigen kann). Ab diesem Datum ist der offizielle Feed für Datum, Zeit und Ort massgebend. Leer lassen, um geplante Spiele bis zum Spieltag zu schützen.',
+  vmAuthorityHelp: 'Bis zu diesem Datum sind die im Tool geplanten Termine vor dem Swiss-Volley-Feed geschützt (der bis zur Eingabe der Auswärtsspiele durch die Gegner im offiziellen Spielplan noch ein Platzhalterdatum zeigen kann). Ab diesem Datum ist der offizielle Feed für Datum, Zeit und Ort massgebend. Leer lassen, um geplante Spiele bis zum Spieltag zu schützen.',
   vmAuthoritySaved: 'Übernahmedatum gespeichert',
   outsideSeasonLabel: 'Saison nicht offen',
   // The calendar's off-season band. Deliberately NOT `outsideSeasonLabel`:
@@ -570,7 +570,7 @@ export default {
   manualSelectHall: 'Halle wählen',
   manualOpenSlotHall: 'Offener Slot',
   manualAlsoUses: 'Nutzt zusätzlich',
-  manualAlsoUsesHint: 'Nur ankreuzen, wenn das Spiel über beide Felder geht (z. B. ein H1/H3-Derby über KWI A+B). Volleymanager bucht es als eine kombinierte Halle.',
+  manualAlsoUsesHint: 'Nur ankreuzen, wenn das Spiel über beide Felder geht (z. B. ein H1/H3-Derby über KWI A+B).',
   manualHallMismatchWarn: 'Das ist nicht die Halle, die diesem Team im Slot zugewiesen ist – nur bestätigen, wenn das so gewollt ist.',
   manualPlace: 'Ort',
   manualPlacePlaceholder: 'z. B. Name der gegnerischen Halle',
@@ -710,10 +710,10 @@ export default {
 
   // Hallenregel Samstag
   saturdayHallTitle: 'Hallenoptimierung Samstag',
-  saturdayHallDescription: 'Ein einzelnes Heimspiel am Samstag braucht nur ein Feld und wird darum in die KWI C gelegt – so bleibt die Doppelhalle (KWI A+B) frei für Basketball. Zwei Spiele zur selben Zeit nutzen KWI A+B, drei füllen A+B+C. Das läuft automatisch bei jeder Buchung, Verschiebung oder Absage; mit dem Knopf wendest du es sofort an und schiebst die betroffenen Spiele neu in den VolleyManager.',
+  saturdayHallDescription: 'Ein einzelnes Heimspiel am Samstag braucht nur ein Feld und wird darum in die KWI C gelegt – so bleibt die Doppelhalle (KWI A+B) frei für Basketball. Zwei Spiele zur selben Zeit nutzen KWI A+B, drei füllen A+B+C. Das läuft automatisch bei jeder Buchung, Verschiebung oder Absage; mit dem Knopf wendest du es sofort an.',
   saturdayHallButton: 'Jetzt optimieren',
-  saturdayHallMoved_one: '{{count}} Spiel verschoben. Die geänderten Spiele werden neu in den VolleyManager geschoben.',
-  saturdayHallMoved_other: '{{count}} Spiele verschoben. Die geänderten Spiele werden neu in den VolleyManager geschoben.',
+  saturdayHallMoved_one: '{{count}} Spiel verschoben.',
+  saturdayHallMoved_other: '{{count}} Spiele verschoben.',
   saturdayHallNone: 'Bereits optimal – nichts zu verschieben.',
   saturdayHallError: 'Die Samstagshallen konnten nicht optimiert werden.',
 

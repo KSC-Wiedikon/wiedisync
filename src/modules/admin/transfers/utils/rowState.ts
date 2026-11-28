@@ -198,7 +198,7 @@ export function countByState(
 
 /**
  * Lowercase substring match over the identifiers an admin actually has in front
- * of them: the name off a match sheet, the licence number out of Volleymanager,
+ * of them: the name off a match sheet, the licence number out of Swiss Volley,
  * and the VIS player number they just pasted into the VIS search (VIS has no
  * per-player URL, so that number is how a person is found there at all).
  *
@@ -233,7 +233,7 @@ export function matchesSearch(m: TransferMember, needle: string): boolean {
  * the normal call from the other two tabs.
  *
  * `stateOf` is injected rather than computed here: the page memoises it over the
- * VIS-transfer index and the Volleymanager cross-check, and recomputing that per
+ * VIS-transfer index and the Swiss Volley cross-check, and recomputing that per
  * keystroke would re-derive both for every row.
  */
 export function applyWorklistFilters(

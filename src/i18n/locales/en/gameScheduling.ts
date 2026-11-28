@@ -57,7 +57,7 @@ export default {
   derbyBoundaryHint: 'Vorrunde before {{date}}, Rückrunde from {{date}}.',
   derbyEmpty: 'No two KSCW teams share a group this season. Nothing to fix.',
   derbyHosts: '{{home}} host {{away}}',
-  derbyFeedRound: 'Currently filed as {{round}} in Volleymanager — must be moved to the front.',
+  derbyFeedRound: 'Currently set as {{round}} in the official schedule — must be moved to the front.',
   derbyVorrunde: 'Vorrunde',
   derbyRueckrunde: 'Rückrunde',
   derbyConfirm: 'Confirm dates',
@@ -424,7 +424,7 @@ export default {
   seasonWindowSaved: 'Season window saved',
   vmAuthorityLabel: 'Swiss Volley feed authority',
   vmAuthorityDate: 'Feed takeover date',
-  vmAuthorityHelp: 'Until this date, the dates you scheduled in the tool are protected from the Swiss Volley feed (which may still show a placeholder until opponents enter their away games in Volleymanager). On and after this date, the official feed becomes authoritative for date, time and venue. Leave empty to protect scheduled games until they are played.',
+  vmAuthorityHelp: 'Until this date, the dates you scheduled in the tool are protected from the Swiss Volley feed (which may still show a placeholder until opponents enter their away games in the official schedule). On and after this date, the official feed becomes authoritative for date, time and venue. Leave empty to protect scheduled games until they are played.',
   vmAuthoritySaved: 'Feed takeover date saved',
   outsideSeasonLabel: 'Season not open',
   // The calendar's off-season band. Deliberately NOT `outsideSeasonLabel`:
@@ -572,7 +572,7 @@ export default {
   manualSelectHall: 'Select a hall',
   manualOpenSlotHall: 'Open slot',
   manualAlsoUses: 'Also uses',
-  manualAlsoUsesHint: 'Tick a court only if the game is played across both (e.g. an H1/H3 derby over KWI A+B). VolleyManager books it as one combined gym.',
+  manualAlsoUsesHint: 'Tick a court only if the game is played across both (e.g. an H1/H3 derby over KWI A+B).',
   manualHallMismatchWarn: 'This is not the gym assigned to this team in its slot — confirm only if that change is intended.',
   manualPlace: 'Location',
   manualPlacePlaceholder: 'e.g. opponent hall name',
@@ -712,10 +712,10 @@ export default {
 
   // Saturday hall rule
   saturdayHallTitle: 'Saturday hall optimization',
-  saturdayHallDescription: 'A lone Saturday home game only needs one court, so it is placed in KWI C — leaving the double hall (KWI A+B) free for basketball. Two games at the same time take KWI A+B, three fill A+B+C. This runs automatically whenever a game is booked, moved or cancelled; use the button to apply it now and re-push the affected games to VolleyManager.',
+  saturdayHallDescription: 'A lone Saturday home game only needs one court, so it is placed in KWI C — leaving the double hall (KWI A+B) free for basketball. Two games at the same time take KWI A+B, three fill A+B+C. This runs automatically whenever a game is booked, moved or cancelled; use the button to apply it now.',
   saturdayHallButton: 'Optimize now',
-  saturdayHallMoved_one: '{{count}} game moved. The changed games are being re-pushed to VolleyManager.',
-  saturdayHallMoved_other: '{{count}} games moved. The changed games are being re-pushed to VolleyManager.',
+  saturdayHallMoved_one: '{{count}} game moved.',
+  saturdayHallMoved_other: '{{count}} games moved.',
   saturdayHallNone: 'Already optimal — nothing to move.',
   saturdayHallError: 'Could not optimize the Saturday halls.',
 

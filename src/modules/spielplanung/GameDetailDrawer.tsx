@@ -109,7 +109,7 @@ export default function GameDetailDrawer({
   const isManual = game.source === 'manual'
   const showEdit = isManual && canEdit && onEdit
   const showDelete = isManual && canEdit && onDelete
-  // Hall "Sync / Overwrite" for a game synced from Volleymanager / Basketplan
+  // Hall "Sync / Overwrite" for a game synced from the official schedule / Basketplan
   // (migration 455): admins of the game's sport. This app has no admin-mode switch
   // (every user here is a planner), so the plain sport check — the endpoint checks again.
   const canSwitchHall = !isManual && hasSyncedHall(game) && hasAdminAccessToTeam(String(team?.id ?? game.kscw_team ?? ''))
