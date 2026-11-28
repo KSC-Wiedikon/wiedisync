@@ -430,15 +430,19 @@ async function writeSheetRows(trx, gameId, rows, { source, actorName, actorEmail
  * "add as official, re-read the sheet" into a club-wide birthdate lookup
  * (2026-09-28 audit).
  */
-async function officialPoolIds(database, teamId, gameId) {
+export async function officialPoolIds(database, teamId, gameId) {
   if (teamId == null) return new Set()
-  const [roster, guests, coaches, trs] = await Promise.all([
+  const [roster, guests, coaches, trs, licensed] = await Promise.all([
     database('member_teams').where('team', teamId).pluck('member'),
     database('game_guests').where('game', gameId).pluck('member'),
     database('teams_coaches').where('teams_id', teamId).pluck('members_id'),
     database('teams_responsibles').where('teams_id', teamId).pluck('members_id'),
+    // Anybody with a valid licence for the current season may sit on the bench
+    // (owner 28.11.2026). licence_status is season-stamped by licence-status.js.
+    database('members').where('licence_status', 'licenced')
+      .whereRaw('licence_status_season = public.kscw_current_season_label()').pluck('id'),
   ])
-  return new Set([...roster, ...guests, ...coaches, ...trs].filter((x) => x != null).map(Number))
+  return new Set([...roster, ...guests, ...coaches, ...trs, ...licensed].filter((x) => x != null).map(Number))
 }
 
 export async function isTeamLeader(database, memberId, teamId) {
@@ -975,7 +979,8 @@ export function registerScorerRoster(router, { database, logger }) {
   //
   // Names only — no DoB, no contact data. The DoB is attached server-side when the
   // coach saves, and only for the people who actually end up on the sheet.
-  // Scoped to officialPoolIds (team staff + roster + this game's guests) — the POST
+  // Scoped to officialPoolIds (team staff + roster + guests + anybody licensed this
+  // season) — the POST
   // refuses anyone else, so offering them here would only produce a 400.
   router.get('/scorer/game/:gameId/official-candidates', async (req, res) => {
     try {
