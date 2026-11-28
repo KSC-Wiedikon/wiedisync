@@ -6,7 +6,6 @@ import LoadingSpinner from '../../../components/LoadingSpinner'
 import { kscwApi } from '../../../lib/api'
 import RsvpCheck, { type RsvpState } from '../../../components/RsvpCheck'
 import { formatDateZurich } from '../../../utils/dateHelpers'
-import VmCheckBanner, { type VmCheck } from '../../games/components/VmCheckBanner'
 
 interface RosterRow {
   number: number | null
@@ -37,8 +36,6 @@ interface RosterResponse {
     /** 'vm' = the Einsatzliste filed in Volleymanager; 'rsvp' = confirmed RSVPs. */
     source: 'vm' | 'rsvp'
     closed_at?: string | null
-    /** The one Volleymanager read (kickoff −45 min / Recheck); null for basketball. */
-    vm_check?: VmCheck | null
     roster: RosterRow[]
     coaches?: CoachRow[]
   }
@@ -84,7 +81,6 @@ export function ScorerSheetView({ gameId }: { gameId: string }) {
   const [data, setData] = useState<RosterResponse['data'] | null>(null)
   const [errorCode, setErrorCode] = useState<string | null>(null)
   // Bumped by a Volleymanager Recheck to read the sheet again.
-  const [reloadKey, setReloadKey] = useState(0)
 
   // No synchronous reset here (it would cascade a render): callers mount this
   // modal per game and key it on gameId, so a new game gets a fresh instance
@@ -98,7 +94,7 @@ export function ScorerSheetView({ gameId }: { gameId: string }) {
       })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [gameId, reloadKey])
+  }, [gameId])
 
   const errorMessage = (code: string): string => {
     switch (code) {
@@ -124,7 +120,6 @@ export function ScorerSheetView({ gameId }: { gameId: string }) {
           <p className="mb-3 text-xs text-muted-foreground">
             {data.source === 'vm' ? t('rosterSourceVm') : t('rosterSourceRsvp')}
           </p>
-          <VmCheckBanner gameId={gameId} check={data.vm_check} onRechecked={() => setReloadKey((k) => k + 1)} className="mb-3" />
         </>
       )}
 

@@ -12,7 +12,6 @@ import type { Game } from '../../../types'
 import { formatDateZurich } from '../../../utils/dateHelpers'
 import NominationPushDialog from './NominationPushDialog'
 import NominationStatusBox, { type NominationStatus } from './NominationStatusBox'
-import VmCheckBanner, { type VmCheck } from './VmCheckBanner'
 
 interface SheetRow {
   /** null when the Einsatzliste names a licence we hold no member for — not editable. */
@@ -78,8 +77,6 @@ interface SheetResponse {
     can_edit: boolean
     /** 'vm' = the Einsatzliste filed in Volleymanager; 'rsvp' = confirmed RSVPs. */
     source: 'vm' | 'rsvp'
-    /** The last Volleymanager read (kickoff −2 h, −45 min or Recheck); null for basketball. */
-    vm_check?: VmCheck | null
     /** The list in Volleymanager, for whoever may change it; null for basketball. */
     nomination?: {
       status: NominationStatus | null
@@ -310,25 +307,7 @@ export default function MatchRosterView({ gameId }: MatchRosterViewProps) {
     }])
   }
 
-  /**
-   * Into edit mode. Saving replaces the list in Volleymanager, so the coach should be looking
-   * at it: when it was never read for this game (they may have filed it there by hand), read
-   * it first. Refused or busy is fine, the save asks before it replaces anything.
-   */
-  const startEdit = async () => {
-    if (data?.nomination && !data.nomination.started && !data.vm_check?.list_at) {
-      setSaving(true)
-      try {
-        await kscwApi(`/scorer/game/${gameId}/vm-check`, { method: 'POST' })
-        await fetchSheet()
-      } catch {
-        // The sheet stays as it is.
-      } finally {
-        setSaving(false)
-      }
-    }
-    setEditing(true)
-  }
+  const startEdit = () => setEditing(true)
 
   /** Leave edit mode WITHOUT saving: back to the sheet as the server holds it. */
   const cancelEdit = () => {
@@ -659,7 +638,6 @@ export default function MatchRosterView({ gameId }: MatchRosterViewProps) {
               onStarted={fetchSheet}
             />
           )}
-          <VmCheckBanner gameId={gameId} check={data.vm_check} onRechecked={fetchSheet} className="mb-3" />
           {data.birthdates_hidden && (
             <p className="mb-3 text-xs text-muted-foreground">{t('pregameBirthdatesLater')}</p>
           )}

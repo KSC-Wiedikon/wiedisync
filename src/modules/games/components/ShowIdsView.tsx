@@ -20,7 +20,6 @@ import { PdfRasterSession, warmPdfRaster } from '../../../lib/pdfRaster'
 import { needsShrink, shrinkIdDocument } from '../../../lib/idShrink'
 import { storeIdentityDocument } from '../../../lib/identityUpload'
 import { repairHeldIdentityKeys } from '../../../hooks/useIdentityAutoRepair'
-import VmCheckBanner, { type VmCheck } from './VmCheckBanner'
 
 /**
  * Timing trace, `[ids]` in the console — how long the download, each request and each
@@ -57,7 +56,6 @@ interface SheetResponse {
   data: {
     game: { home_team: string; away_team: string; date: string; time: string | null }
     source?: string
-    vm_check?: VmCheck | null
     roster: SheetRow[]
     coaches?: { member: number | null; last_name: string; first_initial: string; role: string | null }[]
   }
@@ -332,7 +330,6 @@ export default function ShowIdsView({ gameId, kickoffMs: kickoffFromCaller }: Sh
   const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(true)
   const [roster, setRoster] = useState<SheetRow[]>([])
-  const [vmCheck, setVmCheck] = useState<VmCheck | null>(null)
   /** Set while the sheet shown is the copy saved on this device (no signal). */
   const [savedSheetAt, setSavedSheetAt] = useState<number | null>(null)
   const [sheetFailed, setSheetFailed] = useState(false)
@@ -341,8 +338,6 @@ export default function ShowIdsView({ gameId, kickoffMs: kickoffFromCaller }: Sh
   const kickoffMs = kickoffFromCaller ?? (sheetGame ? gameKickoffMs(sheetGame.date, sheetGame.time) : null)
   /** The sheet's head count — every player on it (linked or not), and its liberos. */
   const [sheetCount, setSheetCount] = useState<{ players: number; liberos: number } | null>(null)
-  // Bumped by a Volleymanager Recheck to read the sheet again.
-  const [sheetKey, setSheetKey] = useState(0)
   const [cards, setCards] = useState<Card[] | null>(null)
   /** Set while the deck is still being decrypted — it is shown card by card as it grows. */
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
@@ -415,12 +410,11 @@ export default function ShowIdsView({ gameId, kickoffMs: kickoffFromCaller }: Sh
       .then((res) => {
         fromNetwork = true
         const sheet = sheetFromResponse(res.data)
-        trace(`sheet for game ${gameId}: ${sheet.rows.filter((r) => !r.staff).length} players + ${sheet.rows.filter((r) => r.staff).length} staff (source ${res.data.source ?? '?'}, vm check ${res.data.vm_check?.status ?? 'none'}) in ${since(t0)} ms`)
+        trace(`sheet for game ${gameId}: ${sheet.rows.filter((r) => !r.staff).length} players + ${sheet.rows.filter((r) => r.staff).length} staff (source ${res.data.source ?? '?'}) in ${since(t0)} ms`)
         if (cancelled) return
         apply(sheet)
         setSavedSheetAt(null)
         setSheetFailed(false)
-        setVmCheck(res.data.vm_check ?? null)
         // Keep the saved copy current — only where there are documents to show with it.
         // It goes with them: same owner, and gone at the same kickoff.
         void loadCachedDocuments(gameId).then((docs) => {
@@ -439,7 +433,7 @@ export default function ShowIdsView({ gameId, kickoffMs: kickoffFromCaller }: Sh
       })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [gameId, sheetKey])
+  }, [gameId])
 
   // How much is already on this device?
   useEffect(() => {
@@ -676,11 +670,6 @@ export default function ShowIdsView({ gameId, kickoffMs: kickoffFromCaller }: Sh
                   : t('idsNoKickoff')}
               </p>
             </div>
-          )}
-
-          {/* Who is on the sheet comes from the one Volleymanager read — flag its problems here. */}
-          {!cards && (
-            <VmCheckBanner gameId={gameId} check={vmCheck} onRechecked={() => setSheetKey((k) => k + 1)} />
           )}
 
           {/* The key. A coach unlocks once per device, not once per game. */}
