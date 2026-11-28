@@ -1480,9 +1480,7 @@ export default {
         {
           "t": "ul",
           "items": [
-            "**Aus der im Volleymanager erfassten Einsatzliste.** Diese Liste entscheidet, wer spielt. Die Spalte **✓** gleicht jede Person mit ihrer Antwort ab: grüner Haken zugesagt, gelbes Zeichen vielleicht oder keine Antwort, rotes Kreuz abgesagt.",
-            "**Aus den bestätigten Zusagen – keine Einsatzliste vorhanden.** Die Rückfalllösung für Basketball und nicht erfasste Listen (ohne Spalte **✓**).",
-            "Ein Warnzeichen bedeutet, dass Volleymanager diese Person als nicht spielberechtigt meldet."
+            "**Aus den bestätigten Zusagen.** Die Personen, die zugesagt haben, plus die Änderungen, die der Coach auf dem Matchblatt gespeichert hat."
           ]
         },
         {
@@ -1500,11 +1498,11 @@ export default {
         },
         {
           "t": "note",
-          "text": "Nur für dieses Spiel gespeichert: Das Teamkader, der Team-Captain und Volleymanager bleiben unverändert. Das Blatt ist immer nach Nummer sortiert, Personen ohne Nummer zuletzt."
+          "text": "Nur für dieses Spiel gespeichert: Das Teamkader und der Team-Captain bleiben unverändert. Das Blatt ist immer nach Nummer sortiert, Personen ohne Nummer zuletzt."
         },
         {
           "t": "p",
-          "text": "Aufgebot ändern: Im Bearbeitungsmodus listet **Aus dem Team hinzufügen** den Rest des Kaders auf. **+** fügt eine Person hinzu, **✕** streicht sie (durchgestrichen) und **↺** setzt sie wieder ein. **Speichern** zeigt, was sich ändert, setzt dann die Zusagen (gestrichen wird Nein, hinzugefügt wird Ja, ohne Busse und ohne E-Mail) und speichert die Einsatzliste sofort im Volleymanager; das Feld oben zeigt, wie es geklappt hat. Ändert jemand die Liste direkt im Volleymanager, folgt das Matchblatt beim nächsten Lesen und behält Nummern, Captain und Libero. Ab Spielbeginn gehört die Liste dem Schiedsrichter: Eine Änderung bleibt dann auf dem Matchblatt und löst das rote Banner **Aufgebot weicht von der Einsatzliste ab** aus. **Auf die Einsatzliste zurücksetzen** (sichtbar, sobald du gespeichert hast) entfernt alle Anpassungen für dieses Spiel, inklusive Nummern."
+          "text": "Aufgebot ändern: Im Bearbeitungsmodus listet **Aus dem Team hinzufügen** den Rest des Kaders auf. **+** fügt eine Person hinzu, **✕** streicht sie (durchgestrichen) und **↺** setzt sie wieder ein. **Speichern** setzt die Zusagen (gestrichen wird Nein, hinzugefügt wird Ja, ohne Busse und ohne E-Mail). **Auf die bestätigten Zusagen zurücksetzen** (sichtbar, sobald du gespeichert hast) entfernt alle Anpassungen für dieses Spiel, inklusive Nummern."
         },
         {
           "t": "h",
@@ -2031,7 +2029,7 @@ export default {
     },
     "spielplanung": {
       "title": "Spielplanung",
-      "summary": "Die Saisonspiele mit den Gegnerklubs planen: Slots, Einladungen, Bestätigungen, Volleymanager und das Postfach.",
+      "summary": "Die Saisonspiele mit den Gegnerklubs planen: Slots, Einladungen, Bestätigungen und das Postfach.",
       "body": [
         {
           "t": "p",
@@ -2064,11 +2062,11 @@ export default {
         },
         {
           "t": "p",
-          "text": "Im **Dashboard** klappst du ein Team auf und öffnest bei einem Gegner **Heimspiele** oder **Auswärtsvorschläge**. Jeder Vorschlag wird live neu geprüft und zeigt, warum er nicht mehr passt. **Vorschlag bestätigen** bucht den Slot, mailt dem Gegner, startet die Samstags-Hallenoptimierung und überträgt das Heimspiel an Volleymanager. **Vereinbartes Spiel manuell erfassen** hält eine telefonische Abmachung ohne E-Mail fest. **Trainer benachrichtigen** mailt den Spielplan; sind noch Begegnungen offen, fragt es zuerst nach."
+          "text": "Im **Dashboard** klappst du ein Team auf und öffnest bei einem Gegner **Heimspiele** oder **Auswärtsvorschläge**. Jeder Vorschlag wird live neu geprüft und zeigt, warum er nicht mehr passt. **Vorschlag bestätigen** bucht den Slot, mailt dem Gegner, startet die Samstags-Hallenoptimierung. **Vereinbartes Spiel manuell erfassen** hält eine telefonische Abmachung ohne E-Mail fest. **Trainer benachrichtigen** mailt den Spielplan; sind noch Begegnungen offen, fragt es zuerst nach."
         },
         {
           "t": "note",
-          "text": "**Spiel löschen** gibt den Slot frei, lässt das Spiel aber in Volleymanager stehen; entferne es dort von Hand. Spiele, die von Volleymanager abweichen, werden nach dem nächtlichen Abgleich markiert; nutze **Erneut an VM senden** oder **Mit VM abgleichen**."
+          "text": "**Spiel löschen** gibt den Slot frei. Der offizielle Spielplan wird nicht geändert."
         },
         {
           "t": "p",
@@ -2201,11 +2199,11 @@ export default {
         },
         {
           "t": "h",
-          "text": "Die Aufstellung des Schreibers und die Einsatzliste"
+          "text": "Die Aufstellung des Schreibers"
         },
         {
           "t": "p",
-          "text": "Kurz vor dem Start erhält der zugeteilte Schreiber einen Button **Aufstellung**: das gespeicherte Matchblatt des Coachs, sonst die im Volleymanager gemeldete Einsatzliste, sonst die bestätigten Spieler. Volleyball-Teams können sie 24 Stunden vor dem Start automatisch melden lassen: **Einsatzliste automatisch melden** unter **Spiel-Standards** im Kader-Editor, pro Spiel übersteuerbar mit **Auto-Einsatzliste**. Siehe die Abschnitte Matchblatt und Kader-Editor."
+          "text": "Kurz vor dem Start erhält der zugeteilte Schreiber einen Button **Aufstellung**: das gespeicherte Matchblatt des Coachs, sonst die bestätigten Spieler. Siehe den Abschnitt Matchblatt."
         }
       ]
     },
@@ -2483,8 +2481,8 @@ export default {
         {
           "t": "ul",
           "items": [
-            "**Infrastruktur**: Zustand von Diensten, Syncs und Cron-Jobs; **Jetzt starten** startet jeden Sync vorzeitig, Volleymanager und SVRZ laufen aber nie gleichzeitig.",
-            "**Datenqualität**: Der Tab **ClubDesk-Sync** führt dich mit **Nächsten Schritt ausführen** durch den geführten Ablauf (**1. Sync down** bis **5. Gruppen korrigieren**); jede Abweichung wartet auf deinen Entscheid (**ClubDesk** oder **Wiedisync** gewinnt). **Vereinsweit** prüft Spiele, Mitglieder, Beiträge und Schreiberlizenzen, mit **Alle beheben**.",
+            "**Infrastruktur**: Zustand von Diensten, Syncs und Cron-Jobs; **Jetzt starten** startet jeden Sync vorzeitig.",
+            "**Datenqualität**: Der Tab **ClubDesk-Sync** führt dich mit **Nächsten Schritt ausführen** durch den geführten Ablauf (**1. Sync down** bis **5. Gruppen korrigieren**); jede Abweichung wartet auf deinen Entscheid (**ClubDesk** oder **Wiedisync** gewinnt). **Vereinsweit** prüft Spiele, Mitglieder und Beiträge, mit **Alle beheben**.",
             "**Haushalte** (siehe Abschnitt Haushalte und Familienkonten).",
             "**Audit Log**: Datenänderungen, Logins und Systemereignisse, 90 Tage zurück.",
             "**Fehlerprotokolle**: Live-Fehler von App und Website, mit **Archivieren**, **Wichtig** und **Alle dieser Art stummschalten** für die Triage.",

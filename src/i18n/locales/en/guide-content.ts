@@ -1480,9 +1480,7 @@ export default {
         {
           "t": "ul",
           "items": [
-            "**From the Einsatzliste filed in Volleymanager.** This list decides who plays. The **✓** column checks each player against their reply: green tick confirmed, amber mark maybe or no answer, red cross declined.",
-            "**From the confirmed RSVPs — no Einsatzliste available.** The fallback for basketball and unfiled lists (no **✓** column).",
-            "A warning sign means Volleymanager flags that player as not eligible."
+            "**From the confirmed RSVPs.** The players who said Yes, plus the changes the coach saved on the sheet."
           ]
         },
         {
@@ -1500,11 +1498,11 @@ export default {
         },
         {
           "t": "note",
-          "text": "Saved for this game only: the team roster, the team captain and Volleymanager are not touched. The sheet is always sorted by number, unnumbered players last."
+          "text": "Saved for this game only: the team roster and the team captain are not touched. The sheet is always sorted by number, unnumbered players last."
         },
         {
           "t": "p",
-          "text": "Changing who plays: while editing, **Add from team** lists the rest of the squad. **+** adds a player, **✕** strikes one off (crossed out) and **↺** puts them back. **Save** shows what will change, then sets their RSVPs (off is a No, on is a Yes, with no fine and no email) and saves the Einsatzliste in Volleymanager right away; the box at the top shows how that went. If someone changes the list directly in Volleymanager, the sheet follows at the next read and keeps numbers, captain and libero. From kickoff the list is the referee's: a change then stays on this sheet and raises the red banner **Player list differs from the Einsatzliste**. **Reset to the Einsatzliste** (shown once you have saved) removes every adjustment for this game, numbers included."
+          "text": "Changing who plays: while editing, **Add from team** lists the rest of the squad. **+** adds a player, **✕** strikes one off (crossed out) and **↺** puts them back. **Save** sets their RSVPs (off is a No, on is a Yes, with no fine and no email). **Reset to the confirmed RSVPs** (shown once you have saved) removes every adjustment for this game, numbers included."
         },
         {
           "t": "h",
@@ -2031,7 +2029,7 @@ export default {
     },
     "spielplanung": {
       "title": "Spielplanung",
-      "summary": "Scheduling the season's games with opponent clubs: slots, invites, confirmations, Volleymanager and the mailbox.",
+      "summary": "Scheduling the season's games with opponent clubs: slots, invites, confirmations and the mailbox.",
       "body": [
         {
           "t": "p",
@@ -2064,11 +2062,11 @@ export default {
         },
         {
           "t": "p",
-          "text": "On the **Dashboard**, expand a team and open an opponent's **Home Bookings** or **Away Proposals**. Each proposal is re-checked live and shows why it no longer fits. **Confirm Proposal** books the slot, emails the opponent, runs the Saturday hall optimisation and pushes the home game to Volleymanager. **Enter an agreed game manually** records a phone agreement without an email. **Notify coaches** emails the schedule; it asks first if matchups are still open."
+          "text": "On the **Dashboard**, expand a team and open an opponent's **Home Bookings** or **Away Proposals**. Each proposal is re-checked live and shows why it no longer fits. **Confirm Proposal** books the slot, emails the opponent, runs the Saturday hall optimisation. **Enter an agreed game manually** records a phone agreement without an email. **Notify coaches** emails the schedule; it asks first if matchups are still open."
         },
         {
           "t": "note",
-          "text": "**Delete game** frees the slot but leaves the game in Volleymanager; remove it there by hand. Games differing from Volleymanager are flagged after the nightly sync; use **Re-push to VM** or **Sync with VM**."
+          "text": "**Delete game** frees the slot. The official schedule is not changed."
         },
         {
           "t": "p",
@@ -2201,11 +2199,11 @@ export default {
         },
         {
           "t": "h",
-          "text": "The scorer's roster and the Einsatzliste"
+          "text": "The scorer's roster"
         },
         {
           "t": "p",
-          "text": "Shortly before the start the assigned scorer gets a **Roster** button: the coach's saved match sheet, otherwise the Einsatzliste filed in Volleymanager, otherwise the confirmed players. Volleyball teams can file it automatically 24 hours before the start: **Auto-file Einsatzliste** under **Game Defaults** in the roster editor, overridable per game with **Auto Einsatzliste**. See the sections Match sheet and Roster editor."
+          "text": "Shortly before the start the assigned scorer gets a **Roster** button: the coach's saved match sheet, otherwise the confirmed players. See the section Match sheet."
         }
       ]
     },
@@ -2483,8 +2481,8 @@ export default {
         {
           "t": "ul",
           "items": [
-            "**Infrastructure**: health of services, syncs and cron jobs; **Run now** starts any sync early, but Volleymanager and SVRZ never run at once.",
-            "**Data health**: the **ClubDesk sync** tab walks the guided path (**1. Sync down** to **5. Fix groups**) with **Do the next step**; each difference waits for your decision (**ClubDesk** or **Wiedisync** wins). **Club-wide** scans games, members, fees and scorer licences, with **Fix all**.",
+            "**Infrastructure**: health of services, syncs and cron jobs; **Run now** starts any sync early.",
+            "**Data health**: the **ClubDesk sync** tab walks the guided path (**1. Sync down** to **5. Fix groups**) with **Do the next step**; each difference waits for your decision (**ClubDesk** or **Wiedisync** wins). **Club-wide** scans games, members and fees, with **Fix all**.",
             "**Households** (see the section Households and family accounts).",
             "**Audit log**: data changes, logins and system events, 90 days back.",
             "**Error logs**: live app and website errors, with **Archive**, **Important** and **Mute all like this** for triage.",
