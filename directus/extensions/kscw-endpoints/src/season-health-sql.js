@@ -96,7 +96,7 @@ export const TEAM_SPORT = `lower(t.sport)`
 /**
  * A team the club deliberately does NOT register with its federation: a
  * volleyball squad whose `team_id` is the zero-padded placeholder
- * (`vb_00001` = DU20 — vm-team-players.mjs reads the same shape, and a real
+ * (`vb_00001` = DU20 — a real
  * Swiss Volley id never starts with a 0). It has no Volleymanager team, so
  * it gets no fixtures, no rankings, no activated licences and no nomination
  * list, and every federation-shaped check would report it as broken for the

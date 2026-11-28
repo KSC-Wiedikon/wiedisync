@@ -17,8 +17,6 @@ interface SvrzStatus {
 interface Props {
   /** Season to sync (passed to the SVRZ sync + status endpoints). */
   seasonName?: string
-  /** Also refresh VM team names/leagues (best-effort, admin-only). Default true. */
-  alsoVm?: boolean
   /** Refresh local data once the sync settles (success or background-timeout). */
   onDone?: () => void | Promise<void>
   size?: 'sm' | 'default' | 'lg'
@@ -35,7 +33,6 @@ interface Props {
  */
 export default function SyncNowButton({
   seasonName,
-  alsoVm = true,
   onDone,
   size = 'sm',
   variant = 'outline',
@@ -48,15 +45,7 @@ export default function SyncNowButton({
       method: 'POST',
       body: seasonName ? { season_name: seasonName } : {},
     })
-    // VM refresh is secondary (e.g. a junior team's Stärkeklasse rename). Admin-only
-    // + best-effort: a non-admin spielplaner gets 403, swallowed so the SVRZ sync
-    // still counts as started.
-    if (alsoVm) {
-      try {
-        await kscwApi('/admin/vm-sync', { method: 'POST', body: {} })
-      } catch { /* non-admin or VM busy — SVRZ already started */ }
-    }
-  }, [seasonName, alsoVm])
+  }, [seasonName])
 
   const onSuccess = useCallback(
     async (info: { result?: unknown; run?: SyncRun }) => {

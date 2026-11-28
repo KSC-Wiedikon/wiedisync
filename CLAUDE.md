@@ -3,28 +3,14 @@
 ## Infrastructure
 All infra details (IPs, URLs, ports, credentials, deploy commands) live in **INFRA.md**. Consult it before infra-related changes.
 
-## The shared VolleyManager account (cross-repo)
-There is ONE VolleyManager login and the **svrz_rc** project (`~/repos/svrz_rc`, API
-container on lenovoserver) and **OpenVolley**'s schedule sync (daily 22:30 UTC, backend
-on lenovoserver) use the same one. VM keeps the active role per *account*,
-not per session, so two jobs overlapping means the loser reads under the winner's role
-— which for club-scoped resources is a 200 with the **wrong rows**, not a 403.
-`claimVmAccount` only guards jobs inside this Directus process; svrz_rc's own lock
-runs on a different host and neither can see the other. **Every** VM-touching job
-here takes it — `vm_sync`, `svrz_sync`, both admin "Sync now" buttons, and (since
-2026-09-12) both Einsatzliste push entry points. A new one must too; for a worker
-spawned `detached`, release on the child's `exit`, never in a `finally` that runs
-while it is still logged in.
-
-Before adding, moving or rescheduling anything that talks to VolleyManager:
-1. Read the window table in **INFRA.md** → "The shared VolleyManager account".
-2. Check `~/repos/svrz_rc/infrastructure.md` → the same section, for what runs there.
-3. When you change a window or add a job, update **both** files in the same change. A
-   window written down in only one repo is not a window, and the failure it causes in
-   the other project is silent.
-
-`kscw-website` deliberately holds no VolleyManager credentials — it only links to
-volleyball.ch. Do not give it any.
+## VolleyManager is gone
+VolleyManager (volleymanager.volleyball.ch) blocks the club permanently since 27.11.2026, and
+every integration that logged in to it was removed in 11.2026: the weekly sync, the
+Einsatzliste push and match-sheet check, the result push, the Terminplanung push/checks,
+the VM team assignment. Do not add a new one. Schedule data comes from sv-sync and the public
+SVRZ Game Center (`kscw-endpoints/src/game-center.js`). The `vm_*` columns, `sv_vm_check` and
+`game_vm_sheets` stay as frozen data (no drops). In user-facing text say "official schedule" /
+"Swiss Volley" / "SVRZ Game Center", never "Volleymanager".
 
 ## Tech Stack
 - Frontend: React 19 + TypeScript + Vite + TailwindCSS v4 + shadcn/ui

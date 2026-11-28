@@ -56,10 +56,9 @@ it('names the channel after the game', () => {
 
 describe('who may score — the shared eligibility check', () => {
   afterEach(() => vi.useRealTimers())
-  // Any logged-in member can open any game modal, and the check may read the VM
-  // Einsatzliste on the SHARED account. Someone with no roster row on the team and no
-  // call-up for the game must be decided without it (game-participant.js squadLinked).
-  it('never reads Volleymanager for a member with no link to the team', async () => {
+  // Any logged-in member can open any game modal. Someone with no roster row on the
+  // team and no call-up for the game is not a participant.
+  it('refuses a member with no link to the team', async () => {
     const seen = []
     const db = (table) => {
       seen.push(table)
@@ -89,7 +88,6 @@ describe('who may score — the shared eligibility check', () => {
     )
     expect(body).toMatchObject({ can_score: false, code: 'not_participant' })
     expect(seen).toContain('member_teams')
-    expect(seen).not.toContain('svrz_games')
   })
 })
 

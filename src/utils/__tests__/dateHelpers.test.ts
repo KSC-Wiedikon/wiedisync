@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   formatTimeZurich, formatDateZurich, formatDateCompactZurich,
-  formatWeekdayZurich,
+  formatWeekdayZurich, shiftDateStr,
   formatDateTimeCompactZurich, formatRelativeTimeZurich,
   toUtcIsoFromDatetimeLocal, toDatetimeLocalFromUtcIso,
   parseRespondByTime, getDeadlineDate, meetingTimeFromOffset,
@@ -197,3 +197,12 @@ describe('meetingTimeFromOffset (Besammlung, migration 340)', () => {
     expect(meetingTimeFromOffset('not a time', 60)).toBe('');
   });
 });
+
+describe('shiftDateStr', () => {
+  it('keeps the days-before offset for a later sibling', () => {
+    expect(shiftDateStr('2026-11-22', '2026-11-23', '2026-11-30')).toBe('2026-11-29')
+  })
+  it('crosses months and ignores a time part', () => {
+    expect(shiftDateStr('2026-11-29', '2026-11-30 00:00:00', '2027-01-04')).toBe('2027-01-03')
+  })
+})

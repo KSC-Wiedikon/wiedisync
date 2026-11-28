@@ -68,7 +68,7 @@ export default function TeamScheduleCalendar({ team, hideWhenEmpty = true, varia
     return () => { cancelled = true }
   }, [team.id, showsFixtures])
 
-  // The team's fixtures, straight from `games` — the VolleyManager / Swiss
+  // The team's fixtures, straight from `games` — the Swiss
   // Volley feed. This is the schedule a player actually plays, so it is what the
   // calendar shows (`confirmedFrom='games'` below); the scheduling collections
   // only supply what is still OPEN. Reconstructing games from bookings instead

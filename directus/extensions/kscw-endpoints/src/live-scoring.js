@@ -12,8 +12,8 @@
  * WHO may publish and checks that what they publish is a plausible volleyball score.
  *
  * WHO MAY SCORE (volleyball, games with a KSCW team):
- *   - anyone on the game's sheet: the coach's saved match sheet, else the Einsatzliste
- *     filed in Volleymanager, else confirmed RSVPs — `gameSheetMemberIds`, the SAME
+ *   - anyone on the game's sheet: the coach's saved match sheet, else confirmed
+ *     RSVPs — `gameSheetMemberIds`, the SAME
  *     definition the scorer's match sheet uses, so the two cannot drift;
  *   - a coach / TR of the team, or of a team the game was opened to;
  *   - HOME games only: the assigned duty members (Schreiber, Täfeler, both-in-one).
@@ -226,7 +226,7 @@ export function registerLiveScoring(router, { database, logger }) {
    */
   function authorize(req) {
     return authorizeGameParticipant(database, log, req, {
-      beforeMs: WINDOW_BEFORE_MS, afterMs: WINDOW_AFTER_MS, cache: eligible, vmOnlyForSquad: true, messages: MESSAGES,
+      beforeMs: WINDOW_BEFORE_MS, afterMs: WINDOW_AFTER_MS, cache: eligible, messages: MESSAGES,
     })
   }
 
