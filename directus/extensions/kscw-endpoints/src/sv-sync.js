@@ -39,7 +39,7 @@ function isKscwTeamId(id) {
  * against their own fixture dates. It is their calendar, not ours.
  * ⚠⚠ Precisely because the two boundaries differ, never join `games.season`
  * against `member_teams.season` — that collision silently emptied every summer
- * fixture's squad in vm-push-nomination.mjs. Join on the team FK instead.
+ * fixture's squad in the old nomination push. Join on the team FK instead.
  */
 function deriveSeason(dateStr) {
   const d = new Date(dateStr)

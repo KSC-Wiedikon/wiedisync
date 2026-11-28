@@ -1,6 +1,6 @@
 /**
  * The one prod-only switch for the club's shared external accounts (VolleyManager,
- * Basketplan) — external-accounts.js — and the spawner half of the write flag.
+ * Basketplan) — external-accounts.js.
  *
  * Fail closed is the whole point: the old guards sniffed DB_DATABASE / PUBLIC_URL for
  * "dev" and so failed OPEN when the variable was missing. Every "not obviously prod"
@@ -8,8 +8,8 @@
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import {
-  PROD_HOST, EXTERNAL_DISABLED_CODE, EXTERNAL_WRITES_ENV,
-  isProdInstance, externalAccountsEnabled, externalWritesEnabled, externalWritesEnv,
+  PROD_HOST, EXTERNAL_DISABLED_CODE,
+  isProdInstance, externalAccountsEnabled,
   skipExternalJob, refuseExternalOnDev, _resetAnnouncedForTests,
 } from '../external-accounts.js'
 import { createBbTournamentWorker } from '../bb-tournament-worker.js'
@@ -52,26 +52,6 @@ describe('externalAccountsEnabled — prod host only, fail closed', () => {
     expect(externalAccountsEnabled({ KSCW_ALLOW_EXTERNAL_ON_DEV: '1' })).toBe(true)
     expect(externalAccountsEnabled({ ...DEV, KSCW_ALLOW_EXTERNAL_ON_DEV: 'true' })).toBe(false)
     expect(externalAccountsEnabled({ ...DEV, KSCW_ALLOW_EXTERNAL_ON_DEV: '' })).toBe(false)
-  })
-})
-
-describe('externalWritesEnabled / externalWritesEnv — the second key', () => {
-  it('always on prod', () => {
-    expect(externalWritesEnabled('VM_RESULT_ALLOW_DEV_WRITE', PROD)).toBe(true)
-    expect(externalWritesEnv('VM_RESULT_ALLOW_DEV_WRITE', PROD)).toEqual({ [EXTERNAL_WRITES_ENV]: '1' })
-  })
-  it('off on dev, even with the old per-writer opt-in on its own', () => {
-    expect(externalWritesEnv('VM_RESULT_ALLOW_DEV_WRITE', DEV)).toEqual({})
-    expect(externalWritesEnv('VM_RESULT_ALLOW_DEV_WRITE', { ...DEV, VM_RESULT_ALLOW_DEV_WRITE: '1' })).toEqual({})
-  })
-  it('dev logins alone do not arm a writer', () => {
-    expect(externalWritesEnv('VM_RESULT_ALLOW_DEV_WRITE', { ...DEV, KSCW_ALLOW_EXTERNAL_ON_DEV: '1' })).toEqual({})
-  })
-  it('a supervised dev write needs the override AND that writer\'s own opt-in', () => {
-    const env = { ...DEV, KSCW_ALLOW_EXTERNAL_ON_DEV: '1', VM_RESULT_ALLOW_DEV_WRITE: '1' }
-    expect(externalWritesEnv('VM_RESULT_ALLOW_DEV_WRITE', env)).toEqual({ KSCW_EXTERNAL_WRITES: '1' })
-    // …and another writer's opt-in does not count
-    expect(externalWritesEnv('VM_NOMINATION_ALLOW_DEV_WRITE', env)).toEqual({})
   })
 })
 
