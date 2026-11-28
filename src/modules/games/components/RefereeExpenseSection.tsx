@@ -5,11 +5,12 @@ import { Check, ChevronDown, Pencil, UserPlus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import IconButton from '@/components/IconButton'
 import type { RefereeExpense, Member, Team, BaseRecord } from '../../../types'
-import { useTeamMembers } from '../../../hooks/useTeamMembers'
+import { useMultiTeamMembers } from '../../../hooks/useTeamMembers'
 import { useMutation } from '../../../hooks/useMutation'
 import { useAuth } from '../../../hooks/useAuth'
 import SearchableSelect from '../../../components/ui/SearchableSelect'
-import { fetchItems, fetchItem } from '../../../lib/api'
+import { fetchItems, fetchAllItems } from '../../../lib/api'
+import { useCollection } from '../../../lib/query'
 import { toNum, formatChf } from '../../../hooks/useFinance'
 import { asObj, memberDisplayName } from '../../../utils/relations'
 import {
@@ -88,7 +89,19 @@ function spreadTotal(shares: ShareDraft[], total: string): ShareDraft[] {
 export default function RefereeExpenseSection({ gameId, teamId, league, refereeCount, canEdit, defaultOpen, onSaved }: RefereeExpenseSectionProps) {
   const { t, i18n } = useTranslation('games')
   const { user, isApproved } = useAuth()
-  const { members } = useTeamMembers(teamId)
+  // Teams opened on this game as guests (a cup game played together) — their
+  // people paid referees too, so they belong in the list with the host team's.
+  const [guestTeamIds, setGuestTeamIds] = useState<string[]>([])
+  const [guests, setGuests] = useState<(Member & BaseRecord)[]>([])
+  const { members } = useMultiTeamMembers([teamId, ...guestTeamIds])
+  // Anybody in the club can be found by typing (owner 29.11.2026).
+  const { data: clubMembers } = useCollection<Member & BaseRecord>('members', {
+    filter: { kscw_membership_active: { _eq: true } },
+    fields: ['id', 'first_name', 'last_name', 'nickname'],
+    sort: ['last_name', 'first_name'],
+    limit: -1,
+    enabled: canEdit,
+  })
   const { create, update, remove } = useMutation<RefereeExpense>('referee_expenses')
 
   const [rows, setRows] = useState<ExpandedExpense[]>([])
@@ -166,17 +179,31 @@ export default function RefereeExpenseSection({ gameId, teamId, league, refereeC
     // junction rows (teams_coaches), NOT members, so first_name/last_name are
     // undefined (the "undefined undefined" dropdown entries). Expand through
     // `members_id.*` and pull the member object out of each junction row.
-    const fetchCoaches = fetchItem<Team & BaseRecord>(
-        'teams', teamId, { fields: ['id', 'coach.members_id.*', 'team_responsible.members_id.*'] }
-      )
-      .then((team) => {
+    const fetchCoaches = Promise.all([
+      fetchAllItems<{ team: string | number }>('game_guest_teams', { filter: { game: { _eq: gameId } }, fields: ['team'] }),
+      fetchAllItems<{ member: (Member & BaseRecord) | string }>('game_guests', {
+        filter: { game: { _eq: gameId } }, fields: ['member.id', 'member.first_name', 'member.last_name', 'member.nickname'],
+      }),
+    ])
+      .catch(() => [[], []] as const)
+      .then(async ([guestTeams, guestRows]) => {
         if (cancelled) return
-        const t = team as Team & BaseRecord & { coach?: unknown[]; team_responsible?: unknown[] }
+        const extraTeams = guestTeams.map((g) => String(g.team)).filter((id) => id && id !== String(teamId))
+        setGuestTeamIds(extraTeams)
+        setGuests(guestRows.map((g) => asObj<Member & BaseRecord>(g.member)).filter((m): m is Member & BaseRecord => m != null && !!m.id))
+        const teams = await fetchAllItems<Team & BaseRecord>('teams', {
+          filter: { id: { _in: [teamId, ...extraTeams] } },
+          fields: ['id', 'coach.members_id.*', 'team_responsible.members_id.*'],
+        })
+        if (cancelled) return
         const extractMembers = (junctions: unknown): (Member & BaseRecord)[] =>
           (Array.isArray(junctions) ? junctions : [])
             .map((j) => asObj<Member & BaseRecord>((j as { members_id?: (Member & BaseRecord) | string })?.members_id))
             .filter((m): m is Member & BaseRecord => m != null && !!m.id)
-        const all = [...extractMembers(t.coach), ...extractMembers(t.team_responsible)]
+        const all = teams.flatMap((team) => {
+          const tm = team as Team & BaseRecord & { coach?: unknown[]; team_responsible?: unknown[] }
+          return [...extractMembers(tm.coach), ...extractMembers(tm.team_responsible)]
+        })
         // Deduplicate by id
         const seen = new Set<string>()
         setCoaches(all.filter((m) => { if (seen.has(m.id)) return false; seen.add(m.id); return true }))
@@ -203,8 +230,10 @@ export default function RefereeExpenseSection({ gameId, teamId, league, refereeC
       options.push({ value: m.id, label: memberDisplayName(m) })
     }
 
-    // Add coaches/team responsibles not already in roster
-    for (const m of coaches) {
+    // Add coaches/team responsibles, called-up guests and whoever already paid
+    // (picked from the whole club) not already in the list
+    const payers = rows.map((r) => asObj<Member & BaseRecord>(r.paid_by_member)).filter((m): m is Member & BaseRecord => m != null && !!m.id)
+    for (const m of [...coaches, ...guests, ...payers]) {
       if (seen.has(m.id)) continue
       seen.add(m.id)
       options.push({ value: m.id, label: memberDisplayName(m) })
@@ -213,7 +242,7 @@ export default function RefereeExpenseSection({ gameId, teamId, league, refereeC
     options.sort((a, b) => a.label.localeCompare(b.label, i18n.language))
     options.push({ value: OTHER_VALUE, label: t('refereeExpensesOtherPerson') })
     return options
-  }, [members, coaches, t])
+  }, [members, coaches, guests, rows, t])
 
   const isSplit = shares.length > 1
 
@@ -248,6 +277,11 @@ export default function RefereeExpenseSection({ gameId, teamId, league, refereeC
   const optionsFor = (share: ShareDraft) =>
     memberOptions.filter((o) =>
       o.value === OTHER_VALUE || o.value === share.paidBy || !shares.some((s) => s.paidBy === o.value))
+
+  const clubOptionsFor = (share: ShareDraft) =>
+    (clubMembers ?? [])
+      .filter((m) => m.id === share.paidBy || !shares.some((s) => s.paidBy === m.id))
+      .map((m) => ({ value: m.id, label: memberDisplayName(m) }))
 
   const otherNames = shares.filter((s) => s.paidBy === OTHER_VALUE).map((s) => s.otherName.trim().toLowerCase())
   const canSave = !saving
@@ -395,6 +429,7 @@ export default function RefereeExpenseSection({ gameId, teamId, league, refereeC
                     <SearchableSelect
                       label={t('refereeExpensesPaidBy')}
                       options={optionsFor(share)}
+                      searchOptions={clubOptionsFor(share)}
                       value={share.paidBy}
                       onChange={(paidBy) => changeShare(share.key, { paidBy })}
                       placeholder="—"
