@@ -24,10 +24,9 @@
  * 1. THE SWEEP PROMOTES, IT NEVER DEMOTES. A member sitting at `licenced` is
  *    left alone even if the register stops confirming them, and a member the
  *    register does not know is left at whatever a human last said. This is the
- *    same set-true-only rule vm-sync-check.mjs applies to scorer_vb/referee_vb,
- *    for the same reason: Volleymanager returns transient 403s and stalls (see
- *    the `vm_sync` deferral logic), Basketplan is scraped by hand, and absence
- *    of evidence is not evidence of absence. A register having a bad morning
+ *    same set-true-only rule the old Volleymanager sync applied to
+ *    scorer_vb/referee_vb: Basketplan is scraped by hand, and absence of
+ *    evidence is not evidence of absence. A register having a bad morning
  *    must not wipe the club's own records.
  *
  * 2. THE SEASON ROLLOVER IS THE ONLY DEMOTION. A licence is issued FOR a
@@ -227,7 +226,7 @@ export function registerLicenceStatus(router, { database, logger }) {
   const log = logger.child({ endpoint: 'licence-status' })
 
   /**
-   * Mirrors superGate() in vis-player-check.js / scorer-vm-check.js. Local by
+   * Mirrors superGate() in vis-player-check.js. Local by
    * design — the extension has no shared admin guard and every module closes
    * over its own `database`. BOTH sport admins are in: the sweep touches
    * volleyball and basketball members alike — it is the daily cron's run, so

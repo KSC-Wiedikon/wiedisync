@@ -1,5 +1,5 @@
 /**
- * A synced game's hall: "Sync" (from Volleymanager / Basketplan) or "Overwrite"
+ * A synced game's hall: "Sync" (from the official schedule / Basketplan) or "Overwrite"
  * (set in the app) — migration 455. The server is the gate
  * (POST /kscw/games/:id/hall-source); these helpers only decide what the editor
  * offers and how it reads.

@@ -41,7 +41,7 @@ export function NameCell({ m, teamNames, unrostered }: {
           {teamNames.join(', ')}
         </span>
       )}
-      {/* Here only because Volleymanager licenses them — the club roster has no
+      {/* Here only because Swiss Volley licenses them — the club roster has no
           volleyball row. The transfer still gets worked; the missing roster row
           stays visible so somebody fixes it. */}
       {unrostered && (

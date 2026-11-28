@@ -12,8 +12,8 @@ import { gameKickoffMs } from '../../utils/dateHelpers'
  * "Watch live" for everyone once a score is being published.
  *
  * Asks the endpoint only inside the scoring window (kickoff −60 min … +4 h, the
- * endpoint's own) and only for volleyball: its eligibility check can read the
- * Einsatzliste from Volleymanager, and every game card's modal must not do that.
+ * endpoint's own) and only for volleyball: its eligibility check reads the match
+ * sheet, and every game card's modal must not do that.
  *
  * Loading: inside the window a placeholder holds the buttons' place, so they do not
  * push the modal down when the answer lands (the check can take a second). The answer

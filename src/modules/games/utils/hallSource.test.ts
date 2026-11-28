@@ -11,7 +11,7 @@ const halls = [
 ]
 
 describe('hasSyncedHall', () => {
-  it('a Volleymanager or Basketplan home game has one', () => {
+  it('a Swiss Volley or Basketplan home game has one', () => {
     expect(hasSyncedHall({ source: 'swiss_volley', type: 'home', hall: '1' })).toBe(true)
     expect(hasSyncedHall({ source: 'basketplan', type: 'home', hall: '' })).toBe(true)
   })

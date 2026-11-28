@@ -183,7 +183,7 @@ ORDER BY lower(t.sport), g.date NULLS FIRST, t.name, g.id`,
     severity: 'error',
     grain: 'game',
     title: 'Upcoming home games with no hall',
-    description: 'A home game with hall NULL shows no venue, cannot be pushed to VolleyManager with a gym and — for basketball — claims no KWI floor, so volleyball may book the same court. Volleyball: halls.sv_hall_id is missing for the feed’s hall id. Basketball: bp-sync only maps the two "Kantonsschule Wiedikon" location spellings; any other spelling lands NULL.',
+    description: 'A home game with hall NULL shows no venue, cannot be matched to the official schedule’s gym and — for basketball — claims no KWI floor, so volleyball may book the same court. Volleyball: halls.sv_hall_id is missing for the feed’s hall id. Basketball: bp-sync only maps the two "Kantonsschule Wiedikon" location spellings; any other spelling lands NULL.',
     sql: `
 SELECT ${GAME_COLS}, ${TEAM_COLS}, g.source, g.season
 FROM games g
@@ -609,99 +609,6 @@ WHERE COALESCE(g.status, 'scheduled') NOT IN ('completed', 'cancelled')
 ORDER BY g.date NULLS FIRST, g.time NULLS FIRST, g.id, x.booking_id`,
   },
   {
-    key: 'sched_home_not_in_vm',
-    section: 'games',
-    sport: 'vb',
-    severity: 'error',
-    grain: 'game',
-    title: 'Confirmed home game not in VolleyManager',
-    description: 'Our agreed home slot is not what VolleyManager shows. Mirrors GET /admin/terminplanung/home-vm-check: a fixture VM already carries at our date/time is fine whatever the push status (league-approved fixtures reject pushes), after the season’s vm_authority_date the feed owns the date, and a VM mirror older than our push is lag, not drift. Left: not_pushed (push it), mismatch (VM re-scraped a different date after our push), no_slot (home booking with no slot).',
-    sql: `
-WITH s AS (SELECT * FROM ${SCHED_SEASON} cur),
-x AS (
-  SELECT b.id AS booking_id, b.vm_push_status, b.vm_push_error, b.vm_pushed_at,
-         o.kscw_team, o.team_name AS opponent, sl.date AS slot_date,
-         CASE WHEN EXTRACT(ISODOW FROM sl.date) BETWEEN 1 AND 5 THEN TIME '20:00' ELSE sl.start_time END AS agreed_time,
-         sg.starting_date_time AT TIME ZONE 'Europe/Zurich' AS vm_wall, sg.last_synced_at, sg.svrz_number,
-         (s.vm_authority_date IS NOT NULL AND {{today}} >= s.vm_authority_date) AS feed_owns
-  FROM game_scheduling_bookings b
-  JOIN s ON s.id = b.season
-  JOIN game_scheduling_opponents o ON o.id = b.opponent
-  LEFT JOIN game_scheduling_slots sl ON sl.id = b.slot
-  LEFT JOIN svrz_games sg ON sg.svrz_persistence_id = b.svrz_game_id
-  WHERE b.type = 'home_slot_pick' AND b.status = 'confirmed'
-),
-v AS (
-  SELECT x.*,
-         CASE WHEN x.slot_date IS NULL THEN 'no_slot'
-              WHEN x.vm_wall IS NOT NULL AND x.vm_wall::date = x.slot_date
-                   AND to_char(x.vm_wall, 'HH24:MI') = to_char(x.agreed_time, 'HH24:MI') THEN 'match'
-              WHEN x.feed_owns AND x.vm_wall IS NOT NULL THEN 'feed_authority'
-              WHEN COALESCE(x.vm_push_status, '') NOT IN ('pushed', 'pushed_no_hall') THEN 'not_pushed'
-              WHEN x.vm_wall IS NULL THEN 'no_vm'
-              WHEN x.last_synced_at IS NOT NULL AND x.vm_pushed_at IS NOT NULL AND x.last_synced_at > x.vm_pushed_at THEN 'mismatch'
-              ELSE 'match' END AS verdict
-  FROM x
-)
-SELECT g.id AS game_id, COALESCE(g.date, v.slot_date)::text AS date,
-       to_char(COALESCE(g.time, v.agreed_time), 'HH24:MI') AS time, 'home' AS home_away,
-       COALESCE(g.home_team, t.name) AS home_team, COALESCE(g.away_team, v.opponent) AS away_team, g.league,
-       t.id AS team_id, t.name AS team, 'volleyball' AS sport,
-       v.verdict, v.vm_push_status AS push_status, left(v.vm_push_error, 120) AS push_error,
-       to_char(v.vm_wall, 'YYYY-MM-DD HH24:MI') AS vm_datetime,
-       v.slot_date::text AS agreed_date, to_char(v.agreed_time, 'HH24:MI') AS agreed_time,
-       v.booking_id
-FROM v
-JOIN teams t ON t.id = v.kscw_team
-LEFT JOIN games g ON g.game_id = 'vb_' || v.svrz_number AND g.kscw_team = v.kscw_team
-WHERE v.verdict IN ('no_slot', 'not_pushed', 'mismatch')
-ORDER BY v.slot_date NULLS FIRST, t.name, v.booking_id`,
-  },
-  {
-    key: 'sched_away_vm_placeholder',
-    section: 'games',
-    sport: 'vb',
-    severity: 'warn',
-    grain: 'game',
-    title: 'Confirmed away game the opponent has not entered in VolleyManager',
-    description: 'The away date we agreed is not in VolleyManager. unset: VM still shows the league’s unscheduled placeholder (on or before the season-open date) — the opponent must enter it. mismatch: VM has a different real date (rescheduled outside the tool; sync-away-from-vm adopts it). no_vm: no fixture linked to the booking. Same logic as GET /admin/terminplanung/away-vm-check.',
-    sql: `
-WITH s AS (
-  SELECT cur.id, COALESCE(cur.season_opens, make_date(substring(cur.season FROM '^[0-9]{4}')::int, 9, 1)) AS opens
-  FROM ${SCHED_SEASON} cur
-),
-x AS (
-  SELECT b.id AS booking_id, o.kscw_team, o.team_name AS opponent, s.opens,
-         (CASE b.confirmed_proposal WHEN 2 THEN b.proposed_datetime_2 WHEN 3 THEN b.proposed_datetime_3
-               ELSE b.proposed_datetime_1 END) AT TIME ZONE 'UTC' AS agreed_wall,
-         sg.starting_date_time AT TIME ZONE 'Europe/Zurich' AS vm_wall, sg.svrz_number
-  FROM game_scheduling_bookings b
-  JOIN s ON s.id = b.season
-  JOIN game_scheduling_opponents o ON o.id = b.opponent
-  LEFT JOIN svrz_games sg ON sg.svrz_persistence_id = b.svrz_game_id
-  WHERE b.type = 'away_proposal' AND b.status = 'confirmed'
-),
-v AS (
-  SELECT x.*,
-         CASE WHEN x.vm_wall IS NULL THEN 'no_vm'
-              WHEN to_char(x.vm_wall, 'YYYY-MM-DD HH24:MI') = to_char(x.agreed_wall, 'YYYY-MM-DD HH24:MI') THEN 'match'
-              WHEN x.opens IS NOT NULL AND x.vm_wall::date <= x.opens THEN 'unset'
-              ELSE 'mismatch' END AS verdict
-  FROM x
-)
-SELECT g.id AS game_id, COALESCE(g.date, v.agreed_wall::date)::text AS date,
-       to_char(COALESCE(g.time, v.agreed_wall::time), 'HH24:MI') AS time, 'away' AS home_away,
-       COALESCE(g.home_team, v.opponent) AS home_team, COALESCE(g.away_team, t.name) AS away_team, g.league,
-       t.id AS team_id, t.name AS team, 'volleyball' AS sport,
-       v.verdict, to_char(v.agreed_wall, 'YYYY-MM-DD HH24:MI') AS agreed_datetime,
-       to_char(v.vm_wall, 'YYYY-MM-DD HH24:MI') AS vm_datetime, v.booking_id
-FROM v
-JOIN teams t ON t.id = v.kscw_team
-LEFT JOIN games g ON g.game_id = 'vb_' || v.svrz_number AND g.kscw_team = v.kscw_team
-WHERE v.verdict <> 'match'
-ORDER BY v.agreed_wall NULLS FIRST, t.name, v.booking_id`,
-  },
-  {
     key: 'sched_pending_bookings_stale',
     section: 'games',
     sport: 'vb',
@@ -864,17 +771,17 @@ ORDER BY r.team_id, t.id`,
     severity: 'warn',
     grain: 'club',
     title: 'Background sync stale or failing',
-    description: 'One row per cron source whose last heartbeat errored or is older than its cadence allows (8 days — covers the weekly Monday VolleyManager sync and VIS check; 35 days for the monthly Schulferien import). Any row means the season data downstream (fixtures, rankings, licences, closures) is not being refreshed; a stale sv_sync or bp_sync explains every "result missing" finding at once. A 1970 timestamp is the migration seed — the cron has never run. On-demand admin actions that also log here (vm_team_assign) are judged on errors only, never on age.',
+    description: 'One row per cron source whose last heartbeat errored or is older than its cadence allows (8 days — covers the weekly VIS check; 35 days for the monthly Schulferien import). Any row means the season data downstream (fixtures, rankings, licences, closures) is not being refreshed; a stale sv_sync or bp_sync explains every "result missing" finding at once. A 1970 timestamp is the migration seed — the cron has never run. The retired VolleyManager jobs (vm_*) keep their last row and are left out.',
     sql: `
 SELECT sr.source, sr.status,
        ${ZTS('sr.last_run_at')} AS last_run,
        (EXTRACT(EPOCH FROM ({{now}} - (sr.last_run_at AT TIME ZONE 'Europe/Zurich'))) / 86400)::int AS age_days,
        left(sr.error_message, 160) AS error, sr.rows_changed
 FROM sync_runs sr
-WHERE sr.status = 'error'
-   OR (sr.source NOT IN ('vm_team_assign')
-       AND (sr.last_run_at AT TIME ZONE 'Europe/Zurich')
-           < {{now}} - CASE WHEN sr.source = 'schulferien_sync' THEN INTERVAL '35 days' ELSE INTERVAL '8 days' END)
+WHERE sr.source NOT IN ('vm_sync', 'vm_team_assign', 'vm_nomination', 'vm_sheet_check', 'vm_result_sweep')
+  AND (sr.status = 'error'
+       OR (sr.last_run_at AT TIME ZONE 'Europe/Zurich')
+          < {{now}} - CASE WHEN sr.source = 'schulferien_sync' THEN INTERVAL '35 days' ELSE INTERVAL '8 days' END)
 ORDER BY sr.source`,
   },
 ]

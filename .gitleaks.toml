@@ -58,7 +58,7 @@ allowlists = [
 # ── Unquoted assignments (security review 2026-10-11) ──────────────────────
 # generic-credential-assignment above needs a QUOTED value, so the three forms
 # credentials actually take in this stack's files slipped through:
-#   VM_PASSWORD=…  /  export BASKETPLAN_PASSWORD=…   (.env, shell, compose)
+#   SMTP_PASSWORD=…  /  export BASKETPLAN_PASSWORD=…   (.env, shell, compose)
 #   storePassword=…  /  keyPassword = …              (Gradle .properties)
 #   keystorepass: …  /  keypass: …                   (F-Droid config.yml)
 # Each rule matches a WHOLE line (`^KEY=VALUE$`), so URLs (`?token=`) and code

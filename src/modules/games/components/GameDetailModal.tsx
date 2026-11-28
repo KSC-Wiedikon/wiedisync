@@ -11,7 +11,6 @@ import { teamNameToColorKey } from '../../../utils/teamColors'
 import RsvpAnswerButtons from '../../../components/RsvpAnswerButtons'
 import IconButton from '../../../components/IconButton'
 import ParticipationRosterModal from '../../../components/ParticipationRosterModal'
-import NominationStatusBox from './NominationStatusBox'
 import { useAuth } from '../../../hooks/useAuth'
 import { useRsvpLabels } from '../../../hooks/useRsvpLabels'
 import { useAdminMode } from '../../../hooks/useAdminMode'
@@ -34,7 +33,6 @@ import GameGuestSection from './GameGuestSection'
 import GameRecordingsSection from './GameRecordingsSection'
 import GameHallSource from './GameHallSource'
 import { hasSyncedHall } from '../utils/hallSource'
-import NominationPushDialog from './NominationPushDialog'
 import BroadcastButton from '../../broadcast/BroadcastButton'
 import ShareActivityButton from '../../../components/ShareActivityButton'
 import { isFeatureEnabled } from '../../../utils/featureToggles'
@@ -183,7 +181,6 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
   // late" alarm instead of its banner + revealed phone/email. Seeded TRUE so the
   // very first frame is guarded rather than answered.
   const [lateFetched, setLateFetched] = useState(false)
-  const [nominationDialogOpen, setNominationDialogOpen] = useState(false)
   const dialogRef = useRef<HTMLDivElement>(null)
   const { update: updateGame } = useMutation<Game>('games')
   // Car pooling toggle (migration 378). The `game` prop is the opener's copy and
@@ -270,11 +267,10 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
     setPrevGame(game)
     setFullGame(null)
   }
-  // Re-seed the Einsatzliste override whenever a different game is opened.
-  const [prevNominationGameId, setPrevNominationGameId] = useState(game?.id)
-  if (prevNominationGameId !== game?.id) {
-    setPrevNominationGameId(game?.id)
-    setNominationDialogOpen(false)
+  // Re-seed per-game state whenever a different game is opened.
+  const [prevOpenGameId, setPrevOpenGameId] = useState(game?.id)
+  if (prevOpenGameId !== game?.id) {
+    setPrevOpenGameId(game?.id)
     // This modal stays mounted, so these would carry over: a note typed on the last game
     // was saved with the answer on this one, and an open deadline editor still held the
     // last game's date.
@@ -297,23 +293,6 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
       fetchItem<Game>('games', game.id, { fields: ['*', ...GAME_EXPAND.split(',').map(r => `${r}.*`)] }).then(r => setFullGame(r)).catch(() => {})
     }
   }, [game])
-
-  // While an Einsatzliste push runs or waits in the queue (`pending`), re-read the
-  // game every 5 s so the status box settles on its own — a push takes ~10 s, a
-  // queued one waits its turn. Stops on the first terminal status; capped at 10 min
-  // (the row lease) so a stuck claim cannot poll for ever.
-  const pendingNominationGameId = (fullGame ?? game)?.vm_nomination_status === 'pending' ? game?.id : null
-  useEffect(() => {
-    if (pendingNominationGameId == null) return
-    let polls = 0
-    const timer = setInterval(() => {
-      if (++polls > 120) { clearInterval(timer); return }
-      fetchItem<Game>('games', pendingNominationGameId, { fields: ['*', ...GAME_EXPAND.split(',').map(r => `${r}.*`)] })
-        .then((r) => { if (r.vm_nomination_status !== 'pending') setFullGame(r) })
-        .catch(() => {})
-    }, 5000)
-    return () => clearInterval(timer)
-  }, [pendingNominationGameId])
 
   // Late-report state — only for coaches/TRs/admins of the PLAYING team, on home
   // games. Lets the "duty is late" reveal survive a reload without re-emailing.
@@ -406,14 +385,14 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
   const rawKscwTeam = kscwTeamObj?.name ?? ''
   const kscwSport = kscwTeamObj?.sport as 'volleyball' | 'basketball' | undefined
   const kscwTeam = rawKscwTeam && kscwSport ? teamNameToColorKey(rawKscwTeam, kscwSport) : rawKscwTeam
-  // Show OUR side from the linked team's VM-owned name (teams.full_name) so it
-  // mirrors VM even when the SV API caption lags (e.g. DU23-1 → DU23-2). Opponent
+  // Show OUR side from the linked team's official name (teams.full_name) so it
+  // stays right even when the SV API caption lags (e.g. DU23-1 → DU23-2). Opponent
   // keeps the SV caption; falls back to the stored string if kscw_team is bare.
   const kscwFullLabel = kscwTeamObj?.full_name || (rawKscwTeam ? `KSC Wiedikon ${rawKscwTeam}` : '')
   const homeLabel = game.type === 'home' && kscwFullLabel ? kscwFullLabel : game.home_team
   const awayLabel = game.type === 'away' && kscwFullLabel ? kscwFullLabel : game.away_team
   // Official score once sv-sync completes the game, else the provisional one (our
-  // report / the opponent's VM report, migration 395). fullGame first: it is what a
+  // report / the opponent's report, migration 395). fullGame first: it is what a
   // result save re-reads. A live game keeps its running score.
   const resultGame = fullGame ?? game
   const result = displayResult(resultGame)
@@ -440,7 +419,7 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
   // covers what `isTeamStaff` and `canEditAsCoach` used to spell out separately.
   const canEditAsCoach = canManageTeam(kscwTeamId)
   // Venue → Hall "Sync / Overwrite" (migration 455): admins in admin mode with access
-  // to the game's sport, for a game whose hall comes from Volleymanager / Basketplan.
+  // to the game's sport, for a game whose hall comes from the official schedule / Basketplan.
   // Not a coach power. The endpoint checks the same again.
   const canSwitchHall = adminSeesContact && hasSyncedHall(game)
   // Car pooling scope (migration 379): the playing team plus every guest team the
@@ -518,13 +497,6 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
     }
   }
 
-  // Einsatzliste (Volleymanager nomination list) — coach-only, volleyball only.
-  const nominationStatus = (fullGame ?? game).vm_nomination_status ?? null
-  const nominationCount = (fullGame ?? game).vm_nomination_count
-  const nominationError = (fullGame ?? game).vm_nomination_error
-  const nominationPushedAt = (fullGame ?? game).vm_nomination_pushed_at
-  const showNomination = kscwSport === 'volleyball' && canEditAsCoach
-
   // A saved result is stored provisional at once — re-read so the score block shows it.
   // The Results tab's cards come from the combined activities query, under its own
   // key, which the 'games' invalidation does not reach.
@@ -541,18 +513,6 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
 
   // After a hall source switch: the Venue shows the effective hall from the re-read row.
   async function reloadAfterHallSource() {
-    try {
-      const fresh = await fetchItem<Game>('games', gameId, {
-        fields: ['*', ...GAME_EXPAND.split(',').map((r) => `${r}.*`)],
-      })
-      setFullGame(fresh)
-    } catch { /* the list refetch still lands */ }
-  }
-
-  // After "Create / Update Einsatzliste" starts the worker, the game is `pending` —
-  // refetch so the status box shows it.
-  async function reloadAfterNominationPush() {
-    invalidateForCollection('games')
     try {
       const fresh = await fetchItem<Game>('games', gameId, {
         fields: ['*', ...GAME_EXPAND.split(',').map((r) => `${r}.*`)],
@@ -705,7 +665,6 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
                   : t('live:result_source_ownTeam'))
                 : result.source === 'opponent' ? t('live:result_source_opponent')
                   : result.source === 'confirmed' ? t('live:result_source_confirmed')
-                    : result.source === 'vm_official' ? t('live:result_source_vm_official')
                       : result.source === 'live' ? t('live:result_source_live')
                         : null}
             </p>
@@ -868,26 +827,6 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
                 {t('idsTitle')}
               </Button>
             )}
-            {/* Manual push, any time before kickoff — previews first, and warns before
-                amending a list that is already filed in Volleymanager. */}
-            {showNomination && !readOnly && nominationStatus !== 'closed' && String(game.game_id ?? '').startsWith('vb_') && (
-              <Button
-                variant="outline"
-                className="mt-2 w-full"
-                disabled={nominationStatus === 'pending'}
-                onClick={() => setNominationDialogOpen(true)}
-              >
-                {t(nominationStatus === 'saved' || nominationStatus === 'filled' ? 'nominationUpdateCta' : 'nominationCreateCta')}
-              </Button>
-            )}
-            {nominationDialogOpen && (
-              <NominationPushDialog
-                gameId={gameId}
-                open={nominationDialogOpen}
-                onClose={() => setNominationDialogOpen(false)}
-                onStarted={reloadAfterNominationPush}
-              />
-            )}
           </div>
         )}
 
@@ -897,7 +836,7 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
           <LiveScoringEntry gameId={String(game.id)} date={game.date} time={game.time} sport={kscwSport} />
         </div>
 
-        {/* Result entry + VolleyManager report (migration 395) — renders nothing outside
+        {/* Result entry (migration 395) — renders nothing outside
             kickoff +3 h … +14 d, for basketball, or for someone not on the game. */}
         <div className="border-t border-hairline px-6 py-3 empty:hidden">
           <GameResultPanel
@@ -1084,25 +1023,6 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
                 {...lateProps('bb_24s_official')}
               />
             )}
-          </div>
-        )}
-
-        {/* Einsatzliste — volleyball only (no Volleymanager for basketball), coach only.
-            The push journal. No automatic list any more (owner, 13.11.2026): Volleymanager is
-            written from the match sheet or the button beneath Show IDs. */}
-        {showNomination && nominationStatus && (
-          <div className="space-y-3 border-t border-hairline px-6 py-4">
-            <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-              {t('nominationStatusLabel')}
-            </h4>
-
-            {/* Push journal — read-only. `filled` is a warning, not an error. */}
-            <NominationStatusBox
-              status={nominationStatus}
-              count={nominationCount}
-              pushedAt={nominationPushedAt}
-              error={nominationError}
-            />
           </div>
         )}
 

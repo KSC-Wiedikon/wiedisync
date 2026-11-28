@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button'
 import { gameStartForDate } from '../utils/slotTime'
 import BookingStatusBadge from './BookingStatusBadge'
 import ProposalContextHints from './ProposalContextHints'
-import VmPushStatus from './VmPushStatus'
 import { formatDateCompactZurich, formatWeekdayZurich, formatDateTimeCompact } from '../../../utils/dateHelpers'
 import type { GameSchedulingBooking, GameSchedulingSlot, ProposalHealthEntry } from '../../../types'
 
@@ -19,9 +18,7 @@ interface Props {
   onConfirm: (bookingId: string, proposalNumber: number) => Promise<void>
   /** Semi-automatic re-request: email the opponent to pick 3 new slots. */
   onRequestNewSlots?: () => Promise<void>
-  /** (Re)push the confirmed date/time/hall into VolleyManager. */
-  onVmPush?: (bookingId: string, svrzPersistenceId?: string) => Promise<void>
-  /** Delete a confirmed game so it can be rescheduled (confirm + VM warning live
+  /** Delete a confirmed game so it can be rescheduled (confirm + warning live
    *  in the dashboard handler). Only rendered for confirmed bookings. */
   onDelete?: () => Promise<void>
 }
@@ -45,7 +42,7 @@ const REASON_KEY: Record<string, string> = {
 // so each row shows its LIVE validity (taken / too close / hall closed / …) from
 // the proposal-health check; when all proposals are gone the admin can email the
 // opponent to pick 3 new ones (semi-automatic — confirmed here in the page).
-export default function HomeProposalReview({ booking, slotsById, hallsById, alsoProposedBy, health, onConfirm, onRequestNewSlots, onVmPush, onDelete }: Props) {
+export default function HomeProposalReview({ booking, slotsById, hallsById, alsoProposedBy, health, onConfirm, onRequestNewSlots, onDelete }: Props) {
   const { t } = useTranslation('gameScheduling')
   const [confirming, setConfirming] = useState(false)
   const [askRequest, setAskRequest] = useState(false)
@@ -123,11 +120,6 @@ export default function HomeProposalReview({ booking, slotsById, hallsById, also
         </div>
         {proposedBy}
         {confirmedBy}
-        {onVmPush && (
-          <div className="mt-auto flex min-h-7 items-center">
-            <VmPushStatus booking={booking} onPush={onVmPush} />
-          </div>
-        )}
         {onDelete && (
           <Button
             type="button"

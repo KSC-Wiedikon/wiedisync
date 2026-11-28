@@ -22,7 +22,7 @@ export function isSchedulableTeam(t: Pick<Team, 'sport' | 'active' | 'name'>): b
 
 /**
  * Does this team have a FIXTURE LIST worth showing — a season of games in
- * `games`, whoever produced them (Swiss Volley / VolleyManager, Basketplan, or a
+ * `games`, whoever produced them (Swiss Volley, Basketplan, or a
  * planner entering one by hand)?
  *
  * ⚠⚠ Deliberately NOT `isSchedulableTeam`. Reusing that gate is what kept every

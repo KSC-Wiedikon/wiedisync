@@ -221,7 +221,7 @@ export function TransferRow({ member, mode, columns, derivations, actions }: {
  * detail, so no transition is lost.
  *
  * ⚠ `Reopen` is offered ONLY for a STORED `not_needed`. A row that is here
- * because Volleymanager licences the member as Swiss cannot be reopened from
+ * because Swiss Volley licences the member as Swiss cannot be reopened from
  * here — `bucketOf` would put it straight back the moment the write landed
  * (transferBucket.ts:66-73) — so the derived pill names the source instead, and
  * its hint says where the correction actually has to be made.
@@ -235,7 +235,7 @@ function RuledOutByCell({ member, vmSaysSwiss, saving, onSetStatus }: {
   const { t } = useTranslation('admin')
 
   const derived = derivedStatusSource(member, vmSaysSwiss)
-  const derivedHint = derived === 'volleymanager' ? t('trDerivedVmHint') : t('trDerivedOursHint')
+  const derivedHint = derived === 'swiss_volley' ? t('trDerivedVmHint') : t('trDerivedOursHint')
 
   if (member.transfer_status === 'not_needed') {
     return (
@@ -277,7 +277,7 @@ function RuledOutByCell({ member, vmSaysSwiss, saving, onSetStatus }: {
         title={derivedHint}
       >
         <Ban className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        {derived === 'volleymanager' ? t('trDerivedVm') : t('trDerivedOurs')}
+        {derived === 'swiss_volley' ? t('trDerivedVm') : t('trDerivedOurs')}
       </p>
       {/* The hint says WHERE to correct it, which differs per source — and it
           only ever lived in a `title=`, unreachable on the phones this page is

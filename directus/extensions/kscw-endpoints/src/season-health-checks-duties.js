@@ -30,7 +30,7 @@
  * the calendar); "ended" is kick-off + 3 h in Zurich wall-clock.
  */
 import {
-  UPCOMING_GAME, LIVE_GAME, GAME_START, GAME_ENDED, CUP_GAME, VM_JOIN, REAL_PERSON,
+  UPCOMING_GAME, LIVE_GAME, GAME_START, GAME_ENDED, CUP_GAME, REAL_PERSON,
   SQUAD_TEAM, ACTIVE_TEAM, TEAM_SPORT, GAME_COLS, MEMBER_COLS, TEAM_COLS, teamPeopleSql,
 } from './season-health-sql.js'
 
@@ -617,37 +617,6 @@ export const CHECKS = [
   ORDER BY games_refereed DESC, m.last_name, m.first_name, m.id`,
   },
   {
-    key: 'scorer_licence_register_mismatch',
-    section: 'duties', sport: 'vb', severity: 'warn', grain: 'player',
-    title: 'Scorer or referee flag disagrees with Volleymanager or ClubDesk',
-    description: 'Flag vs register, by licence number (the full 5-step match cascade lives on /admin/scorer-vm-check — use it to confirm). flagged_cleared_next_sync: scorer_vb with no register backing, the Monday sync will clear it and assignments become unlicensed. vm_writer / cd_vb_sc / vm_referee / cd_referee_group _not_flagged: a register says yes but the flag is off — the sync is failing or has not run. cd_vb_sc_not_flagged must read 0.',
-    sql: `WITH j AS (
-    SELECT m.id, m.first_name, m.last_name, m.license_nr, m.scorer_vb, m.referee_vb,
-           vm.id AS vm_id, COALESCE(vm.is_writer, false) AS vm_writer, COALESCE(vm.is_referee, false) AS vm_referee,
-           upper(btrim(COALESCE(c.official_licence, ''))) AS cd_lizenz,
-           (COALESCE(c.groups_bracketed, '') ~* '(^|,)\\s*VB Schiedsrichter\\*innen\\s*(,|$)') AS cd_referee_group
-    FROM members m
-    ${VM_JOIN}
-    LEFT JOIN clubdesk_export c ON btrim(c.clubdesk_id) = NULLIF(btrim(m.clubdesk_id), '')
-    WHERE m.kscw_membership_active AND ${REAL_PERSON}
-  ), k AS (
-    SELECT j.*, CASE
-      WHEN j.scorer_vb AND j.vm_id IS NOT NULL AND NOT j.vm_writer
-           AND NOT (j.cd_lizenz = 'VB SC' OR j.vm_referee OR j.cd_referee_group) THEN 'flagged_cleared_next_sync'
-      WHEN NOT j.scorer_vb AND j.vm_writer THEN 'vm_writer_not_flagged'
-      WHEN NOT j.scorer_vb AND j.cd_lizenz = 'VB SC' THEN 'cd_vb_sc_not_flagged'
-      WHEN NOT j.referee_vb AND j.vm_referee THEN 'vm_referee_not_flagged'
-      WHEN NOT j.referee_vb AND j.cd_referee_group THEN 'cd_referee_group_not_flagged'
-      END AS issue
-    FROM j
-  )
-  SELECT id AS member_id, first_name, last_name, issue, license_nr, scorer_vb, referee_vb,
-         (vm_id IS NOT NULL) AS in_vm, vm_writer, vm_referee, cd_lizenz
-  FROM k
-  WHERE issue IS NOT NULL
-  ORDER BY issue, last_name, first_name, id`,
-  },
-  {
     key: 'scorer_course_passed_unflagged',
     section: 'duties', sport: 'vb', severity: 'warn', grain: 'player',
     title: 'Member passed the scorer exam but scorer_vb is still false',
@@ -663,24 +632,6 @@ export const CHECKS = [
     AND NOT m.scorer_vb AND m.kscw_membership_active
     AND (a.exam_date IS NULL OR a.exam_date >= {{rollover}} - INTERVAL '1 year')
   ORDER BY a.exam_date DESC NULLS LAST, m.last_name, m.first_name, a.id`,
-  },
-  {
-    key: 'nomination_push_not_closed',
-    section: 'duties', sport: 'vb', severity: 'warn', grain: 'game',
-    title: 'Einsatzliste push did not end saved for an auto-enabled VB game',
-    description: 'For games whose effective auto_nomination_list flag is on (game override, else team default) the push cron should leave vm_nomination_status saved (the referee closes the list after the game → closed). failed or NULL after kick-off means the coach had to file by hand or the list is missing in Volleymanager (fineable); filled means Volleymanager flagged a fineable issue on the saved list; skipped means no licensed confirmed players (an RSVP problem). stranded_claim is a worker killed mid-push. Check vm_nomination_error and the Volleymanager list.',
-    sql: `SELECT ${GAME_COLS}, t.name AS team,
-         CASE WHEN g.vm_nomination_status = 'pending' AND g.vm_nomination_claimed_at < now() - INTERVAL '10 minutes'
-              THEN 'stranded_claim' ELSE COALESCE(g.vm_nomination_status, 'never_attempted') END AS issue,
-         g.vm_nomination_count AS players_filed,
-         to_char(g.vm_nomination_pushed_at AT TIME ZONE 'Europe/Zurich', 'YYYY-MM-DD HH24:MI') AS pushed_at,
-         left(g.vm_nomination_error, 160) AS error
-  FROM games g JOIN teams t ON t.id = g.kscw_team
-  WHERE left(g.game_id, 3) = 'vb_' AND g.season = {{season}} AND ${LIVE_GAME}
-    AND COALESCE(g.auto_nomination_list, NULLIF(btrim(COALESCE(t.features_enabled->>'auto_nomination_list', '')), '')::boolean, false) = true
-    AND ((${GAME_START} < {{now}} AND COALESCE(g.vm_nomination_status, '') NOT IN ('closed', 'saved'))
-      OR (g.vm_nomination_status = 'pending' AND g.vm_nomination_claimed_at < now() - INTERVAL '10 minutes'))
-  ORDER BY g.date DESC, g.time DESC, g.id`,
   },
   {
     key: 'referee_fee_missing',

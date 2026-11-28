@@ -2,8 +2,8 @@
  * Game results — official vs provisional (migration 395).
  *
  * A played volleyball game gets its official score from the SV feed (sv-sync sets
- * `status = 'completed'`), which can lag by days. Until then the team — or the
- * opponent's VolleyManager report — gives a PROVISIONAL score. Every surface shows
+ * `status = 'completed'`), which can lag by days. Until then the team gives a
+ * PROVISIONAL score. Every surface shows
  * one or the other through `displayResult`, so the rule "official wins, provisional
  * is marked" lives in one place. The provisional columns are never cleared: once
  * the game is official they are history, and this module ignores them.
@@ -127,54 +127,19 @@ export function validateSets(sets: SetScore[], neededSets: 2 | 3 | null): SetsVa
   return { ok: true, error: null, set: null, home: h, away: a }
 }
 
-/** Two set lists describe the same result (order matters). */
-export function setsEqual(a: SetScore[] | null | undefined, b: SetScore[] | null | undefined): boolean {
-  if (!a || !b || a.length !== b.length) return false
-  return a.every((s, i) => s.home === b[i].home && s.away === b[i].away)
-}
-
 /**
- * What the result form starts with. Our own earlier report wins over the opponent's
- * when the two differ — prefilling theirs would turn the action into a plain
- * "Confirm result" that silently overwrites what we reported; with ours in the form
- * the conflict (and "Report ours anyway") shows instead. Otherwise: opponent report
- * > our provisional > final live score > empty (`neededSets` best-of-N rows).
+ * What the result form starts with: our provisional result > final live score >
+ * empty (the caller's best-of-N rows).
  */
 export function pickResultPrefill(input: {
-  opponent: { sets: SetScore[] } | null | undefined
-  own: { sets: SetScore[] } | null | undefined
   provisional: { sets: SetScore[]; source: string | null } | null | undefined
   live: { sets: SetScore[]; final: boolean } | null | undefined
-}): { sets: SetScore[] | null; from: 'opponent' | 'own' | 'live' | null } {
-  const { opponent, own, provisional, live } = input
-  const ours = provisional?.source === 'own' && provisional.sets.length
-    ? provisional.sets
-    : own?.sets.length ? own.sets : null
-  if (opponent?.sets.length) {
-    if (ours && !setsEqual(ours, opponent.sets)) return { sets: ours, from: 'own' }
-    return { sets: opponent.sets, from: 'opponent' }
-  }
+}): { sets: SetScore[] | null; from: 'live' | null } {
+  const { provisional, live } = input
   // A live score saved as the provisional result (migration 430) is still the live score.
   if (provisional?.sets.length) return { sets: provisional.sets, from: provisional.source === 'live' ? 'live' : null }
   if (live?.final && live.sets.length) return { sets: live.sets, from: 'live' }
   return { sets: null, from: null }
-}
-
-/** VM skip / failure reasons the UI explains. Anything else (a raw worker message,
- *  a code added to the backend later) gets the generic line — never raw text. */
-const VM_REASONS = new Set([
-  'derby', 'home_team_reports', 'not_reportable', 'no_vm_game', 'vm_not_configured', 'dry_run',
-  'worker_lost', 'opponent_differs', 'spawn_failed', 'queued_window', 'party_changed', 'timeout',
-])
-
-/** The `live` i18n key for a `vm_result_error` reason; null when there is none. */
-export function vmReasonKey(reason: string | null | undefined): string | null {
-  if (!reason) return null
-  // worker_exit_<code>: the exit code is for the logs, not for the member.
-  if (reason.startsWith('worker_exit_')) return 'result_reason_worker_exit'
-  // The worker writes `party_changed (hometeam → awayteam)` — the parties are for the logs.
-  if (reason.startsWith('party_changed')) return 'result_reason_party_changed'
-  return VM_REASONS.has(reason) ? `result_reason_${reason}` : 'result_reason_unknown'
 }
 
 // ── Rankings ────────────────────────────────────────────────────────────────

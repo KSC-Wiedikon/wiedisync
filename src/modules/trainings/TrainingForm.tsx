@@ -8,7 +8,7 @@ import { useAdminMode } from '../../hooks/useAdminMode'
 import { useMutation } from '../../hooks/useMutation'
 import { useCollection, useItem } from '../../lib/query'
 import { logActivity } from '../../utils/logActivity'
-import { parseRespondByTime, toUtcIsoFromDatetimeLocal, todayLocal } from '../../utils/dateHelpers'
+import { parseRespondByTime, shiftDateStr, toUtcIsoFromDatetimeLocal, todayLocal } from '../../utils/dateHelpers'
 import { Button } from '@/components/ui/button'
 import { Trash2 } from 'lucide-react'
 import { FormInput, FormTextarea, FormField } from '@/components/FormField'
@@ -432,7 +432,7 @@ export default function TrainingForm({ open, training, editScope = 'this', defau
 
         // Bulk update siblings if editing recurring
         if (editScope !== 'this' && training.hall_slot) {
-          await bulkUpdateSiblings(training, data)
+          await bulkUpdateSiblings(training, data, respondBy ? { date: respondBy, time: respondByTime || startTime || '23:59' } : null)
         }
       } else {
         await create(data)
@@ -452,6 +452,7 @@ export default function TrainingForm({ open, training, editScope = 'this', defau
   async function bulkUpdateSiblings(
     source: Training,
     data: Record<string, unknown>,
+    respondByLocal: { date: string; time: string } | null,
   ) {
     // Fields to propagate (exclude date-specific fields)
     const bulkData: Record<string, unknown> = {
@@ -459,7 +460,6 @@ export default function TrainingForm({ open, training, editScope = 'this', defau
       end_time: data.end_time,
       hall: data.hall,
       notes: data.notes,
-      respond_by: data.respond_by,
       min_participants: data.min_participants,
       max_participants: data.max_participants,
       require_note_if_absent: data.require_note_if_absent,
@@ -492,8 +492,16 @@ export default function TrainingForm({ open, training, editScope = 'this', defau
     for (let i = 0; i < siblings.length; i += CHUNK_SIZE) {
       const results = await Promise.allSettled(
         siblings.slice(i, i + CHUNK_SIZE).map(async (sibling) => {
-          await updateRecord('trainings', sibling.id, bulkData)
-          logActivity('update', 'trainings', sibling.id, bulkData)
+          // The deadline is a date, so copying it would give every sibling the
+          // edited training's deadline; keep the same days-before offset instead.
+          const siblingData = {
+            ...bulkData,
+            respond_by: respondByLocal
+              ? toUtcIsoFromDatetimeLocal(`${shiftDateStr(respondByLocal.date, date, sibling.date)}T${respondByLocal.time}`)
+              : null,
+          }
+          await updateRecord('trainings', sibling.id, siblingData)
+          logActivity('update', 'trainings', sibling.id, siblingData)
         }),
       )
       failures += results.filter((r) => r.status === 'rejected').length

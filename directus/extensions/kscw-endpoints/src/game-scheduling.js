@@ -5,8 +5,7 @@
  */
 
 import crypto from 'crypto'
-import { claimVmAccount, vmAccountHeldBy, VM_LEASE_MS } from './vm-account-lock.js'
-import { externalWritesEnv, refuseExternalOnDev, skipExternalJob } from './external-accounts.js'
+import { refuseExternalOnDev } from './external-accounts.js'
 import nodemailer from 'nodemailer'
 import MailComposer from 'nodemailer/lib/mail-composer/index.js'
 import { SCHEDULING_URL, buildEmailLayout, buildInfoCard, escHtml } from './email-template.js'
@@ -268,102 +267,6 @@ export function registerGameScheduling(router, { database, logger, services, get
   // Prevents a double-click spawning two ~minutes-long syncs, and lets the
   // route 409 a concurrent trigger instead of piling on.
   let svrzManualSyncRunning = false
-
-  // Fire-and-forget push of a confirmed HOME booking's date/time/hall into
-  // VolleyManager (volleymanager.volleyball.ch) via scripts/vm-push-game.mjs.
-  // The child self-authenticates (sync admin + VM creds) and writes the push
-  // result back onto the booking (vm_push_status/…). Never blocks the request;
-  // a VM failure is recorded on the booking, not surfaced as an HTTP error.
-  //
-  // ⚠ The child logs into the SHARED Volleymanager account (CLAUDE.md → "The
-  // shared VolleyManager account"), so every push holds claimVmAccount from
-  // spawn to the child's `exit` — never released while it is still logged in
-  // (audit 2026-09-28 F39). Pushes run one at a time through `vmPushChain`
-  // (the Saturday rebalance re-pushes several bookings back to back) and each
-  // waits for the account for up to VM_PUSH_CLAIM_WAIT_MS — longer than the
-  // lease, so a crashed holder is always outwaited. A push that still cannot
-  // get the account is marked `failed` on the booking, where the dashboard's
-  // retry button picks it up.
-  const VM_PUSH_CLAIM_WAIT_MS = VM_LEASE_MS + 5 * 60 * 1000
-  const VM_PUSH_CLAIM_POLL_MS = 5000
-  let vmPushChain = Promise.resolve()
-
-  async function spawnVmPush(bookingId, { svrzId = null } = {}) {
-    if (!process.env.VM_USERNAME || !process.env.VM_PASSWORD) {
-      log.warn('VM push skipped: VM_USERNAME/VM_PASSWORD not set')
-      return
-    }
-    // Prod only (external-accounts.js): even the worker's dry run logs in to the
-    // shared VM account. Recorded on the booking so it does not sit at 'queued'.
-    if (skipExternalJob('terminplanung:vm-push', log)) {
-      await database('game_scheduling_bookings').where('id', bookingId)
-        .update({ vm_push_status: 'failed', vm_push_error: 'VolleyManager push is disabled on this server (production only)' })
-        .catch(() => {})
-      return
-    }
-    if (!process.env.DIRECTUS_SYNC_EMAIL || !process.env.DIRECTUS_SYNC_PASSWORD) {
-      log.warn('VM push skipped: DIRECTUS_SYNC_EMAIL/PASSWORD not set')
-      return
-    }
-    vmPushChain = vmPushChain
-      .then(() => runVmPush(bookingId, { svrzId }))
-      .catch((e) => log.warn(`spawnVmPush failed: ${e.message}`))
-  }
-
-  async function runVmPush(bookingId, { svrzId }) {
-    const who = `terminplanung:vm-push:${bookingId}`
-    let release = claimVmAccount(who)
-    const deadline = Date.now() + VM_PUSH_CLAIM_WAIT_MS
-    while (!release && Date.now() < deadline) {
-      await new Promise((r) => setTimeout(r, VM_PUSH_CLAIM_POLL_MS))
-      release = claimVmAccount(who)
-    }
-    if (!release) {
-      const holder = vmAccountHeldBy()
-      log.warn(`VM push skipped for booking ${bookingId}: Volleymanager account held by ${holder || 'another job'}`)
-      await database('game_scheduling_bookings').where('id', bookingId)
-        .update({ vm_push_status: 'failed', vm_push_error: 'Volleymanager was busy with another job — push again' })
-        .catch(() => {})
-      return
-    }
-    let child
-    try {
-      const { spawn } = await import('node:child_process')
-      const { openSync } = await import('node:fs')
-      let logOut, logErr
-      try { logOut = openSync('/directus/logs/vm-push.log', 'a'); logErr = logOut } catch { logOut = 'ignore'; logErr = 'ignore' }
-      // Scoped env — forward only what the child needs (no process.env spread).
-      const env = {
-        HOME: process.env.HOME,
-        PATH: process.env.PATH,
-        VM_USERNAME: process.env.VM_USERNAME,
-        VM_PASSWORD: process.env.VM_PASSWORD,
-        VM_CLUB_UUID: process.env.VM_CLUB_UUID || '',
-        KSCW_SVRZ_CLUB_ID: process.env.KSCW_SVRZ_CLUB_ID || '',
-        DIRECTUS_URL: 'http://127.0.0.1:8055',
-        DIRECTUS_SYNC_EMAIL: process.env.DIRECTUS_SYNC_EMAIL,
-        DIRECTUS_SYNC_PASSWORD: process.env.DIRECTUS_SYNC_PASSWORD,
-        BOOKING_ID: String(bookingId),
-        ...(svrzId ? { FORCE_SVRZ_ID: String(svrzId) } : {}),
-        // The worker writes only with KSCW_EXTERNAL_WRITES=1 (prod) — VM has no staging.
-        ...externalWritesEnv('VM_GAME_ALLOW_DEV_WRITE'),
-      }
-      child = spawn('node', ['/directus/scripts/vm-push-game.mjs'], { env, detached: true, stdio: ['ignore', logOut, logErr] })
-    } catch (e) {
-      release() // nothing was spawned, so nothing is logged in
-      throw e
-    }
-    // Hold the chain (and the account) until the child is gone. The lease caps
-    // a hung child: past VM_LEASE_MS the account is free again anyway, so the
-    // queue moves on rather than stalling every later push behind it.
-    await new Promise((resolve) => {
-      const cap = setTimeout(resolve, VM_LEASE_MS)
-      const done = () => { clearTimeout(cap); release(); resolve() }
-      child.once('exit', done)
-      child.once('error', (err) => { log.warn(`VM push spawn error (booking ${bookingId}): ${err.message}`); done() })
-      child.unref()
-    })
-  }
 
   // An opponent's contact_email may hold SEVERAL addresses (a club often lists
   // multiple Spielplanverantwortliche) joined by comma/semicolon. Split into a
@@ -1993,8 +1896,7 @@ export function registerGameScheduling(router, { database, logger, services, get
 
   // Normalize the hall of every confirmed Saturday KWI home game in a season per
   // the rule above. Updates game_scheduling_slots.hall in place; returns the list
-  // of bookings whose hall changed so the caller can re-push them to VolleyManager
-  // (this function never pushes — separation of concerns). Idempotent: re-running
+  // of bookings whose hall changed (for the audit trail). Idempotent: re-running
   // with no concurrency change moves nothing.
   async function rebalanceSaturdayHalls(seasonId, { db = database } = {}) {
     const kwi = await kwiHallIds(db)
@@ -2080,31 +1982,12 @@ export function registerGameScheduling(router, { database, logger, services, get
     return { moved, groups: groups.size }
   }
 
-  // Background, staggered VM re-push for bookings whose hall the Saturday rebalance
-  // changed. Staggered so a big first run doesn't hit VolleyManager with dozens of
-  // simultaneous logins (no batch VM API — each push is a child process). Detached
-  // from the request lifecycle: callers never await it.
-  function repushMovedBookings(moved, { excludeBookingId = null } = {}) {
-    const list = (moved || []).filter((m) => m && m.bookingId && Number(m.bookingId) !== Number(excludeBookingId))
-    if (!list.length) return
-    ;(async () => {
-      for (const m of list) {
-        try {
-          await database('game_scheduling_bookings').where('id', m.bookingId).update({ vm_push_status: 'queued', vm_push_error: null })
-          await spawnVmPush(m.bookingId, { svrzId: m.svrzId || null })
-        } catch (e) { log.warn(`Saturday-hall VM re-push failed (booking ${m.bookingId}): ${e.message}`) }
-        await new Promise((r) => setTimeout(r, 700)) // stagger child spawns
-      }
-    })().catch((e) => log.warn(`Saturday-hall VM re-push batch failed: ${e.message}`))
-  }
-
   // Actor trail for the Saturday rebalance cascade: it can silently move (or, on
   // over-subscription, null out) OTHER teams' confirmed bookings — a previously
   // lone game bumped into the A+B double hall when a second game lands at its
   // time. Record one audit line per bumped booking so the cascade is attributable
   // to whoever triggered it. The triggering action's own booking is excluded (it
-  // already has its own confirm/manual log line). Best-effort, mirrors the
-  // excludeBookingId filter used by repushMovedBookings.
+  // already has its own confirm/manual log line). Best-effort.
   async function logRebalanceMoves(req, moved, { excludeBookingId = null } = {}) {
     const others = (moved || []).filter((m) => m && m.bookingId && Number(m.bookingId) !== Number(excludeBookingId))
     for (const m of others) {
@@ -2254,8 +2137,6 @@ export function registerGameScheduling(router, { database, logger, services, get
     } else {
       await apply(database)
     }
-    // Re-push to VM any booking the Saturday rebalance moved (background, staggered).
-    repushMovedBookings(rebalanced.moved)
     return { created, updated, skipped, moved: rebalanced.moved }
   }
 
@@ -2279,7 +2160,7 @@ export function registerGameScheduling(router, { database, logger, services, get
   // Saturday hall rule now (lone game → KWI C, pairs → KWI A+B). The rule also
   // runs automatically on every booking change; this is the admin "do it now /
   // show me what moved" trigger. Reconcile does the rebalance, mirrors the new
-  // halls into `games`, and queues the VM re-push for every moved game.
+  // halls into `games`.
   router.post('/terminplanung/admin/rebalance-saturday-halls', async (req, res) => {
     try {
       if (!(await isAdminOrSpielplaner(req))) return res.status(403).json({ error: 'Admin only' })
@@ -3332,23 +3213,12 @@ export function registerGameScheduling(router, { database, logger, services, get
         log.warn(`confirm-home email failed: ${mailErr.message}`)
       }
 
-      // Apply the Saturday hall rule before pushing so VolleyManager receives the
-      // final hall (a lone Saturday game lands in KWI C, not the gym this team's
-      // open slots are in). Any OTHER game this booking bumped (a previously-lone
-      // game now sharing the time → A+B) is re-pushed in the background.
+      // Apply the Saturday hall rule (a lone Saturday game lands in KWI C, not the gym
+      // this team's open slots are in). Any OTHER game this booking bumped (a
+      // previously-lone game now sharing the time → A+B) is logged below.
       let satReb = { moved: [] }
       try { satReb = await rebalanceSaturdayHalls(opponent.season) } catch (e) { log.warn(`confirm-home Saturday rebalance failed: ${e.message}`) }
 
-      // Push the confirmed date/time/hall into VolleyManager (best-effort). A
-      // fixture-keyed booking pushes to exactly that VM game — no needs_pick
-      // ambiguity when the pairing has several home fixtures.
-      try {
-        await database('game_scheduling_bookings').where('id', booking_id).update({ vm_push_status: 'queued', vm_push_error: null })
-        await spawnVmPush(booking_id, { svrzId: booking.svrz_game_id || null })
-      } catch (pushErr) {
-        log.warn(`confirm-home VM push enqueue failed: ${pushErr.message}`)
-      }
-      repushMovedBookings(satReb.moved, { excludeBookingId: booking_id })
       await logRebalanceMoves(req, satReb.moved, { excludeBookingId: booking_id })
 
       // Mirror into `games` so the new fixture shows on member calendars right
@@ -4543,10 +4413,7 @@ export function registerGameScheduling(router, { database, logger, services, get
 
         // Optional multi-court booking (migration 221): a game played across more
         // than one hall, e.g. an H1/H3 derby over KWI A+B with the divider open.
-        // VolleyManager models that as ONE combo gym, so the push translates the
-        // SET {hall, ...additional_halls} → a gym uuid (see scripts/vm-halls.mjs);
-        // it refuses rather than guessing if the set has no registered gym.
-        // Validated here so a typo can't reach the push as a silent half-booking.
+        // Validated here so a typo can't become a silent half-booking.
         let homeExtraHalls = null
         if (home.additional_halls != null) {
           if (!Array.isArray(home.additional_halls)) {
@@ -4665,8 +4532,6 @@ export function registerGameScheduling(router, { database, logger, services, get
           }).returning('id')
           homeBookingId = typeof insHome[0] === 'object' ? insHome[0].id : insHome[0]
         })
-        // VM push happens below, after the Saturday hall rule has settled the
-        // final hall (so a lone Saturday game pushes as KWI C, not the picked hall).
       }
 
       if (away) {
@@ -4693,18 +4558,10 @@ export function registerGameScheduling(router, { database, logger, services, get
 
       await database('game_scheduling_opponents').where('id', opponent.id).update({ status: 'booked' })
 
-      // Apply the Saturday hall rule before pushing so VM receives the final hall
-      // (a lone Saturday game lands in KWI C). Then push this home booking and any
-      // other game it bumped (a previously-lone game now sharing the time → A+B).
+      // Apply the Saturday hall rule (a lone Saturday game lands in KWI C), and log
+      // any other game it bumped (a previously-lone game now sharing the time → A+B).
       let satReb = { moved: [] }
       try { satReb = await rebalanceSaturdayHalls(opponent.season) } catch (e) { log.warn(`manual-booking Saturday rebalance failed: ${e.message}`) }
-      if (home && homeBookingId) {
-        try {
-          await database('game_scheduling_bookings').where('id', homeBookingId).update({ vm_push_status: 'queued', vm_push_error: null })
-          await spawnVmPush(homeBookingId, { svrzId: homeTarget.fixtureId || null })
-        } catch (pushErr) { log.warn(`manual-booking VM push enqueue failed: ${pushErr.message}`) }
-      }
-      repushMovedBookings(satReb.moved, { excludeBookingId: homeBookingId })
       await logRebalanceMoves(req, satReb.moved, { excludeBookingId: homeBookingId })
 
       // Mirror into `games` so the manual booking shows on member calendars
@@ -4723,9 +4580,8 @@ export function registerGameScheduling(router, { database, logger, services, get
   // CONFIRMED game so the matchup can be rescheduled. Deletes the booking, frees
   // its home slot (a 'manual' slot is removed, a real one goes back to
   // available), and clears the mirrored `games` row (skip-notify, so the
-  // cancellation doesn't fan out a push — a later rebook re-notifies). VM is NOT
-  // un-pushed: there's no VM delete API, so a game already in VolleyManager must
-  // be removed/rescheduled there by hand (the UI warns about this).
+  // cancellation doesn't fan out a push — a later rebook re-notifies). A game in
+  // the official schedule must be removed/rescheduled there by hand.
   router.post('/terminplanung/admin/delete-booking', async (req, res) => {
     try {
       const bookingId = req.body?.booking_id
@@ -4781,11 +4637,9 @@ export function registerGameScheduling(router, { database, logger, services, get
       })
 
       // Freeing a slot can leave a previously-paired Saturday game alone at its
-      // time → spill it back into KWI C. Re-push any game whose hall moved, then
-      // mirror the new halls into `games`.
+      // time → spill it back into KWI C. Then mirror the new halls into `games`.
       let satReb = { moved: [] }
       try { satReb = await rebalanceSaturdayHalls(opponent.season) } catch (e) { log.warn(`delete-booking Saturday rebalance failed: ${e.message}`) }
-      repushMovedBookings(satReb.moved)
       await logRebalanceMoves(req, satReb.moved)
       reconcileBookingsToGames(opponent.season).catch((e) => log.warn(`delete-booking games reconcile failed: ${e.message}`))
 
@@ -4793,31 +4647,6 @@ export function registerGameScheduling(router, { database, logger, services, get
     } catch (err) {
       if (err && err.httpStatus) return res.status(err.httpStatus).json({ error: err.message })
       log.error({ msg: `delete-booking: ${err.message}`, endpoint: 'terminplanung/admin/delete-booking', userId: req.accountability?.user || null, method: req.method, stack: err.stack })
-      res.status(500).json({ error: 'Internal error' })
-    }
-  })
-
-  // POST /kscw/admin/terminplanung/vm-push — (re)push a confirmed HOME booking's
-  // date/time/hall into VolleyManager. Used for manual retry of a failed push and
-  // for resolving an ambiguous match: pass svrz_persistence_id to pick the exact
-  // fixture when the booking is in 'needs_pick'. Fire-and-forget; the child writes
-  // the result back onto the booking (vm_push_status/…).
-  router.post('/admin/terminplanung/vm-push', async (req, res) => {
-    try {
-      if (!(await isAdminOrSpielplaner(req))) return res.status(403).json({ error: 'Admin only' })
-      if (refuseExternalOnDev(res)) return
-      const { booking_id, svrz_persistence_id } = req.body || {}
-      if (!booking_id) return res.status(400).json({ error: 'booking_id required' })
-      const booking = await database('game_scheduling_bookings').where('id', booking_id).first()
-      if (!booking || booking.type !== 'home_slot_pick') return res.status(400).json({ error: 'Not a home booking' })
-      if (booking.status !== 'confirmed') return res.status(400).json({ error: 'Booking is not confirmed' })
-      const opponent = await database('game_scheduling_opponents').where('id', booking.opponent).first()
-      if (!opponent || !(await spielplanerCanManageTeam(req, opponent.kscw_team))) return res.status(403).json({ error: 'Not authorized for this team' })
-      await database('game_scheduling_bookings').where('id', booking_id).update({ vm_push_status: 'queued', vm_push_error: null })
-      await spawnVmPush(booking_id, { svrzId: svrz_persistence_id || null })
-      res.json({ queued: true })
-    } catch (err) {
-      log.error({ msg: `vm-push: ${err.message}`, endpoint: 'admin/terminplanung/vm-push', userId: req.accountability?.user || null, method: req.method, stack: err.stack })
       res.status(500).json({ error: 'Internal error' })
     }
   })
@@ -5526,8 +5355,9 @@ export function registerGameScheduling(router, { database, logger, services, get
     }
   })
 
-  // POST /kscw/admin/terminplanung/svrz-sync — manual trigger for bulk SVRZ sync
-  // Spawns the sync script detached; the HTTP caller returns immediately.
+  // POST /kscw/admin/terminplanung/svrz-sync — manual trigger for the SVRZ sync
+  // (KSCW's games from the public SVRZ Game Center into svrz_games).
+  // Spawns the sync script; the HTTP caller returns immediately.
   // Child stdout + stderr are piped to /directus/logs/svrz-sync.log so failures
   // in the detached run leave a trail. The daily cron path uses execSync and
   // already emits to Sentry via logCronError on non-zero exit.
@@ -5535,7 +5365,6 @@ export function registerGameScheduling(router, { database, logger, services, get
     if (!(await isAdminOrSpielplaner(req))) return res.status(403).json({ error: 'Admin only' })
     if (refuseExternalOnDev(res)) return
     try {
-      const { season_uuid, season_name } = req.body || {}
       // The spielplanung app authenticates via the .kscw.ch session cookie
       // (cookie-session SSO) — there is NO Authorization: Bearer header to
       // forward. svrz-scheduling-sync.mjs requires a real bearer token
@@ -5557,26 +5386,11 @@ export function registerGameScheduling(router, { database, logger, services, get
       } catch { /* token stays null → 502 below */ }
       if (!token) return res.status(502).json({ error: 'Could not mint sync token' })
 
-      // Derive defaults from the current date (Jun 1 cutover — Swiss Volley
-      // publishes new-season fixtures in June). Look up the matching SVRZ UUID
-      // from the most recent sync for that season; fall back to the 2025/26 UUID.
-      const now = new Date()
-      const startYear = seasonStartYear(now)
-      const defaultSeasonName = `${startYear}/${startYear + 1}`
-      const known = await database('svrz_scheduler_contacts')
-        .where('season_name', defaultSeasonName).whereNotNull('season_uuid').first()
-      const defaultSeasonUuid = known?.season_uuid || 'dcafddfe-8139-4e02-baad-d3f88ec00cd0'
-
       if (svrzManualSyncRunning) {
         return res.status(409).json({ status: 'skipped', reason: 'already-running' })
       }
-      // Same shared Volleymanager account as the crons and the admin sync buttons.
-      const releaseVm = claimVmAccount('terminplanung:svrz-sync')
-      if (!releaseVm) {
-        return res.status(409).json({ status: 'skipped', reason: 'already-running', holder: vmAccountHeldBy() })
-      }
 
-      const { spawn } = await import('node:child_process').catch((e) => { releaseVm(); throw e })
+      const { spawn } = await import('node:child_process')
       // Pipe child stdout + stderr to a persistent log so the run leaves a
       // trail when it fails. Without this, stdio: 'ignore' would silently
       // swallow all output and we'd never know why a sync failed.
@@ -5592,12 +5406,8 @@ export function registerGameScheduling(router, { database, logger, services, get
       const env = {
         HOME: process.env.HOME,
         PATH: process.env.PATH,
-        VM_USERNAME: process.env.VM_USERNAME,
-        VM_PASSWORD: process.env.VM_PASSWORD,
         DIRECTUS_URL: 'http://127.0.0.1:8055',
         DIRECTUS_TOKEN: token,
-        SVRZ_SEASON_UUID: season_uuid || defaultSeasonUuid,
-        SVRZ_SEASON_NAME: season_name || defaultSeasonName,
       }
       // Managed (non-detached) spawn: respond 202 immediately, but keep a close
       // listener so the run records a sync_runs heartbeat on completion — the
@@ -5614,9 +5424,7 @@ export function registerGameScheduling(router, { database, logger, services, get
           stdio: ['ignore', logOut, logErr],
         })
       } catch (e) {
-        // Nothing spawned → hand the account straight back (F61 class).
         svrzManualSyncRunning = false
-        releaseVm()
         throw e
       }
       const watchdog = setTimeout(() => { try { child.kill('SIGKILL') } catch { /* already gone */ } }, 900_000)
@@ -5625,7 +5433,6 @@ export function registerGameScheduling(router, { database, logger, services, get
         settled = true
         clearTimeout(watchdog)
         svrzManualSyncRunning = false
-        releaseVm()
         await logCronRun(database, 'svrz_sync', { status, durationMs: Date.now() - startedAt, errorMessage: errorMessage || null }).catch(() => {})
       }
       child.on('error', (err) => {
@@ -5634,8 +5441,6 @@ export function registerGameScheduling(router, { database, logger, services, get
       })
       child.on('close', (code) => {
         if (code === 0) settle('ok')
-        // Exit 75 = deferred (VM temporarily unavailable, transient) — not a failure.
-        else if (code === 75) settle('ok', 'deferred: VM temporarily unavailable')
         else settle('error', `exited ${code}`)
       })
       log.info({ msg: `svrz-sync spawned`, pid: child.pid, userId: req.accountability?.user })
@@ -5688,13 +5493,15 @@ export function registerGameScheduling(router, { database, logger, services, get
     return m ? Number(m[1]) : null
   }
   // staticTeamIdentifier on a given side ('home'|'away') of an svrz_games row,
-  // read from the stored raw payload; null if absent/unparseable.
+  // read from the stored raw payload; null if absent/unparseable. Rows from the
+  // VM sync carry the VM game (encounter.team*.staticTeamIdentifier), rows the
+  // Game Center feed created carry its game (teams.*.teamId, the same id).
   const sideStaticId = (g, side) => {
     let raw = g && g.raw
     if (typeof raw === 'string') { try { raw = JSON.parse(raw) } catch { return null } }
     const enc = raw && raw.encounter
     const team = enc && (side === 'home' ? enc.teamHome : enc.teamAway)
-    const v = team && team.staticTeamIdentifier
+    const v = (team && team.staticTeamIdentifier) ?? raw?.teams?.[side]?.teamId
     return v == null ? null : Number(v)
   }
   // staticTeamIdentifier of the KSCW side of a fixture (home/away decided by which
@@ -6221,13 +6028,9 @@ export function registerGameScheduling(router, { database, logger, services, get
   })
 
   // GET /admin/terminplanung/invites/import-from-svrz?kscw_team=&season= — preview
-  // Lists opponent clubs from synced svrz_games plus per-game Spielplanverantwortlicher
-  // contacts, with fallback to the bulk svrz_scheduler_contacts feed.
+  // Lists opponent clubs from synced svrz_games plus their contacts from the
+  // synced svrz_scheduler_contacts (frozen since the VolleyManager login ended).
   router.get('/admin/terminplanung/invites/import-from-svrz', async (req, res) => {
-    // The live per-game contact lookup logs into the SHARED Volleymanager
-    // account, so it claims it first (audit 2026-09-28 F39) and hands it back
-    // in `finally`. Busy → the import falls back to the synced club feed only.
-    let releaseVm = null
     try {
       const { kscw_team, season } = req.query
       if (!kscw_team || !season) return res.status(400).json({ error: 'kscw_team, season required' })
@@ -6310,60 +6113,12 @@ export function registerGameScheduling(router, { database, logger, services, get
         if (String(oppClubId) === String(KSCW_SVRZ_CLUB_ID)) continue
         const key = `${oppClubId}::${oppTeamName || ''}`
         if (!byClub.has(key)) {
-          byClub.set(key, { club_id: oppClubId, club_name: oppClubName, team_name: oppTeamName, games: [], contacts: new Map() })
+          byClub.set(key, { club_id: oppClubId, club_name: oppClubName, team_name: oppTeamName, opp_static_id: sideStaticId(g, isHomeKscw ? 'away' : 'home'), games: [], contacts: new Map() })
         }
         byClub.get(key).games.push({ id: g.svrz_persistence_id, display_name: g.display_name, starting_date_time: g.starting_date_time, is_home_kscw: isHomeKscw })
       }
 
-      // 3. Per-game contact lookup (primary). Fall back to bulk feed if empty.
-      let jar = null
-      let ctx = null
-      let vmBusy = false
-      const tryLogin = async () => {
-        if (jar) return true
-        if (vmBusy) return false
-        try {
-          // Prod only (external-accounts.js) — falls back to the synced contacts.
-          if (skipExternalJob('terminplanung:invites-import', log)) return false
-          const vm = await import('/directus/scripts/vm-client.mjs')
-          if (!process.env.VM_USERNAME || !process.env.VM_PASSWORD) return false
-          if (!releaseVm) {
-            releaseVm = claimVmAccount('terminplanung:invites-import')
-            if (!releaseVm) {
-              vmBusy = true
-              log.warn(`[invites import] Volleymanager account held by ${vmAccountHeldBy() || 'another job'} — synced contacts only`)
-              return false
-            }
-          }
-          jar = await vm.vmLogin({ username: process.env.VM_USERNAME, password: process.env.VM_PASSWORD })
-          ctx = await vm.csrfFromPage(jar, '/sportmanager.indoorvolleyball/game/index')
-          ctx.VM_BASE = vm.VM_BASE
-          ctx.UA = vm.UA
-          return true
-        } catch (e) {
-          log.warn(`[invites import] SVRZ login failed: ${e.message}`)
-          return false
-        }
-      }
-
-      async function getGameContacts(gameUuid) {
-        if (!(await tryLogin())) return null
-        const url = `${ctx.VM_BASE}/api/sportmanager.indoorvolleyball/api%5cgame/getTeamContactInfosByGame?game=${gameUuid}`
-        const headers = {
-          'User-Agent': ctx.UA, Accept: '*/*', Cookie: jar.header(),
-          Referer: `${ctx.VM_BASE}/sportmanager.indoorvolleyball/game/index`,
-        }
-        if (ctx.wuid) headers['Window-Unique-Id'] = ctx.wuid
-        try {
-          const r = await fetch(url, { headers })
-          if (!r.ok) return null
-          return await r.json()
-        } catch (e) {
-          log.warn(`[invites import] game contacts fetch ${gameUuid}: ${e.message}`)
-          return null
-        }
-      }
-
+      // 3. Contacts from the synced feed.
       for (const group of byClub.values()) {
         // Primary: the synced club feed — the scheduling responsible
         // (Spielplanverantwortlicher). Match by club_id + current season START
@@ -6379,7 +6134,7 @@ export function registerGameScheduling(router, { database, logger, services, get
           .whereNotNull('contact_email')
         // Club calendar responsible(s) from the synced feed
         // (Spielplanverantwortlicher). The `tr:` rows are team responsibles —
-        // handled live below, so only take the real Spielplaner rows here.
+        // added below, so only take the real Spielplaner rows here.
         const spielSynced = synced.filter((c) => !String(c.svrz_persistence_id || '').startsWith('tr:'))
         const league = String(kscwTeamRow.league || '').toLowerCase().replace(/\s+/g, '')
         const inLeague = (c) => {
@@ -6402,29 +6157,16 @@ export function registerGameScheduling(router, { database, logger, services, get
           })
         }
 
-        // ALSO this team's own responsible(s) (Teamverantwortlicher) live from the
-        // per-game contact feed — MERGED with the calendar responsible above, not
-        // an either/or fallback. One game's contacts are enough (same team across
-        // its fixtures), so stop once a game yields any.
-        for (const g of group.games) {
-          const resp = await getGameContacts(g.id)
-          if (!resp) continue
-          const pool = g.is_home_kscw ? (resp.teamAway || []) : (resp.teamHome || [])
-          let added = false
-          for (const c of pool) {
-            const title = c.addressOrganisationMemberFunctionTitle || ''
-            if (!/spielplan|teamverantwort/i.test(title)) continue
-            const email = (c.primaryEmailAddress || '').toLowerCase().trim()
-            if (!email || group.contacts.has(email)) continue
-            group.contacts.set(email, {
-              name: `${c.firstName || ''} ${c.lastName || ''}`.trim(),
-              email,
-              phone: c.primaryPhoneNumber || '',
-              source: 'team_responsible',
-            })
-            added = true
-          }
-          if (added) break
+        // ALSO this team's own responsible(s) (Teamverantwortlicher): the synced
+        // `tr:` rows of this opponent team (or club-wide ones) — MERGED with the
+        // calendar responsible above, not an either/or fallback.
+        for (const c of synced) {
+          if (!String(c.svrz_persistence_id || '').startsWith('tr:')) continue
+          const tid = c.team_identifier == null ? '' : String(c.team_identifier)
+          if (tid && (group.opp_static_id == null || tid !== String(group.opp_static_id))) continue
+          const email = (c.contact_email || '').toLowerCase().trim()
+          if (!email || group.contacts.has(email)) continue
+          group.contacts.set(email, { name: c.contact_name || '', email, phone: c.contact_phone || '', source: 'team_responsible' })
         }
       }
 
@@ -6448,13 +6190,10 @@ export function registerGameScheduling(router, { database, logger, services, get
         kscw_team: { id: kscwTeamRow.id, name: kscwTeamRow.name, league: kscwTeamRow.league },
         opponents,
         total_games_matched: games.length,
-        ...(vmBusy ? { vm_busy: true } : {}),
       })
     } catch (err) {
       log.error({ msg: `import-from-svrz: ${err.message}`, endpoint: 'admin/terminplanung/invites/import-from-svrz', userId: req.accountability?.user || null, method: req.method, stack: err.stack })
       res.status(500).json({ error: 'Internal error' })
-    } finally {
-      releaseVm?.()
     }
   })
 
@@ -6712,307 +6451,6 @@ export function registerGameScheduling(router, { database, logger, services, get
       res.json({ totals, byTeam })
     } catch (err) {
       log.error({ msg: `season-summary: ${err.message}`, endpoint: 'admin/terminplanung/season-summary', userId: req.accountability?.user || null, method: req.method, stack: err.stack })
-      res.status(500).json({ error: 'Internal error' })
-    }
-  })
-
-  // GET /admin/terminplanung/away-vm-check?season= — for each CONFIRMED away
-  // game, compare the agreed date/time (the confirmed proposal, stored lexically
-  // as Zurich wall-clock) against what's in VolleyManager (svrz_games
-  // .starting_date_time, a true-UTC instant → converted to Zurich). The opponent
-  // owns the away hall, so THEY enter the date in VM; this surfaces whether they
-  // did. Keyed by booking id:
-  //   match    (green)  — VM equals the agreed slot.
-  //   unset    (yellow) — VM still at the season-start placeholder (not updated).
-  //   mismatch (red)    — VM has a different real date/time (diff shown).
-  //   no_vm    (grey)   — no synced fixture / no VM datetime to compare.
-  // A real game whose VM date == agreed wins as `match` before the placeholder
-  // check (covers the edge where the game genuinely falls on the placeholder day).
-  router.get('/admin/terminplanung/away-vm-check', async (req, res) => {
-    try {
-      const { season } = req.query
-      if (!season) return res.status(400).json({ error: 'season required' })
-      const seasonRow = await database('game_scheduling_seasons').where('id', season).first()
-      if (!seasonRow) return res.status(404).json({ error: 'season not found' })
-      // VM's unscheduled placeholder sits at the season start — anything on/before
-      // the configured season-open date that isn't the agreed slot is "not set yet".
-      const offerWindow = seasonOfferWindow(seasonRow)
-      const placeholderMax = offerWindow ? offerWindow.start : null // 'YYYY-MM-DD'
-
-      const rows = await database('game_scheduling_bookings as b')
-        .join('game_scheduling_opponents as o', 'o.id', 'b.opponent')
-        .leftJoin('svrz_games as g', 'g.svrz_persistence_id', 'b.svrz_game_id')
-        .where('o.season', season).where('b.type', 'away_proposal').where('b.status', 'confirmed')
-        .select('b.id', 'o.kscw_team', 'b.confirmed_proposal as cp',
-          database.raw('b.proposed_datetime_1::text as d1'),
-          database.raw('b.proposed_datetime_2::text as d2'),
-          database.raw('b.proposed_datetime_3::text as d3'),
-          database.raw("to_char(g.starting_date_time AT TIME ZONE 'Europe/Zurich', 'DD.MM.YYYY HH24:MI') as vm_zurich"),
-          database.raw("to_char((g.starting_date_time AT TIME ZONE 'Europe/Zurich')::date, 'YYYY-MM-DD') as vm_date_iso"))
-
-      // Manageability is checked per team; cache so the unbooked scan below reuses
-      // the same verdicts instead of re-querying policy for every opponent.
-      const manageCache = new Map()
-      const canManage = async (teamId) => {
-        const k = String(teamId)
-        if (!manageCache.has(k)) manageCache.set(k, await spielplanerCanManageTeam(req, teamId))
-        return manageCache.get(k)
-      }
-
-      // Confirmed proposal → lexical Zurich wall-clock dd.mm.yyyy HH:MM.
-      const lexical = (s) => {
-        const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/)
-        return m ? `${m[3]}.${m[2]}.${m[1]}${m[4] ? ` ${m[4]}:${m[5]}` : ''}` : ''
-      }
-      const out = {}
-      for (const r of rows) {
-        if (!(await canManage(r.kscw_team))) continue
-        const agreed = lexical(r[`d${r.cp || 1}`])
-        if (!r.vm_zurich) { out[r.id] = { status: 'no_vm', agreed, vm: null }; continue }
-        if (r.vm_zurich === agreed) { out[r.id] = { status: 'match', agreed, vm: r.vm_zurich }; continue }
-        const isPlaceholder = placeholderMax && r.vm_date_iso && r.vm_date_iso <= placeholderMax
-        out[r.id] = { status: isPlaceholder ? 'unset' : 'mismatch', agreed, vm: r.vm_zurich }
-      }
-
-      // Away fixtures VolleyManager has actually scheduled (a real date past the
-      // placeholder) but where we hold NO confirmed booking — so the admin can
-      // pull them in with one click ("add it if no game was confirmed"). One
-      // opponentSvrzFixtures() pass per opponent; this endpoint is admin-rare.
-      const oppRows = await database('game_scheduling_opponents')
-        .where('season', season)
-        .select('id', 'kscw_team', 'team_name', 'club_name', 'season')
-      const confirmedAway = await database('game_scheduling_bookings')
-        .where({ season, type: 'away_proposal', status: 'confirmed' })
-        .select('opponent', 'svrz_game_id')
-      const bookedExact = new Set()     // `${opponent}:${svrz_game_id}`
-      const bookedFirstAway = new Set() // opponents whose first away fixture is held by a legacy NULL booking
-      for (const b of confirmedAway) {
-        if (b.svrz_game_id) bookedExact.add(`${b.opponent}:${b.svrz_game_id}`)
-        else bookedFirstAway.add(String(b.opponent))
-      }
-      const candidates = []
-      for (const opp of oppRows) {
-        if (!(await canManage(opp.kscw_team))) continue
-        const fixtures = await opponentSvrzFixtures(opp)
-        const awayFx = fixtures.filter((f) => !f.is_home_kscw && f.starting_date_time)
-        awayFx.forEach((f, idx) => {
-          if (bookedExact.has(`${opp.id}:${f.id}`)) return
-          if (idx === 0 && bookedFirstAway.has(String(opp.id))) return
-          candidates.push({ opponent_id: String(opp.id), svrz_game_id: String(f.id) })
-        })
-      }
-      const unbooked = []
-      if (candidates.length) {
-        const ids = [...new Set(candidates.map((c) => c.svrz_game_id))]
-        const vmRows = await database('svrz_games')
-          .whereIn('svrz_persistence_id', ids)
-          .select('svrz_persistence_id',
-            database.raw("to_char(starting_date_time AT TIME ZONE 'Europe/Zurich', 'DD.MM.YYYY HH24:MI') as vm_zurich"),
-            database.raw("to_char((starting_date_time AT TIME ZONE 'Europe/Zurich')::date, 'YYYY-MM-DD') as vm_date_iso"))
-        const vmById = new Map(vmRows.map((v) => [String(v.svrz_persistence_id), v]))
-        for (const c of candidates) {
-          const v = vmById.get(c.svrz_game_id)
-          if (!v || !v.vm_zurich) continue
-          if (placeholderMax && v.vm_date_iso && v.vm_date_iso <= placeholderMax) continue
-          unbooked.push({ opponent_id: c.opponent_id, svrz_game_id: c.svrz_game_id, vm: v.vm_zurich })
-        }
-      }
-      res.json({ checks: out, unbooked })
-    } catch (err) {
-      log.error({ msg: `away-vm-check: ${err.message}`, endpoint: 'admin/terminplanung/away-vm-check', userId: req.accountability?.user || null, method: req.method, stack: err.stack })
-      res.status(500).json({ error: 'Internal error' })
-    }
-  })
-
-  // GET /admin/terminplanung/home-vm-check?season= — the HOME counterpart of
-  // away-vm-check. WE own the home hall, so WE push the date into VolleyManager;
-  // this surfaces confirmed home games that are NOT in VM (never pushed / push
-  // failed) or whose VM date/time DRIFTED from our slot after we pushed it.
-  // Keyed by booking id:
-  //   not_pushed (alert) — confirmed but not successfully pushed (failed / no_fixture / needs_pick / queued / never).
-  //   mismatch   (alert) — pushed, but VM was re-scraped AFTER our push and now shows a different date/time.
-  //   match      (ok)    — pushed and VM equals our slot (or VM not re-scraped since the push → trust our push).
-  //   no_vm      (ok)    — pushed but no linked VM fixture / no VM datetime to compare.
-  // The weekday→20:00 rule (weekdayHomeTime) is applied to the slot so a
-  // correctly-pushed weekday game (slot 19:30 → game 20:00) is NOT mis-flagged.
-  router.get('/admin/terminplanung/home-vm-check', async (req, res) => {
-    try {
-      const { season } = req.query
-      if (!season) return res.status(400).json({ error: 'season required' })
-
-      const rows = await database('game_scheduling_bookings as b')
-        .join('game_scheduling_opponents as o', 'o.id', 'b.opponent')
-        .join('game_scheduling_slots as s', 's.id', 'b.slot')
-        .leftJoin('svrz_games as g', 'g.svrz_persistence_id', 'b.svrz_game_id')
-        .where('o.season', season).where('b.type', 'home_slot_pick').where('b.status', 'confirmed')
-        .select('b.id', 'o.kscw_team', 'b.vm_push_status as vps', 'b.vm_pushed_at as pushed_at',
-          database.raw('s.date::text as slot_date'),
-          database.raw('s.start_time::text as slot_st'),
-          database.raw("to_char(g.starting_date_time AT TIME ZONE 'Europe/Zurich', 'DD.MM.YYYY HH24:MI') as vm_zurich"),
-          'g.last_synced_at as vm_synced_at')
-
-      const manageCache = new Map()
-      const canManage = async (teamId) => {
-        const k = String(teamId)
-        if (!manageCache.has(k)) manageCache.set(k, await spielplanerCanManageTeam(req, teamId))
-        return manageCache.get(k)
-      }
-
-      // Once the season's SV-feed takeover date (vm_authority_date) passes, the
-      // official feed is authoritative for date/time/venue (same rule sv-sync
-      // applies to the games mirror) — a home game whose VM date then differs
-      // from our frozen slot is the feed's call, not a "you must re-push".
-      const seasonRow = await database('game_scheduling_seasons').where('id', season).first('vm_authority_date')
-      const takeover = seasonRow?.vm_authority_date ? new Date(seasonRow.vm_authority_date).toISOString().slice(0, 10) : null
-      const todayStr = new Date().toISOString().slice(0, 10)
-      const feedHasTakenOver = !!(takeover && todayStr >= takeover)
-
-      // Our scheduled slot → lexical dd.mm.yyyy HH:MM with the weekday-20:00 rule.
-      const fmtAgreed = (dateYmd, st) => {
-        const m = String(dateYmd || '').match(/^(\d{4})-(\d{2})-(\d{2})/)
-        if (!m) return ''
-        const time = weekdayHomeTime(dateYmd, st)
-        return `${m[3]}.${m[2]}.${m[1]}${time ? ` ${time}` : ''}`
-      }
-      const PUSHED = new Set(['pushed', 'pushed_no_hall'])
-      const out = {}
-      for (const r of rows) {
-        if (!(await canManage(r.kscw_team))) continue
-        const agreed = fmtAgreed(r.slot_date, r.slot_st)
-        // Already in sync: VM (the SVRZ mirror) carries our exact agreed
-        // date/time — regardless of push status. This covers league-APPROVED
-        // fixtures, which reject any further push (vm_push_status stays 'failed'
-        // with "VM game status is approved, not open") even though VM already
-        // matches: not pushed, but nothing to push → a match, not an alert.
-        if (r.vm_zurich && r.vm_zurich === agreed) { out[r.id] = { status: 'match', agreed, vm: r.vm_zurich, push: r.vps }; continue }
-        // Past the takeover date the feed wins date/time/venue: surface a VM≠agreed
-        // divergence as feed_authority (not an actionable re-push alert). The
-        // dashboard alert ignores any status other than not_pushed/mismatch.
-        if (feedHasTakenOver && r.vm_zurich) { out[r.id] = { status: 'feed_authority', agreed, vm: r.vm_zurich, push: r.vps }; continue }
-        if (!PUSHED.has(r.vps)) { out[r.id] = { status: 'not_pushed', agreed, vm: r.vm_zurich || null, push: r.vps || null }; continue }
-        if (!r.vm_zurich) { out[r.id] = { status: 'no_vm', agreed, vm: null, push: r.vps }; continue }
-        // VM differs from our slot — only a genuine drift if VM was re-scraped
-        // AFTER we pushed (else svrz_games is just lagging our own push).
-        const drifted = r.vm_synced_at && r.pushed_at && new Date(r.vm_synced_at) > new Date(r.pushed_at)
-        out[r.id] = { status: drifted ? 'mismatch' : 'match', agreed, vm: r.vm_zurich, push: r.vps }
-      }
-      res.json({ checks: out })
-    } catch (err) {
-      log.error({ msg: `home-vm-check: ${err.message}`, endpoint: 'admin/terminplanung/home-vm-check', userId: req.accountability?.user || null, method: req.method, stack: err.stack })
-      res.status(500).json({ error: 'Internal error' })
-    }
-  })
-
-  // POST /admin/terminplanung/sync-away-from-vm — adopt VolleyManager's agreed
-  // date/time (and gym, if available) for ONE away game. The opponent owns the
-  // away hall, so THEY enter the date in VM; this is the admin's one-click "take
-  // what's in VM" for the divergent (red) and not-yet-booked rows the
-  // away-vm-check surfaces. Body is either:
-  //   { booking_id }                 → overwrite an existing confirmed away slot
-  //   { opponent_id, svrz_game_id }  → create a confirmed away booking from VM
-  // The synced date came FROM VM, so we deliberately do NOT push it back; the
-  // sv-sync guard then treats the booking as authoritative (date == VM ⇒ no drift).
-  router.post('/admin/terminplanung/sync-away-from-vm', async (req, res) => {
-    try {
-      const { booking_id, opponent_id, svrz_game_id } = req.body || {}
-      if (!booking_id && !(opponent_id && svrz_game_id)) {
-        return res.status(400).json({ error: 'booking_id or (opponent_id + svrz_game_id) required' })
-      }
-
-      // Resolve the target opponent + fixture from either entry point.
-      let booking = null
-      let opponent = null
-      let fixtureId = svrz_game_id ? String(svrz_game_id) : null
-      if (booking_id) {
-        booking = await database('game_scheduling_bookings').where('id', booking_id).first()
-        if (!booking || booking.type !== 'away_proposal') return res.status(404).json({ error: 'Away booking not found' })
-        opponent = await database('game_scheduling_opponents').where('id', booking.opponent).first()
-        fixtureId = booking.svrz_game_id ? String(booking.svrz_game_id) : null
-      } else {
-        opponent = await database('game_scheduling_opponents').where('id', opponent_id).first()
-      }
-      if (!opponent) return res.status(404).json({ error: 'Opponent not found' })
-      if (!(await spielplanerCanManageTeam(req, opponent.kscw_team))) return res.status(403).json({ error: 'Not authorized for this team' })
-      if (!fixtureId) return res.status(400).json({ error: 'No SVRZ fixture to sync from' })
-
-      // VolleyManager date/time (Zurich wall-clock) for this fixture, from the
-      // national feed mirror. proposed_datetime_* is stored as a naive wall-clock,
-      // so we format the same way (no tz suffix).
-      const vm = await database('svrz_games')
-        .where('svrz_persistence_id', fixtureId)
-        .first('svrz_number',
-          database.raw("to_char(starting_date_time AT TIME ZONE 'Europe/Zurich', 'YYYY-MM-DD\"T\"HH24:MI') as dt_naive"),
-          database.raw("to_char((starting_date_time AT TIME ZONE 'Europe/Zurich')::date, 'YYYY-MM-DD') as date_iso"))
-      if (!vm || !vm.dt_naive) return res.status(400).json({ error: 'VolleyManager has no date for this game yet' })
-
-      // Never adopt the league's unscheduled placeholder over a real slot.
-      const seasonRow = await database('game_scheduling_seasons').where('id', opponent.season).first()
-      const offerWindow = seasonOfferWindow(seasonRow)
-      if (offerWindow && vm.date_iso && vm.date_iso <= offerWindow.start) {
-        return res.status(400).json({ error: 'VolleyManager still shows the placeholder date — nothing to sync' })
-      }
-
-      // Gym: the opponent's hall, mirrored into games.away_hall_json by sv-sync
-      // (present once VM carries it). "Add the gym if available" → only set when found.
-      let place = ''
-      if (vm.svrz_number != null) {
-        const g = await database('games').where('game_id', `vb_${vm.svrz_number}`).first('away_hall_json')
-        if (g && g.away_hall_json) {
-          try {
-            const h = typeof g.away_hall_json === 'string' ? JSON.parse(g.away_hall_json) : g.away_hall_json
-            place = [h.name, h.address, h.city].filter(Boolean).join(', ').trim().slice(0, 200)
-          } catch { /* malformed hall json — leave the gym unset */ }
-        }
-      }
-
-      const actor = await resolveActingUser(req)
-      const seasonId = opponent.season
-      let resultBookingId = booking_id || null
-
-      if (booking) {
-        // Overwrite the confirmed proposal's slot in place (keep the chosen number).
-        const cp = Number(booking.confirmed_proposal) || 1
-        const patch = {
-          status: 'confirmed', confirmed_proposal: cp,
-          [`proposed_datetime_${cp}`]: vm.dt_naive,
-          confirmed_by_name: actor.name, confirmed_by_email: actor.email, confirmed_at: database.fn.now(),
-        }
-        if (place) patch[`proposed_place_${cp}`] = place
-        await database('game_scheduling_bookings').where('id', booking.id).update(patch)
-      } else {
-        // Create from scratch — mirrors manual-booking's away leg.
-        const fixtures = await opponentSvrzFixtures(opponent)
-        const target = resolveTargetFixture(fixtures, false, fixtureId)
-        if (!target) return res.status(400).json({ error: 'Invalid away game for this opponent' })
-        await scopeToFixture(
-          database('game_scheduling_bookings').where({ opponent: opponent.id, type: 'away_proposal' }),
-          target,
-        ).del()
-        const ins = await database('game_scheduling_bookings').insert({
-          opponent: opponent.id, season: seasonId, type: 'away_proposal',
-          status: 'confirmed', confirmed_proposal: 1,
-          svrz_game_id: target.fixtureId,
-          proposed_datetime_1: vm.dt_naive, proposed_place_1: place || null,
-          admin_notes: 'Von VolleyManager übernommen',
-          confirmed_by_name: actor.name, confirmed_by_email: actor.email, confirmed_at: database.fn.now(),
-        }).returning('id')
-        resultBookingId = typeof ins[0] === 'object' ? ins[0].id : ins[0]
-        await database('game_scheduling_opponents').where('id', opponent.id).update({ status: 'booked' })
-      }
-
-      await writeUserLog(database, log, {
-        accountability: req.accountability, action: booking ? 'update' : 'create',
-        collection: 'game_scheduling_bookings', recordId: resultBookingId,
-        data: { kind: 'sync_away_from_vm', opponent: opponent.id, svrz_game_id: fixtureId, vm: vm.dt_naive },
-      })
-
-      // Mirror into `games` so member calendars reflect the synced date right away.
-      reconcileBookingsToGames(opponent.season).catch((e) => log.warn(`sync-away-from-vm reconcile failed: ${e.message}`))
-
-      res.json({ success: true })
-    } catch (err) {
-      if (err && err.httpStatus) return res.status(err.httpStatus).json({ error: err.message })
-      log.error({ msg: `sync-away-from-vm: ${err.message}`, endpoint: 'admin/terminplanung/sync-away-from-vm', userId: req.accountability?.user || null, method: req.method, stack: err.stack })
       res.status(500).json({ error: 'Internal error' })
     }
   })

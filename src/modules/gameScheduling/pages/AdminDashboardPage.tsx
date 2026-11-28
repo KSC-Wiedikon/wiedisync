@@ -7,13 +7,12 @@ import { useGameSchedulingSeason } from '../hooks/useGameSchedulingSeason'
 import { useAdminBookings } from '../hooks/useAdminBookings'
 import { useTeams } from '../../../hooks/useTeams'
 import { useReportPageLoading } from '../../../hooks/usePageReady'
-import AwayProposalReview, { type AwayVmCheck, type AwayVmUnbooked } from '../components/AwayProposalReview'
+import AwayProposalReview from '../components/AwayProposalReview'
 import HomeProposalReview from '../components/HomeProposalReview'
 import OpponentNotes from '../components/OpponentNotes'
 import ManualBookingForm, { type ManualFixtureOption } from '../components/ManualBookingForm'
 import ExcelExportButton from '../components/ExcelExportButton'
 import SyncNowButton from '../components/SyncNowButton'
-import InlineSpinner from '../../../components/InlineSpinner'
 import {
   buildScheduleSections, buildScheduleXlsx, buildSchedulePdf,
   bytesToBase64, exportFilename, XLSX_MIME, PDF_MIME,
@@ -178,9 +177,9 @@ function fixtureWallClock(iso: string | null | undefined): string {
 
 // The "N games" modal lists SVRZ fixtures at their feed date — but an away game
 // we've already agreed sits at the unscheduled placeholder until the opponent
-// enters it in VM. Overlay the confirmed away booking's agreed date so the modal
-// shows the real date, not the placeholder. (Home games keep their feed date —
-// it's real once pushed to VM.)
+// enters it in the official schedule. Overlay the confirmed away booking's agreed
+// date so the modal shows the real date, not the placeholder. (Home games keep
+// their feed date.)
 function overlayBookedDates(games: OpponentGame[], bookings: ExpandedBooking[]): OpponentGame[] {
   return games.map((g) => {
     if (g.is_home_kscw || !g.svrz_game_id) return g
@@ -224,7 +223,7 @@ function sourceKey(source: InviteSource | undefined): string {
  * ONE dashboard, two sports.
  *
  * The volleyball body below is coupled to the bilateral flow from its very first
- * hook (`useAdminBookings` → proposals, confirmations, VM push, SVRZ fixtures).
+ * hook (`useAdminBookings` → proposals, confirmations, SVRZ fixtures).
  * Basketball has none of that: ProBasket owns the schedule (physical
  * Spielplansitzung + Basketplan) and there is no push-back, so those panels are
  * not "hidden" for basketball — they have no data to show and no action to offer.
@@ -244,7 +243,7 @@ function VolleyballDashboardBody() {
   const navigate = useNavigate()
   const { hasAdminAccessToSport, is_spielplaner } = useAuth()
   const { season, isLoading: seasonLoading } = useGameSchedulingSeason()
-  const { bookings, opponents, slots, proposalHealth, isLoading, hasLoaded, confirmAwayProposal, confirmHomeProposal, requestNewSlots, saveOpponentNote, manualBooking, deleteBooking, blockSlot, finalizeNotify, vmPush, refetch } = useAdminBookings(season?.id)
+  const { bookings, opponents, slots, proposalHealth, isLoading, hasLoaded, confirmAwayProposal, confirmHomeProposal, requestNewSlots, saveOpponentNote, manualBooking, deleteBooking, blockSlot, finalizeNotify, refetch } = useAdminBookings(season?.id)
   const { data: teams, isLoading: teamsLoading } = useTeams()
   const confirm = useConfirm()
   const [expandedTeam, setExpandedTeam] = useState<string | null>(null)
@@ -269,35 +268,6 @@ function VolleyballDashboardBody() {
       .finally(() => { if (!cancelled) setDerbyLoaded(true) })
     return () => { cancelled = true }
   }, [season?.season])
-
-  // VolleyManager cross-check for confirmed away games (green/yellow/red), keyed
-  // by booking id. Re-fetched when bookings change (e.g. after a confirm).
-  const [awayVmChecks, setAwayVmChecks] = useState<Record<string, AwayVmCheck>>({})
-  // Away fixtures VolleyManager has scheduled but we hold no confirmed booking.
-  const [awayVmUnbooked, setAwayVmUnbooked] = useState<AwayVmUnbooked[]>([])
-  useEffect(() => {
-    if (!season?.id) return
-    let cancelled = false
-    kscwApi<{ checks: Record<string, AwayVmCheck>; unbooked?: AwayVmUnbooked[] }>(`/admin/terminplanung/away-vm-check?season=${season.id}`)
-      .then((r) => { if (!cancelled) { setAwayVmChecks(r.checks || {}); setAwayVmUnbooked(r.unbooked || []) } })
-      .catch(() => { if (!cancelled) { setAwayVmChecks({}); setAwayVmUnbooked([]) } })
-    return () => { cancelled = true }
-  }, [season?.id, bookings])
-
-  // VolleyManager PUSH cross-check for confirmed HOME games — those not (yet) in
-  // VM (never pushed / push failed) or whose VM date drifted from our slot after
-  // we pushed. Keyed by booking id. Re-fetched when bookings change (a re-push
-  // updates vm_push_status, which flips a row out of the alert).
-  type HomeVmCheck = { status: 'not_pushed' | 'mismatch' | 'match' | 'no_vm' | 'feed_authority'; agreed: string; vm: string | null; push: string | null }
-  const [homeVmChecks, setHomeVmChecks] = useState<Record<string, HomeVmCheck>>({})
-  useEffect(() => {
-    if (!season?.id) return
-    let cancelled = false
-    kscwApi<{ checks: Record<string, HomeVmCheck> }>(`/admin/terminplanung/home-vm-check?season=${season.id}`)
-      .then((r) => { if (!cancelled) setHomeVmChecks(r.checks || {}) })
-      .catch(() => { if (!cancelled) setHomeVmChecks({}) })
-    return () => { cancelled = true }
-  }, [season?.id, bookings])
 
   // Fixture-aware home/away tallies (server resolves SVRZ fixtures per opponent;
   // the page only knows opponents+bookings). Drives the top cards and the
@@ -345,9 +315,6 @@ function VolleyballDashboardBody() {
       setDerbyLoaded(true)
     }
     if (!seasonIdKey) {
-      setAwayVmChecks({})
-      setAwayVmUnbooked([])
-      setHomeVmChecks({})
       setFixtureSummary(null)
     }
   }
@@ -394,15 +361,9 @@ function VolleyballDashboardBody() {
     }
   }
   // Delete a confirmed game (frees the slot + clears the member calendar) so the
-  // matchup can be rescheduled. Warns when the game was already pushed to VM,
-  // since deletion here can't remove it from VolleyManager.
+  // matchup can be rescheduled.
   const handleDeleteBooking = async (booking: ExpandedBooking) => {
-    const pushed = booking.type === 'home_slot_pick'
-      && ['pushed', 'pushed_no_hall'].includes(String(booking.vm_push_status || ''))
-    const message = pushed
-      ? `${t('deleteGameConfirm')}\n\n${t('deleteGameVmWarning')}`
-      : t('deleteGameConfirm')
-    if (!(await confirm({ message }))) return
+    if (!(await confirm({ message: t('deleteGameConfirm') }))) return
     try {
       await deleteBooking(booking.id)
       toast.success(t('gameDeleted'))
@@ -412,46 +373,7 @@ function VolleyballDashboardBody() {
     }
   }
 
-  // Adopt VolleyManager's date/time (+gym) for one away game — overwrite an
-  // existing confirmed slot (bookingId) or create one from VM (opponentId +
-  // svrzGameId). refetch() updates `bookings`, which re-runs away-vm-check.
-  const [vmSyncing, setVmSyncing] = useState<string | null>(null)
-  const handleSyncFromVm = async (args: { key: string; bookingId?: string; opponentId?: string; svrzGameId?: string | null }) => {
-    setVmSyncing(args.key)
-    try {
-      await kscwApi('/admin/terminplanung/sync-away-from-vm', {
-        method: 'POST',
-        body: args.bookingId
-          ? { booking_id: args.bookingId }
-          : { opponent_id: args.opponentId, svrz_game_id: args.svrzGameId },
-      })
-      toast.success(t('vmSynced'))
-      await refetch()
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : String(err))
-    } finally {
-      setVmSyncing(null)
-    }
-  }
-
-  // Re-push ONE confirmed home game to VolleyManager — the home alert's action,
-  // for games we never pushed / whose push failed, or that drifted from VM. The
-  // push is fire-and-forget on the backend; vmPush() refetches now + after ~6s so
-  // the alert clears once the worker writes back vm_push_status.
-  const [vmRepushing, setVmRepushing] = useState<string | null>(null)
-  const handleRepushVm = async (bid: string) => {
-    setVmRepushing(bid)
-    try {
-      await vmPush(bid)
-      toast.success(t('vmRepushQueued'))
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : String(err))
-    } finally {
-      setVmRepushing(null)
-    }
-  }
-
-  // One-click refresh (SVRZ fixtures/contacts + VM team names/leagues) with live
+  // One-click refresh (SVRZ fixtures/contacts + team names/leagues) with live
   // progress — see SyncNowButton / useSyncProgress. refetch() pulls the fresh
   // bookings once the background sync settles.
 
@@ -553,77 +475,9 @@ function VolleyballDashboardBody() {
   // the whole team list, and the derivations below reuse one array.
   const volleyballTeams = useMemo(() => (teams || []).filter(isSchedulableTeam), [teams])
 
-  // id → slot lookup, reused by opponent search + the VM-alert derivations.
+  // id → slot lookup, reused by opponent search.
   // Memoised so typing in the search box doesn't rebuild the Map every keystroke.
   const slotByIdAll = useMemo(() => new Map(slots.map(s => [String(s.id), s])), [slots])
-
-  // Confirmed away games whose agreed date/time DIFFERS from VolleyManager (red).
-  // "Not updated yet" (unset) is fine and excluded — only genuine conflicts. The
-  // away-vm-check endpoint already scopes this to the teams the user manages.
-  // Memoised so a search keystroke doesn't rebuild oppById/teamNameById/bookingById.
-  const awayMismatches = useMemo(() => {
-    const entries = Object.entries(awayVmChecks).filter(([, c]) => c.status === 'mismatch')
-    if (!entries.length) return []
-    const oppById = new Map(opponents.map((o) => [String(o.id), o]))
-    const teamNameById = new Map(volleyballTeams.map((tm) => [String(tm.id), tm.name]))
-    const bookingById = new Map(bookings.map((b) => [String(b.id), b]))
-    return entries.map(([bid, c]) => {
-      const b = bookingById.get(bid)
-      const oid = b ? String(typeof b.opponent === 'object' ? (b.opponent as GameSchedulingOpponent).id : b.opponent) : ''
-      const opp = oid ? oppById.get(oid) : null
-      return {
-        bid,
-        opp: opp ? (opp.team_name || opp.club_name) : `#${bid}`,
-        team: opp ? (teamNameById.get(String(opp.kscw_team)) || '') : '',
-        agreed: c.agreed,
-        vm: c.vm,
-      }
-    })
-  }, [awayVmChecks, opponents, volleyballTeams, bookings])
-
-  // Away fixtures VolleyManager has scheduled but we never confirmed a slot —
-  // shown in the same alert with a one-click "create from VM" Sync button.
-  const awayUnbooked = useMemo(() => {
-    if (!awayVmUnbooked.length) return []
-    const oppById = new Map(opponents.map((o) => [String(o.id), o]))
-    const teamNameById = new Map(volleyballTeams.map((tm) => [String(tm.id), tm.name]))
-    return awayVmUnbooked.map((u) => {
-      const opp = oppById.get(String(u.opponent_id))
-      return {
-        key: `${u.opponent_id}:${u.svrz_game_id}`,
-        opponentId: String(u.opponent_id),
-        svrzGameId: String(u.svrz_game_id),
-        opp: opp ? (opp.team_name || opp.club_name) : `#${u.opponent_id}`,
-        team: opp ? (teamNameById.get(String(opp.kscw_team)) || '') : '',
-        vm: u.vm,
-      }
-    })
-  }, [awayVmUnbooked, opponents, volleyballTeams])
-
-  // Confirmed home games not (yet) in VolleyManager — never pushed / push failed
-  // (not_pushed) — or whose VM date drifted from our slot after we pushed
-  // (mismatch). Each gets a one-click "Re-push to VM". The home-vm-check endpoint
-  // already scopes this to the teams the user manages.
-  const homeVmAlerts = useMemo(() => {
-    const entries = Object.entries(homeVmChecks).filter(([, c]) => c.status === 'not_pushed' || c.status === 'mismatch')
-    if (!entries.length) return []
-    const oppById = new Map(opponents.map((o) => [String(o.id), o]))
-    const teamNameById = new Map(volleyballTeams.map((tm) => [String(tm.id), tm.name]))
-    const bookingById = new Map(bookings.map((b) => [String(b.id), b]))
-    return entries.map(([bid, c]) => {
-      const b = bookingById.get(bid)
-      const oid = b ? String(typeof b.opponent === 'object' ? (b.opponent as GameSchedulingOpponent).id : b.opponent) : ''
-      const opp = oid ? oppById.get(oid) : null
-      return {
-        bid,
-        opp: opp ? (opp.team_name || opp.club_name) : `#${bid}`,
-        team: opp ? (teamNameById.get(String(opp.kscw_team)) || '') : '',
-        status: c.status,
-        agreed: c.agreed,
-        vm: c.vm,
-      }
-    })
-  }, [homeVmChecks, opponents, volleyballTeams, bookings])
 
   // Only the very first load blanks the page. After data has loaded once,
   // confirming a proposal refetches in the background without flashing the page.
@@ -842,86 +696,6 @@ function VolleyballDashboardBody() {
         </div>
       </div>
 
-      {/* Away games that diverge from VolleyManager (red) or that VM has scheduled
-          but we never booked (amber) — each with a one-click "Sync with VM".
-          "VM not updated yet" (unset/placeholder) is intentionally NOT flagged. */}
-      {(awayMismatches.length > 0 || awayUnbooked.length > 0) && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-3 dark:border-red-900/60 dark:bg-red-950/40">
-          <p className="flex items-center gap-2 text-sm font-semibold text-red-700 dark:text-red-300">
-            <span aria-hidden>⚠</span>
-            {t('awayVmMismatchAlert', { count: awayMismatches.length + awayUnbooked.length })}
-          </p>
-          <ul className="mt-2 space-y-1.5">
-            {awayMismatches.map((m) => (
-              <li key={m.bid} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-red-700 dark:text-red-300">
-                <span className="font-medium">{[m.team, m.opp].filter(Boolean).join(' · ')}</span>
-                <span className="text-red-600/80 dark:text-red-400/80">{t('awayVmMismatchRow', { agreed: m.agreed || '—', vm: m.vm || '—' })}</span>
-                <Button
-                  type="button"
-                  onClick={() => handleSyncFromVm({ key: `b:${m.bid}`, bookingId: m.bid })}
-                  disabled={vmSyncing === `b:${m.bid}`}
-                  variant="outline"
-                  size="sm"
-                  className="border-red-300 text-red-700 hover:bg-red-50 hover:text-red-700 dark:border-red-700 dark:text-red-300 dark:hover:bg-red-950/40"
-                >
-                  {vmSyncing === `b:${m.bid}` ? <InlineSpinner /> : t('syncWithVm')}
-                </Button>
-              </li>
-            ))}
-            {awayUnbooked.map((u) => (
-              <li key={u.key} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-red-700 dark:text-red-300">
-                <span className="font-medium">{[u.team, u.opp].filter(Boolean).join(' · ')}</span>
-                <span className="text-red-600/80 dark:text-red-400/80">{t('awayVmUnbookedRow', { vm: u.vm })}</span>
-                <Button
-                  type="button"
-                  onClick={() => handleSyncFromVm({ key: `u:${u.key}`, opponentId: u.opponentId, svrzGameId: u.svrzGameId })}
-                  disabled={vmSyncing === `u:${u.key}`}
-                  variant="outline"
-                  size="sm"
-                  className="border-red-300 text-red-700 hover:bg-red-50 hover:text-red-700 dark:border-red-700 dark:text-red-300 dark:hover:bg-red-950/40"
-                >
-                  {vmSyncing === `u:${u.key}` ? <InlineSpinner /> : t('syncWithVm')}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* Home games missing from VolleyManager (never pushed / push failed) or
-          whose VM date drifted from our slot after we pushed — each with a
-          one-click "Re-push to VM". WE own the home hall, so WE push the date. */}
-      {homeVmAlerts.length > 0 && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900/60 dark:bg-amber-950/40">
-          <p className="flex items-center gap-2 text-sm font-semibold text-amber-700 dark:text-amber-300">
-            <span aria-hidden>⚠</span>
-            {t('homeVmAlert', { count: homeVmAlerts.length })}
-          </p>
-          <ul className="mt-2 space-y-1.5">
-            {homeVmAlerts.map((m) => (
-              <li key={m.bid} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-amber-700 dark:text-amber-300">
-                <span className="font-medium">{[m.team, m.opp].filter(Boolean).join(' · ')}</span>
-                <span className="text-amber-600/80 dark:text-amber-400/80">
-                  {m.status === 'mismatch'
-                    ? t('homeVmMismatchRow', { agreed: m.agreed || '—', vm: m.vm || '—' })
-                    : t('homeVmNotPushedRow', { agreed: m.agreed || '—' })}
-                </span>
-                <Button
-                  type="button"
-                  onClick={() => handleRepushVm(m.bid)}
-                  disabled={vmRepushing === m.bid}
-                  variant="outline"
-                  size="sm"
-                  className="border-amber-300 text-amber-700 hover:bg-amber-50 hover:text-amber-700 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-950/40"
-                >
-                  {vmRepushing === m.bid ? <InlineSpinner /> : t('repushVm')}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       {/* Season overview calendar — all proposed/confirmed/blocked slots. No
           showAbsences: absences/blocks/wishes are per-team, shown in each team's
           own calendar below, not on this all-teams overview. */}
@@ -1112,7 +886,6 @@ function VolleyballDashboardBody() {
                     onConfirmAway={handleConfirmAway}
                     onConfirmHome={handleConfirmHome}
                     onDeleteBooking={handleDeleteBooking}
-                    onVmPush={vmPush}
                     onRequestNewSlots={requestNewSlots}
                     onSaveOpponentNote={saveOpponentNote}
                     onManualBooking={manualBooking}
@@ -1121,10 +894,6 @@ function VolleyballDashboardBody() {
                     mailboxConfigured={mailbox.configured === true}
                     emailsFor={(opp) => messagesForOwner(mailbox.messages, opp.id, mailClassification)}
                     onOpenMailbox={openOpponentMailbox}
-                    awayVmChecks={awayVmChecks}
-                    awayVmUnbooked={awayVmUnbooked}
-                    onSyncVm={handleSyncFromVm}
-                    vmSyncing={vmSyncing}
                   />
                 </div>
               )}
@@ -1147,7 +916,6 @@ function TeamBookingsContent({
   onConfirmAway,
   onConfirmHome,
   onDeleteBooking,
-  onVmPush,
   onRequestNewSlots,
   onSaveOpponentNote,
   onManualBooking,
@@ -1155,10 +923,6 @@ function TeamBookingsContent({
   mailboxConfigured,
   emailsFor,
   onOpenMailbox,
-  awayVmChecks,
-  awayVmUnbooked,
-  onSyncVm,
-  vmSyncing,
 }: {
   kscwTeamId: string
   kscwTeamName: string
@@ -1170,7 +934,6 @@ function TeamBookingsContent({
   onConfirmAway: (bookingId: string, proposalNumber: number, notes?: string) => Promise<void>
   onConfirmHome: (bookingId: string, proposalNumber: number, notes?: string) => Promise<void>
   onDeleteBooking: (booking: ExpandedBooking) => Promise<void>
-  onVmPush: (bookingId: string, svrzPersistenceId?: string) => Promise<void>
   onRequestNewSlots: (opponentId: string | number, bookingId?: string | number) => Promise<void>
   onSaveOpponentNote: (opponentId: string | number, kscwNote: string) => Promise<void>
   onManualBooking: (
@@ -1185,15 +948,8 @@ function TeamBookingsContent({
   mailboxConfigured: boolean
   emailsFor: (opp: GameSchedulingOpponent) => MailboxMessage[]
   onOpenMailbox: (opp: GameSchedulingOpponent) => void
-  awayVmChecks: Record<string, AwayVmCheck>
-  awayVmUnbooked: AwayVmUnbooked[]
-  onSyncVm: (args: { key: string; bookingId?: string; opponentId?: string; svrzGameId?: string | null }) => Promise<void>
-  vmSyncing: string | null
 }) {
   const { t } = useTranslation('gameScheduling')
-  // VM fixtures with a date but no booking, keyed `${opponent}:${svrz_game_id}`
-  // so an unbooked away leg can offer a one-click "create from VM".
-  const unbookedByKey = new Map(awayVmUnbooked.map((u) => [`${u.opponent_id}:${u.svrz_game_id}`, u]))
   const { data: halls } = useHalls()
   const hallsById = new Map((halls || []).map((h) => [String(h.id), h.name]))
 
@@ -1314,8 +1070,8 @@ function TeamBookingsContent({
   // Stale-duplicate guard ("games with actual fixtures"): an opponent with
   // confirmed games but NO matching SVRZ fixture is almost always a leftover from
   // an SVRZ rename — e.g. a provisional "VBC Limmattal 1" that became "VBC
-  // Limmattal DU23-2" once fixtures were published. Such games can't be pushed to
-  // VM (no fixture) and never reach the calendar, yet the card looks "done"
+  // Limmattal DU23-2" once fixtures were published. Such games have no fixture
+  // and never reach the calendar, yet the card looks "done"
   // (green). Flag them so the spielplaner re-homes the games onto the real record
   // and deletes the duplicate. Only after fixtures actually loaded.
   const oppFixtures = (o: GameSchedulingOpponent) =>
@@ -1571,7 +1327,6 @@ function TeamBookingsContent({
                           alsoProposedBy={(slotId) => homeAlsoProposedBy(slotId, oppIdOf(leg.booking!))}
                           health={healthByBooking.get(String(leg.booking.id))}
                           onConfirm={onConfirmHome}
-                          onVmPush={onVmPush}
                           onRequestNewSlots={() => onRequestNewSlots(opp.id, leg.booking!.id)}
                           onDelete={() => onDeleteBooking(leg.booking!)}
                         />
@@ -1612,26 +1367,9 @@ function TeamBookingsContent({
                         <AwayProposalReview
                           booking={leg.booking}
                           onConfirm={onConfirmAway}
-                          vmCheck={awayVmChecks[String(leg.booking.id)] ?? null}
-                          onSyncVm={() => onSyncVm({ key: `b:${leg.booking!.id}`, bookingId: String(leg.booking!.id) })}
-                          vmSyncing={vmSyncing === `b:${leg.booking.id}`}
                           health={healthByBooking.get(String(leg.booking.id))}
                           onDelete={() => onDeleteBooking(leg.booking!)}
                         />
-                      ) : unbookedByKey.has(`${opp.id}:${leg.svrzGameId}`) ? (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm text-amber-700 dark:text-amber-400">
-                            {t('awayVmUnbookedRow', { vm: unbookedByKey.get(`${opp.id}:${leg.svrzGameId}`)!.vm })}
-                          </span>
-                          <Button
-                            type="button"
-                            onClick={() => onSyncVm({ key: `u:${opp.id}:${leg.svrzGameId}`, opponentId: String(opp.id), svrzGameId: leg.svrzGameId })}
-                            disabled={vmSyncing === `u:${opp.id}:${leg.svrzGameId}`}
-                            variant="outline" size="sm" className="border-amber-300 text-amber-700 hover:bg-amber-50 hover:text-amber-700 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-950/40"
-                          >
-                            {vmSyncing === `u:${opp.id}:${leg.svrzGameId}` ? '…' : t('syncWithVm')}
-                          </Button>
-                        </div>
                       ) : !fixturesSettled ? (
                         // "Pending" asserts a game exists on this side and is
                         // awaiting a proposal — but until the fixtures land the
@@ -1738,9 +1476,8 @@ function TeamBookingsContent({
  * Same shape as the volleyball body above — season header, summary tiles, per-team
  * table, overview calendar — over basketball's own data. What is deliberately
  * ABSENT, because ProBasket owns the schedule and there is no push-back: proposal
- * inbox, confirm/decline, invite tracking, derby anchoring, SVRZ fixtures and
- * VolleyManager push. Those are not hidden panels; there is nothing to put in them
- * (user, 2026-08-05: "no VM push, no SVRZ stuff etc").
+ * inbox, confirm/decline, invite tracking, derby anchoring and SVRZ fixtures.
+ * Those are not hidden panels; there is nothing to put in them (user, 2026-08-05).
  *
  * Read-only by design. Every action lives on the tab that owns it — generating
  * slots and editing rules on Settings, placing games on the Planner — so this page

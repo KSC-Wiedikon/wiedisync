@@ -71,7 +71,6 @@ const VolleyFeedbackPage = lazy(() => import('./modules/admin/VolleyFeedbackPage
 const AnmeldungenPage = lazy(() => import('./modules/admin/AnmeldungenPage'))
 const EmailTemplatesPage = lazy(() => import('./modules/admin/EmailTemplatesPage'))
 const VolleyRefereesPage = lazy(() => import('./modules/admin/VolleyRefereesPage'))
-const VmTeamRostersPage = lazy(() => import('./modules/admin/VmTeamRostersPage'))
 const BugfixDashboardPage = lazy(() => import('./modules/admin/BugfixDashboardPage'))
 const StatusPage = lazy(() => import('./modules/admin/StatusPage'))
 const ExplorePage = lazy(() => import('./modules/admin/ExplorePage'))
@@ -299,7 +298,6 @@ export default function App() {
             <Route path="admin/terminplanung/dashboard" element={<SchedulingRedirect />} />
             <Route path="admin/scorer-assign" element={<AdminRoute><ScorerAssignPage /></AdminRoute>} />
             <Route path="admin/vb-referees" element={<AdminRoute><VolleyRefereesPage /></AdminRoute>} />
-            <Route path="admin/vm-teams" element={<AdminRoute><VmTeamRostersPage /></AdminRoute>} />
             <Route path="admin/referee-expenses" element={<AdminRoute><RefereeExpensesPage /></AdminRoute>} />
             <Route path="admin/finance" element={<AccountingRedirect />} />
             <Route path="admin/club-stats" element={<AdminRoute><ClubStatsPage /></AdminRoute>} />

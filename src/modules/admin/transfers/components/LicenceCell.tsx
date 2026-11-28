@@ -7,7 +7,7 @@ import { HintPopover } from './HintPopover'
 import type { TransferMember, TransferStatus, ValidationState, VmRow } from '../types'
 
 /** Swiss Volley's answer, as a pill: `validated` green, `not_validated` red,
- *  `unknown` grey. `unknown` is "Volleymanager knows no licence for this
+ *  `unknown` grey. `unknown` is "Swiss Volley knows no licence for this
  *  person", which is NOT an explicit "not validated" — hence three colours and
  *  never two. */
 const VALIDATION_BADGE: Record<ValidationState, 'success' | 'danger' | 'neutral'> = {
@@ -49,7 +49,7 @@ export function LicenceCell({
   const { t } = useTranslation('admin')
 
   const validatedAt = vmRow?.licence_validation_date
-  // Volleymanager's side of the "federation of origin" question. VM stores no
+  // Swiss Volley's side of the "federation of origin" question. VM stores no
   // FoO at all, so the closest it has is shown verbatim for comparison:
   // citizenship + the licence's playing nationality (see VmRow). Verbatim on
   // purpose — the value is evidence of what VM literally says, and mapping a

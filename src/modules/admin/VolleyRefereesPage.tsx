@@ -133,7 +133,7 @@ export default function VolleyRefereesPage() {
     const ok = await confirm({
       message: t('vbRefRemoveConfirm', {
         name,
-        defaultValue: 'Remove {{name}} as a referee? Their team assignments will be deleted too. If they still hold a referee licence in ClubDesk or Volleymanager, the weekly sync will re-add them.',
+        defaultValue: 'Remove {{name}} as a referee? Their team assignments will be deleted too. If they still hold a referee licence in ClubDesk, the weekly sync will re-add them.',
       }),
       danger: true,
     })

@@ -90,10 +90,6 @@ const ISSUE_LABEL_KEY: Record<IssueKey, string> = {
   feeNoRegisterAmount: 'dhIssueFeeNoRegisterAmount',
   feeNoCategory: 'dhIssueFeeNoCategory',
   feeUnmappedCategory: 'dhIssueFeeUnmappedCategory',
-  scorerNotInVm: 'dhIssueScorerNotInVm',
-  scorerVmWriterNotFlagged: 'dhIssueScorerVmWriterNotFlagged',
-  scorerCdVbScNotFlagged: 'dhIssueScorerCdVbScNotFlagged',
-  scorerCheckFailed: 'dhIssueScorerCheckFailed',
 }
 
 function severityIcon(severity: DataIssue['severity']) {

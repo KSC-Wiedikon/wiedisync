@@ -1480,9 +1480,7 @@ export default {
         {
           "t": "ul",
           "items": [
-            "**Us de im Volleymanager erfasste Einsatzliste.** Die Lischte entscheidet, wer spielt. D Spalte **✓** gliicht jede Spieler mit sinere Antwort ab: grüens Häkli zuegseit, orangs Zeiche villicht oder kei Antwort, roots Chrüz abgseit.",
-            "**Us de bestätigte Zuesäge — kei Einsatzliste vorhande.** D Notlösig für Basketball und nöd erfassti Lischte (kei Spalte **✓**).",
-            "Es Warnzeiche heisst, dass de Volleymanager die Person als nöd spielberechtigt meldet."
+            "**Us de bestätigte Zuesäge.** D Spieler, wo zuegseit händ, plus d Änderige, wo de Coach uf em Matchblatt gspeicheret hät."
           ]
         },
         {
@@ -1500,11 +1498,11 @@ export default {
         },
         {
           "t": "note",
-          "text": "Gspeicheret wird nur für das Spiel: s Team-Kader, de Team-Captain und de Volleymanager bliibed unberüehrt. S Blatt isch immer nach Nummere sortiert, Spieler ohni Nummere zletscht."
+          "text": "Gspeicheret wird nur für das Spiel: s Team-Kader und de Team-Captain bliibed unberüehrt. S Blatt isch immer nach Nummere sortiert, Spieler ohni Nummere zletscht."
         },
         {
           "t": "p",
-          "text": "Ufgebot ändere: Bim Bearbeite zeigt **Us em Team hinzuefüege** de Rescht vom Kader. **+** nimmt en Spieler dezue, **✕** striicht eine (duregstriche) und **↺** nimmt en wieder uf. **Speichere** zeigt, was sich ändert, setzt dänn d Zuesäge (gstriche wird Nei, dezuegno wird Ja, ohni Buess und ohni E-Mail) und speicheret d Einsatzliste sofort im Volleymanager; s Fäld obe zeigt, wies gange isch. Änderet öpper d Liste diräkt im Volleymanager, folgt s Matchblatt bim nächste Läse und bhaltet Nummere, Captain und Libero. Ab em Aafang ghört d Liste em Schiri: E Änderig bliibt dänn uf em Matchblatt und löst s rote Banner **S Ufgebot wiicht vo de Einsatzliste ab** us. **Uf d Einsatzliste zruggsetze** (erschiint, sobald du gspeicheret häsch) löscht alli Aapassige für das Spiel, Nummere inbegriffe."
+          "text": "Ufgebot ändere: Bim Bearbeite zeigt **Us em Team hinzuefüege** de Rescht vom Kader. **+** nimmt en Spieler dezue, **✕** striicht eine (duregstriche) und **↺** nimmt en wieder uf. **Speichere** setzt d Zuesäge (gstriche wird Nei, dezuegno wird Ja, ohni Buess und ohni E-Mail). **Uf d bestätigte Zuesäge zruggsetze** (erschiint, sobald du gspeicheret häsch) löscht alli Aapassige für das Spiel, Nummere inbegriffe."
         },
         {
           "t": "h",
@@ -2031,7 +2029,7 @@ export default {
     },
     "spielplanung": {
       "title": "Spielplanig",
-      "summary": "D Spiel vo de Saison mit de Gegnerklubs plane: Slots, Iiladige, Bestätigige, Volleymanager und s Poschtfach.",
+      "summary": "D Spiel vo de Saison mit de Gegnerklubs plane: Slots, Iiladige, Bestätigige und s Poschtfach.",
       "body": [
         {
           "t": "p",
@@ -2064,11 +2062,11 @@ export default {
         },
         {
           "t": "p",
-          "text": "Im **Dashboard** es Team ufklappe und bi eme Gegner **Heimspiel** oder **Uswärtsvorschläg** ufmache. Jede Vorschlag wird live nomal prüeft und zeigt, warum er nüme passt. **Vorschlag bestätige** buecht de Slot, schickt em Gegner e E-Mail, startet d Samschtigs-Halleoptimierig und überträgt s Heimspiel a Volleymanager. **Abgmachts Spiel vo Hand erfasse** hebt e telefonischi Abmachig fescht, ohni E-Mail. **Trainer benachrichtige** schickt de Spielplan per E-Mail; sind no Paarige offe, fragt es zerscht nach."
+          "text": "Im **Dashboard** es Team ufklappe und bi eme Gegner **Heimspiel** oder **Uswärtsvorschläg** ufmache. Jede Vorschlag wird live nomal prüeft und zeigt, warum er nüme passt. **Vorschlag bestätige** buecht de Slot, schickt em Gegner e E-Mail, startet d Samschtigs-Halleoptimierig. **Abgmachts Spiel vo Hand erfasse** hebt e telefonischi Abmachig fescht, ohni E-Mail. **Trainer benachrichtige** schickt de Spielplan per E-Mail; sind no Paarige offe, fragt es zerscht nach."
         },
         {
           "t": "note",
-          "text": "**Spiel lösche** git de Slot frei, lat s Spiel aber im Volleymanager stah; lösch es det vo Hand. Spiel, wo vom Volleymanager abwiiched, werded nach em nächtliche Abgliich markiert; bruuch **Wieder a VM schicke** oder **Mit VM abgliiche**."
+          "text": "**Spiel lösche** git de Slot frei. De offiziell Spielplan wird nöd gänderet."
         },
         {
           "t": "p",
@@ -2201,11 +2199,11 @@ export default {
         },
         {
           "t": "h",
-          "text": "D Ufstellig vom Schriiber und d Einsatzliste"
+          "text": "D Ufstellig vom Schriiber"
         },
         {
           "t": "p",
-          "text": "Churz vor em Aafang überchunnt de zueteilt Schriiber en Chnopf **Ufstellig**: s gspeicherete Matchblatt vom Coach, susch d Einsatzliste, wo im Volleymanager gmäldet isch, susch di bestätigte Spieler. Volleyball-Teams chönd si 24 Stund vor em Aafang automatisch mälde lah: **Einsatzliste automatisch mälde** under **Spiel-Standards** im Kader-Editor, pro Spiel übersteuerbar mit **Auto-Einsatzliste**. Lueg d Abschnitt Matchblatt und Kader bearbeite."
+          "text": "Churz vor em Aafang überchunnt de zueteilt Schriiber en Chnopf **Ufstellig**: s gspeicherete Matchblatt vom Coach, susch d bestätigte Spieler. Lueg de Abschnitt Matchblatt."
         }
       ]
     },
@@ -2483,8 +2481,8 @@ export default {
         {
           "t": "ul",
           "items": [
-            "**Infrastruktur**: Zuestand vo Dienst, Syncs und Cron-Jobs; **Jetzt starte** startet jede Sync vorziitig, aber Volleymanager und SVRZ laufed nie gliichziitig.",
-            "**Datequalität**: De Tab **ClubDesk-Sync** füehrt di mit **Nächschte Schritt usfüehre** dur de gfüehrt Ablauf (**1. Sync down** bis **5. Gruppe korrigiere**); jedi Abwiichig wartet uf din Entscheid (**ClubDesk** oder **Wiedisync** gwünnt). **Vereinswiit** prüeft Spiel, Mitglieder, Biiträg und Schriiber-Lizänze, mit **Alli behebe**.",
+            "**Infrastruktur**: Zuestand vo Dienst, Syncs und Cron-Jobs; **Jetzt starte** startet jede Sync vorziitig.",
+            "**Datequalität**: De Tab **ClubDesk-Sync** füehrt di mit **Nächschte Schritt usfüehre** dur de gfüehrt Ablauf (**1. Sync down** bis **5. Gruppe korrigiere**); jedi Abwiichig wartet uf din Entscheid (**ClubDesk** oder **Wiedisync** gwünnt). **Vereinswiit** prüeft Spiel, Mitglieder und Biiträg, mit **Alli behebe**.",
             "**Hushält** (lueg de Abschnitt Hushält und Familiekonte).",
             "**Audit Log**: Dateänderige, Logins und System-Ereigniss, 90 Täg zrugg.",
             "**Fählerprotokoll**: Live-Fähler vo de App und de Website, mit **Archiviere**, **Wichtig** und **Alli vo dere Art stummschalte** zum Sortiere.",
