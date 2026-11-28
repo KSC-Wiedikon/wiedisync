@@ -49,7 +49,7 @@ export function TransferStatusCell({
   // is the whole `clarify` cohort, and telling them "no transfer needed" would
   // answer a question nobody has asked yet.
   const derived = derivedStatusSource(member, vmSaysSwiss)
-  const derivedHint = derived === 'volleymanager' ? t('trDerivedVmHint') : t('trDerivedOursHint')
+  const derivedHint = derived === 'swiss_volley' ? t('trDerivedVmHint') : t('trDerivedOursHint')
 
   return (
     <>
@@ -95,7 +95,7 @@ export function TransferStatusCell({
             title={derivedHint}
           >
             <Ban className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            {derived === 'volleymanager' ? t('trDerivedVm') : t('trDerivedOurs')}
+            {derived === 'swiss_volley' ? t('trDerivedVm') : t('trDerivedOurs')}
           </p>
           {/* The hint says WHERE to correct it, which differs per source — and it
               only ever lived in a `title=`, unreachable on the phones this page

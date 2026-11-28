@@ -6,41 +6,14 @@ import ProposalContextHints from './ProposalContextHints'
 import { formatWeekdayZurich, formatDateTimeCompact } from '../../../utils/dateHelpers'
 import type { GameSchedulingBooking, ProposalHealthEntry } from '../../../types'
 
-export interface AwayVmCheck {
-  status: 'match' | 'unset' | 'mismatch' | 'no_vm'
-  agreed: string
-  vm: string | null
-}
-
-/** Away fixture VolleyManager has scheduled but we hold no confirmed booking. */
-export interface AwayVmUnbooked {
-  opponent_id: string
-  svrz_game_id: string
-  vm: string
-}
-
 interface Props {
   booking: GameSchedulingBooking
   onConfirm: (bookingId: string, proposalNumber: number, notes?: string) => Promise<void>
-  /** VolleyManager cross-check for the confirmed away game (from away-vm-check). */
-  vmCheck?: AwayVmCheck | null
-  /** Adopt VolleyManager's date/time (+gym) for this game. Rendered next to the
-   *  VM badge when the agreed slot diverges from VM (mismatch). */
-  onSyncVm?: () => Promise<void>
-  /** True while a VM sync for this game is in flight (disables the button). */
-  vmSyncing?: boolean
   /** Per-proposal decision context (absences + adjacent-game spacing). */
   health?: ProposalHealthEntry
   /** Delete a confirmed away game so it can be rescheduled (confirm lives in the
    *  dashboard handler). Only rendered for confirmed bookings. */
   onDelete?: () => Promise<void>
-}
-
-const VM_CHECK_STYLE: Record<string, string> = {
-  match: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-  unset: 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200',
-  mismatch: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-  no_vm: 'bg-muted text-muted-foreground',
 }
 
 // Proposals are stored as a naive wall-clock (`${date}T${start_time}`) but come
@@ -56,7 +29,7 @@ function fmtProposal(iso: string | null | undefined): string {
   return hh ? `${date} ${hh}:${mm}` : date
 }
 
-export default function AwayProposalReview({ booking, onConfirm, vmCheck, onSyncVm, vmSyncing, health, onDelete }: Props) {
+export default function AwayProposalReview({ booking, onConfirm, health, onDelete }: Props) {
   const { t } = useTranslation('gameScheduling')
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -118,37 +91,6 @@ export default function AwayProposalReview({ booking, onConfirm, vmCheck, onSync
         </div>
         {proposedBy}
         {confirmedBy}
-        {vmCheck && (
-          <div className="mt-auto flex min-h-7 flex-wrap items-center gap-2">
-          <span
-            className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${VM_CHECK_STYLE[vmCheck.status] || VM_CHECK_STYLE.no_vm}`}
-            title={
-              vmCheck.status === 'mismatch'
-                ? t('awayVmMismatchHint', { vm: vmCheck.vm || '—', agreed: vmCheck.agreed || '—' })
-                : vmCheck.status === 'unset'
-                  ? t('awayVmUnsetHint')
-                  : vmCheck.status === 'match'
-                    ? t('awayVmMatchHint')
-                    : t('awayVmNoneHint')
-            }
-          >
-            {t(`awayVm_${vmCheck.status}`)}
-            {vmCheck.status === 'mismatch' && vmCheck.vm ? `: ${vmCheck.vm}` : ''}
-          </span>
-          {vmCheck.status === 'mismatch' && onSyncVm && (
-            <Button
-              type="button"
-              onClick={onSyncVm}
-              disabled={vmSyncing}
-              variant="outline"
-              size="sm"
-              className="border-red-300 text-red-700 hover:bg-red-50 hover:text-red-700 dark:border-red-900/60 dark:text-red-300 dark:hover:bg-red-950/40"
-            >
-              {vmSyncing ? '…' : t('syncWithVm')}
-            </Button>
-          )}
-          </div>
-        )}
         {onDelete && (
           <Button
             type="button"

@@ -24,7 +24,6 @@ export interface ExportRow {
   hall: string
   type: string
   status: string
-  vm: string
   // Game-spacing warning: another game for the SAME KSCW team within <5 days
   // (e.g. "Another game in 3 days", "Another game 2 days before"). Empty if none.
   alert: string
@@ -54,7 +53,6 @@ const COLUMNS: { header: string; key: keyof ExportRow; xlsxWidth: number; pdfWid
   { header: 'Hall / venue', key: 'hall', xlsxWidth: 22, pdfWidth: 28 },
   { header: 'Type', key: 'type', xlsxWidth: 8, pdfWidth: 12 },
   { header: 'Status', key: 'status', xlsxWidth: 11, pdfWidth: 15 },
-  { header: 'VM status', key: 'vm', xlsxWidth: 14, pdfWidth: 20 },
   { header: 'Alerts', key: 'alert', xlsxWidth: 28, pdfWidth: 34, wrap: true },
   { header: 'Absences', key: 'absences', xlsxWidth: 30, pdfWidth: 50, wrap: true },
 ]
@@ -77,18 +75,6 @@ const homeGameTime = (dateYmd: string | null | undefined, slotStart: string | nu
   const dow = new Date(`${String(dateYmd).slice(0, 10)}T00:00:00Z`).getUTCDay() // 0=Sun..6=Sat
   return dow >= 1 && dow <= 5 ? '20:00' : hhmm(slotStart)
 }
-// VolleyManager date cross-check → one of three all-caps states for the VM
-// column, used for BOTH home and away games: the agreed date matches
-// VolleyManager (MATCH), differs (NO MATCH), or VM has no / only a placeholder
-// date or the home game was never pushed, so it still has to be updated (TBU =
-// to be updated — the default for anything not confirmed-and-matched).
-const VM_MATCH_LABEL: Record<string, string> = {
-  match: 'MATCH', mismatch: 'NO MATCH', no_vm: 'TBU', unset: 'TBU', not_pushed: 'TBU',
-  // Past the SV-feed takeover date the official feed is authoritative and the
-  // games mirror already reflects it — treat as matched in the export.
-  feed_authority: 'MATCH',
-}
-const vmMatchLabel = (s: string | null | undefined): string => VM_MATCH_LABEL[String(s ?? '')] || 'TBU'
 const statusLabel = (s: string | null | undefined): string => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '')
 // Whole-day difference between two YYYY-MM-DD dates (UTC midnight, so DST never
 // shifts the count). `b` is assumed on/after `a`, so the result is ≥ 0.
@@ -118,13 +104,11 @@ interface BuildArgs {
 }
 
 // Everything fetched ONCE per export and reused for the all-games table and every
-// per-team section, so an all-teams export doesn't refetch halls / derbies / VM
-// checks / absences for each team.
+// per-team section, so an all-teams export doesn't refetch halls / derbies /
+// absences for each team.
 interface ExportContext {
   hallName: Map<string, string>
   derbies: Derby[]
-  homeChecks: Record<string, { status?: string }>
-  awayChecks: Record<string, { status?: string }>
   absByDate: Map<string, AbsentMember[]>
 }
 
@@ -137,23 +121,11 @@ async function loadExportContext({ teams, season, teamId }: BuildArgs): Promise<
   // game_scheduling_derbies — they never become a booking or an opponent, so the
   // booking→opponent projection below can't see them. Pull them in separately.
   let derbies: Derby[] = []
-  // VM date cross-checks: our agreed date vs VolleyManager, keyed by booking id —
-  // home (we push) and away (the opponent enters it) use separate endpoints.
-  let homeChecks: Record<string, { status?: string }> = {}
-  let awayChecks: Record<string, { status?: string }> = {}
   if (season?.id) {
     try {
       const resp = await kscwApi<{ derbies: Derby[] }>(`/admin/terminplanung/derbies?season=${season.id}`)
       derbies = resp.derbies || []
     } catch { /* feed unavailable — derbies simply absent from the export */ }
-    try {
-      const resp = await kscwApi<{ checks: Record<string, { status?: string }> }>(`/admin/terminplanung/home-vm-check?season=${season.id}`)
-      homeChecks = resp.checks || {}
-    } catch { /* VM check unavailable — home games fall back to TBU */ }
-    try {
-      const resp = await kscwApi<{ checks: Record<string, { status?: string }> }>(`/admin/terminplanung/away-vm-check?season=${season.id}`)
-      awayChecks = resp.checks || {}
-    } catch { /* VM check unavailable — away games fall back to TBU */ }
   }
 
   // Absent players per game date — fetched exactly like the calendar (players +
@@ -168,7 +140,7 @@ async function loadExportContext({ teams, season, teamId }: BuildArgs): Promise<
     } catch { /* absences unavailable — column stays blank */ }
   }
 
-  return { hallName, derbies, homeChecks, awayChecks, absByDate }
+  return { hallName, derbies, absByDate }
 }
 
 // Resolve confirmed + pending bookings (+ derby legs) for ONE team filter to flat,
@@ -177,7 +149,7 @@ function buildRows({ bookings, opponents, slots, teams }: BuildArgs, ctx: Export
   const teamName = new Map(teams.map(tm => [String(tm.id), tm.name]))
   const oppById = new Map(opponents.map(o => [String(o.id), o]))
   const slotById = new Map(slots.map(s => [String(s.id), s]))
-  const { hallName, derbies, homeChecks, awayChecks, absByDate } = ctx
+  const { hallName, derbies, absByDate } = ctx
 
   // useAdminBookings expands opponent/slot to objects; fall back to id lookup.
   const resolveOpp = (b: GameSchedulingBooking): GameSchedulingOpponent | undefined => {
@@ -212,8 +184,7 @@ function buildRows({ bookings, opponents, slots, teams }: BuildArgs, ctx: Export
           time: homeGameTime(slot.date, slot.start_time),
           team, homeTeam: kscwLabel, guestTeam: opponentName,
           hall: hallName.get(String(slot.hall)) || '',
-          // Home games carry the VolleyManager match state (we push the date).
-          type: 'Home', status, vm: vmMatchLabel(homeChecks[String(b.id)]?.status),
+          type: 'Home', status,
           alert: '', absences: '',
         }
       }
@@ -229,8 +200,7 @@ function buildRows({ bookings, opponents, slots, teams }: BuildArgs, ctx: Export
         time: dtTime(dt),
         team, homeTeam: opponentName, guestTeam: kscwLabel,
         hall: place,
-        // Away games carry the VolleyManager match state (the opponent enters it).
-        type: 'Away', status, vm: vmMatchLabel(awayChecks[String(b.id)]?.status),
+        type: 'Away', status,
         alert: '', absences: '',
       }
     })
@@ -239,7 +209,7 @@ function buildRows({ bookings, opponents, slots, teams }: BuildArgs, ctx: Export
   // Derby legs → export rows. A leg surfaces once the spielplaner has fixed its
   // date. In a per-team report it shows for BOTH KSCW sides; in the all-teams
   // report it lists once under the host. No booking/opponent exists, so hall is
-  // unknown and there is no VM push.
+  // unknown.
   const derbyRows: (ExportRow & { _sort: string })[] = []
   for (const d of derbies) {
     for (const leg of d.legs) {
@@ -263,7 +233,7 @@ function buildRows({ bookings, opponents, slots, teams }: BuildArgs, ctx: Export
         homeTeam: `KSC Wiedikon ${leg.home_team.name}`,
         guestTeam: `KSC Wiedikon ${leg.away_team.name}`,
         hall: '',
-        type: 'Derby', status: d.confirmed ? 'Confirmed' : 'Pending', vm: '—',
+        type: 'Derby', status: d.confirmed ? 'Confirmed' : 'Pending',
         alert: '', absences: '',
       })
     }

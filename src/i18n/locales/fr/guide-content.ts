@@ -1480,9 +1480,7 @@ export default {
         {
           "t": "ul",
           "items": [
-            "**D'après l'Einsatzliste enregistrée dans Volleymanager.** C'est cette liste qui décide qui joue. La colonne **✓** compare chaque joueur à sa réponse : coche verte pour confirmé, marque orange pour peut-être ou sans réponse, croix rouge pour décliné.",
-            "**D'après les présences confirmées — aucune Einsatzliste disponible.** La solution de repli pour le basketball et les listes non enregistrées (pas de colonne **✓**).",
-            "Un signe d'avertissement signifie que Volleymanager signale ce joueur comme non qualifié."
+            "**D'après les présences confirmées.** Les joueurs qui ont dit Oui, plus les modifications que l'entraîneur a enregistrées sur la feuille."
           ]
         },
         {
@@ -1500,11 +1498,11 @@ export default {
         },
         {
           "t": "note",
-          "text": "Enregistré pour ce match uniquement : l'effectif de l'équipe, le capitaine de l'équipe et Volleymanager ne sont pas modifiés. La feuille est toujours triée par numéro, les joueurs sans numéro en dernier."
+          "text": "Enregistré pour ce match uniquement : l'effectif de l'équipe et le capitaine de l'équipe ne sont pas modifiés. La feuille est toujours triée par numéro, les joueurs sans numéro en dernier."
         },
         {
           "t": "p",
-          "text": "Changer qui joue : en mode d'édition, **Ajouter depuis l'équipe** liste le reste de l'effectif. **+** ajoute un joueur, **✕** le raye (barré) et **↺** le remet. **Enregistrer** montre ce qui change, puis définit les réponses (retiré devient Non, ajouté devient Oui, sans amende ni e-mail) et enregistre aussitôt l'Einsatzliste dans Volleymanager ; le cadre en haut indique le résultat. Si quelqu'un modifie la liste directement dans Volleymanager, la feuille suit à la prochaine lecture et garde les numéros, le capitaine et le libéro. Dès le début du match, la liste appartient à l'arbitre : une modification reste alors sur cette feuille et fait apparaître la bannière rouge **La liste des joueurs diffère de l'Einsatzliste**. **Rétablir l'Einsatzliste** (affiché une fois que vous avez enregistré) supprime toutes les adaptations pour ce match, numéros compris."
+          "text": "Changer qui joue : en mode d'édition, **Ajouter depuis l'équipe** liste le reste de l'effectif. **+** ajoute un joueur, **✕** le raye (barré) et **↺** le remet. **Enregistrer** définit les réponses (retiré devient Non, ajouté devient Oui, sans amende ni e-mail). **Rétablir les présences confirmées** (affiché une fois que vous avez enregistré) supprime toutes les adaptations pour ce match, numéros compris."
         },
         {
           "t": "h",
@@ -2031,7 +2029,7 @@ export default {
     },
     "spielplanung": {
       "title": "Planification des matchs",
-      "summary": "Planifier les matchs de la saison avec les clubs adverses : créneaux, invitations, confirmations, Volleymanager et messagerie.",
+      "summary": "Planifier les matchs de la saison avec les clubs adverses : créneaux, invitations, confirmations et messagerie.",
       "body": [
         {
           "t": "p",
@@ -2064,11 +2062,11 @@ export default {
         },
         {
           "t": "p",
-          "text": "Dans le **Tableau de bord**, dépliez une équipe et ouvrez les **Reservations a domicile** ou les **Propositions a l'exterieur** d'un adversaire. Chaque proposition est revérifiée en direct et indique pourquoi elle ne convient plus. **Confirmer la proposition** réserve le créneau, envoie un e-mail à l'adversaire, lance l'optimisation des salles du samedi et transmet le match à domicile à Volleymanager. **Saisir un match convenu manuellement** enregistre un accord téléphonique sans e-mail. **Notifier les coachs** envoie le calendrier par e-mail ; une confirmation vous est demandée si des rencontres sont encore ouvertes."
+          "text": "Dans le **Tableau de bord**, dépliez une équipe et ouvrez les **Reservations a domicile** ou les **Propositions a l'exterieur** d'un adversaire. Chaque proposition est revérifiée en direct et indique pourquoi elle ne convient plus. **Confirmer la proposition** réserve le créneau, envoie un e-mail à l'adversaire, lance l'optimisation des salles du samedi. **Saisir un match convenu manuellement** enregistre un accord téléphonique sans e-mail. **Notifier les coachs** envoie le calendrier par e-mail ; une confirmation vous est demandée si des rencontres sont encore ouvertes."
         },
         {
           "t": "note",
-          "text": "**Supprimer le match** libère le créneau mais laisse le match dans Volleymanager ; supprimez-le là-bas à la main. Les matchs qui diffèrent de Volleymanager sont signalés après la synchronisation nocturne ; utilisez **Renvoyer vers VM** ou **Synchroniser avec VM**."
+          "text": "**Supprimer le match** libère le créneau. Le calendrier officiel n'est pas modifié."
         },
         {
           "t": "p",
@@ -2201,11 +2199,11 @@ export default {
         },
         {
           "t": "h",
-          "text": "La composition du marqueur et l'Einsatzliste"
+          "text": "La composition du marqueur"
         },
         {
           "t": "p",
-          "text": "Peu avant le début, le marqueur attribué reçoit un bouton **Composition** : la feuille de match enregistrée par le coach, sinon l'Einsatzliste déposée dans Volleymanager, sinon les joueurs confirmés. Les équipes de volleyball peuvent la déposer automatiquement 24 heures avant le début : **Envoyer automatiquement l'Einsatzliste** sous **Paramètres de match par défaut** dans l'éditeur de composition, modifiable par match avec **Einsatzliste automatique**. Voir les sections Feuille de match et Éditeur d'effectif."
+          "text": "Peu avant le début, le marqueur attribué reçoit un bouton **Composition** : la feuille de match enregistrée par l'entraîneur, sinon les joueurs confirmés. Voir la section Feuille de match."
         }
       ]
     },
@@ -2483,8 +2481,8 @@ export default {
         {
           "t": "ul",
           "items": [
-            "**Infrastructure** : état des services, des synchronisations et des tâches planifiées ; **Lancer maintenant** démarre une synchronisation en avance, mais Volleymanager et SVRZ ne tournent jamais en même temps.",
-            "**Qualité des données** : l'onglet **ClubDesk sync** suit le parcours guidé (de **1. Sync down** à **5. Fix groups**) avec **Do the next step** ; chaque différence attend votre décision (**ClubDesk** ou **Wiedisync** l'emporte). **Tout le club** analyse les matchs, les membres, les cotisations et les licences de marqueur, avec **Tout corriger**.",
+            "**Infrastructure** : état des services, des synchronisations et des tâches planifiées ; **Lancer maintenant** démarre une synchronisation en avance.",
+            "**Qualité des données** : l'onglet **ClubDesk sync** suit le parcours guidé (de **1. Sync down** à **5. Fix groups**) avec **Do the next step** ; chaque différence attend votre décision (**ClubDesk** ou **Wiedisync** l'emporte). **Tout le club** analyse les matchs, les membres et les cotisations, avec **Tout corriger**.",
             "**Ménages** (voir la section Ménages et comptes familiaux).",
             "**Audit log** : modifications de données, connexions et événements système, sur 90 jours.",
             "**Journal des erreurs** : erreurs en direct de l'application et du site web, avec **Archiver**, **Important** et **Mettre en sourdine tous les cas de ce type** pour le tri.",

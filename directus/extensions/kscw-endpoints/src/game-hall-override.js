@@ -24,8 +24,8 @@
  * elsewhere → KWI creates it, KWI A → KWI C rewrites the title. The duty recheck
  * (451) and the basketball floor claims (351) follow from their own triggers.
  *
- * NEVER pushed to VolleyManager or Basketplan: they stay the official source; the
- * club only overrides locally (vm-push-game.mjs reads the booking's slot, not games).
+ * NEVER pushed to Swiss Volley or Basketplan: they stay the official source; the
+ * club only overrides locally.
  *
  * Raw knex bypasses Directus's revision trail, so the actor is recorded twice: on the
  * row (hall_override_by_name / _at, while the override is on) and in user_logs.

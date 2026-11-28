@@ -97,7 +97,6 @@ export default function ManualGameModal({
   const [round, setRound] = useState('')
   const [autoConfirmRsvp, setAutoConfirmRsvp] = useState<boolean | null>(null)
   const [teamAutoConfirmDefault, setTeamAutoConfirmDefault] = useState(false)
-  const [autoNominationList, setAutoNominationList] = useState<boolean | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
   // ── Prop → form seeding ────────────────────────────────────────────
@@ -167,11 +166,9 @@ export default function ManualGameModal({
     setRound(editingGame.round ?? '')
     const rawAcr = (editingGame as Game & { auto_confirm_rsvp?: boolean | null }).auto_confirm_rsvp
     setAutoConfirmRsvp(rawAcr === true ? true : rawAcr === false ? false : null)
-    const rawAnl = editingGame.auto_nomination_list
-    setAutoNominationList(rawAnl === true ? true : rawAnl === false ? false : null)
   }
 
-  // Load team defaults for the auto-confirm / auto-Einsatzliste hint labels
+  // Load team defaults for the auto-confirm hint label
   const autoConfirmDeps: unknown[] = [open, teamId, allTeams]
   const [prevAutoConfirm, setPrevAutoConfirm] = useState<unknown[] | null>(null)
   if (prevAutoConfirm === null || autoConfirmDeps.some((d, i) => !Object.is(d, prevAutoConfirm[i]))) {
@@ -256,15 +253,12 @@ export default function ManualGameModal({
       setRound('')
       setAutoConfirmRsvp(null)
       setTeamAutoConfirmDefault(false)
-      setAutoNominationList(null)
       setSubmitError(null)
     }
   }
 
   // ── Conflict check ────────────────────────────────────────────────
   const selectedTeam = editableTeams.find((t) => String(t.id) === teamId) as Team | undefined
-  // Volleymanager (and therefore the Einsatzliste) exists for volleyball only.
-  const isVolleyball = selectedTeam?.sport === 'volleyball'
   const kwiA = useMemo(() => (halls ?? []).find((h) => h.name === 'KWI A'), [halls])
   const kwiB = useMemo(() => (halls ?? []).find((h) => h.name === 'KWI B'), [halls])
   const kwiC = useMemo(() => (halls ?? []).find((h) => h.name === 'KWI C'), [halls])
@@ -396,8 +390,6 @@ export default function ManualGameModal({
       league: league.trim(),
       round: round.trim(),
       auto_confirm_rsvp: autoConfirmRsvp,
-      // Volleyball-only — basketball has no Volleymanager, so it always inherits (null).
-      auto_nomination_list: isVolleyball ? autoNominationList : null,
     }
 
     try {

@@ -125,13 +125,8 @@ export interface TeamSettings extends FeatureToggles {
   training_auto_confirm?: boolean
   /** Auto-confirm RSVP on game create for full members only (guests blocked). Default false. */
   game_auto_confirm?: boolean
-  /** Team default for auto-filing the Volleymanager Einsatzliste from confirmed RSVPs
-   *  24 h before kickoff. A game's own `auto_nomination_list` overrides this; null
-   *  there means "inherit this". Volleyball only. Default false. */
-  auto_nomination_list?: boolean
-  /** Team default for the Einsatzliste officials (C / AC1 / AC2) → member id. The
-   *  push sends these to Volleymanager unless the game's match sheet names its own
-   *  (game_roster_officials). An unset slot keeps whatever VM already has. */
+  /** The team's bench officials (C / AC1 / AC2) → member id; drives the roster's
+   *  staff codes (memberRole.ts getStaffCode). */
   nomination_officials?: Partial<Record<NominationOfficialRole, string | null>>
 }
 
@@ -465,7 +460,7 @@ export interface Game extends BaseRecord {
   /** Extra halls this game also blocks (e.g. basketball A+B combo). Empty/null = single-hall. */
   additional_halls?: string[] | null
   /**
-   * Hall source switch (migration 455): false = Sync (the hall comes from Volleymanager /
+   * Hall source switch (migration 455): false = Sync (the hall comes from the official schedule /
    * Basketplan), true = Overwrite (`hall` + `additional_halls` were set in the app).
    * `hall` is always the effective hall — read the synced_* pair only to show what the
    * official source says. Written only by POST /kscw/games/:id/hall-source.
@@ -537,51 +532,24 @@ export interface Game extends BaseRecord {
   /** Per-game override for auto-confirm RSVP. null = inherit team default. */
   auto_confirm_rsvp?: boolean | null
 
-  /** Per-game override for auto-filing the Volleymanager Einsatzliste from confirmed
-   *  RSVPs 24 h before kickoff (migration 206). null = inherit the team default
-   *  (`TeamSettings.auto_nomination_list`). Volleyball only — basketball has no VM. */
-  auto_nomination_list?: boolean | null
-  /** Einsatzliste push journal — written by the cron / push worker, read-only in the UI.
-   *  `filled` = players written but the list left OPEN (VM flagged a fineable issue, so
-   *  we refuse to close it); `closed` = filed and closed; `skipped` = nothing to file. */
-  vm_nomination_status?: 'pending' | 'saved' | 'filled' | 'closed' | 'skipped' | 'failed' | null
-  vm_nomination_list_id?: string | null
-  vm_nomination_count?: number | null
-  vm_nomination_pushed_at?: string | null
-  vm_nomination_error?: string | null
   /** Car pooling board on this game (migration 378). Default false; coach-owned. */
   carpool_enabled?: boolean
   /** Teams the board is open to (migration 379): playing and/or guest teams. Empty/null = all. */
   carpool_teams?: (string | number)[] | null
 
-  /** Provisional result (migration 395) — entered by our team or read from the
-   *  opponent's VolleyManager report before the official SV feed delivers it.
+  /** Provisional result (migration 395) — entered by our team (or the finished
+   *  live score) before the official SV feed delivers it.
    *  Endpoint-owned (`/kscw/game-result`), read-only in the UI. Once `status` is
    *  'completed' the official columns win; these stay as history. */
   provisional_sets_json?: Array<{ home: number; away: number }> | null
   provisional_home_score?: number | null
   provisional_away_score?: number | null
-  /** own = our team entered it; opponent = the opponent's VM report, unconfirmed;
-   *  confirmed = our report equals the opponent's; vm_official = VM holds an
-   *  official result the SV feed has not delivered yet; live = the finished live
-   *  score (migration 430). */
+  /** own = our team entered it; live = the finished live score (migration 430).
+   *  opponent / confirmed / vm_official are kept for rows stored before 27.11.2026,
+   *  when the opponent's report was still read. */
   provisional_source?: 'own' | 'opponent' | 'confirmed' | 'vm_official' | 'live' | null
   provisional_by_name?: string | null
   provisional_at?: string | null
-  /** VolleyManager result-report push journal — written by the push worker. */
-  vm_result_status?: 'pending' | 'reported' | 'confirmed' | 'conflict' | 'failed' | 'skipped' | null
-  vm_result_error?: string | null
-  vm_result_pushed_at?: string | null
-  vm_result_claimed_at?: string | null
-  vm_result_report_id?: string | null
-  vm_opponent_report?: {
-    sets: Array<{ home: number; away: number }>
-    home: number
-    away: number
-    reported_at?: string | null
-    party?: string | null
-  } | null
-  vm_result_checked_at?: string | null
 
 }
 
@@ -1161,12 +1129,6 @@ export interface GameSchedulingBooking extends BaseRecord {
   confirmed_by_email?: string | null
   /** When the booking was confirmed / manually entered (migration 113). */
   confirmed_at?: string | null
-  /** VolleyManager push tracking (home_slot_pick only). */
-  vm_push_status?: 'queued' | 'pushed' | 'pushed_no_hall' | 'needs_pick' | 'no_fixture' | 'failed' | null
-  vm_game_id?: string | null
-  vm_pushed_at?: string | null
-  /** Failure message, OR a JSON {"needs_pick":[{id,label,date}]} candidate list. */
-  vm_push_error?: string | null
 }
 
 /** One offered time block for a basketball home date (ProBasket template: up to 3). */

@@ -633,3 +633,10 @@ export function getDeadlineDate(respondBy: string, activityStartTime?: string): 
   return d;
 }
 
+
+/** Moves `dateStr` (YYYY-MM-DD) by the number of days from `fromDate` to `toDate`.
+ *  Dates may carry a time part (`YYYY-MM-DD 00:00:00`), which is ignored. */
+export function shiftDateStr(dateStr: string, fromDate: string, toDate: string): string {
+  const day = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))
+  return new Date(day(dateStr) + day(toDate) - day(fromDate)).toISOString().slice(0, 10)
+}

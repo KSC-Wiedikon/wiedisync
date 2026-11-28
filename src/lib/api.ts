@@ -1139,12 +1139,6 @@ export function isCredentialEndpoint(path: string): boolean {
 // cap, and the 429s it causes drop REAL errors that happen in the same burst.
 const EXPECTED_ERROR_CODES = new Set([
   'no_document',
-  // Match-sheet "Recheck Volleymanager" refusals (scorer-roster.js): pressed again within
-  // a minute, inside svrz_rc's window, or while another job holds the shared account.
-  // VmCheckBanner shows each as a toast.
-  'too_soon',
-  'vm_window',
-  'vm_busy',
   // /admin/vis-player-check 409s: a run is already in flight, or VIS_USER/
   // VIS_PASS are not set on this environment. Both are states the Transfers
   // page renders inline — neither is a bug to file.
@@ -1183,14 +1177,11 @@ const EXPECTED_ERROR_CODES = new Set([
   'carpool_offer_other_teams',
   'carpool_invalid_teams',
   'missing_location',
-  // Game result entry (game-result.js): the opponent's VM report differs, the
-  // official result landed first, the shared VM account / the row's push is
-  // busy, the sets fail the rules, or the member is not on the sheet
-  // (`outside_window` is already listed above). Each is an inline panel state.
+  // Game result entry (game-result.js): the official result landed first, the
+  // sets fail the rules, or the member is not on the sheet (`outside_window` is
+  // already listed above). Each is an inline panel state.
   'conflict',
   'already_official',
-  'vm_account_busy',
-  'push_running',
   'invalid_sets',
   'not_participant',
   // Scorer duty self-claim (scorer-claim.js): already on a clashing seat.

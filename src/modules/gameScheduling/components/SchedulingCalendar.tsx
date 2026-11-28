@@ -33,7 +33,7 @@ type EntryKind =
   | 'bb_game'      // a basketball game placed at KWI (cross-sport hall coordination)
   | 'training'     // the team's own training (single-team calendars only — context, not a blocker)
 
-/** A real fixture out of `games` — the VolleyManager / Swiss Volley feed, which
+/** A real fixture out of `games` — the Swiss Volley feed, which
  *  is the source of truth for what is actually being played. One row per KSCW
  *  team's perspective (a derby therefore has two). Rendered as a confirmed
  *  home/away game. With `confirmedFrom='games'` these REPLACE the entries the
@@ -94,7 +94,7 @@ interface Props {
   /** Where a CONFIRMED fixture comes from. 'bookings' (default) reconstructs it
    *  from booked slots + confirmed away proposals — right for the planner, whose
    *  job is the negotiation itself. 'games' takes it from the `games` feed
-   *  instead (VolleyManager / Swiss Volley), which is what is actually being
+   *  instead (Swiss Volley), which is what is actually being
    *  played: it also carries cup fixtures, derbies and manually placed games
    *  that never had a booking, and it reflects any date the federation moved
    *  after we booked. Booking-derived confirmed entries are suppressed then, so

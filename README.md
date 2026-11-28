@@ -24,7 +24,7 @@ Internal platform for **KSC Wiedikon** — managing teams, games, trainings, and
 - **Trainings** — Recurring schedules, RSVP, and email reminders
 - **Hallenplan** — Hall booking overview with closures, slot claims, and Google Calendar sync
 - **Schreibereinsaetze** — Scorer duty assignments with delegation and iCal export
-- **Spielplanung** — Season scheduling with opponent invites and game booking (Terminplanung), conflict detection, VolleyManager push, and an embedded scheduling mailbox
+- **Spielplanung** — Season scheduling with opponent invites and game booking (Terminplanung), conflict detection, and an embedded scheduling mailbox
 - **Teams & Rosters** — Multi-sport roster management, player profiles, photos, and sponsor display
 - **News** — Club news (Vereinsnews) and broadcasts via email and push
 - **Forms** — Internal form builder with team-scoped submissions

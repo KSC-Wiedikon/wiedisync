@@ -63,12 +63,6 @@ const CLUB_LICENCE_STATUS = `CASE WHEN m.licence_status_season = {{season}} THEN
 /** Digits-only licence number, the precondition of the Volleymanager join. */
 const NUMERIC_LICENCE = `btrim(COALESCE(m.license_nr, '')) ~ '^[0-9]+$'`
 
-/** Member is known to Volleymanager (any licence state). Alias members `m`. */
-const IN_VM = `EXISTS (
-  SELECT 1 FROM sv_vm_check vm
-   WHERE ${NUMERIC_LICENCE} AND vm.association_id = btrim(m.license_nr)::bigint
-)`
-
 /**
  * isMinor() from index.js, in SQL: an unknown birthdate is a minor
  * (fail-closed — the public API hides them, so the checks must too).
@@ -213,42 +207,6 @@ SELECT ${MEMBER_COLS},
 export const CHECKS = [
   // ── Volleyball licences (sv_vm_check) ────────────────────────────────────
   {
-    key: 'vb_roster_not_in_vm',
-    section: 'players',
-    sport: 'vb',
-    severity: 'error',
-    grain: 'player',
-    title: 'VB roster player has no Volleymanager licence row',
-    description: "A current-season volleyball player whose licence number is empty, not numeric, or unknown to the weekly Volleymanager mirror — Swiss Volley does not know them as a KSCW player. vm_candidate names a Volleymanager row that looks like the same person (same surname + birthday, same email, or a first name that is a prefix of VM's) — usually the number is just missing on the profile. Enter it, or order the licence; teams without a league may be legitimately unlicensed.",
-    sql: `
-SELECT ${MEMBER_COLS}, ${TEAM_COLS}, t.league,
-       m.license_nr,
-       CASE WHEN NULLIF(btrim(COALESCE(m.license_nr, '')), '') IS NULL THEN 'no_number'
-            WHEN NOT ${NUMERIC_LICENCE} THEN 'not_numeric'
-            ELSE 'not_in_vm' END AS reason,
-       (SELECT string_agg(vm.association_id::text || ' ' || COALESCE(vm.first_name, '') || ' ' || COALESCE(vm.last_name, '')
-                          || COALESCE(' (' || vm.licence_club_name || ')', ''), '; ' ORDER BY vm.association_id)
-          FROM sv_vm_check vm
-         WHERE (m.birthdate IS NOT NULL AND vm.birthday = m.birthdate
-                AND lower(btrim(vm.last_name)) = lower(btrim(m.last_name)))
-            OR (NULLIF(btrim(m.email), '') IS NOT NULL AND lower(btrim(vm.email)) = lower(btrim(m.email)))
-            OR (NULLIF(btrim(m.vm_email), '') IS NOT NULL AND lower(btrim(vm.email)) = lower(btrim(m.vm_email)))
-            OR (lower(btrim(vm.last_name)) = lower(btrim(m.last_name))
-                AND NULLIF(btrim(m.first_name), '') IS NOT NULL
-                AND position(lower(btrim(m.first_name)) IN lower(btrim(COALESCE(vm.first_name, '')))) = 1)
-       ) AS vm_candidate,
-       ${CLUB_LICENCE_STATUS} AS licence_status,
-       m.birthdate::text AS birthdate
-  FROM member_teams mt
-  JOIN teams t ON t.id = mt.team AND ${VB_TEAM}
-  JOIN members m ON m.id = mt.member
- WHERE ${CORE_PLAYER}
-   AND ${REAL_PERSON}
-   AND ${EXPECTED_TO_PLAY}
-   AND NOT ${IN_VM}
- ORDER BY t.name, m.last_name, m.first_name, m.id`,
-  },
-  {
     key: 'vb_licence_not_validated',
     section: 'players',
     sport: 'vb',
@@ -274,92 +232,6 @@ SELECT ${MEMBER_COLS}, ${TEAM_COLS},
    AND ${EXPECTED_TO_PLAY}
    AND (vm.licence_activated IS NOT TRUE OR vm.licence_validated IS NOT TRUE)
  ORDER BY state, t.name, m.last_name, m.first_name, m.id`,
-  },
-  {
-    key: 'vb_vm_team_mismatch',
-    section: 'players',
-    sport: 'vb',
-    severity: 'warn',
-    grain: 'player',
-    title: 'Volleymanager lists the player on a different team than the roster',
-    description: "The player is on this wiedisync team but Volleymanager's current-season team assignment names other teams and not this one, so the nomination-list push and match sheets disagree with the roster. Fix the team in Volleymanager or move the player here. Only VM-synced teams (team_id vb_<id>) are compared; players on no VM team at all are the separate 'not yet on any Volleymanager team' check.",
-    sql: `
-SELECT ${MEMBER_COLS}, ${TEAM_COLS},
-       m.license_nr,
-       substr(t.team_id, 4) AS team_vm_id,
-       vm.team_names AS vm_teams,
-       vm.team_ids AS vm_team_ids
-  FROM member_teams mt
-  JOIN teams t ON t.id = mt.team AND ${VB_TEAM}
-             AND left(t.team_id, 3) = 'vb_' AND substr(t.team_id, 4) ~ '^[1-9][0-9]*$'
-  JOIN members m ON m.id = mt.member
-  JOIN sv_vm_check vm ON ${NUMERIC_LICENCE} AND vm.association_id = btrim(m.license_nr)::bigint
- WHERE ${CORE_PLAYER}
-   AND ${REAL_PERSON}
-   AND ${EXPECTED_TO_PLAY}
-   AND NULLIF(btrim(vm.team_ids), '') IS NOT NULL
-   AND NOT (substr(t.team_id, 4) = ANY (string_to_array(replace(vm.team_ids, ' ', ''), ',')))
- ORDER BY t.name, m.last_name, m.first_name, m.id`,
-  },
-  {
-    key: 'vb_vm_team_unassigned',
-    section: 'players',
-    sport: 'vb',
-    severity: 'warn',
-    grain: 'player',
-    title: 'Activated VB licence not yet on any Volleymanager team',
-    description: "The licence is activated, so Volleymanager offers the player, but the club has not put them on any VM team roster yet — the nomination list (Einsatzliste) cannot name them and the match sheet will not list them. This is the 'assignable' bucket of the Volleymanager teams page: run 'Sync now' on /admin/vm-teams to assign every activated roster player to their team. Mirrors buildPlanFromDb in vm-team-assign.js.",
-    sql: `
-SELECT ${MEMBER_COLS}, ${TEAM_COLS},
-       m.license_nr,
-       substr(t.team_id, 4) AS team_vm_id,
-       vm.licence_category,
-       vm.licence_validated,
-       vm.licence_activation_date::text AS activation_date
-  FROM member_teams mt
-  JOIN teams t ON t.id = mt.team AND ${VB_TEAM}
-             AND left(t.team_id, 3) = 'vb_' AND substr(t.team_id, 4) ~ '^[1-9][0-9]*$'
-  JOIN members m ON m.id = mt.member
-  JOIN sv_vm_check vm ON ${NUMERIC_LICENCE} AND vm.association_id = btrim(m.license_nr)::bigint
- WHERE ${CORE_PLAYER}
-   AND ${REAL_PERSON}
-   AND ${EXPECTED_TO_PLAY}
-   AND vm.licence_activated IS TRUE
-   AND NULLIF(btrim(vm.team_ids), '') IS NULL
- ORDER BY t.name, m.last_name, m.first_name, m.id`,
-  },
-  {
-    key: 'vb_vm_team_not_rostered',
-    section: 'players',
-    sport: 'vb',
-    severity: 'info',
-    grain: 'player',
-    title: 'Volleymanager assigns the player to a team they are not rostered on',
-    description: "The reverse of the team mismatch: Volleymanager's team assignment names a wiedisync team on which the member holds no core roster row and is not staff (VM lists coaches on their teams too). Either add the roster row (they will otherwise miss RSVPs and the nomination list) or correct Volleymanager.",
-    sql: `
-SELECT ${MEMBER_COLS}, ${TEAM_COLS},
-       m.license_nr,
-       vm.team_names AS vm_teams,
-       (SELECT string_agg(t2.name, ', ' ORDER BY t2.name)
-          FROM member_teams mt2 JOIN teams t2 ON t2.id = mt2.team AND t2.active = true AND lower(t2.sport) = 'volleyball'
-         WHERE mt2.member = m.id AND COALESCE(mt2.guest_level, 0) = 0) AS rostered_on,
-       EXISTS (SELECT 1 FROM member_teams mt3 WHERE mt3.team = t.id AND mt3.member = m.id AND COALESCE(mt3.guest_level, 0) > 0) AS guest_on_team,
-       ${STAFF_OF} AS staff_of
-  FROM sv_vm_check vm
-  JOIN members m ON ${NUMERIC_LICENCE} AND vm.association_id = btrim(m.license_nr)::bigint
-  JOIN LATERAL (
-    SELECT DISTINCT y.vm_team_id
-      FROM unnest(string_to_array(replace(COALESCE(vm.team_ids, ''), ' ', ''), ',')) AS y(vm_team_id)
-     WHERE y.vm_team_id <> ''
-  ) x ON true
-  JOIN teams t ON ${VB_TEAM} AND t.team_id = 'vb_' || x.vm_team_id
- WHERE ${REAL_PERSON}
-   AND NOT EXISTS (
-     SELECT 1 FROM member_teams mt WHERE mt.team = t.id AND mt.member = m.id AND COALESCE(mt.guest_level, 0) = 0
-   )
-   AND NOT EXISTS (SELECT 1 FROM teams_coaches tc WHERE tc.teams_id = t.id AND tc.members_id = m.id)
-   AND NOT EXISTS (SELECT 1 FROM teams_responsibles tr WHERE tr.teams_id = t.id AND tr.members_id = m.id)
- ORDER BY t.name, m.last_name, m.first_name, m.id`,
   },
   {
     key: 'vb_licensed_not_on_roster',
@@ -998,61 +870,6 @@ SELECT ${MEMBER_COLS},
    AND m.federation_of_origin IS NULL
  ORDER BY bucket, r.teams, m.last_name, m.first_name, m.id`,
   },
-  {
-    key: 'vb_foo_vm_conflict',
-    section: 'players',
-    sport: 'vb',
-    severity: 'error',
-    grain: 'player',
-    title: 'Swiss Volley lists a foreign federation of origin we do not record',
-    description: "Volleymanager's sporting nationality (mapped through FIVB's federation directory) names a foreign federation that differs from our federation of origin — an ITC may be owed and nobody is chasing it. Verify the first licence and correct federation_of_origin or the transfer status.",
-    sql: `
-SELECT ${MEMBER_COLS},
-       r.teams,
-       m.federation_of_origin AS ours,
-       vm.nationality_code AS vm_code,
-       f.iso AS vm_iso,
-       vm.is_foreigner,
-       m.transfer_status,
-       COALESCE(vm.licence_validated, false) AS vm_validated
-  FROM members m
-  JOIN ${CORE_ROSTER_BY_SPORT} r ON r.member_id = m.id AND r.sport = 'volleyball'
-  JOIN sv_vm_check vm ON ${NUMERIC_LICENCE} AND vm.association_id = btrim(m.license_nr)::bigint
-  JOIN vis_federations f ON f.code = upper(btrim(vm.nationality_code))
- WHERE ${REAL_PERSON}
-   AND ${EXPECTED_TO_PLAY}
-   AND m.federation_of_origin IS NOT NULL
-   AND f.iso <> 'CH'
-   AND f.iso <> m.federation_of_origin
- ORDER BY r.teams, m.last_name, m.first_name, m.id`,
-  },
-  {
-    key: 'vb_foo_vm_says_swiss',
-    section: 'players',
-    sport: 'vb',
-    severity: 'warn',
-    grain: 'player',
-    title: 'Foreign federation of origin recorded but Swiss Volley says Swiss',
-    description: "The benign direction of the disagreement: Volleymanager already licenses the member under SUI, so a transfer chase on our side may be unnecessary (the transfer page treats these as settled). Confirm and record 'not needed' or 'done', or fix federation_of_origin.",
-    sql: `
-SELECT ${MEMBER_COLS},
-       r.teams,
-       m.federation_of_origin AS ours,
-       vm.nationality_code AS vm_code,
-       vm.is_foreigner,
-       m.transfer_status,
-       COALESCE(vm.licence_validated, false) AS vm_validated
-  FROM members m
-  JOIN ${CORE_ROSTER_BY_SPORT} r ON r.member_id = m.id AND r.sport = 'volleyball'
-  JOIN sv_vm_check vm ON ${NUMERIC_LICENCE} AND vm.association_id = btrim(m.license_nr)::bigint
-  JOIN vis_federations f ON f.code = upper(btrim(vm.nationality_code))
- WHERE ${REAL_PERSON}
-   AND ${EXPECTED_TO_PLAY}
-   AND m.federation_of_origin IS NOT NULL
-   AND m.federation_of_origin <> 'CH'
-   AND f.iso = 'CH'
- ORDER BY r.teams, m.last_name, m.first_name, m.id`,
-  },
 
   // ── Registrations + register freshness (club grain) ──────────────────────
   {
@@ -1083,8 +900,8 @@ SELECT r.id AS registration_id,
     sport: 'both',
     severity: 'warn',
     grain: 'club',
-    title: 'Licence registers stale (Volleymanager, Basketplan, sweeps)',
-    description: 'A register feeding the licence checks is older than its cadence, so every licence list is provisional while this is red. Volleymanager weekly (Mon), ClubDesk weekly (Sat), licence sweep daily, VIS check weekly, Basketplan by hand — it must be re-scraped after 1 June or every BB player reads as unlicensed.',
+    title: 'Licence registers stale (Basketplan, ClubDesk, sweeps)',
+    description: 'A register feeding the licence checks is older than its cadence, so every licence list is provisional while this is red. ClubDesk weekly (Sat), licence sweep daily, VIS check weekly, Basketplan by hand — it must be re-scraped after 1 June or every BB player reads as unlicensed. The volleyball licence mirror (sv_vm_check) is no longer refreshed and is not listed.',
     sql: `
 SELECT x.source,
        ${zh('x.last_at')} AS last_at,
@@ -1092,12 +909,8 @@ SELECT x.source,
        x.last_status,
        ({{today}} - (x.last_at AT TIME ZONE 'Europe/Zurich')::date) AS days_old
   FROM (
-    SELECT 'sv_vm_check (Volleymanager mirror)' AS source, max(synced_at) AS last_at, 'weekly, Mon 04:00' AS cadence, 'ok' AS last_status,
-           COALESCE(max(synced_at) < ({{now}} AT TIME ZONE 'Europe/Zurich') - INTERVAL '8 days', true) AS stale
-      FROM sv_vm_check
-    UNION ALL
-    SELECT 'basketplan_people (Basketplan scrape)', max(scraped_at), 'manual, after 1 June', 'ok',
-           COALESCE(max(scraped_at) < ({{rollover}}::timestamp AT TIME ZONE 'Europe/Zurich'), true)
+    SELECT 'basketplan_people (Basketplan scrape)' AS source, max(scraped_at) AS last_at, 'manual, after 1 June' AS cadence, 'ok' AS last_status,
+           COALESCE(max(scraped_at) < ({{rollover}}::timestamp AT TIME ZONE 'Europe/Zurich'), true) AS stale
       FROM basketplan_people
     UNION ALL
     SELECT 'clubdesk_export (ClubDesk mirror)', max(imported_at), 'weekly, Sat 22:00 UTC', 'ok',

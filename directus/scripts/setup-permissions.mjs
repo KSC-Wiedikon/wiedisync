@@ -1085,18 +1085,16 @@ const GAME_WRITE_FIELDS = [
   // these permissions entirely):
   //
   //   vm_nomination_status / _list_id / _count / _pushed_at / _error  (migration 206)
-  //       → vm-push-nomination.mjs + nomination-push.js. A coach who could PATCH
-  //         vm_nomination_status = 'closed' would silently suppress their own team's
-  //         push, since the cron skips anything already closed/skipped.
+  //       → frozen since the Einsatzliste push was removed (2026-11); still no
+  //         coach write.
   //   duty_late_json          (migration 202) → duty-late.js
   //   duty_leader_alert_json  (migration 203) → duty-leader-contact.js
   //   provisional_sets_json / _home_score / _away_score / _source / _by_name / _at,
   //   vm_result_status / _error / _pushed_at / _claimed_at / _report_id / _checked_at,
   //   vm_opponent_report      (migration 395)
-  //       → game-result.js + vm-push-result.mjs + the kscw-hooks result sweep. A
-  //         coach who could PATCH these would forge a "Provisional" score every
-  //         member sees, fake an opponent report, or park vm_result_status at
-  //         'pending' and so block the real push (the lease refuses a pending row).
+  //       → game-result.js (the vm_* columns are frozen since 2026-11). A coach
+  //         who could PATCH these would forge a "Provisional" score every member
+  //         sees.
   //         Members READ them via MEMBER_READ_ALL; none is in PUBLIC_GAME_FIELDS —
   //         the website shows official results only.
   //   hall_override, synced_hall, synced_additional_halls, hall_override_by_name,

@@ -4,9 +4,7 @@ import Modal from '@/components/Modal'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import LoadingSpinner from '../../../components/LoadingSpinner'
 import { kscwApi } from '../../../lib/api'
-import RsvpCheck, { type RsvpState } from '../../../components/RsvpCheck'
 import { formatDateZurich } from '../../../utils/dateHelpers'
-import VmCheckBanner, { type VmCheck } from '../../games/components/VmCheckBanner'
 
 interface RosterRow {
   number: number | null
@@ -17,12 +15,6 @@ interface RosterRow {
   is_libero?: boolean
   /** Taken off the sheet by the coach — not counted. */
   dropped?: boolean
-  /** Licence category (RLL / JLL / DLR). Volleymanager source only. */
-  licence?: string | null
-  /** Volleymanager's eligibility verdict; false → flag it at the table. */
-  eligible?: boolean
-  /** RSVP cross-check. null → nothing to check (see RsvpCheck). */
-  rsvp?: RsvpState
 }
 
 interface CoachRow {
@@ -34,11 +26,7 @@ interface CoachRow {
 interface RosterResponse {
   data: {
     game: { home_team: string; away_team: string; date: string; time: string | null }
-    /** 'vm' = the Einsatzliste filed in Volleymanager; 'rsvp' = confirmed RSVPs. */
-    source: 'vm' | 'rsvp'
     closed_at?: string | null
-    /** The one Volleymanager read (kickoff −45 min / Recheck); null for basketball. */
-    vm_check?: VmCheck | null
     roster: RosterRow[]
     coaches?: CoachRow[]
   }
@@ -56,10 +44,8 @@ interface RosterModalProps {
  * /kscw/scorer/game/:id/roster endpoint — the only place full DoB (incl. minors)
  * is exposed, for match-sheet eligibility checks.
  *
- * The endpoint serves the Einsatzliste the team filed in Volleymanager whenever
- * it exists (source 'vm' — the document the scorer actually copies, with licence
- * category and eligibility), and falls back to confirmed RSVPs otherwise
- * (source 'rsvp'). The caption tells the scorer which one they are looking at.
+ * The sheet is the team's confirmed RSVPs plus the coach's edits — the same list
+ * the coach keeps on the match sheet.
  * The component never holds roster data outside this modal.
  */
 export default function RosterModal({ gameId, onClose }: RosterModalProps) {
@@ -77,14 +63,12 @@ export default function RosterModal({ gameId, onClose }: RosterModalProps) {
  */
 export function ScorerSheetView({ gameId }: { gameId: string }) {
   const { t } = useTranslation('scorer')
-  // The check column owns its labels in the `games` namespace so the coach's
+  // The head count owns its labels in the `games` namespace so the coach's
   // match sheet and this one cannot drift apart.
   const { t: tg } = useTranslation('games')
   const [loading, setLoading] = useState(true)
   const [data, setData] = useState<RosterResponse['data'] | null>(null)
   const [errorCode, setErrorCode] = useState<string | null>(null)
-  // Bumped by a Volleymanager Recheck to read the sheet again.
-  const [reloadKey, setReloadKey] = useState(0)
 
   // No synchronous reset here (it would cascade a render): callers mount this
   // modal per game and key it on gameId, so a new game gets a fresh instance
@@ -98,7 +82,7 @@ export function ScorerSheetView({ gameId }: { gameId: string }) {
       })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [gameId, reloadKey])
+  }, [gameId])
 
   const errorMessage = (code: string): string => {
     switch (code) {
@@ -122,9 +106,8 @@ export function ScorerSheetView({ gameId }: { gameId: string }) {
             {tg('sheetPlayers', { count: data.roster.filter((r) => !r.dropped).length })}, {tg('sheetLiberos', { count: data.roster.filter((r) => !r.dropped && r.is_libero).length })}
           </p>
           <p className="mb-3 text-xs text-muted-foreground">
-            {data.source === 'vm' ? t('rosterSourceVm') : t('rosterSourceRsvp')}
+            {t('rosterSourceRsvp')}
           </p>
-          <VmCheckBanner gameId={gameId} check={data.vm_check} onRechecked={() => setReloadKey((k) => k + 1)} className="mb-3" />
         </>
       )}
 
@@ -138,7 +121,6 @@ export function ScorerSheetView({ gameId }: { gameId: string }) {
 
       {!loading && data && (() => {
         const coaches = data.coaches ?? []
-        const showLicence = data.roster.some((r) => r.licence)
         if (data.roster.length === 0 && coaches.length === 0) {
           return <p className="py-6 text-center text-sm text-muted-foreground">{t('rosterEmpty')}</p>
         }
@@ -148,21 +130,14 @@ export function ScorerSheetView({ gameId }: { gameId: string }) {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    {data.source === 'vm' && (
-                      <TableHead className="w-8" title={tg('rsvpCheckLegend')}>{tg('rsvpCheckHeader')}</TableHead>
-                    )}
                     <TableHead className="whitespace-nowrap"><span className="hidden sm:inline">{t('rosterColDob')}</span><span className="sm:hidden">{t('rosterColDobShort')}</span></TableHead>
                     <TableHead className="w-12">{t('rosterColNumber')}</TableHead>
                     <TableHead>{t('rosterColName')}</TableHead>
-                    {showLicence && <TableHead className="w-16 text-right">{t('rosterColLicence')}</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {data.roster.map((r, i) => (
                     <TableRow key={`p-${r.last_name}-${r.number ?? 'x'}-${i}`}>
-                      {data.source === 'vm' && (
-                        <TableCell className="text-center"><RsvpCheck state={r.rsvp ?? null} /></TableCell>
-                      )}
                       <TableCell className="whitespace-nowrap tabular-nums text-xs text-muted-foreground">
                         {r.birthdate ? formatDateZurich(r.birthdate) : '—'}
                       </TableCell>
@@ -177,20 +152,7 @@ export function ScorerSheetView({ gameId }: { gameId: string }) {
                             {t('rosterCaptainShort')}
                           </span>
                         )}
-                        {r.eligible === false && (
-                          <span
-                            title={t('rosterNotEligible')}
-                            className="ml-1.5 align-middle text-amber-600 dark:text-amber-500"
-                          >
-                            ⚠
-                          </span>
-                        )}
                       </TableCell>
-                      {showLicence && (
-                        <TableCell className="text-right text-xs text-muted-foreground">
-                          {r.licence ?? '—'}
-                        </TableCell>
-                      )}
                     </TableRow>
                   ))}
                 </TableBody>

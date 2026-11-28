@@ -227,7 +227,7 @@ export function useBasketballPlan(season: GameSchedulingSeason | null, opts: Bas
     fields: [
       'id', 'date', 'time', 'type', 'kscw_team', 'home_team', 'away_team',
       'away_hall_json', 'hall', 'additional_halls', 'league', 'round', 'season',
-      'source', 'status', 'auto_confirm_rsvp', 'auto_nomination_list',
+      'source', 'status', 'auto_confirm_rsvp',
     ],
     all: true,
     enabled: hasSeason && !!season?.season && bbTeamIds.length > 0,

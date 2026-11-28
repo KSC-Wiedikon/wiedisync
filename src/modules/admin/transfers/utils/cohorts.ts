@@ -130,7 +130,7 @@ export function countHidden(
     const id = String(m.id)
     // Routed through `playsVolleyball`, not through `sportsByMember` directly,
     // so the "hidden" tally can never disagree with what the page shows: a
-    // member admitted by their Volleymanager licence is on screen and must not
+    // member admitted by their Swiss Volley licence is on screen and must not
     // also be reported as missing from it.
     if (deps.playsVolleyball(id)) continue
     // Guest first: a volleyball guest is dropped for the licence reason, not
@@ -143,7 +143,7 @@ export function countHidden(
 }
 
 /**
- * Where OUR federation of origin and VOLLEYMANAGER'S disagree.
+ * Where OUR federation of origin and SWISS VOLLEY'S disagree.
  *
  * This is the one comparison that can move a member between "owes an ITC" and
  * "owes nothing", so it is computed across every cohort on the page — not just
@@ -243,7 +243,7 @@ export function newestVisCheck(members: readonly TransferMember[]): string | nul
 export function derivedStatusSource(
   m: TransferMember,
   vmSaysSwiss: boolean,
-): 'volleymanager' | 'ours' | null {
+): 'swiss_volley' | 'ours' | null {
   // Only the two federation answers that MEAN "nothing to do" derive anything.
   // A member who has never answered derives nothing — that is what the whole
   // `clarify` cohort is, and telling them "no transfer needed" would answer a
@@ -252,6 +252,6 @@ export function derivedStatusSource(
   return m.transfer_status
     ? null
     : vmSaysSwiss
-      ? 'volleymanager'
+      ? 'swiss_volley'
       : (ourVerdict === 'swiss' || ourVerdict === 'settled') ? 'ours' : null
 }

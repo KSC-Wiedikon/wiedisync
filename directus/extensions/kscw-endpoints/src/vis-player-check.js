@@ -27,7 +27,7 @@
  * proxy serves Save/Sign/Confirm/Release/CancelVolleyTransfer, so a wrong type
  * here would not fetch wrong data — it would alter a real player's eligibility.
  *
- * SHAPE — 202 + poll, like /admin/vm-sync. A full run pulls one whole federation
+ * SHAPE — 202 + poll. A full run pulls one whole federation
  * roster per federation of origin present in the cohort (VIS ignores name
  * filters, see the script). Measured on 2026-08-05: 24 federations, ~464
  * members, 3.8s end to end — so the async shape is not about the average case.
@@ -389,7 +389,7 @@ export function registerVisPlayerCheck(router, { database, logger }) {
   let lastResult = null
 
   /**
-   * Mirrors clubdesk-update.js:640 / scorer-vm-check.js. Local by design — the
+   * Mirrors clubdesk-update.js:640. Local by design — the
    * extension has no shared admin guard, and every module closes over its own
    * `database`. `vb_admin` is included because this page IS the volleyball
    * transfer worklist; `bb_admin` is not — basketball has no VIS.
