@@ -5526,8 +5526,9 @@ export function registerGameScheduling(router, { database, logger, services, get
     }
   })
 
-  // POST /kscw/admin/terminplanung/svrz-sync — manual trigger for bulk SVRZ sync
-  // Spawns the sync script detached; the HTTP caller returns immediately.
+  // POST /kscw/admin/terminplanung/svrz-sync — manual trigger for the SVRZ sync
+  // (KSCW's games from the public SVRZ Game Center into svrz_games).
+  // Spawns the sync script; the HTTP caller returns immediately.
   // Child stdout + stderr are piped to /directus/logs/svrz-sync.log so failures
   // in the detached run leave a trail. The daily cron path uses execSync and
   // already emits to Sentry via logCronError on non-zero exit.
@@ -5535,7 +5536,6 @@ export function registerGameScheduling(router, { database, logger, services, get
     if (!(await isAdminOrSpielplaner(req))) return res.status(403).json({ error: 'Admin only' })
     if (refuseExternalOnDev(res)) return
     try {
-      const { season_uuid, season_name } = req.body || {}
       // The spielplanung app authenticates via the .kscw.ch session cookie
       // (cookie-session SSO) — there is NO Authorization: Bearer header to
       // forward. svrz-scheduling-sync.mjs requires a real bearer token
@@ -5557,26 +5557,11 @@ export function registerGameScheduling(router, { database, logger, services, get
       } catch { /* token stays null → 502 below */ }
       if (!token) return res.status(502).json({ error: 'Could not mint sync token' })
 
-      // Derive defaults from the current date (Jun 1 cutover — Swiss Volley
-      // publishes new-season fixtures in June). Look up the matching SVRZ UUID
-      // from the most recent sync for that season; fall back to the 2025/26 UUID.
-      const now = new Date()
-      const startYear = seasonStartYear(now)
-      const defaultSeasonName = `${startYear}/${startYear + 1}`
-      const known = await database('svrz_scheduler_contacts')
-        .where('season_name', defaultSeasonName).whereNotNull('season_uuid').first()
-      const defaultSeasonUuid = known?.season_uuid || 'dcafddfe-8139-4e02-baad-d3f88ec00cd0'
-
       if (svrzManualSyncRunning) {
         return res.status(409).json({ status: 'skipped', reason: 'already-running' })
       }
-      // Same shared Volleymanager account as the crons and the admin sync buttons.
-      const releaseVm = claimVmAccount('terminplanung:svrz-sync')
-      if (!releaseVm) {
-        return res.status(409).json({ status: 'skipped', reason: 'already-running', holder: vmAccountHeldBy() })
-      }
 
-      const { spawn } = await import('node:child_process').catch((e) => { releaseVm(); throw e })
+      const { spawn } = await import('node:child_process')
       // Pipe child stdout + stderr to a persistent log so the run leaves a
       // trail when it fails. Without this, stdio: 'ignore' would silently
       // swallow all output and we'd never know why a sync failed.
@@ -5592,12 +5577,8 @@ export function registerGameScheduling(router, { database, logger, services, get
       const env = {
         HOME: process.env.HOME,
         PATH: process.env.PATH,
-        VM_USERNAME: process.env.VM_USERNAME,
-        VM_PASSWORD: process.env.VM_PASSWORD,
         DIRECTUS_URL: 'http://127.0.0.1:8055',
         DIRECTUS_TOKEN: token,
-        SVRZ_SEASON_UUID: season_uuid || defaultSeasonUuid,
-        SVRZ_SEASON_NAME: season_name || defaultSeasonName,
       }
       // Managed (non-detached) spawn: respond 202 immediately, but keep a close
       // listener so the run records a sync_runs heartbeat on completion — the
@@ -5614,9 +5595,7 @@ export function registerGameScheduling(router, { database, logger, services, get
           stdio: ['ignore', logOut, logErr],
         })
       } catch (e) {
-        // Nothing spawned → hand the account straight back (F61 class).
         svrzManualSyncRunning = false
-        releaseVm()
         throw e
       }
       const watchdog = setTimeout(() => { try { child.kill('SIGKILL') } catch { /* already gone */ } }, 900_000)
@@ -5625,7 +5604,6 @@ export function registerGameScheduling(router, { database, logger, services, get
         settled = true
         clearTimeout(watchdog)
         svrzManualSyncRunning = false
-        releaseVm()
         await logCronRun(database, 'svrz_sync', { status, durationMs: Date.now() - startedAt, errorMessage: errorMessage || null }).catch(() => {})
       }
       child.on('error', (err) => {
@@ -5634,8 +5612,6 @@ export function registerGameScheduling(router, { database, logger, services, get
       })
       child.on('close', (code) => {
         if (code === 0) settle('ok')
-        // Exit 75 = deferred (VM temporarily unavailable, transient) — not a failure.
-        else if (code === 75) settle('ok', 'deferred: VM temporarily unavailable')
         else settle('error', `exited ${code}`)
       })
       log.info({ msg: `svrz-sync spawned`, pid: child.pid, userId: req.accountability?.user })
@@ -5688,13 +5664,15 @@ export function registerGameScheduling(router, { database, logger, services, get
     return m ? Number(m[1]) : null
   }
   // staticTeamIdentifier on a given side ('home'|'away') of an svrz_games row,
-  // read from the stored raw payload; null if absent/unparseable.
+  // read from the stored raw payload; null if absent/unparseable. Rows from the
+  // VM sync carry the VM game (encounter.team*.staticTeamIdentifier), rows the
+  // Game Center feed created carry its game (teams.*.teamId, the same id).
   const sideStaticId = (g, side) => {
     let raw = g && g.raw
     if (typeof raw === 'string') { try { raw = JSON.parse(raw) } catch { return null } }
     const enc = raw && raw.encounter
     const team = enc && (side === 'home' ? enc.teamHome : enc.teamAway)
-    const v = team && team.staticTeamIdentifier
+    const v = (team && team.staticTeamIdentifier) ?? raw?.teams?.[side]?.teamId
     return v == null ? null : Number(v)
   }
   // staticTeamIdentifier of the KSCW side of a fixture (home/away decided by which
@@ -6221,13 +6199,9 @@ export function registerGameScheduling(router, { database, logger, services, get
   })
 
   // GET /admin/terminplanung/invites/import-from-svrz?kscw_team=&season= — preview
-  // Lists opponent clubs from synced svrz_games plus per-game Spielplanverantwortlicher
-  // contacts, with fallback to the bulk svrz_scheduler_contacts feed.
+  // Lists opponent clubs from synced svrz_games plus their contacts from the
+  // synced svrz_scheduler_contacts (frozen since the VolleyManager login ended).
   router.get('/admin/terminplanung/invites/import-from-svrz', async (req, res) => {
-    // The live per-game contact lookup logs into the SHARED Volleymanager
-    // account, so it claims it first (audit 2026-09-28 F39) and hands it back
-    // in `finally`. Busy → the import falls back to the synced club feed only.
-    let releaseVm = null
     try {
       const { kscw_team, season } = req.query
       if (!kscw_team || !season) return res.status(400).json({ error: 'kscw_team, season required' })
@@ -6310,60 +6284,12 @@ export function registerGameScheduling(router, { database, logger, services, get
         if (String(oppClubId) === String(KSCW_SVRZ_CLUB_ID)) continue
         const key = `${oppClubId}::${oppTeamName || ''}`
         if (!byClub.has(key)) {
-          byClub.set(key, { club_id: oppClubId, club_name: oppClubName, team_name: oppTeamName, games: [], contacts: new Map() })
+          byClub.set(key, { club_id: oppClubId, club_name: oppClubName, team_name: oppTeamName, opp_static_id: sideStaticId(g, isHomeKscw ? 'away' : 'home'), games: [], contacts: new Map() })
         }
         byClub.get(key).games.push({ id: g.svrz_persistence_id, display_name: g.display_name, starting_date_time: g.starting_date_time, is_home_kscw: isHomeKscw })
       }
 
-      // 3. Per-game contact lookup (primary). Fall back to bulk feed if empty.
-      let jar = null
-      let ctx = null
-      let vmBusy = false
-      const tryLogin = async () => {
-        if (jar) return true
-        if (vmBusy) return false
-        try {
-          // Prod only (external-accounts.js) — falls back to the synced contacts.
-          if (skipExternalJob('terminplanung:invites-import', log)) return false
-          const vm = await import('/directus/scripts/vm-client.mjs')
-          if (!process.env.VM_USERNAME || !process.env.VM_PASSWORD) return false
-          if (!releaseVm) {
-            releaseVm = claimVmAccount('terminplanung:invites-import')
-            if (!releaseVm) {
-              vmBusy = true
-              log.warn(`[invites import] Volleymanager account held by ${vmAccountHeldBy() || 'another job'} — synced contacts only`)
-              return false
-            }
-          }
-          jar = await vm.vmLogin({ username: process.env.VM_USERNAME, password: process.env.VM_PASSWORD })
-          ctx = await vm.csrfFromPage(jar, '/sportmanager.indoorvolleyball/game/index')
-          ctx.VM_BASE = vm.VM_BASE
-          ctx.UA = vm.UA
-          return true
-        } catch (e) {
-          log.warn(`[invites import] SVRZ login failed: ${e.message}`)
-          return false
-        }
-      }
-
-      async function getGameContacts(gameUuid) {
-        if (!(await tryLogin())) return null
-        const url = `${ctx.VM_BASE}/api/sportmanager.indoorvolleyball/api%5cgame/getTeamContactInfosByGame?game=${gameUuid}`
-        const headers = {
-          'User-Agent': ctx.UA, Accept: '*/*', Cookie: jar.header(),
-          Referer: `${ctx.VM_BASE}/sportmanager.indoorvolleyball/game/index`,
-        }
-        if (ctx.wuid) headers['Window-Unique-Id'] = ctx.wuid
-        try {
-          const r = await fetch(url, { headers })
-          if (!r.ok) return null
-          return await r.json()
-        } catch (e) {
-          log.warn(`[invites import] game contacts fetch ${gameUuid}: ${e.message}`)
-          return null
-        }
-      }
-
+      // 3. Contacts from the synced feed.
       for (const group of byClub.values()) {
         // Primary: the synced club feed — the scheduling responsible
         // (Spielplanverantwortlicher). Match by club_id + current season START
@@ -6379,7 +6305,7 @@ export function registerGameScheduling(router, { database, logger, services, get
           .whereNotNull('contact_email')
         // Club calendar responsible(s) from the synced feed
         // (Spielplanverantwortlicher). The `tr:` rows are team responsibles —
-        // handled live below, so only take the real Spielplaner rows here.
+        // added below, so only take the real Spielplaner rows here.
         const spielSynced = synced.filter((c) => !String(c.svrz_persistence_id || '').startsWith('tr:'))
         const league = String(kscwTeamRow.league || '').toLowerCase().replace(/\s+/g, '')
         const inLeague = (c) => {
@@ -6402,29 +6328,16 @@ export function registerGameScheduling(router, { database, logger, services, get
           })
         }
 
-        // ALSO this team's own responsible(s) (Teamverantwortlicher) live from the
-        // per-game contact feed — MERGED with the calendar responsible above, not
-        // an either/or fallback. One game's contacts are enough (same team across
-        // its fixtures), so stop once a game yields any.
-        for (const g of group.games) {
-          const resp = await getGameContacts(g.id)
-          if (!resp) continue
-          const pool = g.is_home_kscw ? (resp.teamAway || []) : (resp.teamHome || [])
-          let added = false
-          for (const c of pool) {
-            const title = c.addressOrganisationMemberFunctionTitle || ''
-            if (!/spielplan|teamverantwort/i.test(title)) continue
-            const email = (c.primaryEmailAddress || '').toLowerCase().trim()
-            if (!email || group.contacts.has(email)) continue
-            group.contacts.set(email, {
-              name: `${c.firstName || ''} ${c.lastName || ''}`.trim(),
-              email,
-              phone: c.primaryPhoneNumber || '',
-              source: 'team_responsible',
-            })
-            added = true
-          }
-          if (added) break
+        // ALSO this team's own responsible(s) (Teamverantwortlicher): the synced
+        // `tr:` rows of this opponent team (or club-wide ones) — MERGED with the
+        // calendar responsible above, not an either/or fallback.
+        for (const c of synced) {
+          if (!String(c.svrz_persistence_id || '').startsWith('tr:')) continue
+          const tid = c.team_identifier == null ? '' : String(c.team_identifier)
+          if (tid && (group.opp_static_id == null || tid !== String(group.opp_static_id))) continue
+          const email = (c.contact_email || '').toLowerCase().trim()
+          if (!email || group.contacts.has(email)) continue
+          group.contacts.set(email, { name: c.contact_name || '', email, phone: c.contact_phone || '', source: 'team_responsible' })
         }
       }
 
@@ -6448,13 +6361,10 @@ export function registerGameScheduling(router, { database, logger, services, get
         kscw_team: { id: kscwTeamRow.id, name: kscwTeamRow.name, league: kscwTeamRow.league },
         opponents,
         total_games_matched: games.length,
-        ...(vmBusy ? { vm_busy: true } : {}),
       })
     } catch (err) {
       log.error({ msg: `import-from-svrz: ${err.message}`, endpoint: 'admin/terminplanung/invites/import-from-svrz', userId: req.accountability?.user || null, method: req.method, stack: err.stack })
       res.status(500).json({ error: 'Internal error' })
-    } finally {
-      releaseVm?.()
     }
   })
 
