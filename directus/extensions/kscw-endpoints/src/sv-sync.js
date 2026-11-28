@@ -154,13 +154,12 @@ export function applyLocalGuards(data, existing) {
 
 // Team names from Romandie and Ticino in their own language (owner 2026-11-22:
 // Ticino Italian, Romandie French, German-speaking Switzerland German). The
-// public feed gives one caption per team; svrz_games (VolleyManager, written by
-// scripts/svrz-scheduling-sync.mjs) keeps each team's name in its club's region
-// language. A club number's first three digits are its regional association;
-// these are the French, Italian and bilingual ones — twin of
-// scripts/vm-team-language.mjs, which also decides the German-speaking clubs of
-// the bilingual associations. German-region names stay the feed's caption, so
-// existing rows are not renamed.
+// public feed gives one caption per team; svrz_games keeps each team's name in
+// its club's region language (the names the VolleyManager sync stored;
+// scripts/svrz-scheduling-sync.mjs, now fed by the Game Center, never overwrites
+// them — twin set NON_GERMAN_CLUB there). A club number's first three digits are
+// its regional association; these are the French, Italian and bilingual ones.
+// German-region names stay the feed's caption, so existing rows are not renamed.
 export const NON_GERMAN_ASSOCIATIONS = new Set(['901', '902', '903', '904', '905', '906', '915'])
 
 // `vmSide`: { clubId, name } of the same side in svrz_games, or undefined.

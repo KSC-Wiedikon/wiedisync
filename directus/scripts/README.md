@@ -20,12 +20,11 @@ This directory holds the Directus database tooling for KSCW: the migration journ
 | `import-clubdesk-csv.mjs` | Transforms the ClubDesk CSV into SQL (`--emit-sql`): loads the `clubdesk_export` staging table, enriches existing `members` (birthdate/contact/linker/sex/identity/referee passes), **creates** `members` rows for current ClubDesk members missing from Directus (same-person guards + `clubdesk_contact_suspected_duplicate` report), and refreshes `public_stats.member_count`. | `npm run db:clubdesk:import:dev` / `:prod`, and inside `db:clubdesk:sync:dev` / `:prod`. Also deployed to `/opt/clubdesk-sync/`. Covered by `__tests__/import-clubdesk-csv.test.mjs`. |
 | `clubdesk-sync.sh` | Orchestrator run on the VPS host cron: scrape (Playwright container) → transform SQL → pipe into the pg container. | Not in `package.json`; root crontab on the VPS calls `/opt/clubdesk-sync/clubdesk-sync.sh` (weekly Sat 22:00 UTC). See `INFRA.md → ClubDesk`. |
 | `clubdesk-diff-queries.sql` | Cross-check SQL run against the DB to reconcile the `clubdesk_export` staging table vs `members` after a sync. | `npm run db:clubdesk:diff:dev` / `:prod` (piped into `psql` over ssh). |
-| `svrz-scheduling-sync.mjs` | Walks the SVRZ JSON API, upserts `svrz_games` + `svrz_scheduler_contacts` (with per-team-responsibles keying). | Runtime-spawned by the `kscw-hooks` nightly cron, by the admin endpoint `POST /admin/svrz-sync`, and from `kscw-endpoints/src/game-scheduling.js`. Unit-tested (see Tests). |
-| `vm-client.mjs` | Shared VolleyManager HTTP client (CookieJar, login, CSRF, redirect-follow). Pure module — reads no env vars; callers pass credentials explicitly. | Imported by `svrz-scheduling-sync.mjs`. Unit-tested (see Tests). |
+| `svrz-scheduling-sync.mjs` | Reads KSCW's games from the public SVRZ Game Center (`kscw-endpoints/src/game-center.js`, imported by relative path — needs the extensions bind-mount next to `scripts/`) and upserts `svrz_games` by `svrz_number`; never deletes. `svrz_scheduler_contacts` is no longer written (frozen). | Runtime-spawned by the `kscw-hooks` nightly cron, by the admin endpoint `POST /admin/svrz-sync`, and from `kscw-endpoints/src/game-scheduling.js`. Unit-tested (see Tests). |
 | `backfill-roles.mjs` | Backfills the correct Directus role for all existing members (members.role array + coach / team-responsible junction membership), paired with the role-sync hook. Re-runnable operational backfill. | Not in `package.json`; run by hand as documented in `INFRA.md → Scripts` (`node directus/scripts/backfill-roles.mjs`). |
 | `setup-schema.mjs` | Creates all collections + fields via the Directus API; the original full-schema bootstrap. **API-side fresh-install companion to `SCHEMA.sql`** — kept current alongside it (e.g. updated for the migration-058 `hide_email` and migration-093 `text()` changes), but `SCHEMA.sql` is now the primary fresh-install snapshot per `CLAUDE.md` rule 6. | **No `package.json` caller**; run by hand for an API-driven fresh install (`node scripts/setup-schema.mjs` against a running Directus). |
 
-> Runtime-spawned scripts (`svrz-scheduling-sync`, `vm-client`) live bind-mounted inside the Directus container at `/directus/scripts/`. `ext:deploy` does **not** sync this folder — push it separately with `npm run scripts:deploy:dev` / `scripts:deploy:prod`.
+> Runtime-spawned scripts (`svrz-scheduling-sync`) live bind-mounted inside the Directus container at `/directus/scripts/`. `ext:deploy` does **not** sync this folder — push it separately with `npm run scripts:deploy:dev` / `scripts:deploy:prod`.
 
 ## Tests
 
@@ -35,8 +34,7 @@ Unit tests in `directus/scripts/__tests__/*.test.mjs` use the built-in `node:tes
 npm run test:scripts      # node --test directus/scripts/__tests__/*.test.mjs
 ```
 
-- `__tests__/svrz-scheduling-sync.test.mjs` — tests `svrz-scheduling-sync.mjs` (`filterSchedulableGames`, `gameToSvrzRow`, `buildSearchBody`, contact / team-responsible keying) against JSON fixtures.
-- `__tests__/vm-client.test.mjs` — tests the `vm-client.mjs` CookieJar (store / serialize, update from `Set-Cookie`).
+- `__tests__/svrz-scheduling-sync.test.mjs` — tests `svrz-scheduling-sync.mjs` (Game Center → row mapping, the `svrz_number` upsert key, season window) on synthetic games.
 - `__tests__/fixtures/games-sample.json`, `__tests__/fixtures/contacts-sample.json` — fixtures loaded by the SVRZ test.
 
 ## Historical / one-off (kept for reference, not run in normal operation)

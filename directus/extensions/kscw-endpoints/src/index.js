@@ -6,9 +6,8 @@
 
 import crypto from 'crypto'
 import { normalizeSex } from './registration-values.js'
-import { claimVmAccount, vmAccountHeldBy } from './vm-account-lock.js'
 import fs from 'fs'
-import { currentSeasonShort, currentSeasonLong } from './season.js'
+import { currentSeasonShort } from './season.js'
 import path from 'path'
 import { spawn } from 'node:child_process'
 import { syncSvGames, syncSvRankings, fetchKscwFeed } from './sv-sync.js'
@@ -1309,31 +1308,14 @@ export default {
 
     async function triggerChildSync(source, script, extraEnv = {}) {
       if (childSyncRunning.has(source)) return { started: false, reason: 'already-running' }
-      // svrz-scheduling-sync.mjs drives the ONE shared Volleymanager account, and
-      // `childSyncRunning` is keyed per SOURCE — so it never stopped it racing
-      // the crons in kscw-hooks.
-      //
-      // Every early return below must hand the claim back: an unreleased claim
-      // blocks every VM job (crons included) for the whole 20-min lease (audit
-      // 2026-09-28 F61). Cheap checks run before the claim; after it, each exit
-      // path releases until the child owns it (then `finish` does).
-      if (!process.env.VM_USERNAME || !process.env.VM_PASSWORD) {
-        return { started: false, reason: 'vm-credentials-missing' }
-      }
-      const releaseVm = claimVmAccount(`endpoint:${source}`)
-      if (!releaseVm) {
-        return { started: false, reason: 'already-running', holder: vmAccountHeldBy() }
-      }
       let token = null
       try { token = await mintSyncToken() } catch { token = null }
-      if (!token) { releaseVm(); return { started: false, reason: 'sync-credentials-missing' } }
+      if (!token) return { started: false, reason: 'sync-credentials-missing' }
       childSyncRunning.add(source)
       const startedAt = Date.now()
       const env = {
         HOME: process.env.HOME,
         PATH: process.env.PATH,
-        VM_USERNAME: process.env.VM_USERNAME,
-        VM_PASSWORD: process.env.VM_PASSWORD,
         DIRECTUS_URL: 'http://127.0.0.1:8055',
         DIRECTUS_TOKEN: token,
         ...extraEnv,
@@ -1343,7 +1325,6 @@ export default {
         child = spawn('node', [script], { env })
       } catch (e) {
         childSyncRunning.delete(source)
-        releaseVm()
         throw e
       }
       let stderr = ''
@@ -1352,7 +1333,6 @@ export default {
       const finish = async (status, errorMessage) => {
         clearTimeout(timer)
         childSyncRunning.delete(source)
-        releaseVm()
         try {
           await logCronRun(database, source, { status, durationMs: Date.now() - startedAt, errorMessage: errorMessage || null })
         } catch (e) { log.error(`${source} logCronRun failed: ${e.message}`) }
@@ -1376,16 +1356,7 @@ export default {
       try {
         requireAdmin(req, log)
         if (refuseExternalOnDev(res)) return
-        // Resolve the current season's SVRZ uuid the same way the cron does.
-        const seasonName = currentSeasonLong()
-        const known = await database('svrz_scheduler_contacts')
-          .where('season_name', seasonName).whereNotNull('season_uuid').first()
-        const seasonUuid = known?.season_uuid || 'dcafddfe-8139-4e02-baad-d3f88ec00cd0'
-        const r = await triggerChildSync('svrz_sync', '/directus/scripts/svrz-scheduling-sync.mjs', {
-          SVRZ_SEASON_UUID: seasonUuid, SVRZ_SEASON_NAME: seasonName,
-        })
-        // `holder` names the job holding the shared Volleymanager account (the
-        // usual reason: a VM sync started seconds earlier from the same page).
+        const r = await triggerChildSync('svrz_sync', '/directus/scripts/svrz-scheduling-sync.mjs')
         if (!r.started) return res.status(409).json({ status: 'skipped', reason: r.reason, holder: r.holder ?? null })
         log.info('Manual SVRZ sync triggered')
         res.status(202).json({ status: 'started' })

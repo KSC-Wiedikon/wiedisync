@@ -5397,42 +5397,6 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     }
   })
 
-  // ── Shared Volleymanager account lock ──────────────────────────────────────
-  // svrz-scheduling-sync.mjs logs into the ONE Volleymanager account the club
-  // owns, and VM's ACTIVE ROLE is per-ACCOUNT and persists. The weekly vm_sync
-  // that also used it is gone (VolleyManager removal, 2026-11).
-  //
-  // Runs are AWAITED children with SIGKILL timeouts, so this in-process
-  // holder covers a run's whole lifetime and cannot outlive a crash — a lost
-  // worker takes the container with it and a restart clears the flag.
-  // ⚠ Process-local: it would not survive multi-instance scaling, and it is
-  // invisible to the on-demand POST /admin/svrz-sync, which lives in the
-  // separate kscw-endpoints module with its own memory.
-  // ⚠ Shared with kscw-endpoints/src/vm-account-lock.js via globalThis — the two
-  // extension bundles cannot import from one another but run in the SAME Directus
-  // process, and `vmAccountHolder` being module-local is exactly why an admin
-  // pressing "Sync now" could collide with these crons on the one shared
-  // Volleymanager account (where the active role persists per ACCOUNT). Keep the
-  // key and the record shape identical to that file. Leased, so a lost run frees it.
-  const VM_ACCOUNT_KEY = '__kscw_vm_account_holder'
-  const VM_LEASE_MS = 20 * 60 * 1000
-  const vmAccountHeldBy = () => {
-    const held = globalThis[VM_ACCOUNT_KEY]
-    if (!held) return null
-    return Date.now() - held.at < VM_LEASE_MS ? held.who : null
-  }
-  const claimVmAccount = (who) => {
-    if (vmAccountHeldBy()) return null
-    const token = `${who}:${Date.now()}:${Math.round(Math.random() * 1e9)}`
-    globalThis[VM_ACCOUNT_KEY] = { who, at: Date.now(), token }
-    let released = false
-    return () => {
-      if (released) return
-      released = true
-      if (globalThis[VM_ACCOUNT_KEY]?.token === token) globalThis[VM_ACCOUNT_KEY] = null
-    }
-  }
-
   // ── 10b¹. Licence status sweep (migration 301) ──────────────────
   // Daily rather than weekly, for two reasons that have nothing to do with the
   // volleyball register: the 1 June season rollover has to land on 1 June, not
@@ -5494,47 +5458,25 @@ export default ({ action, filter, init, schedule }, { services, database, logger
   })
 
   // ── 10c. Cron: SVRZ scheduling sync (daily 04:30 UTC) ──
-  // Calls svrz-scheduling-sync.mjs — walks SVRZ JSON API, upserts games + contacts
+  // Calls svrz-scheduling-sync.mjs — reads KSCW's games from the public SVRZ
+  // Game Center (no login) and upserts them into svrz_games.
   schedule('30 4 * * *', async () => {
-    if (!process.env.VM_USERNAME || !process.env.VM_PASSWORD) {
-      log.warn('SVRZ sync skipped: VM_USERNAME or VM_PASSWORD not set')
-      return
-    }
-    // Prod only (external-accounts.js): dev shares the VM login and its role.
+    // Prod only (external-accounts.js): dev gets prod's rows from the daily refresh.
     if (skipExternalJob('svrz_sync', log)) return
-    const releaseSvrzVmAccount = claimVmAccount('svrz_sync')
-    if (!releaseSvrzVmAccount) {
-      // Deliberate skip, not a failure: a VM sync is mid-run and would be
-      // scraped out from under by this run's role switch. Do NOT record a cron
-      // error here — that would paint the status card red for a healthy system.
-      // Tomorrow's 04:30 tick runs normally.
-      log.warn({ msg: `SVRZ sync skipped: the shared Volleymanager account is busy (${vmAccountHeldBy()})`, event: 'cron.svrz_sync_busy' })
-      return
-    }
     const startedAt = Date.now()
     try {
       const token = await getCronAccessToken(log, 'SVRZ sync')
       if (!token) return
       const { spawn } = await import('node:child_process')
-      const now = new Date()
-      const startYear = seasonStartYear(now)
-      const seasonName = `${startYear}/${startYear + 1}`
-      const known = await database('svrz_scheduler_contacts')
-        .where('season_name', seasonName).whereNotNull('season_uuid').first()
-      const seasonUuid = known?.season_uuid || 'dcafddfe-8139-4e02-baad-d3f88ec00cd0'
       const env = {
         HOME: process.env.HOME,
         PATH: process.env.PATH,
-        VM_USERNAME: process.env.VM_USERNAME,
-        VM_PASSWORD: process.env.VM_PASSWORD,
         DIRECTUS_URL: 'http://127.0.0.1:8055',
         DIRECTUS_TOKEN: token,
-        SVRZ_SEASON_UUID: seasonUuid,
-        SVRZ_SEASON_NAME: seasonName,
       }
       // Async spawn keeps the Directus event loop responsive while the sync runs
-      // (cold run ≈9 min, ~2970 serial PATCHes). execSync previously blocked
-      // /server/ping long enough to trigger uptime 503 alerts.
+      // (one PATCH per game). execSync previously blocked /server/ping long
+      // enough to trigger uptime 503 alerts.
       const output = await new Promise((resolve, reject) => {
         const child = spawn('node', ['/directus/scripts/svrz-scheduling-sync.mjs'], { env })
         let stdout = ''
@@ -5558,8 +5500,6 @@ export default ({ action, filter, init, schedule }, { services, database, logger
       log.error({ msg: `SVRZ sync cron: ${err.message}`, exitCode: err.status, event: 'cron.svrz_sync' })
       logCronError('svrz_sync', new Error(err.message))
       await logCronRun(database, 'svrz_sync', { status: 'error', durationMs: Date.now() - startedAt, errorMessage: err.message })
-    } finally {
-      releaseSvrzVmAccount()
     }
   })
 
