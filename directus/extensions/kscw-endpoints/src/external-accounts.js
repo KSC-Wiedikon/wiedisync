@@ -1,15 +1,11 @@
 /**
  * The ONE switch that decides whether this Directus instance may use the club's
- * external accounts — the shared VolleyManager login and the club's Basketplan
- * login.
+ * external sources: the SVRZ Game Center sync and the club's Basketplan login.
  *
  * WHY. The dev container (directus-kscw-dev) runs the same code against a nightly
- * clone of prod and holds the same credentials. VolleyManager has no staging and
- * keeps the active role per ACCOUNT, so a dev cron logging in at the same minute as
- * prod (or as svrz_rc, on another host) makes one of them read under the other's
- * role — a 200 with the WRONG rows, not an error.
- * `claimVmAccount` cannot help: it only serialises jobs inside ONE process.
- * (INFRA.md → "The shared VolleyManager account".)
+ * clone of prod, at the same cron minutes, and holds the same credentials. A dev
+ * run would double the traffic to the outside service and could log in to
+ * Basketplan alongside prod.
  *
  * FAIL CLOSED. Enabled ONLY when PUBLIC_URL parses to exactly `directus.kscw.ch`
  * (prod), or when KSCW_ALLOW_EXTERNAL_ON_DEV=1 is set for a supervised dev test.
@@ -35,7 +31,7 @@ export function isProdInstance(env = process.env) {
   }
 }
 
-/** May this instance log in to VolleyManager / Basketplan at all? */
+/** May this instance run the external syncs (SVRZ Game Center, Basketplan) at all? */
 export function externalAccountsEnabled(env = process.env) {
   return isProdInstance(env) || env?.[DEV_OVERRIDE_ENV] === '1'
 }
@@ -65,7 +61,7 @@ export function skipExternalJob(job, log, env = process.env) {
 export function refuseExternalOnDev(res, env = process.env) {
   if (externalAccountsEnabled(env)) return false
   res.status(503).json({
-    error: 'VolleyManager / Basketplan are only used from the production server',
+    error: 'External syncs (SVRZ Game Center, Basketplan) only run on the production server',
     code: EXTERNAL_DISABLED_CODE,
   })
   return true
