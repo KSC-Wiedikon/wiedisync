@@ -404,8 +404,7 @@ export default function ShowIdsView({ gameId, kickoffMs: kickoffFromCaller }: Sh
       setSavedSheetAt(saved.cachedAt)
       setLoading(false)
     })
-    // The same sheet as the scorer's — the Einsatzliste stored at kickoff −45 min, else
-    // the RSVPs. Opening this never logs the shared Volleymanager account in.
+    // The same sheet as the scorer's: the saved match roster (RSVPs + the coach's edits).
     kscwApi<SheetResponse>(`/scorer/game/${gameId}/roster`)
       .then((res) => {
         fromNetwork = true

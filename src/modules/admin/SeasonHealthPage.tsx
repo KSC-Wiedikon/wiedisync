@@ -46,7 +46,6 @@ const PILL_WARN = `${PILL} bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark
 type LoadError = { message: string; status?: number }
 
 const REGISTERS = [
-  { key: 'vm_synced_at', label: 'register_vm' },
   { key: 'basketplan_scraped_at', label: 'register_basketplan' },
   { key: 'clubdesk_imported_at', label: 'register_clubdesk' },
   { key: 'finance_synced_at', label: 'register_finance' },

@@ -1,14 +1,7 @@
 import type { ManualGameInput } from '../../../types'
 import { seasonForYmd } from '../../../utils/season'
 
-/**
- * `ManualGameInput` plus the per-game Einsatzliste override. Kept local to the
- * payload builder so `ManualGameInput` (also fed by the CSV import flow, which
- * never sets an override) stays unchanged. null = inherit the team default.
- */
-export type ManualGamePayloadInput = ManualGameInput & {
-  auto_nomination_list?: boolean | null
-}
+export type ManualGamePayloadInput = ManualGameInput
 
 /**
  * Map a ManualGameInput from the modal/import flow to the flat `games` row
@@ -60,6 +53,5 @@ export function buildManualGamePayload(
     away_score: 0,
     duty_confirmed: false,
     auto_confirm_rsvp: input.auto_confirm_rsvp ?? null,
-    auto_nomination_list: input.auto_nomination_list ?? null,
   }
 }

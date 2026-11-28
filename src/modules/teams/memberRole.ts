@@ -22,7 +22,7 @@ export type StaffCode = 'C' | 'AC' | 'AC1' | 'AC2' | 'TR'
 
 /**
  * Short code for a staff member, shown in the roster's # column where a player
- * has a jersey number. The team's Einsatzliste officials (volleyball team
+ * has a jersey number. The team's bench officials (volleyball team
  * settings) decide C / AC1 / AC2. A coach not named there is C while no head
  * coach is named, AC once one is; a team responsible is TR.
  */

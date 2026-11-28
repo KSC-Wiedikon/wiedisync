@@ -30,11 +30,6 @@ export function useAdminBookings(seasonId: string | undefined) {
   // or re-mount can leave an older fetch in flight whose results arrive last.
   // Mirrors the `latestKeyRef` pattern in useTeamAbsences/useTeamMembers.
   const latestKeyRef = useRef<string | undefined>(undefined)
-  // vmPush schedules a delayed follow-up refetch to catch the terminal VM push
-  // status; track it so it can be cancelled if the dashboard unmounts within 6s.
-  const vmPushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(() => () => { if (vmPushTimerRef.current) clearTimeout(vmPushTimerRef.current) }, [])
-
   // The fetch itself. Written as a promise chain (not async/await) and WITHOUT
   // the `setIsLoading(true)` flip so it can be started straight from an effect:
   // every state write lands in a promise callback, never in the effect's own
@@ -155,7 +150,7 @@ export function useAdminBookings(seasonId: string | undefined) {
     opponentId: string | number,
     legs: {
       // `additional_halls` books the game across more than one court (e.g. an
-      // H1/H3 derby over KWI A+B). VolleyManager takes the set as one combo gym.
+      // H1/H3 derby over KWI A+B).
       home?: { date: string; start_time: string; end_time?: string; hall: number | string; additional_halls?: number[]; svrz_game_id?: string }
       away?: { date: string; start_time?: string; place?: string; svrz_game_id?: string }
     },
@@ -168,8 +163,8 @@ export function useAdminBookings(seasonId: string | undefined) {
   }, [fetchAll])
 
   // Cancel a CONFIRMED game so it can be rescheduled: deletes the booking, frees
-  // its home slot, and removes it from the member calendar (server-side). VM is
-  // not un-pushed — the caller warns the operator to handle VolleyManager.
+  // its home slot, and removes it from the member calendar (server-side). The
+  // official schedule is not changed — the caller warns the operator.
   const deleteBooking = useCallback(async (bookingId: string | number) => {
     await kscwApi('/terminplanung/admin/delete-booking', {
       method: 'POST',
@@ -184,20 +179,6 @@ export function useAdminBookings(seasonId: string | undefined) {
       body: { slot_id: slotId, action },
     })
     await fetchAll()
-  }, [fetchAll])
-
-  // (Re)push a confirmed home booking's date/time/hall into VolleyManager.
-  // Pass svrzPersistenceId to resolve an ambiguous 'needs_pick' (choose the leg).
-  // The push runs fire-and-forget server-side; we refetch so the badge flips to
-  // 'queued', then again shortly after to catch the terminal status.
-  const vmPush = useCallback(async (bookingId: string, svrzPersistenceId?: string) => {
-    await kscwApi('/admin/terminplanung/vm-push', {
-      method: 'POST',
-      body: { booking_id: Number(bookingId), ...(svrzPersistenceId ? { svrz_persistence_id: svrzPersistenceId } : {}) },
-    })
-    await fetchAll()
-    if (vmPushTimerRef.current) clearTimeout(vmPushTimerRef.current)
-    vmPushTimerRef.current = setTimeout(() => { fetchAll() }, 6000)
   }, [fetchAll])
 
   const generateSlots = useCallback(async (seasonIdParam: string) => {
@@ -242,7 +223,6 @@ export function useAdminBookings(seasonId: string | undefined) {
     blockSlot,
     generateSlots,
     finalizeNotify,
-    vmPush,
     refetch: fetchAll,
   }
 }

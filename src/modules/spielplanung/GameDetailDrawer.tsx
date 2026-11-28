@@ -198,9 +198,9 @@ export default function GameDetailDrawer({
             <dd>{game.round || '—'}</dd>
             {game.source === 'manual' && (
               <>
-                <dt className="text-muted-foreground">{t('spielplanung:drawer.svrzPush', 'SVRZ push')}</dt>
+                <dt className="text-muted-foreground">{t('spielplanung:drawer.svrzPush', 'Official schedule')}</dt>
                 <dd className="text-amber-600 dark:text-amber-400">
-                  {t('spielplanung:drawer.notInVolleymanager', 'Not yet in Volleymanager')}
+                  {t('spielplanung:drawer.notInVolleymanager', 'Not in the official schedule')}
                 </dd>
               </>
             )}
@@ -217,7 +217,7 @@ export default function GameDetailDrawer({
 
         {!isManual && (
           <p className="mt-4 px-4 text-xs text-muted-foreground italic">
-            {t('spielplanung:drawer.svrzReadOnlyHint', 'Official details come from SVRZ. Edit those on Volleymanager.')}
+            {t('spielplanung:drawer.svrzReadOnlyHint', 'Official details come from the SVRZ Game Center and cannot be edited here.')}
           </p>
         )}
 

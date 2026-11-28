@@ -72,7 +72,6 @@ export default {
   refereeExpenses: 'Schiedsrichterchöschte',
   scorerAssign: 'Schriiber-Zueteilig',
   vbReferees: 'Volley-Schiedsrichter',
-  vmTeams: 'VolleyManager-Kader',
   clubStats: 'Vereinsstatistik',
   volleyFeedback: 'Volley-Feedback',
   anmeldungen: 'Aamäldige',

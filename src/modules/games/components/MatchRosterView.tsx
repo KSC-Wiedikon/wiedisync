@@ -1,39 +1,28 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, Plus, RotateCcw, X } from 'lucide-react'
+import { Plus, RotateCcw, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import IconButton from '@/components/IconButton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import RsvpCheck, { type RsvpState } from '../../../components/RsvpCheck'
 import LoadingSpinner from '../../../components/LoadingSpinner'
-import { useConfirm } from '../../../components/ConfirmProvider'
-import { fetchItem, kscwApi } from '../../../lib/api'
-import type { Game } from '../../../types'
+import { kscwApi } from '../../../lib/api'
 import { formatDateZurich } from '../../../utils/dateHelpers'
-import NominationPushDialog from './NominationPushDialog'
-import NominationStatusBox, { type NominationStatus } from './NominationStatusBox'
 
 interface SheetRow {
-  /** null when the Einsatzliste names a licence we hold no member for — not editable. */
+  /** null for a row we hold no member for — not editable. */
   member: number | null
-  /** RSVP cross-check. null → nothing to check (see RsvpCheck). */
-  rsvp?: RsvpState
   number: number | null
   last_name: string
   first_initial: string
   birthdate: string | null
   is_captain: boolean
   is_libero: boolean
-  licence?: string | null
-  eligible?: boolean
   added: boolean
   dropped: boolean
 }
 
 interface BenchRow {
   member: number
-  /** RSVP cross-check — here it surfaces the inverse: confirmed but NOT nominated. */
-  rsvp?: RsvpState
   number: number | null
   last_name: string
   first_initial: string
@@ -59,7 +48,7 @@ interface OfficialRow {
   last_name: string
   first_initial: string
   birthdate: string | null
-  /** VM names the slot; our own junction cannot, so a team-coach fallback is null. */
+  /** null for a team-coach fallback whose slot nobody has picked yet. */
   role: OfficialRole | null
 }
 
@@ -75,19 +64,6 @@ interface SheetResponse {
     game: { home_team: string; away_team: string; date: string; time: string | null }
     access: 'admin' | 'scorer' | 'coach'
     can_edit: boolean
-    /** 'vm' = the Einsatzliste filed in Volleymanager; 'rsvp' = confirmed RSVPs. */
-    source: 'vm' | 'rsvp'
-    /** The list in Volleymanager, for whoever may change it; null for basketball. */
-    nomination?: {
-      status: NominationStatus | null
-      error: string | null
-      count: number | null
-      pushed_at: string | null
-      /** From kickoff the list is the referee's: a change here no longer reaches it. */
-      started: boolean
-      /** A change here is waiting for its turn on the shared account; the cron sends it. */
-      waiting: boolean
-    } | null
     /** A coach's window opens before they get full dates of birth. */
     birthdates_hidden?: boolean
     edited: boolean
@@ -113,19 +89,15 @@ const nameOf = (r: { last_name: string; first_initial: string }) =>
  * the captain's number circled, liberos repeated in their own block (as on the paper
  * sheet), and officials at the bottom. The coach hands the phone to the scorer.
  *
- * EDITING. Number, captain and libero do not exist on Volleymanager's Einsatzliste, so
- * changing them cannot contradict it — they are ours alone, and they are saved per game
- * (never back onto members.number / members.position / teams.captain, which are
- * club-wide and would be rewritten for every other team by one Saturday's tweak).
+ * EDITING. Number, captain and libero are saved per game (never back onto
+ * members.number / members.position / teams.captain, which are club-wide and would be
+ * rewritten for every other team by one Saturday's tweak).
  *
- * Adding or dropping a PLAYER is how the coach changes who plays: saving it sets their RSVP
- * and saves the Einsatzliste in Volleymanager, so there is one place to do it. Only from
- * kickoff, when the list is the referee's, does a change stay here and raise the red banner.
+ * Adding or dropping a PLAYER is how the coach changes who plays: saving it sets their
+ * RSVP, so there is one place to do it.
  */
 export default function MatchRosterView({ gameId }: MatchRosterViewProps) {
   const { t } = useTranslation('games')
-  const confirm = useConfirm()
-  const [pushDialogOpen, setPushDialogOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [errorCode, setErrorCode] = useState<string | null>(null)
@@ -171,22 +143,6 @@ export default function MatchRosterView({ gameId }: MatchRosterViewProps) {
     }
   }, [gameId, apply])
 
-  // While the list is being saved, watch the game so the status box settles on its own: a
-  // push takes ~10 s, a queued one waits its turn. Capped at 10 min (the row lease). Only the
-  // journal is polled: every read of the sheet itself is audit-logged.
-  const nominationPending = data?.nomination?.status === 'pending'
-  useEffect(() => {
-    if (!nominationPending) return
-    let polls = 0
-    const timer = setInterval(() => {
-      if (++polls > 120) { clearInterval(timer); return }
-      fetchItem<Game>('games', gameId, { fields: ['vm_nomination_status'] })
-        .then((r) => { if (r.vm_nomination_status !== 'pending') void fetchSheet() })
-        .catch(() => {})
-    }, 5000)
-    return () => clearInterval(timer)
-  }, [nominationPending, gameId, fetchSheet])
-
   // The read view is always in jersey order (unnumbered last), whatever the coach
   // did to the numbers while editing — the server sorts too, but a bench add or a
   // renumber lands in the edit order until the sheet is re-read.
@@ -195,13 +151,9 @@ export default function MatchRosterView({ gameId }: MatchRosterViewProps) {
     [rows],
   )
   const liberos = useMemo(() => live.filter((r) => r.is_libero), [live])
-  const addedCount = useMemo(() => rows.filter((r) => r.added).length, [rows])
-  const droppedCount = useMemo(() => rows.filter((r) => r.dropped).length, [rows])
-  // Only a changed player SET diverges from the Einsatzliste. Numbers and K/L are ours.
-  const diverges = addedCount > 0 || droppedCount > 0
 
   // Only what actually changed is written: saving the officials must not freeze the
-  // players into a snapshot (which would stop later Einsatzliste re-reads), and v.v.
+  // players into a snapshot, and v.v.
   const playersDirty = useMemo(
     () => data != null && JSON.stringify(rows) !== JSON.stringify(data.roster),
     [rows, data],
@@ -300,8 +252,6 @@ export default function MatchRosterView({ gameId }: MatchRosterViewProps) {
       birthdate: b.birthdate,
       is_captain: false,
       is_libero: b.is_libero,
-      licence: null,
-      eligible: true,
       added: true,
       dropped: false,
     }])
@@ -317,48 +267,19 @@ export default function MatchRosterView({ gameId }: MatchRosterViewProps) {
     setEditing(false)
   }
 
-  /** What this save changes on the list, in names, for the question before it goes out. */
-  const confirmSave = async (): Promise<boolean> => {
-    const nomination = data?.nomination
-    if (!data || !nomination) return true
-    const onSheet = (list: SheetRow[]) => new Set(list.filter((r) => !r.dropped && r.member != null).map((r) => r.member))
-    const was = onSheet(data.roster)
-    const now = onSheet(rows)
-    const off = rows.filter((r) => was.has(r.member) && !now.has(r.member)).map(nameOf)
-    const on = rows.filter((r) => now.has(r.member) && !was.has(r.member)).map(nameOf)
-    const slots = (list: OfficialRow[]) => JSON.stringify(
-      OFFICIAL_ROLES.slice(0, 3).map((role) => list.find((o) => o.role === role)?.ref ?? null),
-    )
-    if (!off.length && !on.length && slots(officials) === slots(data.coaches)) return true
-    return confirm({
-      title: t('pregameConfirmTitle'),
-      message: [
-        ...(off.length ? [t('pregameConfirmOff', { names: off.join('; ') })] : []),
-        ...(on.length ? [t('pregameConfirmOn', { names: on.join('; ') })] : []),
-        t(nomination.started ? 'pregameConfirmNoVm' : 'pregameConfirmVm'),
-      ].join('\n\n'),
-      confirmLabel: t('pregameSave'),
-    })
-  }
-
   const save = async () => {
-    if (!(await confirmSave())) return
     setSaving(true)
     try {
-      let officialsChanged = false
       if (officialsDirty) {
-        // One save, one push: with the players about to be saved too, theirs starts it.
-        const res = await kscwApi<{ data: { list_changed?: boolean } }>(`/scorer/game/${gameId}/officials`, {
+        await kscwApi(`/scorer/game/${gameId}/officials`, {
           method: 'POST',
-          body: { officials: officials.map((o) => ({ ref: o.ref, role: o.role })), push: !playersDirty },
+          body: { officials: officials.map((o) => ({ ref: o.ref, role: o.role })) },
         })
-        officialsChanged = res.data?.list_changed === true
       }
       if (playersDirty) {
         await kscwApi(`/scorer/game/${gameId}/roster`, {
           method: 'POST',
           body: {
-            officials_changed: officialsChanged,
             players: rows
               .filter((r) => r.member != null)
               .map((r) => ({
@@ -433,10 +354,6 @@ export default function MatchRosterView({ gameId }: MatchRosterViewProps) {
       {r.number ?? '—'}
     </span>
   )
-
-  // Only against a real Einsatzliste. On the RSVP fallback the sheet IS the confirmed
-  // RSVPs, so every row would read green and assert a cross-check that never happened.
-  const showCheck = data?.source === 'vm'
 
   const roleSelect = (c: OfficialRow) => (
     <select
@@ -516,9 +433,6 @@ export default function MatchRosterView({ gameId }: MatchRosterViewProps) {
     <Table>
       <TableHeader>
         <TableRow>
-          {showCheck && (
-            <TableHead className="w-8" title={t('rsvpCheckLegend')}>{t('rsvpCheckHeader')}</TableHead>
-          )}
           <TableHead className="w-24">{t('pregameColDob')}</TableHead>
           <TableHead className="w-14 text-center">{t('pregameColNumber')}</TableHead>
           <TableHead>{t('pregameColName')}</TableHead>
@@ -535,9 +449,6 @@ export default function MatchRosterView({ gameId }: MatchRosterViewProps) {
               withControls && r.member != null ? 'max-sm:border-b-0' : '',
             ].join(' ')}
           >
-            {showCheck && (
-              <TableCell className="text-center"><RsvpCheck state={r.rsvp ?? null} /></TableCell>
-            )}
             <TableCell className="whitespace-normal tabular-nums text-xs text-muted-foreground">
               {r.birthdate ? formatDateZurich(r.birthdate) : '—'}
             </TableCell>
@@ -567,11 +478,6 @@ export default function MatchRosterView({ gameId }: MatchRosterViewProps) {
                   +
                 </span>
               )}
-              {r.eligible === false && (
-                <span title={t('pregameNotEligible')} className="ml-1.5 align-middle text-amber-600 dark:text-amber-500">
-                  ⚠
-                </span>
-              )}
             </TableCell>
             {withControls && (
               <TableCell className="hidden text-right sm:table-cell">
@@ -581,7 +487,7 @@ export default function MatchRosterView({ gameId }: MatchRosterViewProps) {
           </TableRow>
           {withControls && r.member != null && (
             <TableRow className="sm:hidden">
-              <TableCell colSpan={showCheck ? 4 : 3} className="pt-0">
+              <TableCell colSpan={3} className="pt-0">
                 {playerControls(r)}
               </TableCell>
             </TableRow>
@@ -611,33 +517,9 @@ export default function MatchRosterView({ gameId }: MatchRosterViewProps) {
             {t('sheetPlayers', { count: live.length })}, {t('sheetLiberos', { count: liberos.length })}
           </p>
           <p className="mb-3 text-xs text-muted-foreground">
-            {data.source === 'vm' ? t('pregameSourceVm') : t('pregameSourceRsvp')}
+            {t('pregameSourceRsvp')}
             {data.edited && data.edited_by ? ` · ${t('pregameEditedBy', { name: data.edited_by })}` : ''}
           </p>
-          {data.nomination?.waiting ? (
-            <NominationStatusBox status="pending" className="mb-3" />
-          ) : data.nomination?.status && (
-            <NominationStatusBox
-              status={data.nomination.status}
-              count={data.nomination.count}
-              pushedAt={data.nomination.pushed_at}
-              error={data.nomination.error}
-              className="mb-3"
-            />
-          )}
-          {data.nomination?.status === 'failed' && !data.nomination.started && !data.nomination.waiting && (
-            <Button variant="outline" size="sm" className="mb-3" onClick={() => setPushDialogOpen(true)}>
-              {t('nominationRetry')}
-            </Button>
-          )}
-          {pushDialogOpen && (
-            <NominationPushDialog
-              gameId={gameId}
-              open={pushDialogOpen}
-              onClose={() => setPushDialogOpen(false)}
-              onStarted={fetchSheet}
-            />
-          )}
           {data.birthdates_hidden && (
             <p className="mb-3 text-xs text-muted-foreground">{t('pregameBirthdatesLater')}</p>
           )}
@@ -652,22 +534,6 @@ export default function MatchRosterView({ gameId }: MatchRosterViewProps) {
 
       {!loading && data && (
         <div className="space-y-5">
-          {/* A change Volleymanager does not have and will not get: from kickoff the list is
-              the referee's. Before that the status box above says how the save went. Loud, and
-              it stays up outside edit mode too — a coach who edited on the tram must still see
-              it when they reopen the sheet in the hall. */}
-          {diverges && (data.nomination == null || data.nomination.started
-            || (data.nomination.status == null && !data.nomination.waiting)) && (
-            <div className="flex items-start gap-3 rounded-lg border-l-4 border-destructive bg-destructive/10 p-3 text-destructive">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <div className="text-xs leading-relaxed">
-                <strong className="block text-sm font-bold">{t('pregameDivergesTitle')}</strong>
-                {t('pregameDivergesCount', { added: addedCount, dropped: droppedCount })}
-                <strong className="mt-1 block font-bold">{t('pregameDivergesMust')}</strong>
-              </div>
-            </div>
-          )}
-
           {data.can_edit && (
             <div className="flex flex-wrap gap-2">
               {/* No bare "Done": leaving edit mode either saves or throws the edits away.
@@ -703,9 +569,6 @@ export default function MatchRosterView({ gameId }: MatchRosterViewProps) {
                 <TableBody>
                   {bench.map((b) => (
                     <TableRow key={`b-${b.member}`} className="opacity-70">
-                      {showCheck && (
-                        <TableCell className="w-8 text-center"><RsvpCheck state={b.rsvp ?? null} /></TableCell>
-                      )}
                       <TableCell className="w-24 whitespace-normal tabular-nums text-xs text-muted-foreground">
                         {b.birthdate ? formatDateZurich(b.birthdate) : '—'}
                       </TableCell>

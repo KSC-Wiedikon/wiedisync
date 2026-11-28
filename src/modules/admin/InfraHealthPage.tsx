@@ -26,23 +26,18 @@ interface HealthCheck {
 }
 
 // Manually-triggerable data sources → their /kscw/admin/<endpoint> route.
-// SV / BP / GCal run in-process (fast); VM / SVRZ spawn a child and return 202.
+// SV / BP / GCal run in-process (fast); SVRZ spawns a child and returns 202.
 const DAY = 24 * 3600000
 
 /**
  * ⚠ `staleHours` is per source because these jobs do NOT share a cadence, and one
- * threshold for all of them turns a healthy job amber for most of its cycle.
- * Volleymanager syncs WEEKLY (`0 4 * * 1` in kscw-hooks — deliberately, the
- * account is shared with svrz_rc and a backoff exists so an outage cannot hammer
- * volleyball.ch all week), so against the old flat 48h it read "Stale" from every
- * Wednesday morning until the following Monday. Pressing "Run now" turned it green
- * and it drifted back two days later, every week (09.09.2026).
+ * threshold for all of them turns a healthy job amber for most of its cycle
+ * (a weekly job read "Stale" from every Wednesday under the old flat 48h).
  */
 // `path` overrides the default `/kscw/admin/<endpoint>` trigger.
 const SYNC_SOURCES: { key: string; labelKey: string; endpoint: string; staleMs: number; path?: string }[] = [
   { key: 'sv_sync', labelKey: 'infraSvSync', endpoint: 'sv-sync', staleMs: 2 * DAY },      // daily 06:00
   { key: 'bp_sync', labelKey: 'infraBpSync', endpoint: 'bp-sync', staleMs: 2 * DAY },      // daily 06:05
-  { key: 'vm_sync', labelKey: 'infraVmSync', endpoint: 'vm-sync', staleMs: 8 * DAY },      // WEEKLY, Mondays 04:00
   { key: 'svrz_sync', labelKey: 'infraSvrzSync', endpoint: 'svrz-sync', staleMs: 2 * DAY },// daily 04:30
   { key: 'gcal_sync', labelKey: 'infraGcalSync', endpoint: 'gcal-sync', staleMs: 2 * DAY },// daily 04:00
   // VPS host cron 02:00 UTC; writes its own heartbeat. "Run now" queues the same
@@ -164,7 +159,7 @@ export default function InfraHealthPage() {
   const [triggering, setTriggering] = useState<Record<string, boolean>>({})
 
   // Trigger a scraper, then poll sync_runs until its heartbeat advances past
-  // the click (capped). VM / SVRZ are long-running (return 202 immediately);
+  // the click (capped). SVRZ is long-running (returns 202 immediately);
   // the poll cap just stops the spinner — the heartbeat reflects completion
   // on the next manual refresh regardless.
   const triggerSync = useCallback(async (source: string, endpoint: string, path?: string) => {
@@ -173,11 +168,10 @@ export default function InfraHealthPage() {
     let async202 = false
     try {
       const res = await fetch(`${PROD_URL}${path ?? `/kscw/admin/${endpoint}`}`, { method: 'POST', credentials: 'include' })
-      async202 = res.status === 202 // VM / SVRZ run as background children
-      // A refusal used to be swallowed here — spinner off, nothing said — so
-      // "Run now" on the SVRZ sync one second after "Run now" on the VM sync
-      // (which holds the ONE shared Volleymanager account) looked like a dead
-      // button and got clicked three times (13.09.2026). Say why.
+      async202 = res.status === 202 // SVRZ runs as a background child
+      // A refusal used to be swallowed here — spinner off, nothing said — so a
+      // second "Run now" looked like a dead button and got clicked three times
+      // (13.09.2026). Say why.
       if (res.status === 409) {
         const body = await res.json().catch(() => ({})) as { reason?: string; holder?: string | null }
         toast.info(body.reason === 'already-running'
