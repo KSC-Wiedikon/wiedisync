@@ -5404,33 +5404,12 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     }
   })
 
-  // ── 10b. Cron: Volleymanager Sync (weekly, Mondays 04:00 UTC) ──
-  // Runs vm-sync-check.mjs: team metadata → `teams`, players/writers/referees
-  // → `sv_vm_check` + members licence flags. Weekly (was monthly) so team
-  // name/league corrections — heaviest around season rollover — propagate fast.
-  // Shared runner so both the weekly cron and the failure-watchdog (below) use
-  // the same spawn/log path. In-memory lock prevents overlapping runs (the
-  // watchdog could otherwise fire while a run is still in flight).
-  // How many consecutive soft defers are still credibly "VM is having a bad
-  // window". Past this the watchdog stops retrying (below) — and, since
-  // 2026-08-13, the run also stops calling itself `ok`: an upstream problem
-  // that has outlived six retries is a real, reportable failure, and recording
-  // it green is how a permanently-denied sync stayed invisible for a week.
-  const DEFER_RETRY_CAP = 6
-  let vmSyncRunning = false
   // ── Shared Volleymanager account lock ──────────────────────────────────────
-  // vm-sync-check.mjs and svrz-scheduling-sync.mjs both log into the ONE
-  // Volleymanager account the club owns, and VM's ACTIVE ROLE is per-ACCOUNT and
-  // persists — svrz-scheduling-sync flips it to Spielplaner for its whole run.
-  // Two of them overlapping means one scrapes under the other's role, which VM
-  // answers with 403s / empty groups rather than an error (exactly the failure
-  // the "check the ACTIVE VM ROLE" hint further down was written for).
+  // svrz-scheduling-sync.mjs logs into the ONE Volleymanager account the club
+  // owns, and VM's ACTIVE ROLE is per-ACCOUNT and persists. The weekly vm_sync
+  // that also used it is gone (VolleyManager removal, 2026-11).
   //
-  // They genuinely collide: the watchdog below ticks at :00/:30, so a
-  // watchdog-retry fires on the same minute the 04:30 SVRZ cron starts, and a
-  // VM sync may run for up to 10 min (SVRZ up to 15).
-  //
-  // Both runs are AWAITED children with SIGKILL timeouts, so this in-process
+  // Runs are AWAITED children with SIGKILL timeouts, so this in-process
   // holder covers a run's whole lifetime and cannot outlive a crash — a lost
   // worker takes the container with it and a restart clears the flag.
   // ⚠ Process-local: it would not survive multi-instance scaling, and it is
@@ -5460,100 +5439,6 @@ export default ({ action, filter, init, schedule }, { services, database, logger
       if (globalThis[VM_ACCOUNT_KEY]?.token === token) globalThis[VM_ACCOUNT_KEY] = null
     }
   }
-  async function runVmSync(reason) {
-    if (!process.env.VM_USERNAME || !process.env.VM_PASSWORD) {
-      log.warn('VM sync skipped: VM_USERNAME or VM_PASSWORD not set')
-      return
-    }
-    // Prod only (external-accounts.js): dev shares the VM login and its role.
-    if (skipExternalJob('vm_sync', log)) return
-    if (vmSyncRunning) {
-      log.info(`VM sync (${reason}) skipped: a run is already in progress`)
-      return
-    }
-    const releaseVmAccount = claimVmAccount('vm_sync')
-    if (!releaseVmAccount) {
-      // Deliberate skip, not a failure — do not record a cron error for it.
-      // The weekly run or the next watchdog tick picks it up.
-      log.warn(`VM sync (${reason}) skipped: the shared Volleymanager account is busy (${vmAccountHeldBy()})`)
-      return
-    }
-    vmSyncRunning = true
-    const startedAt = Date.now()
-    try {
-      const token = await getCronAccessToken(log, 'VM sync')
-      if (!token) return
-      const { spawn } = await import('node:child_process')
-      const env = {
-        HOME: process.env.HOME,
-        PATH: process.env.PATH,
-        VM_USERNAME: process.env.VM_USERNAME,
-        VM_PASSWORD: process.env.VM_PASSWORD,
-        DIRECTUS_URL: 'http://127.0.0.1:8055',
-        DIRECTUS_TOKEN: token,
-      }
-      const result = await new Promise((resolve, reject) => {
-        const child = spawn('node', ['/directus/scripts/vm-sync-check.mjs'], { env })
-        let stdout = ''
-        let stderr = ''
-        child.stdout.on('data', (chunk) => { stdout += chunk.toString() })
-        child.stderr.on('data', (chunk) => { stderr += chunk.toString() })
-        const timer = setTimeout(() => {
-          child.kill('SIGKILL')
-          reject(Object.assign(new Error('VM sync timed out after 10 min'), { status: null }))
-        }, 600_000)
-        child.on('close', (code) => {
-          clearTimeout(timer)
-          // 0 = full sync, 75 = soft defer (transient VM unavailability), other =
-          // hard failure. Resolve 0/75 so only real failures reach the catch
-          // (which alerts); reject everything else.
-          if (code === 0 || code === 75) resolve({ code, stdout })
-          else reject(Object.assign(new Error(`VM sync exited ${code}: ${stderr.slice(-500)}`), { status: code }))
-        })
-        child.on('error', (err) => { clearTimeout(timer); reject(err) })
-      })
-      if (result.code === 75) {
-        // Transient VM unavailability — a group was deferred. sync_runs.status is
-        // constrained to ok|error, so record status `ok` (no alert) and carry the
-        // defer signal + attempt counter in error_message. The watchdog reads the
-        // counter to retry a few times, then backs off; a later full success
-        // clears error_message → the watchdog goes quiet.
-        const prior = await database('sync_runs').where({ source: 'vm_sync' }).first().catch(() => null)
-        const priorN = prior ? parseInt(String(prior.error_message || '').match(/deferred \(attempt (\d+)\)/)?.[1] || '0', 10) : 0
-        const attempt = priorN + 1
-        // Past the cap, "transient" is no longer a defensible reading. Record
-        // `error` so it alerts and shows red, and mark it `exhausted` so the
-        // watchdog does NOT start retrying it every 30 min through the `error`
-        // branch — visibility and retry cadence are separate decisions, and
-        // hammering volleyball.ch was the reason for the backoff in the first
-        // place. The next weekly run is the retry; a success clears the message.
-        const exhausted = attempt >= DEFER_RETRY_CAP
-        const detail = `deferred (attempt ${attempt}): VM temporarily unavailable`
-        log.info(`VM sync cron (${reason}): deferred attempt ${attempt}${exhausted ? ' — RETRIES EXHAUSTED, reporting as error' : ''} — ${result.stdout.split('\n').slice(-4).join(' | ')}`)
-        if (exhausted) {
-          const msg = `${detail} — retries exhausted after ${attempt} attempts. `
-            + 'If every group 403s, check the ACTIVE VM ROLE before assuming an outage: the account is '
-            + 'shared with svrz_rc and the role is per-account, not per-session.'
-          logCronError('vm_sync', new Error(msg))
-          await logCronRun(database, 'vm_sync', { status: 'error', durationMs: Date.now() - startedAt, errorMessage: msg })
-        } else {
-          await logCronRun(database, 'vm_sync', { status: 'ok', durationMs: Date.now() - startedAt, errorMessage: detail })
-        }
-      } else {
-        log.info(`VM sync cron (${reason}): ${result.stdout.split('\n').slice(-6).join(' | ')}`)
-        await logCronRun(database, 'vm_sync', { status: 'ok', durationMs: Date.now() - startedAt })
-      }
-    } catch (err) {
-      log.error({ msg: `VM sync cron (${reason}): ${err.message}`, exitCode: err.status, event: 'cron.vm_sync' })
-      logCronError('vm_sync', new Error(err.message))
-      await logCronRun(database, 'vm_sync', { status: 'error', durationMs: Date.now() - startedAt, errorMessage: err.message })
-    } finally {
-      vmSyncRunning = false
-      releaseVmAccount()
-    }
-  }
-
-  schedule('0 4 * * 1', () => runVmSync('weekly'))
 
   // ── 10b¹. Licence status sweep (migration 301) ──────────────────
   // Daily rather than weekly, for two reasons that have nothing to do with the
@@ -5562,9 +5447,7 @@ export default ({ action, filter, init, schedule }, { services, database, logger
   // on a Wednesday should show up on Wednesday. It is two local Postgres
   // statements, so daily costs nothing.
   //
-  // 05:45 UTC: after the Monday 04:00 VM sync has refreshed sv_vm_check (a
-  // licence activated in Volleymanager over the weekend is confirmed the same
-  // morning) and clear of the 05:15 VIS run.
+  // 05:45 UTC: clear of the 05:15 VIS run.
   schedule('45 5 * * *', async () => {
     const startedAt = Date.now()
     try {
@@ -5589,48 +5472,6 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     } catch (err) {
       log.error({ msg: `[clubdesk-fill-flag] ${err.message}`, stack: err.stack })
       logCronError('clubdesk_fill_flag', err)
-    }
-  })
-
-  // ── 10b². Watchdog: retry VM sync every 30 min while it's failing/deferred ──
-  // VM's indoor data API intermittently 403s/stalls (2026-06-08, 2026-06-18).
-  // Two retry-worthy states, both quiet once it recovers (status flips to `ok`):
-  //   • `error`  — a hard failure: retry every 30 min until it succeeds.
-  //   • `deferred` — a transient VM bad window (no alert): retry up to
-  //     DEFER_RETRY_CAP times to catch a healthy window, then back off to the
-  //     weekly run so a long outage doesn't hammer volleyball.ch all week. At
-  //     the cap the run itself flips to `error` (see runVmSync) so the backoff
-  //     is silent about RETRYING, not about the FAILURE.
-  // Bounded: skip the <25min just-ran/in-progress window so it never races the
-  // weekly run, and the 12h ceiling guards the `error` case.
-  // (DEFER_RETRY_CAP is declared above runVmSync — both halves read it.)
-  schedule('*/30 * * * *', async () => {
-    if (!process.env.VM_USERNAME || !process.env.VM_PASSWORD) return
-    if (skipExternalJob('vm_sync', log)) return
-    try {
-      const row = await database('sync_runs').where({ source: 'vm_sync' }).first()
-      if (!row || !row.last_run_at) return
-      const ageMin = (Date.now() - new Date(row.last_run_at).getTime()) / 60000
-      if (ageMin < 25 || ageMin > 720) return
-      // A soft defer is recorded as status `ok` + an error_message carrying the
-      // attempt count (sync_runs.status is constrained to ok|error). A full
-      // success clears error_message to null → no deferred-retry.
-      const deferMatch = String(row.error_message || '').match(/deferred \(attempt (\d+)\)/)
-      // An exhausted defer is recorded as `error` so it alerts — but it is
-      // still the same upstream problem the backoff decided to stop retrying,
-      // so it must not fall into the `error` branch's 30-min retry loop.
-      if (/retries exhausted/.test(String(row.error_message || ''))) return
-      if (row.status === 'error') {
-        log.info(`VM sync watchdog: last run errored ~${Math.round(ageMin)}min ago — retrying`)
-        await runVmSync('watchdog-retry')
-      } else if (deferMatch) {
-        const attempt = parseInt(deferMatch[1], 10)
-        if (attempt >= DEFER_RETRY_CAP) return  // backed off — wait for the weekly run
-        log.info(`VM sync watchdog: last run deferred (attempt ${attempt}) ~${Math.round(ageMin)}min ago — retrying`)
-        await runVmSync('watchdog-deferred-retry')
-      }
-    } catch (err) {
-      log.error({ msg: `VM sync watchdog: ${err.message}`, event: 'cron.vm_sync_watchdog' })
     }
   })
 

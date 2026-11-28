@@ -65,8 +65,6 @@ const cronFor = (needle) => {
 
 // One entry per prod-only VM / Basketplan cron in kscw-hooks.
 const GATED = [
-  ['vm_sync (weekly)', "runVmSync('weekly')"],
-  ['vm_sync watchdog', gate('vm_sync')],
   ['svrz_sync', gate('svrz_sync')],
   ['vm_nomination (T-24 h Einsatzliste push)', gate('vm_nomination')],
   ['vm_sheet_check (kickoff −45 min read)', gate('vm_sheet_check')],

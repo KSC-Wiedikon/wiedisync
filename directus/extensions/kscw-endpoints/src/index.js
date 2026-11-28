@@ -75,7 +75,7 @@ import { registerActivitiesWithParticipations } from './activities.js'
 import { writeUserLog } from './activity-log.js'
 import { clientIp } from './client-ip.js'
 import { registerSvLicence } from './sv-licence.js'
-import { registerLicenceStatus, runLicenceStatusSweep } from './licence-status.js'
+import { registerLicenceStatus } from './licence-status.js'
 import { registerVmTeamAssign } from './vm-team-assign.js'
 import { registerMigrationsStatus } from './migrations-status.js'
 import { registerSyncStatus } from './sync-status.js'
@@ -1283,8 +1283,8 @@ export default {
       }
     })
 
-    // ── Manual VM / SVRZ scraper triggers (fire-and-forget) ─────
-    // VM + SVRZ run as child processes (cold runs ~9 min), so the handler
+    // ── Manual SVRZ scraper trigger (fire-and-forget) ─────
+    // SVRZ runs as a child process (cold runs ~9 min), so the handler
     // returns 202 immediately and records the sync_runs heartbeat when the
     // child exits. The data-health UI polls /admin/sync-status for completion.
     // (SV / BP / GCal stay synchronous — they're in-process and fast.)
@@ -1312,9 +1312,9 @@ export default {
 
     async function triggerChildSync(source, script, extraEnv = {}) {
       if (childSyncRunning.has(source)) return { started: false, reason: 'already-running' }
-      // Both of these scripts drive the ONE shared Volleymanager account, and
-      // `childSyncRunning` is keyed per SOURCE — so it never stopped vm_sync and
-      // svrz_sync running at once, nor either racing the crons in kscw-hooks.
+      // svrz-scheduling-sync.mjs drives the ONE shared Volleymanager account, and
+      // `childSyncRunning` is keyed per SOURCE — so it never stopped it racing
+      // the crons in kscw-hooks.
       //
       // Every early return below must hand the claim back: an unreleased claim
       // blocks every VM job (crons included) for the whole 20-min lease (audit
@@ -1368,43 +1368,12 @@ export default {
         if (code === 0) {
           log.info(`${source} manual sync ok`)
           await finish('ok')
-          // A manual VM sync lands fresh licence_activated/validated flags, but
-          // the sweep that turns those into members.licence_status = 'licenced'
-          // is a daily cron (05:45 UTC, chained after the MONDAY 04:00 VM sync by
-          // schedule only). 2026-09-13: a licence validated in Volleymanager that
-          // morning was pulled in by a 16:40 manual sync and the profile then
-          // showed "Activated: Yes · Validated: Yes · Licence status: No licence"
-          // until the next morning. Chain the sweep here so the two can never
-          // disagree for a day after a manual run. Best-effort: the sync itself
-          // is already recorded as ok; the sweep is promote-only and idempotent.
-          if (source === 'vm_sync') {
-            try {
-              const r = await runLicenceStatusSweep(database, log, { actorName: 'VM sync (manual)' })
-              log.info(`licence-status sweep after manual vm_sync: reset ${r.reset}, promoted ${r.promoted.length}`)
-            } catch (e) {
-              log.error({ msg: `licence-status sweep after manual vm_sync failed: ${e.message}`, endpoint: 'admin/vm-sync' })
-            }
-          }
         }
         else if (code === 75) { log.info(`${source} manual sync deferred — VM temporarily unavailable`); finish('ok', 'deferred (attempt 1): VM temporarily unavailable') }
         else { log.error({ msg: `${source} manual sync exited ${code}: ${stderr.slice(-300)}`, endpoint: `admin/${source}` }); finish('error', stderr.slice(-300) || `exited ${code}`) }
       })
       return { started: true }
     }
-
-    router.post('/admin/vm-sync', async (req, res) => {
-      try {
-        requireAdmin(req, log)
-        if (refuseExternalOnDev(res)) return
-        const r = await triggerChildSync('vm_sync', '/directus/scripts/vm-sync-check.mjs')
-        if (!r.started) return res.status(409).json({ status: 'skipped', reason: r.reason, holder: r.holder ?? null })
-        log.info('Manual VM sync triggered')
-        res.status(202).json({ status: 'started' })
-      } catch (err) {
-        logEndpointError(log, 'admin/vm-sync', err, req)
-        res.status(err.status || 500).json({ error: err.status ? err.message : 'Internal error' })
-      }
-    })
 
     router.post('/admin/svrz-sync', async (req, res) => {
       try {
