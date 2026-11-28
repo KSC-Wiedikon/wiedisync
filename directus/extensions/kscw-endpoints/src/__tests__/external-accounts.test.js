@@ -7,13 +7,11 @@
  * input below must come out disabled.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { EventEmitter } from 'node:events'
 import {
   PROD_HOST, EXTERNAL_DISABLED_CODE, EXTERNAL_WRITES_ENV,
   isProdInstance, externalAccountsEnabled, externalWritesEnabled, externalWritesEnv,
   skipExternalJob, refuseExternalOnDev, _resetAnnouncedForTests,
 } from '../external-accounts.js'
-import { spawnResultPush } from '../game-result.js'
 import { createBbTournamentWorker } from '../bb-tournament-worker.js'
 
 const PROD = { PUBLIC_URL: 'https://directus.kscw.ch' }
@@ -100,73 +98,6 @@ describe('skipExternalJob / refuseExternalOnDev', () => {
     expect(res.body.code).toBe(EXTERNAL_DISABLED_CODE)
     const ok = { status() { throw new Error('must not answer') } }
     expect(refuseExternalOnDev(ok, PROD)).toBe(false)
-  })
-})
-
-// ── Spawner: the write flag reaches the worker only on prod ─────────────────
-
-/** Any chain, any table: updates match one row, reads find nothing. */
-function permissiveDb() {
-  const db = () => {
-    let op = null
-    const builder = new Proxy({}, {
-      get(_, prop) {
-        if (prop === 'then') {
-          const val = op === 'update' || op === 'del' ? 1 : op === 'first' ? undefined : []
-          return (res, rej) => Promise.resolve(val).then(res, rej)
-        }
-        return () => {
-          if (['update', 'del', 'first', 'select', 'insert', 'pluck'].includes(prop)) op = prop
-          return builder
-        }
-      },
-    })
-    return builder
-  }
-  db.fn = { now: () => 'now()' }
-  db.raw = (x) => x
-  return db
-}
-
-function fakeSpawn() {
-  const calls = []
-  const spawn = (cmd, args, opts) => {
-    const child = new EventEmitter()
-    child.unref = () => {}
-    calls.push({ cmd, args, opts, child })
-    return child
-  }
-  return { spawn, calls }
-}
-
-describe('spawnResultPush — KSCW_EXTERNAL_WRITES only on prod', () => {
-  const saved = { ...process.env }
-  const log = { info: () => {}, warn: () => {}, error: () => {} }
-  const sets = [{ home: 25, away: 20 }, { home: 25, away: 20 }, { home: 25, away: 20 }]
-  afterEach(() => { process.env = { ...saved }; globalThis.__kscw_vm_account_holder = null })
-
-  const run = async () => {
-    const { spawn, calls } = fakeSpawn()
-    const r = await spawnResultPush({ database: permissiveDb(), log, gameId: 541, sets, spawn })
-    expect(r.ok).toBe(true)
-    calls[0].child.emit('exit', 0, null)   // hand the shared account back
-    await r.exited
-    return calls[0].opts.env
-  }
-
-  it('prod: the worker is told it may write', async () => {
-    process.env.PUBLIC_URL = PROD.PUBLIC_URL
-    const env = await run()
-    expect(env.KSCW_EXTERNAL_WRITES).toBe('1')
-    // the DB-name sniffing is gone for good
-    expect(env).not.toHaveProperty('DB_DATABASE')
-  })
-  it('dev (or anything not prod): no flag, so the worker is a dry run', async () => {
-    process.env.PUBLIC_URL = DEV.PUBLIC_URL
-    process.env.VM_RESULT_ALLOW_DEV_WRITE = '1'
-    expect(await run()).not.toHaveProperty('KSCW_EXTERNAL_WRITES')
-    delete process.env.PUBLIC_URL
-    expect(await run()).not.toHaveProperty('KSCW_EXTERNAL_WRITES')
   })
 })
 

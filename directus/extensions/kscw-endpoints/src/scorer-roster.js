@@ -2,8 +2,7 @@
  * The match sheet for one game.
  *   GET  /kscw/scorer/game/:gameId/roster   — read it
  *   POST /kscw/scorer/game/:gameId/roster   — the coach adjusts it (coach/TR only); a change
- *                                             of players also writes the RSVPs and saves the
- *                                             Einsatzliste in Volleymanager (migration 446)
+ *                                             of players also writes the RSVPs (migration 446)
  *   POST /kscw/scorer/game/:gameId/officials — the coach sets C/AC1/AC2/P/M (migration 372)
  *   GET  /kscw/scorer/game/:gameId/official-candidates?q= — club members to add as officials
  *   DELETE /kscw/scorer/game/:gameId/roster — revert players AND officials to the sources
@@ -22,12 +21,9 @@
  *            match). Home games only — the sheet we hold is the home team's.
  *            READ ONLY: a scorer never edits the sheet.
  *
- *   coach  — a coach or team responsible of the playing team. Window: kickoff −24h … +3h,
- *            from when the automatic Einsatzliste is filed, because this sheet is where it
- *            is changed. Full dates of birth only from −6h: they prepare before they travel
- *            and a hall has no signal (the app pre-loads while they still have bars). Home
- *            AND away: a team files an Einsatzliste for every fixture, and VM's call is
- *            scoped to the active party, so it hands us OUR list on either side.
+ *   coach  — a coach or team responsible of the playing team. Window: kickoff −24h … +3h.
+ *            Full dates of birth only from −6h: they prepare before they travel and a hall
+ *            has no signal (the app pre-loads while they still have bars). Home AND away.
  *            MAY EDIT (see POST below).
  *
  *   guest_coach — a coach or TR of a team this game was opened to (migration 271). Window:
@@ -41,45 +37,27 @@
  *            the scorer, behind the board's scorer PIN, so they can copy it into the
  *            eScoresheet. Window: kickoff −6h … +3h — most halls give the board
  *            no uplink, so it must be able to fetch while one is briefly there and keep the
- *            copy. Home games only, like the scorer. READ ONLY, and no Recheck: a scoreboard
- *            must never log the shared VM account in.
+ *            copy. Home games only, like the scorer. READ ONLY.
  *
  * Directus admins bypass all of them. Every read is audit-logged (writeUserLog) precisely
  * because it surfaces minor PII — a deliberate exception to the "reads need no actor
  * capture" rule.
  *
- * THREE SOURCES, in order:
+ * TWO SOURCES, in order:
  *   - `saved` — a snapshot in `game_rosters`, written the first time a coach edits this
  *               game. If rows exist they ARE the sheet: the coach has already looked at
- *               it and corrected it. It is also what the next push files (migration 446).
- *               Before kickoff it follows what a read finds in VM once VM holds the
- *               coach's last change, so a change made in VM by hand arrives here too
- *               (followVmList); numbers, captain and libero stay.
- *   - `vm`    — the Einsatzliste the team filed in Volleymanager. The legal document the
- *               scorer copies, so it wins over RSVPs: a nominated player who never RSVP'd
- *               still belongs on the sheet. Available for HOME and AWAY fixtures alike —
- *               the club files one for every game, and VM returns whichever side is ours.
- *               VM carries no jersey number, no captain and no libero, so those are
- *               merged in from `members` by joining person.associationId to license_nr.
- *   - `rsvp`  — fallback: confirmed RSVPs (confirmed guests included). Basketball (no VM),
- *               unfiled lists, and whenever VM is slow/down/unauthenticated.
+ *               it and corrected it.
+ *   - `rsvp`  — confirmed RSVPs (confirmed guests included).
+ * The response's `source` is always 'rsvp': both come from the RSVPs.
  *
- * WHAT THE COACH MAY CHANGE, AND WHERE IT GOES
- * --------------------------------------------
- * number / is_captain / is_libero do not exist on the Einsatzliste at all — they are ours
- * — so editing them cannot contradict Volleymanager. Adding or dropping a PLAYER is the one
- * way to change who plays (owner, 06.11.2026): it writes the RSVP (a No or a Yes, no fine, no
- * email, raw knex so no hooks run) and saves the list in Volleymanager at once, up to
- * kickoff. From kickoff the list is the referee's, who closes it after the game, so a change
- * then stays on this sheet and the UI's red banner says to tell them.
- *
- * The club only ever SAVES the list and can overwrite it until kickoff. It cannot close it.
+ * WHAT THE COACH MAY CHANGE
+ * -------------------------
+ * number / is_captain / is_libero are ours. Adding or dropping a PLAYER is the one way to
+ * change who plays (owner, 06.11.2026): it writes the RSVP (a No or a Yes, no fine, no
+ * email, raw knex so no hooks run).
  */
 
 import { writeUserLog } from './activity-log.js'
-import { loadVmCheck, runVmCheck, VM_CHECK_LEAD_MS } from './vm-sheet-check.js'
-import { isSvrzRcBlackout } from './vm-windows.js'
-import { externalAccountsEnabled, refuseExternalOnDev } from './external-accounts.js'
 import { seasonForYmd } from './season.js'
 
 // SCORER roles → assigned-member FK on `games`. Täfeler/timekeeper/24s excluded on
@@ -100,8 +78,7 @@ const SCORER_WINDOW_AFTER_MS = 3 * 60 * 60 * 1000
 const PREPARE_WINDOW_BEFORE_MS = 6 * 60 * 60 * 1000
 const COACH_WINDOW_AFTER_MS = 3 * 60 * 60 * 1000
 
-// The coach's own window opens when the automatic Einsatzliste is filed (NOMINATION_LEAD_MS in
-// kscw-hooks), since this sheet is where it is changed.
+// The coach's own window opens a day before kickoff.
 const COACH_WINDOW_BEFORE_MS = 24 * 60 * 60 * 1000
 
 // The policy the board's service user holds (setup-permissions.mjs §5b). A user holding it
@@ -153,7 +130,7 @@ function zurichOffsetMs(instantMs) {
 }
 
 // Zurich wall-clock (date+time on a game row) → absolute UTC epoch ms.
-// Exported: the Einsatzliste cron needs the same kickoff instant, and `games` stores
+// Exported: several jobs need the same kickoff instant, and `games` stores
 // date and time as separate DST-naive columns — re-deriving this is how you get a
 // job that fires an hour late for half the year.
 export function gameStartMs(game) {
@@ -197,183 +174,7 @@ function seedLibero(position) {
   return /libero/i.test(raw)
 }
 
-/**
- * Source: the Einsatzliste filed in Volleymanager — as STORED by the last read at kickoff
- * −2 h / −45 min (or the last Recheck), never a live read: opening a sheet must not log the
- * shared VM account in (vm-sheet-check.js, migration 396). null → no list read yet / none.
- * `roster` may be EMPTY while `coaches` is not (officials filed, nominations not yet):
- * the caller falls back to RSVPs for the players but keeps VM's officials.
- */
-async function loadVmRoster(database, log, game, captainId) {
-  const nl = (await loadVmCheck(database, game.id))?.list
-  if (!nl) return null
-
-  // VM has no jersey number, no captain and no libero — merge ours in. VM's
-  // person.associationId IS members.license_nr (same Swiss Volley licence), exact join.
-  const licences = [...nl.players, ...nl.coaches].map((p) => p.license_nr).filter(Boolean)
-  const memberRows = licences.length
-    ? await database('members').whereIn('license_nr', licences).select('id', 'number', 'position', 'license_nr')
-    : []
-  const byLicence = new Map(memberRows.map((m) => [String(m.license_nr), m]))
-
-  const roster = nl.players
-    .map((p) => {
-      const m = p.license_nr ? byLicence.get(p.license_nr) : null
-      return {
-        // null when the Einsatzliste names a licence we hold no member for. They still
-        // belong on the sheet (VM is the legal list) — we just cannot link them, and the
-        // coach cannot edit them.
-        member: m ? Number(m.id) : null,
-        number: m ? jersey(m.number) : null,
-        last_name: p.last_name,
-        first_initial: p.first_initial,
-        birthdate: p.birthdate,
-        is_captain: m != null && captainId != null && Number(m.id) === captainId,
-        is_libero: m ? seedLibero(m.position) : false,
-        licence: p.licence,
-        eligible: p.eligible,
-        added: false,
-        dropped: false,
-      }
-    })
-    .sort(byJersey)
-
-  const coaches = nl.coaches.map((c, i) => {
-    const m = c.license_nr ? byLicence.get(c.license_nr) : null
-    return {
-      ref: m ? `m:${m.id}` : `vm:${i}`,
-      member: m ? Number(m.id) : null,
-      last_name: c.last_name,
-      first_initial: c.first_initial,
-      birthdate: c.birthdate,
-      role: c.role,
-    }
-  })
-
-  return { source: 'vm', roster, coaches, closed_at: nl.closed_at }
-}
-
-/** A "Recheck" re-reads VM at most this often per game — the button is not a poll. */
-const RECHECK_MIN_GAP_MS = 60 * 1000
-
-const vmName = (p) => `${p.last_name ?? ''}${p.first_initial ? ` ${p.first_initial}` : ''}`.trim()
-
-/**
- * The Volleymanager check as the sheet shows it (migration 396): when it happens or
- * happened, who rechecked, and every problem with it as a code the UI turns into a flag.
- * Per-player RSVP mismatches are NOT here — the check column and the bench carry those;
- * `verdict` is their one-line result (`comparison`, see compareEinsatzliste). A list that
- * is not closed is not flagged: referees close it, so before the game that is normal.
- * null for a game with no Volleymanager (basketball).
- */
-export function vmCheckSummary(check, game, sheet, comparison = null) {
-  if (!String(game.game_id ?? '').startsWith('vb_')) return null
-  const startMs = gameStartMs(game)
-  const dueAt = startMs != null ? new Date(startMs - VM_CHECK_LEAD_MS).toISOString() : null
-  const issues = []
-  if (!check) {
-    if (startMs != null && Date.now() >= startMs - VM_CHECK_LEAD_MS) issues.push({ code: 'not_checked' })
-    return { status: null, verdict: null, due_at: dueAt, checked_at: null, checked_by_name: null, list_at: null, closed_at: null, error: null, issues }
-  }
-  // The latest attempt read nothing (busy / failed / unavailable) — the last list, if
-  // any, is still what the sheet shows.
-  if (check.status !== 'ok' && check.status !== 'no_list') issues.push({ code: check.status })
-  const list = check.list
-  if (list) {
-    const ineligible = (list.players ?? []).filter((p) => p.eligible === false)
-    if (ineligible.length) issues.push({ code: 'ineligible', names: ineligible.map(vmName) })
-    // Nominated under a licence we hold no member for: on the legal list, but no RSVP,
-    // no jersey, no ID on file to show.
-    const unlinked = sheet.source === 'vm' ? sheet.roster.filter((r) => r.member == null) : []
-    if (unlinked.length) issues.push({ code: 'unlinked', names: unlinked.map(vmName) })
-  }
-  return {
-    status: check.status,
-    verdict: comparison?.verdict ?? null,
-    due_at: dueAt,
-    checked_at: check.checked_at,
-    checked_by_name: check.checked_by_name ?? null,
-    list_at: check.list_at ?? null,
-    closed_at: list?.closed_at ?? null,
-    error: check.error ?? null,
-    issues,
-  }
-}
-
-/**
- * Every RSVP for this game, member -> status. Feeds the match sheet's check column.
- *
- * The Einsatzliste WINS — it is the legal list, and nothing here can add or remove a
- * player. This is a read-only reconciliation: for each nominated player, did they
- * actually say they are coming? The actionable case is `declined` — nominated in
- * Volleymanager, and they told us they are not turning up.
- */
-async function rsvpByMember(database, gameId) {
-  const rows = await database('participations')
-    .where('activity_type', 'game')
-    .where('activity_id', String(gameId))
-    .select('member', 'status')
-  return new Map(rows.map((r) => [Number(r.member), String(r.status)]))
-}
-
-/**
- * The Einsatzliste against the RSVPs (owner, 04.11.2026): the verdict on the sheet and the
- * reason for the email 2 h before kickoff (kscw-hooks einsatzliste-alert.js).
- *   no_list  nothing filed, or filed without players
- *   differs  someone on the list has not said Yes, or someone who said Yes is not on it
- *   matches  neither
- *
- * Maybe and no answer are not a Yes. Guests do not count, either way (owner, 04.11.2026):
- * only the team's regular players are compared, so someone called up, on the roster as a
- * guest, or from another team neither needs a Yes nor needs to be on the list. A licence
- * we hold no member for is left out too: it has no RSVP to compare, and its own `unlinked` flag.
- */
-export function compareEinsatzliste(players, memberByLicence, rsvps, regulars) {
-  if (!players?.length) return { verdict: 'no_list', nominated_without_yes: [], yes_not_nominated: [] }
-  const regularIds = new Set(regulars.map((r) => Number(r.id)))
-  const listed = new Set()
-  const nominatedWithoutYes = []
-  for (const p of players) {
-    const member = p.license_nr ? memberByLicence.get(String(p.license_nr)) : null
-    if (member == null) continue
-    listed.add(member)
-    if (!regularIds.has(member)) continue
-    const rsvp = rsvps.get(member) ?? 'none'
-    if (rsvp !== 'confirmed') nominatedWithoutYes.push({ name: vmName(p), rsvp })
-  }
-  const yesNotNominated = regulars
-    .filter((r) => rsvps.get(Number(r.id)) === 'confirmed' && !listed.has(Number(r.id)))
-    .map((r) => ({ name: vmName({ last_name: r.last_name, first_initial: firstInitial(r.first_name) }) }))
-  return {
-    verdict: nominatedWithoutYes.length || yesNotNominated.length ? 'differs' : 'matches',
-    nominated_without_yes: nominatedWithoutYes,
-    yes_not_nominated: yesNotNominated,
-  }
-}
-
-/**
- * compareEinsatzliste for a game's stored check, against the RSVPs as they are now.
- * Always the list VM holds, also when a coach saved their own sheet. null until VM has
- * answered once.
- */
-export async function einsatzlisteComparison(database, game, check) {
-  if (!check?.list_at) return null
-  const players = check.list?.players ?? []
-  const licences = players.map((p) => p.license_nr).filter(Boolean)
-  const [members, rsvps, regulars] = await Promise.all([
-    licences.length ? database('members').whereIn('license_nr', licences).select('id', 'license_nr') : [],
-    rsvpByMember(database, game.id),
-    database('member_teams')
-      .join('members', 'members.id', 'member_teams.member')
-      .where('member_teams.team', game.kscw_team)
-      .whereRaw('COALESCE(member_teams.guest_level, 0) = 0')
-      .select('members.id as id', 'members.first_name as first_name', 'members.last_name as last_name'),
-  ])
-  const memberByLicence = new Map(members.map((m) => [String(m.license_nr), Number(m.id)]))
-  return compareEinsatzliste(players, memberByLicence, rsvps, regulars)
-}
-
-/** Fallback: members who RSVP'd "confirmed" (confirmed guests included). */
+/** Members who RSVP'd "confirmed" (confirmed guests included). */
 async function loadRsvpRoster(database, game, gameId, season, captainId) {
   const confirmedRows = await database('participations')
     .where('activity_type', 'game')
@@ -411,7 +212,7 @@ async function loadRsvpRoster(database, game, gameId, season, captainId) {
  * That is the team's season roster PLUS anyone the coach opened this game to
  * (migration 271). Guests are the whole reason the emergency pool exists: a borrowed
  * player has no `member_teams` row on this team, so without the union they RSVP
- * "confirmed", vanish from the Einsatzliste, and are rejected as an invalid `added`
+ * "confirmed", vanish from the sheet, and are rejected as an invalid `added`
  * player at line 515 — silently un-selectable for the one game they were invited to.
  *
  * `gameId` is optional so a caller with only a team in hand still gets the plain
@@ -455,7 +256,7 @@ async function squadRows(database, teamId, season, gameId = null) {
 
 /**
  * The coach's saved sheet. When rows exist they ARE the sheet — a coach has looked at
- * this game and corrected it, and a later VM re-read must not silently revert them.
+ * this game and corrected it.
  */
 async function loadSavedSheet(database, gameId) {
   const rows = await database('game_rosters').where('game', gameId).select('*')
@@ -478,7 +279,7 @@ async function loadSavedSheet(database, gameId) {
     .sort(byJersey)
 
   return {
-    source: rows[0].source || 'vm',
+    source: 'rsvp',
     roster,
     coaches: [],
     closed_at: null,
@@ -488,10 +289,8 @@ async function loadSavedSheet(database, gameId) {
 }
 
 /**
- * Team officials from our own DB — the fallback when VM names none. Our `teams_coaches`
- * junction has NO role column, so these come back unlabelled. That is deliberate: VM
- * distinguishes coach / assistant 1 / assistant 2 and is the better source when it
- * exists; duplicating that into a hand-kept column would just be a second copy to drift.
+ * Team officials from our own DB. Our `teams_coaches` junction has NO role column, so
+ * these come back unlabelled until the coach assigns one.
  */
 async function dbCoaches(database, teamId) {
   const rows = await database('teams_coaches')
@@ -597,33 +396,6 @@ export async function writeSheetRsvps(trx, { gameId, teamId, leaving, joining, u
   return { declined, confirmed }
 }
 
-/**
- * The saved sheet lined up with the list VM holds: VM's players, with the numbers, captain and
- * libero the coach set. null when it already matches. `vmRoster` is loadVmRoster()'s `roster`.
- */
-export function alignSheetToList(saved, vmRoster) {
-  const key = (r) => (r.member != null ? `m:${r.member}` : `n:${r.last_name}|${r.first_initial}`)
-  const onList = new Set(vmRoster.map(key))
-  const active = saved.filter((r) => !r.dropped)
-  const same = !saved.some((r) => r.added || r.dropped)
-    && active.length === vmRoster.length
-    && active.every((r) => onList.has(key(r)))
-  if (same) return null
-  const savedByKey = new Map(saved.map((r) => [key(r), r]))
-  const captainStays = active.some((r) => r.is_captain && onList.has(key(r)))
-  return vmRoster.map((v) => {
-    const s = savedByKey.get(key(v))
-    return {
-      ...v,
-      number: s ? s.number : v.number,
-      is_captain: s ? s.is_captain : (!captainStays && v.is_captain),
-      is_libero: s ? s.is_libero : v.is_libero,
-      added: false,
-      dropped: false,
-    }
-  })
-}
-
 /** The saved sheet is replaced whole: rows exist → they are the sheet. */
 async function writeSheetRows(trx, gameId, rows, { source, actorName, actorEmail, createdAt, now }) {
   await trx('game_rosters').where('game', gameId).del()
@@ -647,63 +419,6 @@ async function writeSheetRows(trx, gameId, rows, { source, actorName, actorEmail
     date_created: createdAt,
     date_updated: now,
   })))
-}
-
-/** A change on the sheet no push has seen yet. The cron sends it (nominationPushDue). */
-function sheetChangeUnsent(game) {
-  const changed = game.vm_nomination_sheet_changed_at ? new Date(game.vm_nomination_sheet_changed_at).getTime() : null
-  const attempted = game.vm_nomination_claimed_at ? new Date(game.vm_nomination_claimed_at).getTime() : null
-  return changed != null && (attempted == null || changed > attempted)
-}
-
-/**
- * A read found a list in VM: let a saved sheet follow it (owner, 06.11.2026). That only
- * happens when VM should already hold the coach's last change, so anything different was
- * changed there by hand (or is someone VM would not take, whose note is on the game). While a
- * push is running, failed or still owed, the coach's change stays on the sheet. From kickoff
- * the list is the referee's and a change on the sheet does not reach VM, so it stays too.
- */
-export async function followVmList(database, log, game) {
-  const row = await database('games').where('id', game.id)
-    .first('date', 'time', 'kscw_team', 'vm_nomination_status', 'vm_nomination_claimed_at', 'vm_nomination_sheet_changed_at')
-  if (!row) return false
-  const startMs = gameStartMs(row)
-  if (startMs == null || Date.now() >= startMs) return false
-  if (['pending', 'failed', 'skipped'].includes(row.vm_nomination_status)) return false
-  if (sheetChangeUnsent(row)) return false
-
-  const stored = await database('game_rosters').where('game', game.id).select('*')
-  if (!stored.length) return false
-  const saved = await loadSavedSheet(database, game.id)
-  const team = await database('teams').where('id', row.kscw_team).first('captain')
-  const vm = await loadVmRoster(database, log, game, team?.captain != null ? Number(team.captain) : null)
-  if (!vm?.roster.length) return false
-
-  const aligned = alignSheetToList(saved.roster, vm.roster)
-  if (!aligned) {
-    if (saved.source !== 'vm') await database('game_rosters').where('game', game.id).update({ source: 'vm' })
-    return false
-  }
-  await database.transaction((trx) => writeSheetRows(trx, game.id, aligned, {
-    source: 'vm',
-    actorName: stored[0].edited_by_name,
-    actorEmail: stored[0].edited_by_email,
-    createdAt: stored[0].date_created,
-    now: new Date(),
-  }))
-  log.info?.(`[vm-sheet] game ${game.id}: the saved sheet follows Volleymanager (${aligned.length} players)`)
-  return true
-}
-
-/** Read VM now (runVmCheck), then let a saved sheet follow what it holds. */
-export async function runVmCheckAndFollow(database, log, game, options) {
-  const result = await runVmCheck(database, log, game, options)
-  if (result.status === 'ok' && result.stored) {
-    await followVmList(database, log, game).catch((err) => {
-      log.error?.({ msg: `[vm-sheet] game ${game.id}: following the list failed: ${err.message}`, stack: err.stack })
-    })
-  }
-  return result
 }
 
 /** Is this member a coach or team responsible of the playing team? */
@@ -754,34 +469,23 @@ export async function isGuestTeamLeader(database, memberId, gameId) {
 }
 
 /**
- * Member ids on this game's playing sheet — the same three sources, in the same order,
+ * Member ids on this game's playing sheet — the same two sources, in the same order,
  * as the match sheet itself: the coach's saved snapshot (minus dropped players), else
- * the Einsatzliste filed in Volleymanager, else confirmed RSVPs. Officials are left
- * out on purpose; callers that want the staff check isTeamLeader themselves.
+ * confirmed RSVPs. Officials are left out on purpose; callers that want the staff check
+ * isTeamLeader themselves.
  *
- * Exported for live scoring (live-scoring.js): "a participant of the game" must mean
- * the people the scorer's sheet would list, not a second definition that drifts.
- * The Einsatzliste comes from the STORED read (kickoff −45 min / Recheck), never live —
- * and never waits on the shared VM account (busy → RSVP fallback).
- *
- * `{ vm: false }` skips the Einsatzliste and decides from the saved sheet and the
- * confirmed RSVPs alone. game-participant.js passes it for a member with no link to
- * the team: every eligibility check would otherwise log in to the SHARED VM account
- * for someone who cannot be on the list anyway.
+ * Exported for live scoring (live-scoring.js), the participant check (game-participant.js)
+ * and Show IDs (identity-document.js): "on the sheet" must mean the people the scorer's
+ * sheet would list, not a second definition that drifts.
  */
-export async function gameSheetMemberIds(database, log, game, { vm: useVm = true } = {}) {
+export async function gameSheetMemberIds(database, game) {
   const saved = await loadSavedSheet(database, game.id)
   if (saved) {
     return new Set(saved.roster.filter((r) => !r.dropped && r.member != null).map((r) => r.member))
   }
-  const vm = useVm ? await loadVmRoster(database, log, game, null).catch(() => null) : null
-  if (vm && vm.roster.length) {
-    return new Set(vm.roster.filter((r) => r.member != null).map((r) => r.member))
-  }
   // Confirmed RSVPs count only from the squad (roster ∪ called-up guests), exactly
   // as loadRsvpRoster builds the sheet. Any member may RSVP to any game, so the bare
-  // RSVP list let a stranger become a "participant" and file the club's result in
-  // VolleyManager (audit 2026-10-11, H1).
+  // RSVP list let a stranger become a "participant" (audit 2026-10-11, H1).
   const rows = await database('participations')
     .where('activity_type', 'game')
     .where('activity_id', String(game.id))
@@ -791,7 +495,7 @@ export async function gameSheetMemberIds(database, log, game, { vm: useVm = true
   return new Set(rows.filter((x) => x != null).map(Number).filter((id) => squad.has(id)))
 }
 
-export function registerScorerRoster(router, { database, logger, requestNominationPush }) {
+export function registerScorerRoster(router, { database, logger }) {
   const log = logger.child({ endpoint: 'scorer-roster' })
 
   /**
@@ -847,8 +551,7 @@ export function registerScorerRoster(router, { database, logger, requestNominati
     }
 
     // The sheet we hold is the PLAYING team's. A scorer only ever scores a home game;
-    // a coach travels to away games too, and gets the real Einsatzliste there — VM's
-    // call is scoped to the active party, so it returns our list on either side.
+    // a coach travels to away games too.
     if (game.kscw_team == null) {
       res.status(422).json({ error: 'Game has no KSCW team', code: 'not_home' })
       return null
@@ -862,118 +565,20 @@ export function registerScorerRoster(router, { database, logger, requestNominati
   }
 
   /**
-   * The sheet as it stands. Players: saved snapshot if the coach edited them, else VM,
-   * else RSVP. Officials: saved snapshot, else VM, else the team's teams_coaches.
-   *
-   * VM is read AT MOST ONCE per request. It used to be read a second time just for the
-   * officials whenever the first read came back empty — a cold VM login plus two calls
-   * is what made the sheet take 4 s to open.
+   * The sheet as it stands. Players: saved snapshot if the coach edited them, else RSVP.
+   * Officials: saved snapshot, else the team's teams_coaches.
    */
   async function buildSheet(game, gameId, season, captainId) {
     const [saved, savedOfficials] = await Promise.all([
       loadSavedSheet(database, gameId),
       loadSavedOfficials(database, gameId),
     ])
-    let vm
-    const readVm = async () => {
-      if (vm === undefined) vm = await loadVmRoster(database, log, game, captainId)
-      return vm
-    }
-
-    let sheet
-    if (saved) {
-      sheet = { ...saved, edited: true }
-    } else {
-      const v = await readVm()
-      sheet = v?.roster.length
-        ? { ...v, edited: false }
-        : { ...(await loadRsvpRoster(database, game, gameId, season, captainId)), edited: false }
-    }
-
-    let officials = savedOfficials
-    if (!officials) {
-      const v = await readVm()
-      officials = v?.coaches.length ? v.coaches : await dbCoaches(database, game.kscw_team)
-    }
-
+    const sheet = saved
+      ? { ...saved, edited: true }
+      : { ...(await loadRsvpRoster(database, game, gameId, season, captainId)), edited: false }
+    const officials = savedOfficials ?? await dbCoaches(database, game.kscw_team)
     return { ...sheet, coaches: sortOfficials(officials), officials_edited: savedOfficials != null }
   }
-
-  /**
-   * Start the push for a saved change, while the list is still the club's. Never throws: the
-   * sheet is saved, and the cron sends the change when this does not (nominationPushDue).
-   */
-  async function pushSavedSheet(game) {
-    const startMs = gameStartMs(game)
-    if (game.status !== 'scheduled') return { started: false, reason: 'not_scheduled' }
-    if (startMs != null && Date.now() >= startMs) return { started: false, reason: 'game_started' }
-    try {
-      return await requestNominationPush(game.id)
-    } catch (err) {
-      log.error({ msg: `[scorer-roster] game ${game.id}: could not start the push: ${err.message}`, stack: err.stack })
-      return { started: false, reason: 'error' }
-    }
-  }
-
-  /** The officials a coach's edit is resolved against: VM's, else the team's coaches. */
-  async function baseOfficials(game, captainId) {
-    const v = await loadVmRoster(database, log, game, captainId)
-    return v?.coaches.length
-      ? { source: 'vm', list: v.coaches }
-      : { source: 'team', list: await dbCoaches(database, game.kscw_team) }
-  }
-
-  // ── POST: re-read the Einsatzliste from Volleymanager now ("Recheck") ──────
-  //
-  // The only on-demand VM read left (the automatic ones are the kickoff −2 h and −45 min
-  // cron, vm-sheet-check.js). Anyone who may open the sheet may press it — it only reads.
-  // Refused inside svrz_rc's windows (our login would switch the SHARED account's role
-  // under its jobs), at most once a minute per game, and never waits for the account.
-  router.post('/scorer/game/:gameId/vm-check', async (req, res) => {
-    try {
-      const auth = await authorize(req, res)
-      if (!auth) return
-      const { access, member, game, gameId } = auth
-      if (access === 'board') {
-        return res.status(403).json({ error: 'The scoreboard may only read the sheet', code: 'read_only' })
-      }
-      if (!String(game.game_id ?? '').startsWith('vb_')) {
-        return res.status(422).json({ error: 'Not a Volleymanager game', code: 'not_vm' })
-      }
-      // Prod only (external-accounts.js): dev shares the VM login and would switch its role.
-      if (refuseExternalOnDev(res)) return
-      if (isSvrzRcBlackout()) {
-        return res.status(409).json({ error: 'Volleymanager is in use by the SVRZ sync — try again in a few minutes', code: 'vm_window' })
-      }
-      const prev = await loadVmCheck(database, gameId)
-      if (prev?.checked_at && Date.now() - new Date(prev.checked_at).getTime() < RECHECK_MIN_GAP_MS) {
-        return res.status(429).json({ error: 'Checked less than a minute ago', code: 'too_soon' })
-      }
-
-      const who = member ? await database('members').where('id', member.id).first('id', 'first_name', 'last_name') : null
-      const by = { id: who ? Number(who.id) : null, name: who ? `${who.first_name ?? ''} ${who.last_name ?? ''}`.trim() : 'Admin' }
-      const result = await runVmCheckAndFollow(database, log, game, { by })
-      if (!result.stored) {
-        return res.status(409).json({ error: 'Volleymanager is busy — try again in a minute', code: 'vm_busy' })
-      }
-
-      await writeUserLog(database, log, {
-        accountability: req.accountability,
-        action: 'update',
-        collection: 'games',
-        recordId: gameId,
-        data: { what: 'vm_sheet_recheck', as: access, status: result.status, error: result.error ?? null },
-      })
-      const answered = result.status === 'ok' || result.status === 'no_list'
-      const comparison = answered
-        ? await einsatzlisteComparison(database, game, await loadVmCheck(database, gameId))
-        : null
-      res.json({ data: { status: result.status, error: result.error ?? null, verdict: comparison?.verdict ?? null } })
-    } catch (err) {
-      log.error({ msg: `POST scorer/game/:id/vm-check: ${err.message}`, stack: err.stack })
-      res.status(500).json({ error: 'Internal error' })
-    }
-  })
 
   // ── GET: read the sheet ───────────────────────────────────────────────────
   router.get('/scorer/game/:gameId/roster', async (req, res) => {
@@ -986,16 +591,7 @@ export function registerScorerRoster(router, { database, logger, requestNominati
       const teamRow = await database('teams').where('id', game.kscw_team).first('captain')
       const captainId = teamRow?.captain != null ? Number(teamRow.captain) : null
 
-      // No live Volleymanager read here — the Einsatzliste is the one stored at kickoff
-      // −2 h / −45 min (or by a Recheck). See vm-sheet-check.js.
-      const [sheet, vmCheck] = await Promise.all([
-        buildSheet(game, gameId, season, captainId),
-        loadVmCheck(database, gameId),
-      ])
-      const comparison = await einsatzlisteComparison(database, game, vmCheck)
-
-      // Officials: VM names them WITH their slot (coach / assistant 1 / assistant 2);
-      // our junction cannot, so those come back unlabelled until the coach assigns one.
+      const sheet = await buildSheet(game, gameId, season, captainId)
       const coaches = sheet.coaches
 
       // The pool the coach may add from, in an emergency. Scorers never add, so they
@@ -1016,28 +612,11 @@ export function registerScorerRoster(router, { database, logger, requestNominati
           .sort(byJersey)
       }
 
-      // The check column. Attached here rather than inside a loader so it covers ALL
-      // three sheet paths (vm / rsvp fallback / saved game_rosters snapshot) alike.
-      //
-      // ⚠ Only meaningful against a VM Einsatzliste. When source === 'rsvp' the sheet
-      // IS the confirmed RSVPs, so every row would read green and the tick would assert
-      // a cross-check that never happened. Left null there, and the UI hides the column.
-      //
-      // ⚠ `member: null` (VM named a licence we hold no member for) stays null, NOT
-      // "no answer" — there is no RSVP to look up, and rendering it as a warning would
-      // flag every unlinked player as a problem.
-      const rsvps = sheet.source === 'vm' ? await rsvpByMember(database, gameId) : null
       const startMs = gameStartMs(game)
       const withBirthdate = birthdatesVisible(access, startMs, Date.now())
       const dob = (r) => (withBirthdate ? r : { ...r, birthdate: null })
-      const withRsvp = (r) => ({
-        ...dob(r),
-        rsvp: rsvps && r.member != null ? (rsvps.get(Number(r.member)) ?? 'none') : null,
-      })
-      sheet.roster = sheet.roster.map(withRsvp)
-      // The inverse check, for whoever may act on it: someone who confirmed but was
-      // never nominated. `bench` is exactly that pool, and is coach/admin-only already.
-      bench = bench.map(withRsvp)
+      sheet.roster = sheet.roster.map(dob)
+      bench = bench.map(dob)
 
       await writeUserLog(database, log, {
         accountability: req.accountability,
@@ -1067,22 +646,7 @@ export function registerScorerRoster(router, { database, logger, requestNominati
           },
           access,
           can_edit: access === 'coach' || access === 'admin',
-          vm_check: vmCheckSummary(vmCheck, game, sheet, comparison),
           birthdates_hidden: !withBirthdate,
-          // The list in Volleymanager, for whoever may change it: the same journal as the
-          // game modal, and whether it is still the club's to save.
-          nomination: (access === 'coach' || access === 'admin') && String(game.game_id ?? '').startsWith('vb_')
-            ? {
-              status: game.vm_nomination_status ?? null,
-              error: game.vm_nomination_error ?? null,
-              count: game.vm_nomination_count ?? null,
-              pushed_at: game.vm_nomination_pushed_at ?? null,
-              started: startMs != null && Date.now() >= startMs,
-              // On its way: the cron sends it. Never on dev, where no cron logs in.
-              waiting: externalAccountsEnabled() && sheetChangeUnsent(game)
-                && (startMs == null || Date.now() < startMs),
-            }
-            : null,
           source: sheet.source,
           edited: sheet.edited,
           edited_by: sheet.edited_by ?? null,
@@ -1112,9 +676,6 @@ export function registerScorerRoster(router, { database, logger, requestNominati
   // Identity (name / DoB / licence) is NEVER taken from the request — it is re-derived
   // server-side from the base sheet and from `members`. The client may only move the
   // three flags the coach owns, strike a player off, or add one from the team's own squad.
-  //
-  // `officials_changed`: the same save also changed the officials, whose POST left the push
-  // to this one, so that one save starts one push.
   router.post('/scorer/game/:gameId/roster', async (req, res) => {
     try {
       const auth = await authorize(req, res)
@@ -1136,12 +697,9 @@ export function registerScorerRoster(router, { database, logger, requestNominati
       const teamRow = await database('teams').where('id', game.kscw_team).first('captain')
       const captainId = teamRow?.captain != null ? Number(teamRow.captain) : null
 
-      // Re-derive the base sheet from the ORIGINAL sources, not from the saved snapshot —
-      // otherwise an edit compounds on an edit and the Einsatzliste can never be re-read.
-      const vm = await loadVmRoster(database, log, game, captainId)
-      const base = vm?.roster.length
-        ? vm
-        : await loadRsvpRoster(database, game, gameId, season, captainId)
+      // Re-derive the base sheet from the RSVPs, not from the saved snapshot — otherwise an
+      // edit compounds on an edit.
+      const base = await loadRsvpRoster(database, game, gameId, season, captainId)
 
       // An added player must actually be in the team's squad this season. Without this a
       // coach could put any member of the club onto their sheet.
@@ -1149,7 +707,7 @@ export function registerScorerRoster(router, { database, logger, requestNominati
       const squadById = new Map(squad.map((r) => [Number(r.id), r]))
       const onBase = new Set(base.roster.map((r) => r.member).filter((m) => m != null))
       // Also whoever the sheet keeps on it although the base no longer names them: the base
-      // follows the RSVPs and the stored list, so someone struck off earlier has left it, and
+      // follows the RSVPs, so someone struck off earlier has left it, and
       // putting them back is an add.
       const keptOn = edits.filter((e) => e && e.dropped === false).map((e) => Number(e.member))
       const validAdded = [...new Set([...addedIds, ...keptOn])].filter((id) => squadById.has(id) && !onBase.has(id))
@@ -1214,27 +772,22 @@ export function registerScorerRoster(router, { database, logger, requestNominati
         : null
       const actorEmail = userRow?.email ?? null
 
-      // Who actually moved in this save, against the sheet as it stood. Only a volleyball game
-      // has a list to save; a basketball sheet stays what it was.
-      const isVm = String(game.game_id ?? '').startsWith('vb_')
+      // Who actually moved in this save, against the sheet as it stood. Only a volleyball
+      // sheet moves RSVPs; a basketball sheet stays what it was.
+      const isVb = String(game.game_id ?? '').startsWith('vb_')
       const previous = await loadSavedSheet(database, gameId)
       const onSheet = (list) => list.filter((r) => !r.dropped && r.member != null).map((r) => r.member)
-      const { leaving, joining } = isVm
+      const { leaving, joining } = isVb
         ? sheetMembershipChange(onSheet(previous?.roster ?? base.roster), onSheet(rows))
         : { leaving: [], joining: [] }
-      const officialsChanged = isVm && body.officials_changed === true
-      const sendToVm = leaving.length > 0 || joining.length > 0 || officialsChanged
 
       const now = new Date()
       const rsvps = await database.transaction(async (trx) => {
         await writeSheetRows(trx, gameId, rows, { source: base.source, actorName, actorEmail, createdAt: now, now })
-        const written = await writeSheetRsvps(trx, {
+        return writeSheetRsvps(trx, {
           gameId, teamId: game.kscw_team, leaving, joining, userId: req.accountability?.user,
         })
-        if (sendToVm) await trx('games').where('id', gameId).update({ vm_nomination_sheet_changed_at: trx.fn.now() })
-        return written
       })
-      const push = sendToVm ? await pushSavedSheet(game) : null
 
       const dropped = rows.filter((r) => r.dropped).length
       const added = rows.filter((r) => r.added).length
@@ -1255,9 +808,6 @@ export function registerScorerRoster(router, { database, logger, requestNominati
           left_sheet: leaving,
           joined_sheet: joining,
           rsvps,
-          push,
-          // Diverging from the Einsatzliste is the thing worth being able to find later.
-          diverges_from_einsatzliste: added > 0 || dropped > 0,
           by_member: member ? Number(member.id) : null,
         },
       })
@@ -1269,8 +819,6 @@ export function registerScorerRoster(router, { database, logger, requestNominati
           added,
           dropped,
           rsvps,
-          push,
-          diverges_from_einsatzliste: added > 0 || dropped > 0,
         },
       })
     } catch (err) {
@@ -1287,15 +835,14 @@ export function registerScorerRoster(router, { database, logger, requestNominati
 
   // ── POST: the coach sets the officials ────────────────────────────────────
   //
-  // Body: { officials: [{ ref, role }], push?: boolean }
-  //   push — false when the players POST of the same save follows and starts the push.
-  //   ref  — `m:<memberId>` (a club member), `vm:<i>` (the i-th official VM named, with
-  //          no member link), `s:<rowId>` (an unlinked official already in this game's
-  //          saved snapshot). Opaque to the client; the GET hands each official its ref.
+  // Body: { officials: [{ ref, role }] }
+  //   ref  — `m:<memberId>` (a club member), `s:<rowId>` (an unlinked official already in
+  //          this game's saved snapshot). Opaque to the client; the GET hands each official
+  //          its ref.
   //   role — coach | assistant_coach_1 | assistant_coach_2 | physio | doctor | null.
   //
-  // Identity (name / DoB) is NEVER taken from the request — re-derived from `members`,
-  // VM or the snapshot, exactly as the players POST does. Anyone active in the CLUB may
+  // Identity (name / DoB) is NEVER taken from the request — re-derived from `members`
+  // or the snapshot, exactly as the players POST does. Anyone active in the CLUB may
   // be added, not only the team's staff: a physio or a stand-in coach from another team
   // is precisely who this is for.
   router.post('/scorer/game/:gameId/officials', async (req, res) => {
@@ -1312,17 +859,15 @@ export function registerScorerRoster(router, { database, logger, requestNominati
         return res.status(400).json({ error: 'officials must be an array of at most 10', code: 'invalid' })
       }
 
-      const teamRow = await database('teams').where('id', game.kscw_team).first('captain')
-      const captainId = teamRow?.captain != null ? Number(teamRow.captain) : null
-      const [base, saved, pool] = await Promise.all([
-        baseOfficials(game, captainId),
+      const [baseList, saved, pool] = await Promise.all([
+        dbCoaches(database, game.kscw_team),
         loadSavedOfficials(database, gameId),
         officialPoolIds(database, game.kscw_team, gameId),
       ])
-      // Members already on the bench (VM / team / snapshot) may stay even if they are
+      // Members already on the bench (team / snapshot) may stay even if they are
       // not flagged club-active — dropping the team's own coach on a flag would be absurd.
       const known = new Map()
-      for (const o of [...base.list, ...(saved ?? [])]) known.set(o.ref, o)
+      for (const o of [...baseList, ...(saved ?? [])]) known.set(o.ref, o)
 
       const memberIds = input
         .map((o) => /^m:(\d+)$/.exec(String(o?.ref ?? ''))?.[1])
@@ -1352,7 +897,7 @@ export function registerScorerRoster(router, { database, logger, requestNominati
         let identity = null
         if (mid) {
           const m = memberById.get(Number(mid))
-          // Known (VM / team / snapshot) always; otherwise only the team's own people.
+          // Known (team / snapshot) always; otherwise only the team's own people.
           if (m && (known.has(ref) || (m.kscw_membership_active === true && pool.has(Number(m.id))))) {
             identity = {
               member: Number(m.id),
@@ -1379,16 +924,8 @@ export function registerScorerRoster(router, { database, logger, requestNominati
       const actorName = userRow ? [userRow.first_name, userRow.last_name].filter(Boolean).join(' ') || null : null
       const actorEmail = userRow?.email ?? null
 
-      // C / AC1 / AC2 are on the Einsatzliste; a physio or a doctor is not.
-      const slotsOf = (list) => ['coach', 'assistant_coach_1', 'assistant_coach_2']
-        .map((role) => list.find((o) => o.role === role)?.member ?? null)
-      const listChanged = String(game.game_id ?? '').startsWith('vb_')
-        && JSON.stringify(slotsOf(saved ?? base.list)) !== JSON.stringify(slotsOf(rows))
-      const sendToVm = listChanged && req.body?.push !== false
-
       const now = new Date()
       await database.transaction(async (trx) => {
-        if (listChanged) await trx('games').where('id', gameId).update({ vm_nomination_sheet_changed_at: trx.fn.now() })
         await trx('game_roster_officials').where('game', gameId).del()
         if (rows.length) {
           await trx('game_roster_officials').insert(rows.map((r) => ({
@@ -1398,7 +935,7 @@ export function registerScorerRoster(router, { database, logger, requestNominati
             first_initial: r.first_initial,
             birthdate: r.birthdate,
             role: r.role,
-            source: base.source,
+            source: 'team',
             edited_by_name: actorName,
             edited_by_email: actorEmail,
             date_created: now,
@@ -1415,13 +952,13 @@ export function registerScorerRoster(router, { database, logger, requestNominati
         data: {
           what: 'match_sheet_officials_edit',
           team: game.kscw_team,
-          source: base.source,
+          source: 'team',
           officials: rows.map((r) => ({ member: r.member, role: r.role })),
           by_member: member ? Number(member.id) : null,
         },
       })
 
-      res.json({ data: { saved: true, count: rows.length, list_changed: listChanged, push: sendToVm ? await pushSavedSheet(game) : null } })
+      res.json({ data: { saved: true, count: rows.length } })
     } catch (err) {
       log.error({
         msg: `POST scorer/game/:id/officials: ${err.message}`,
@@ -1482,7 +1019,7 @@ export function registerScorerRoster(router, { database, logger, requestNominati
     }
   })
 
-  // ── DELETE: revert to the Einsatzliste ────────────────────────────────────
+  // ── DELETE: revert to the RSVPs ────────────────────────────────────
   router.delete('/scorer/game/:gameId/roster', async (req, res) => {
     try {
       const auth = await authorize(req, res)
@@ -1494,10 +1031,8 @@ export function registerScorerRoster(router, { database, logger, requestNominati
         return res.status(403).json({ error: 'Not authorized to edit the sheet', code: 'read_only' })
       }
 
-      // "Reset to the Einsatzliste" reverts the whole sheet — players AND officials.
-      // Nothing is owed to VM any more; the RSVPs stay as they are.
+      // "Reset" reverts the whole sheet — players AND officials. The RSVPs stay as they are.
       const [removed, removedOfficials] = await database.transaction(async (trx) => {
-        await trx('games').where('id', gameId).update({ vm_nomination_sheet_changed_at: null })
         return [
           await trx('game_rosters').where('game', gameId).del(),
           await trx('game_roster_officials').where('game', gameId).del(),

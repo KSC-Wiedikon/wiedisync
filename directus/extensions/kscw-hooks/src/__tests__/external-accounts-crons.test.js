@@ -66,9 +66,6 @@ const cronFor = (needle) => {
 // One entry per prod-only VM / Basketplan cron in kscw-hooks.
 const GATED = [
   ['svrz_sync', gate('svrz_sync')],
-  ['vm_nomination (T-24 h Einsatzliste push)', gate('vm_nomination')],
-  ['vm_sheet_check (kickoff −45 min read)', gate('vm_sheet_check')],
-  ['vm_result_sweep (:35 reads + queued pushes)', gate('vm_result_sweep')],
   ['bb_register (Basketplan registration tick)', gate('bb_register')],
 ]
 
@@ -125,10 +122,8 @@ describe('VM / Basketplan crons are prod-only', () => {
 
   it('still runs on prod — the gate is not a kill switch', async () => {
     process.env.PUBLIC_URL = 'https://directus.kscw.ch'
-    await cronFor(gate('vm_nomination')).fn()
-    expect(claims).toEqual(['vm_nomination'])
-    expect(touched).toContain('games')
-    expect(globalThis[KEY]).toBeNull()   // nothing due → claim handed back
+    await cronFor(gate('bb_register')).fn()
+    expect(touched).toContain('bb_tournament_worker')
   })
 
   it('the old fail-open PUBLIC_URL sniff is gone', () => {

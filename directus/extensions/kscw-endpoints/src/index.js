@@ -39,7 +39,6 @@ import { registerBbTournamentPicks } from './bb-tournament-picks.js'
 import { registerLiveScoring } from './live-scoring.js'
 import { registerGameResult } from './game-result.js'
 import { registerGameHallOverride } from './game-hall-override.js'
-import { registerNominationPush } from './nomination-push.js'
 import { registerIdentityDocument } from './identity-document.js'
 import { registerChangePassword } from './change-password.js'
 import { registerPasskeys } from './passkeys.js'
@@ -65,7 +64,6 @@ import { registerRegistration } from './registration.js'
 import { registerNewsletter } from './newsletter.js'
 import { registerNewsletterDigest } from './newsletter-digest.js'
 import { registerClubdeskUpdate } from './clubdesk-update.js'
-import { registerScorerVmCheck } from './scorer-vm-check.js'
 import { registerVisPlayerCheck } from './vis-player-check.js'
 import { registerBugfixes } from './bugfixes.js'
 import { registerEventNotify } from './event-notify.js'
@@ -76,7 +74,6 @@ import { writeUserLog } from './activity-log.js'
 import { clientIp } from './client-ip.js'
 import { registerSvLicence } from './sv-licence.js'
 import { registerLicenceStatus } from './licence-status.js'
-import { registerVmTeamAssign } from './vm-team-assign.js'
 import { registerMigrationsStatus } from './migrations-status.js'
 import { registerSyncStatus } from './sync-status.js'
 import { registerAudit } from './audit.js'
@@ -2789,8 +2786,7 @@ export default {
     registerDutyLate(router, ctx)
     registerDutyLeaderContact(router, ctx)
     registerDutyRecheck(router, ctx)
-    const nominationPush = registerNominationPush(router, ctx)
-    registerScorerRoster(router, { ...ctx, requestNominationPush: nominationPush.requestPush })
+    registerScorerRoster(router, ctx)
     registerGameRecordings(router, ctx)
     registerWieplayBridge(router, ctx)
     registerCarpools(router, ctx)
@@ -2819,7 +2815,6 @@ export default {
     registerNewsletter(router, ctx)
     registerNewsletterDigest(router, ctx)
     registerClubdeskUpdate(router, ctx)
-    registerScorerVmCheck(router, ctx)
     registerVisPlayerCheck(router, ctx)
     registerBugfixes(router, ctx)
     registerEventNotify(router, ctx)
@@ -2832,7 +2827,6 @@ export default {
     registerActivitiesWithParticipations(router, ctx)
     registerSvLicence(router, ctx)
     registerLicenceStatus(router, ctx)
-    registerVmTeamAssign(router, ctx)
     registerMigrationsStatus(router, ctx)
     registerSyncStatus(router, ctx)
     registerSeasonHealth(router, ctx)
