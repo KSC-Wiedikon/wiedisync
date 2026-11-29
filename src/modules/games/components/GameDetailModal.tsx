@@ -442,8 +442,11 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
   const carpoolScope = carpoolScopeOverride?.id === game.id
     ? carpoolScopeOverride.teams
     : (game.carpool_teams ?? []).map(String)
-  // Staff of the playing team. Gates the referee-expenses panel.
+  // Staff of the playing team. Gates the match-sheet roster.
   const isTeamStaff = canManageTeam(kscwTeamId)
+  // Referee expenses: the playing team's staff, or a guest team's on a shared game
+  // (owner 29.11.2026). The row stays on the playing team.
+  const canRecordRefereeFee = isTeamStaff || guestTeamIds.some((id) => canManageTeam(id))
   // Show IDs mirrors the server (mayRead() in identity-document.js): real coach/TR
   // membership — either of the game's own team, or of a team it's opened to as a
   // guest (both sides of a shared game verify the same lineup; server grant is
@@ -924,7 +927,7 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
             Not when a club duty team referees it (HU20): no federation referee, no fee.
             Editable even in a `readOnly` modal (the Calendar opens games that way):
             staff record the fee from wherever they find the game. */}
-        {kscwSport === 'volleyball' && game.type === 'home' && isTeamStaff
+        {kscwSport === 'volleyball' && game.type === 'home' && canRecordRefereeFee
           && !expanded.referee_duty_team && !expanded.referee_member && (
           <div className="border-t border-hairline px-6 py-4">
             <RefereeExpenseSection
@@ -932,7 +935,7 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
               teamId={kscwTeamId}
               league={game.league}
               refereeCount={countReferees(game.referees_json)}
-              canEdit={canEditAsCoach}
+              canEdit={canRecordRefereeFee}
               defaultOpen={focus === 'refereeExpense'}
             />
           </div>

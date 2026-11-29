@@ -8516,7 +8516,7 @@ export default ({ action, filter, init, schedule }, { services, database, logger
 
   // referee_expenses feed the season-end payout run (finance.js), which
   // reimburses every unpaid row it finds. A leader may only record a fee for a
-  // game of a team they lead, paid by an active club member or a named
+  // game of a team they lead (or lead a guest team on), paid by an active club member or a named
   // outsider; `payout` is finance-owned; `recorded_by` is stamped.
   // Finance / admins keep full control.
   const REFEREE_FEE_MAX = 1000
@@ -8526,9 +8526,21 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     const roles = Array.isArray(me?.role) ? me.role : []
     return ['finance', 'admin', 'superuser'].some((r) => roles.includes(r))
   }
+  // Staff of a team opened on the game as a guest (migration 271) record its fee
+  // too (owner 29.11.2026); the row stays on the host team.
+  async function actorLeadsGuestTeamOf(db, accountability, gameId) {
+    if (gameId == null) return false
+    const teams = await db('game_guest_teams').where('game', gameId).select('team')
+    for (const g of teams) {
+      const active = await db('teams').where({ id: g.team, active: true }).first('id')
+      if (active && await actorLeadsTeam(db, accountability, g.team)) return true
+    }
+    return false
+  }
   async function guardRefereeExpense(db, accountability, row) {
     const teamId = toIdValue(row.team)
-    if (!(await actorLeadsTeam(db, accountability, teamId))) {
+    if (!(await actorLeadsTeam(db, accountability, teamId))
+      && !(await actorLeadsGuestTeamOf(db, accountability, toIdValue(row.game)))) {
       throw kscwScopeError('You can only record referee fees for teams you coach or are responsible for', 403, 'NOT_TEAM_LEADER')
     }
     const game = row.game != null ? await db('games').where('id', toIdValue(row.game)).first('kscw_team') : null
