@@ -50,6 +50,10 @@ Treat this as a deduplication shield: if a future audit finds something on this 
 
 The full dated ledger of completed hardening (2026-05-06 → 2026-07-05) is archived in [`SECURITY-archive.md`](SECURITY-archive.md) to keep this doc lean. Append new post-audit `### YYYY-MM-DD` remediation blocks there; move newly-open items into the "Open / accepted" table below.
 
+### 2026-11-29 — Referee expenses: a guest team's staff may record the fee
+
+- **Deliberate WIDENING.** On a game opened to another team as a guest (migration 271, a shared cup game) that team's coaches/TRs (active team) now read, create, update and delete the game's `referee_expenses` like the host team's staff (owner request). The row stays on the host team (`team` = `games.kscw_team`), so the per-game unique indexes and team finance are unchanged. Layers: `setup-permissions.mjs` `GAME_I_LEAD_AS_GUEST` (walks the new `games.guest_teams` alias, migration 457) added to the leader read filter and to `REFEREE_EXPENSE_I_LEAD_UNPAID` (update/delete, still unpaid only); kscw-hooks `guardRefereeExpense` accepts `actorLeadsGuestTeamOf(game)`; GameDetailModal shows the panel to them. Not widened: games the caller's team is not opened on, paid-out rows, finance fields. Tests: `kscw-hooks/src/__tests__/referee-expense-payer.test.js`.
+
 ### 2026-11-29 — Referee expenses: the payer may be any active club member
 
 - **Deliberate WIDENING.** The kscw-hooks `referee_expenses` guard (`guardRefereeExpense`) required the payer (`paid_by_member`) to be on the row's team (roster, coach or TR). It now requires an **active club member** (`members.kscw_membership_active`). Owner request: on a shared cup game a player called up from another team pays the referees. Unchanged: the caller must lead the row's team, the game must be that team's, amount 0–1000, `payout` finance-owned, `recorded_by` stamped; finance/admins bypass as before. Effect: a coach/TR can direct a season-end reimbursement to any active member instead of only their own team's; the finance payout run is still reviewed by finance. Tests: `kscw-hooks/src/__tests__/referee-expense-payer.test.js`.

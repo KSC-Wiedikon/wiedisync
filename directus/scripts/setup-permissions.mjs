@@ -2523,7 +2523,25 @@ async function main() {
   /** A referee fee of a team I lead that the season-end run has NOT yet
    *  reimbursed (migration 363). Once `payout` is set the row is the basis of
    *  a finance_payouts record and is frozen for leaders; finance corrects it. */
-  const REFEREE_EXPENSE_I_LEAD_UNPAID = { _and: [TEAM_FK_I_LEAD_ACTIVE, { payout: { _null: true } }] }
+  /** A game opened to a team I lead as a guest (migration 271): on a shared cup
+   *  game the guest team's staff record the referee fee too (owner 29.11.2026).
+   *  Walks games.guest_teams (alias added by migration 457). */
+  const GAME_I_LEAD_AS_GUEST = {
+    game: {
+      guest_teams: {
+        team: {
+          active: { _eq: true },
+          _or: [
+            { coach: { members_id: { user: { _eq: '$CURRENT_USER' } } } },
+            { team_responsible: { members_id: { user: { _eq: '$CURRENT_USER' } } } },
+          ],
+        },
+      },
+    },
+  }
+  const REFEREE_EXPENSE_I_LEAD_UNPAID = {
+    _and: [{ _or: [TEAM_FK_I_LEAD_ACTIVE, GAME_I_LEAD_AS_GUEST] }, { payout: { _null: true } }],
+  }
   /** `_nnull` keeps a null-team poll from matching the relational branch. */
   const POLL_OF_TEAM_I_LEAD = { _and: [{ team: { _nnull: true } }, TEAM_FK_I_LEAD_ACTIVE] }
   /** `hall_slots` has no team column; teams hang off the `teams` M2M alias. */
@@ -3102,7 +3120,7 @@ async function main() {
   // modal's section, the Home nudge and the Team finance recorder all read by
   // game for the leader's own teams.
   await setPermRead(LEADER_POLICY, 'referee_expenses', {
-    _or: [{ paid_by_member: { user: { _eq: '$CURRENT_USER' } } }, TEAM_FK_I_LEAD],
+    _or: [{ paid_by_member: { user: { _eq: '$CURRENT_USER' } } }, TEAM_FK_I_LEAD, GAME_I_LEAD_AS_GUEST],
   })
   // Create/update are additionally checked by the kscw-hooks referee_expenses
   // guard (team you lead, that team's game, payer on the team, amount capped,
