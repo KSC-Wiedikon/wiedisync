@@ -22,6 +22,8 @@ interface SearchableSelectProps {
   disabled?: boolean
   /** Extra classes for the trigger container (e.g. a filled/valid tint). */
   triggerClassName?: string
+  /** Offered only once the user types (e.g. the whole club behind a team list). */
+  searchOptions?: SearchableSelectOption[]
 }
 
 export default function SearchableSelect({
@@ -34,6 +36,7 @@ export default function SearchableSelect({
   error,
   disabled,
   triggerClassName,
+  searchOptions,
 }: SearchableSelectProps) {
   const { t } = useTranslation('common')
   const isDesktop = useMediaQuery('(min-width: 640px)')
@@ -57,10 +60,11 @@ export default function SearchableSelect({
   const listboxId = useId()
   const labelId = useId()
 
-  const selectedLabel = options.find((o) => o.value === value)?.label ?? ''
+  const selectedLabel = (options.find((o) => o.value === value) ?? searchOptions?.find((o) => o.value === value))?.label ?? ''
 
   const filtered = search
-    ? options.filter((o) => o.label.toLowerCase().includes(search.toLowerCase()))
+    ? [...options, ...(searchOptions ?? []).filter((o) => !options.some((x) => x.value === o.value))]
+      .filter((o) => o.label.toLowerCase().includes(search.toLowerCase()))
     : options
 
   // Reset the highlighted option whenever the list opens or the query changes.
