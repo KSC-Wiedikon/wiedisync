@@ -8516,8 +8516,8 @@ export default ({ action, filter, init, schedule }, { services, database, logger
 
   // referee_expenses feed the season-end payout run (finance.js), which
   // reimburses every unpaid row it finds. A leader may only record a fee for a
-  // game of a team they lead, paid by someone on that team (roster or staff)
-  // or a named outsider; `payout` is finance-owned; `recorded_by` is stamped.
+  // game of a team they lead, paid by an active club member or a named
+  // outsider; `payout` is finance-owned; `recorded_by` is stamped.
   // Finance / admins keep full control.
   const REFEREE_FEE_MAX = 1000
   async function isFinanceOrAdmin(db, accountability) {
@@ -8535,12 +8535,12 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     if (!game || String(game.kscw_team) !== String(teamId)) {
       throw kscwScopeError('This game does not belong to that team', 403, 'NOT_TEAM_LEADER')
     }
+    // Any active club member may have paid (owner 29.11.2026): on a shared cup game
+    // a player called up from another team often pays the referees.
     const payer = toIdValue(row.paid_by_member)
     if (payer != null && payer !== '') {
-      const onTeam = await db('member_teams').where({ member: payer, team: teamId }).first('id')
-        || await db('teams_coaches').where({ members_id: payer, teams_id: teamId }).first('id')
-        || await db('teams_responsibles').where({ members_id: payer, teams_id: teamId }).first('id')
-      if (!onTeam) throw kscwScopeError('The payer must be on this team', 403, 'NOT_TEAM_LEADER')
+      const active = await db('members').where({ id: payer, kscw_membership_active: true }).first('id')
+      if (!active) throw kscwScopeError('The payer must be an active club member', 403, 'NOT_TEAM_LEADER')
     }
     const amount = Number(row.amount ?? 0)
     if (!Number.isFinite(amount) || amount < 0 || amount > REFEREE_FEE_MAX) {
