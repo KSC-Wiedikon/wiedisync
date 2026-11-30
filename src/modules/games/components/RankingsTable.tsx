@@ -13,7 +13,7 @@ import { useCollection } from '../../../lib/query'
 import { formatDayMonthZurich, formatTime, formatWeekday, todayLocal } from '../../../utils/dateHelpers'
 import { DateRail, RowChip, RowList, RowStripe } from '../../../components/ActivityRow'
 import type { RowTone } from '../../../components/activityRowTokens'
-import { applyProvisionalToRankings, type RankingRow } from '../../../utils/gameResult'
+import { applyProvisionalToRankings, displayResult, type RankingRow } from '../../../utils/gameResult'
 import { ProvisionalPill } from './GameResultPanel'
 
 interface RankingsTableProps {
@@ -282,9 +282,12 @@ export default function RankingsTable({ league, rankings, compact, provisionalGa
                                   const teamName = row.team_name
                                   const isHome = g.home_team === teamName
                                   const opponent = isHome ? g.away_team : g.home_team
-                                  const completed = g.status === 'completed'
-                                  const own = completed ? (isHome ? g.home_score : g.away_score) : 0
-                                  const other = completed ? (isHome ? g.away_score : g.home_score) : 0
+                                  // Official result, else the provisional one the table already counts.
+                                  const result = displayResult(g)
+                                  const completed = result.kind !== 'none' && result.home != null && result.away != null
+                                  const provisional = result.kind === 'provisional'
+                                  const own = completed ? Number(isHome ? result.home : result.away) : 0
+                                  const other = completed ? Number(isHome ? result.away : result.home) : 0
                                   const isFuture = !completed && !!g.date && g.date >= today
                                   const tone: RowTone = completed
                                     ? (own > other ? 'green' : own < other ? 'red' : 'gray')
@@ -304,6 +307,7 @@ export default function RankingsTable({ league, rankings, compact, provisionalGa
                                         <div className="mt-1 flex flex-wrap gap-1.5">
                                           <RowChip tone={isHome ? 'brand' : 'sky'}>{isHome ? t('home') : t('away')}</RowChip>
                                           {isFuture && <RowChip tone="violet">{t('comeAndSupport')}</RowChip>}
+                                          {provisional && <ProvisionalPill />}
                                         </div>
                                       </div>
                                       <div className={`shrink-0 self-center text-base font-bold tabular-nums ${
