@@ -225,18 +225,19 @@ export default function RefereeExpenseSection({ gameId, teamId, league, refereeC
     // Add roster members
     for (const mt of members) {
       const m = typeof mt.member === 'object' ? mt.member : null
-      if (!m || seen.has(m.id)) continue
-      seen.add(m.id)
-      options.push({ value: m.id, label: memberDisplayName(m) })
+      // Ids arrive as numbers here and as strings elsewhere: compare them as strings.
+      if (!m || seen.has(String(m.id))) continue
+      seen.add(String(m.id))
+      options.push({ value: String(m.id), label: memberDisplayName(m) })
     }
 
     // Add coaches/team responsibles, called-up guests and whoever already paid
     // (picked from the whole club) not already in the list
     const payers = rows.map((r) => asObj<Member & BaseRecord>(r.paid_by_member)).filter((m): m is Member & BaseRecord => m != null && !!m.id)
     for (const m of [...coaches, ...guests, ...payers]) {
-      if (seen.has(m.id)) continue
-      seen.add(m.id)
-      options.push({ value: m.id, label: memberDisplayName(m) })
+      if (seen.has(String(m.id))) continue
+      seen.add(String(m.id))
+      options.push({ value: String(m.id), label: memberDisplayName(m) })
     }
 
     options.sort((a, b) => a.label.localeCompare(b.label, i18n.language))
@@ -280,8 +281,8 @@ export default function RefereeExpenseSection({ gameId, teamId, league, refereeC
 
   const clubOptionsFor = (share: ShareDraft) =>
     (clubMembers ?? [])
-      .filter((m) => m.id === share.paidBy || !shares.some((s) => s.paidBy === m.id))
-      .map((m) => ({ value: m.id, label: memberDisplayName(m) }))
+      .filter((m) => String(m.id) === share.paidBy || !shares.some((s) => s.paidBy === String(m.id)))
+      .map((m) => ({ value: String(m.id), label: memberDisplayName(m) }))
 
   const otherNames = shares.filter((s) => s.paidBy === OTHER_VALUE).map((s) => s.otherName.trim().toLowerCase())
   const canSave = !saving
