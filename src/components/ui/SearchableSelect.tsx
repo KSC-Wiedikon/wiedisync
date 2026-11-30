@@ -68,10 +68,13 @@ export default function SearchableSelect({
   const listboxId = useId()
   const labelId = useId()
 
-  const selectedLabel = (options.find((o) => o.value === value) ?? searchOptions?.find((o) => o.value === value))?.label ?? ''
+  // Callers pass ids as numbers or strings; mixed, `===` lets one person in twice and the
+  // duplicate React key leaves stale rows in the list. Compare as strings.
+  const same = (a: unknown, b: unknown) => String(a) === String(b)
+  const selectedLabel = (options.find((o) => same(o.value, value)) ?? searchOptions?.find((o) => same(o.value, value)))?.label ?? ''
 
   const filtered = search.trim()
-    ? [...options, ...(searchOptions ?? []).filter((o) => !options.some((x) => x.value === o.value))]
+    ? [...options, ...(searchOptions ?? []).filter((o) => !options.some((x) => same(x.value, o.value)))]
       .filter((o) => matchesSearch(o.label, search))
     : options
 
@@ -279,10 +282,10 @@ export default function SearchableSelect({
                 key={option.value}
                 id={`${listboxId}-opt-${i}`}
                 role="option"
-                aria-selected={value === option.value}
+                aria-selected={same(value, option.value)}
                 className={cn(
                   'mx-1 flex min-h-[44px] cursor-pointer select-none items-center rounded-md px-2.5 py-2 text-sm hover:bg-accent',
-                  (value === option.value || i === activeIndex) && 'bg-accent',
+                  (same(value, option.value) || i === activeIndex) && 'bg-accent',
                 )}
                 onClick={() => {
                   onChange(option.value)
@@ -292,7 +295,7 @@ export default function SearchableSelect({
                 <Check
                   className={cn(
                     'mr-2 h-4 w-4',
-                    value === option.value ? 'opacity-100' : 'opacity-0',
+                    same(value, option.value) ? 'opacity-100' : 'opacity-0',
                   )}
                 />
                 {option.label}
@@ -316,10 +319,10 @@ export default function SearchableSelect({
                 key={option.value}
                 id={`${listboxId}-opt-${i}`}
                 role="option"
-                aria-selected={value === option.value}
+                aria-selected={same(value, option.value)}
                 className={cn(
                   'mx-1 flex min-h-[44px] cursor-pointer select-none items-center rounded-md px-2.5 py-2 text-sm hover:bg-accent',
-                  (value === option.value || i === activeIndex) && 'bg-accent',
+                  (same(value, option.value) || i === activeIndex) && 'bg-accent',
                 )}
                 onClick={() => {
                   onChange(option.value)
@@ -329,7 +332,7 @@ export default function SearchableSelect({
                 <Check
                   className={cn(
                     'mr-2 h-4 w-4',
-                    value === option.value ? 'opacity-100' : 'opacity-0',
+                    same(value, option.value) ? 'opacity-100' : 'opacity-0',
                   )}
                 />
                 {option.label}
