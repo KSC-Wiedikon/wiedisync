@@ -26,6 +26,14 @@ interface SearchableSelectProps {
   searchOptions?: SearchableSelectOption[]
 }
 
+const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+/** Every typed word must appear, in any order ("Canepa Luca" finds "Luca Canepa"), case and accents ignored. */
+export function matchesSearch(label: string, search: string): boolean {
+  const l = fold(label)
+  return fold(search).split(/\s+/).every((w) => l.includes(w))
+}
+
 export default function SearchableSelect({
   label,
   placeholder = '—',
@@ -62,9 +70,9 @@ export default function SearchableSelect({
 
   const selectedLabel = (options.find((o) => o.value === value) ?? searchOptions?.find((o) => o.value === value))?.label ?? ''
 
-  const filtered = search
+  const filtered = search.trim()
     ? [...options, ...(searchOptions ?? []).filter((o) => !options.some((x) => x.value === o.value))]
-      .filter((o) => o.label.toLowerCase().includes(search.toLowerCase()))
+      .filter((o) => matchesSearch(o.label, search))
     : options
 
   // Reset the highlighted option whenever the list opens or the query changes.
