@@ -55,4 +55,18 @@ export default {
   familyTraining: 'Training',
   familyHomeCard: 'Für {{names}} auf einer Seite antworten',
   familyRespondBy: 'Antwort bis',
+  // Holiday greeting card (components/festive/HolidayGreeting)
+  greeting_xmas_title: 'Frohe Weihnachten!',
+  greeting_xmas_body: 'Der KSC Wiedikon wünscht dir und deinen Liebsten schöne Festtage.',
+  greeting_nye_title: 'Guten Rutsch!',
+  greeting_nye_body: 'Danke für ein tolles Jahr mit dir in der Halle.',
+  greeting_newYear_title: 'Ein gutes neues Jahr!',
+  greeting_newYear_body: 'Wir freuen uns auf die Rückrunde mit dir.',
+  greeting_easter_title: 'Frohe Ostern!',
+  greeting_easter_body: 'Schöne Feiertage – bis bald in der Halle.',
+  greeting_aug1_title: 'Schönen 1. August!',
+  greeting_aug1_body: 'Der KSC Wiedikon wünscht dir einen schönen Nationalfeiertag.',
+  greeting_halloween_title: 'Happy Halloween!',
+  greeting_halloween_body: 'Süsses oder Saures – aber zuerst ins Training.',
+  greetingClose: 'Schliessen',
 } as const

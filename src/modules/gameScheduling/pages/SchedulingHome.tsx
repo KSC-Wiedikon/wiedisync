@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { isAuthenticated } from '@/lib/api'
 import { useReportPageLoading } from '../../../hooks/usePageReady'
+import FestiveCrest from '../../../components/festive/FestiveCrest'
 
 /**
  * Root dispatcher for the Spielplanung subdomain. Deliberately UNGUARDED so it
@@ -53,10 +54,11 @@ export default function SchedulingHome() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
       <div className="w-full max-w-sm text-center">
-        <img
+        <FestiveCrest
           src={theme === 'light' ? '/wiedisync_blau.png' : '/wiedisync_weiss.png'}
           alt="KSC Wiedikon"
-          className="mx-auto mb-6 h-14 w-auto"
+          className="h-14 w-auto"
+          wrapperClassName="mx-auto mb-6 flex"
         />
         <h1 className="mb-2 text-lg font-bold">{t('home.noAccessTitle', 'No scheduling access')}</h1>
         <p className="text-sm text-muted-foreground">

@@ -16,6 +16,7 @@ import {
 import VolleyballIcon from '@/components/VolleyballIcon'
 import BasketballIcon from '@/components/BasketballIcon'
 import { CalendarCheck, CalendarClock, Check, ChevronDown, ClipboardList, ExternalLink, LayoutDashboard, LogOut, Mail, Moon, Settings, Sun } from 'lucide-react'
+import FestiveCrest from './festive/FestiveCrest'
 
 const WIEDISYNC_URL = 'https://wiedisync.kscw.ch'
 
@@ -132,7 +133,7 @@ export default function SchedulingLayout() {
       <header className="sticky top-0 z-30 border-b border-hairline bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <NavLink to="/admin/terminplanung" className="flex shrink-0 items-center gap-2">
-            <img
+            <FestiveCrest
               src={theme === 'light' ? '/wiedisync_blau.png' : '/wiedisync_weiss.png'}
               alt="KSC Wiedikon"
               className="h-7 w-auto"
