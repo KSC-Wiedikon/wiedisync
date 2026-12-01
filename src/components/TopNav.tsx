@@ -31,6 +31,8 @@ import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu'
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
+import FestiveCrest from './festive/FestiveCrest'
+import FestiveToggleRow from './festive/FestiveToggleRow'
 
 interface TopNavProps {
   unreadCount: number
@@ -227,7 +229,7 @@ export default function TopNav({ unreadCount, onOpenNotifications, teamNames }: 
         className="mr-1 flex shrink-0 items-center rounded-xl p-1 transition-colors hover:bg-accent"
         aria-label="Wiedisync"
       >
-        <img
+        <FestiveCrest
           src={theme === 'light' ? '/wiedisync_blau.png' : '/wiedisync_weiss.png'}
           alt="Wiedisync"
           className="h-8 w-auto"
@@ -354,6 +356,7 @@ export default function TopNav({ unreadCount, onOpenNotifications, teamNames }: 
                 }
               />
             </div>
+            <FestiveToggleRow className="flex items-center justify-between rounded-lg px-3 py-2 text-sm" />
             <div className="flex items-center justify-between rounded-lg px-3 py-2 text-sm">
               <span className="font-medium text-foreground/85">{t('language', 'Language')}</span>
               <LanguageDropdown />

@@ -21,6 +21,7 @@ import { createRecord, kscwApi, updateRecord } from '../../lib/api'
 import { checkPassword, passwordErrorKeyFromCode, passwordIssueKey } from '../../lib/passwordRules'
 import SupportContact from '@/components/SupportContact'
 import LanguageDropdown from '@/components/LanguageDropdown'
+import FestiveCrest from '../../components/festive/FestiveCrest'
 
 const CLUB_SIGNUP_URL = 'https://kscw.ch/weiteres/anmeldung'
 
@@ -399,7 +400,7 @@ export default function SignUpPage() {
         <div className="relative w-full overflow-hidden rounded-3xl border border-hairline bg-card p-6 shadow-card-lg sm:p-8">
           <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-600 to-brand-400" />
           <div className="mb-6 flex justify-center">
-            <img
+            <FestiveCrest
               src={theme === 'light' ? '/wiedisync_blau.png' : '/wiedisync_weiss.png'}
               alt="KSC Wiedikon"
               className="h-11 w-auto"

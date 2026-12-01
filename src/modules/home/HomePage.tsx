@@ -65,6 +65,8 @@ import MyDutyBanner from './components/MyDutyBanner'
 import RefereeExpenseNudge from './components/RefereeExpenseNudge'
 import { useMyDuties, DUTY_ROLE_LABEL_KEYS, type MyDuty } from '../../hooks/useMyDuties'
 import ExtraHallsSuffix from '../../components/ExtraHallsSuffix'
+import FestiveCrest from '../../components/festive/FestiveCrest'
+import HolidayGreeting from '../../components/festive/HolidayGreeting'
 
 type ExpandedGame = Game & {
   kscw_team?: Team & BaseRecord | string
@@ -569,13 +571,15 @@ export default function HomePage() {
           columns keep the title centred. The club-website button lives in the
           More sheet (phone) and the top nav (desktop). */}
       <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 pt-1">
-        <img src="/wiedisync_logo.svg" alt="KSC Wiedikon" className="h-10 w-auto sm:h-11" />
+        <FestiveCrest src="/wiedisync_logo.svg" alt="KSC Wiedikon" className="h-10 w-auto sm:h-11" />
         <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Wiedisync</h1>
         <div className="flex justify-end">
           {/* Hosting partner on phones; desktop shows it in the top nav. */}
           <HostedByInfomaniak align="end" className="lg:hidden" logoClassName="h-[26px] sm:h-7" />
         </div>
       </div>
+
+      <HolidayGreeting />
 
       {/* Upcoming ticker — next 7 days across the user's own teams, admins
           included: games, trainings, events, closures, duties, birthdays. */}

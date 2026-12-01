@@ -16,6 +16,7 @@ import { ACCOUNTING_GROUPS, MEMBER_APP_LINKS, pageForPath, pagesFor } from './na
 import { useAccountingFy } from './fyContext'
 import FyProvider from './FyProvider'
 import SearchDialog from './SearchDialog'
+import FestiveCrest from '../../../components/festive/FestiveCrest'
 
 /**
  * Shell of accounting.wiedisync.kscw.ch — the club's books for the treasurer, the
@@ -80,7 +81,7 @@ function Shell() {
             <Menu />
           </IconButton>
           <NavLink to="/" className="flex shrink-0 items-center gap-2">
-            <img src={theme === 'light' ? '/wiedisync_blau.png' : '/wiedisync_weiss.png'} alt="KSC Wiedikon" className="h-7 w-auto" />
+            <FestiveCrest src={theme === 'light' ? '/wiedisync_blau.png' : '/wiedisync_weiss.png'} alt="KSC Wiedikon" className="h-7 w-auto" />
             <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{t('accountingTitle')}</span>
           </NavLink>
 
@@ -246,7 +247,7 @@ function NoAccess() {
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4">
       <div className="w-full max-w-sm text-center">
-        <img src={theme === 'light' ? '/wiedisync_blau.png' : '/wiedisync_weiss.png'} alt="KSC Wiedikon" className="mx-auto mb-6 h-14 w-auto" />
+        <FestiveCrest src={theme === 'light' ? '/wiedisync_blau.png' : '/wiedisync_weiss.png'} alt="KSC Wiedikon" className="h-14 w-auto" wrapperClassName="mx-auto mb-6 flex" />
         <h1 className="text-xl font-bold tracking-tight text-foreground">{t('accountingNoAccessTitle')}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t('accountingNoAccess')}</p>
         <a href={MEMBER_APP_ORIGIN} className="mt-4 inline-block text-sm font-medium text-primary underline dark:text-brand-300">{MEMBER_APP_ORIGIN.replace(/^https?:\/\//, '')}</a>

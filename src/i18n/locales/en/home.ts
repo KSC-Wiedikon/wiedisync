@@ -55,4 +55,18 @@ export default {
   familyTraining: 'Training',
   familyHomeCard: 'Answer for {{names}} on one page',
   familyRespondBy: 'Respond by',
+  // Holiday greeting card (components/festive/HolidayGreeting)
+  greeting_xmas_title: 'Merry Christmas!',
+  greeting_xmas_body: 'KSC Wiedikon wishes you and your loved ones happy holidays.',
+  greeting_nye_title: 'Have a great New Year\'s Eve!',
+  greeting_nye_body: 'Thanks for a great year with you in the gym.',
+  greeting_newYear_title: 'Happy New Year!',
+  greeting_newYear_body: 'We look forward to the second half of the season with you.',
+  greeting_easter_title: 'Happy Easter!',
+  greeting_easter_body: 'Enjoy the holidays – see you soon in the gym.',
+  greeting_aug1_title: 'Happy Swiss National Day!',
+  greeting_aug1_body: 'KSC Wiedikon wishes you a happy 1st of August.',
+  greeting_halloween_title: 'Happy Halloween!',
+  greeting_halloween_body: 'Trick or treat – but training comes first.',
+  greetingClose: 'Close',
 } as const

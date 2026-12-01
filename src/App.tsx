@@ -12,6 +12,7 @@ import { AdminModeProvider } from './hooks/AdminModeProvider'
 import { ConfirmProvider } from './components/ConfirmDialogProvider'
 import { PageReadyProvider } from './hooks/PageReadyProvider'
 import Layout from './components/Layout'
+import FestiveLayer from './components/festive/FestiveLayer'
 import { NotificationsProvider } from './components/NotificationsStoreProvider'
 import BootOverlay from './components/BootOverlay'
 import AdminRoute from './components/AdminRoute'
@@ -356,6 +357,7 @@ export default function App() {
       </PageReadyProvider>
       </BrowserRouter>
       <Toaster />
+      <FestiveLayer />
       </ConfirmProvider>
       </AdminModeProvider>
     </AuthProvider>
