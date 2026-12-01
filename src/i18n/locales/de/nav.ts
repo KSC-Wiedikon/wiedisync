@@ -44,6 +44,7 @@ export default {
   more: 'Mehr',
   lightMode: 'Hell',
   darkMode: 'Dunkel',
+  festiveLook: 'Festtags-Deko',
   switchToDark: 'Zu Dunkelmodus wechseln',
   switchToLight: 'Zu Hellmodus wechseln',
   logout: 'Abmelden',

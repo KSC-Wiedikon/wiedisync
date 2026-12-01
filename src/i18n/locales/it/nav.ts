@@ -43,6 +43,7 @@ export default {
   more: 'Altro',
   lightMode: 'Modalità chiara',
   darkMode: 'Modalità scura',
+  festiveLook: 'Decorazioni festive',
   switchToDark: 'Passa alla modalità scura',
   switchToLight: 'Passa alla modalità chiara',
   logout: 'Esci',

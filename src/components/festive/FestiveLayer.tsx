@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { currentHoliday, type HolidayTheme } from '../../utils/holidays'
+import { useEffect, useRef } from 'react'
+import type { HolidayTheme } from '../../utils/holidays'
+import { useFestiveTheme } from '../../hooks/useFestive'
 
 /**
  * Full-screen holiday effect over every page: snow (Christmas), fireworks (NYE),
@@ -8,7 +9,7 @@ import { currentHoliday, type HolidayTheme } from '../../utils/holidays'
  * motion; the browser pauses it in a hidden tab.
  */
 export default function FestiveLayer() {
-  const theme = useMemo(() => currentHoliday().theme, [])
+  const theme = useFestiveTheme()
   if (!theme) return null
   return (
     <>

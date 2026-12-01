@@ -25,6 +25,7 @@ import { CLUB_WEBSITE_URL } from '../lib/clubWebsite'
 import HostedByInfomaniak from './HostedByInfomaniak'
 import { useDonateVisible } from '../modules/support/donateConfig'
 import { useShowTournaments } from '../modules/tournaments/tournamentsApi'
+import FestiveToggleRow from './festive/FestiveToggleRow'
 
 
 /** Animated close: plays exit animation, then calls onClose after it finishes */
@@ -150,6 +151,7 @@ function OptionsAccordion({ theme, toggleTheme, onClose }: { theme: string; togg
                 }
               />
             </div>
+            <FestiveToggleRow size="sm" className="flex min-h-12 items-center justify-between rounded-xl px-4 py-3 text-sm" />
             {/* Language row */}
             <div className="flex min-h-12 items-center justify-between rounded-xl px-4 py-3">
               <span className="text-sm font-medium text-foreground/85">{t('language', 'Language')}</span>
