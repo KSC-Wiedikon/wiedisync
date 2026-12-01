@@ -22,7 +22,11 @@ export default function FestiveCrest({ src, alt, className, wrapperClassName, wr
   const theme = useFestiveTheme()
   return (
     // w-fit/h-fit: a grid or flex parent must not stretch the box the decoration is drawn in.
-    <span className={cn('relative inline-flex h-fit w-fit shrink-0', wrapperClassName)} style={wrapperStyle}>
+    // Hat and flag reach ~30% above the crest: move it down so a header doesn't cut them off.
+    <span
+      className={cn('relative inline-flex h-fit w-fit shrink-0', (theme === 'xmas' || theme === 'aug1') && 'translate-y-[15%]', wrapperClassName)}
+      style={wrapperStyle}
+    >
       <img src={src} alt={alt} className={className} />
       {theme && <CrestDecor theme={theme} />}
     </span>
