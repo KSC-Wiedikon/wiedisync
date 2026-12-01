@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import FestiveCrest from './festive/FestiveCrest'
 
 interface LoadingSpinnerProps {
   size?: 'sm' | 'md' | 'lg'
@@ -98,11 +99,13 @@ export default function LoadingSpinner({
       aria-live="polite"
       className={`flex flex-col items-center justify-center ${isSmall ? 'py-10' : 'min-h-[60vh]'}`}
     >
-      <img
+      {/* The holiday decoration spins with the crest, so the hat stays on the shield. */}
+      <FestiveCrest
         src="/wiedisync_logo.svg"
         alt="Loading…"
-        className={`${sizeMap[size]} animate-spin`}
-        style={{ animationDuration: '2s' }}
+        className={sizeMap[size]}
+        wrapperClassName="animate-spin"
+        wrapperStyle={{ animationDuration: '2s' }}
       />
 
       {caption && (
