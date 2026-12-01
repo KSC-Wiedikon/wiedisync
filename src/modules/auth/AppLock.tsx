@@ -7,6 +7,7 @@ import { useAppLock } from '../../hooks/useAppLock'
 import { usePasskeyHint } from '../../hooks/usePasskeyHint'
 import type { MemberUser } from '../../hooks/useAuth'
 import { passkeysPossible, unlockOnThisDevice } from '../../lib/passkeys'
+import FestiveCrest from '../../components/festive/FestiveCrest'
 
 interface AppLockProps {
   /** The session owner (the lock is hers, also while she acts for a household member). */
@@ -93,7 +94,7 @@ function LockScreen({ member, onUnlocked, onSignOut }: { member: MemberUser; onU
         <div className="relative w-full overflow-hidden rounded-3xl border border-hairline bg-card p-6 text-center shadow-card-lg sm:p-8">
           <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-600 to-brand-400" />
           <div className="mb-6 flex justify-center">
-            <img
+            <FestiveCrest
               src={theme === 'light' ? '/wiedisync_blau.png' : '/wiedisync_weiss.png'}
               alt="KSC Wiedikon"
               className="h-11 w-auto"

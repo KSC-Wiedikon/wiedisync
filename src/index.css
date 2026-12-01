@@ -361,3 +361,8 @@ input[type="number"] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Holiday crest star (components/festive/FestiveCrest) */
+@keyframes festive-twinkle { 50% { transform: scale(.86) rotate(10deg); opacity: .8 } }
+.festive-twinkle { transform-box: fill-box; transform-origin: center; animation: festive-twinkle 2.4s ease-in-out infinite }
+@media (prefers-reduced-motion: reduce) { .festive-twinkle { animation: none } }

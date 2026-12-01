@@ -55,4 +55,18 @@ export default {
   familyTraining: 'Training',
   familyHomeCard: 'Für {{names}} uf einere Siite antworte',
   familyRespondBy: 'Antwort bis',
+  // Holiday greeting card (components/festive/HolidayGreeting)
+  greeting_xmas_title: 'Schöni Wiehnachte!',
+  greeting_xmas_body: 'De KSC Wiedikon wünscht dir und dine Liebschte schöni Feschttäg.',
+  greeting_nye_title: 'En guete Rutsch!',
+  greeting_nye_body: 'Merci für es tolls Jahr mit dir i de Halle.',
+  greeting_newYear_title: 'Es guets Neus!',
+  greeting_newYear_body: 'Mir freued eus uf d Rückrundi mit dir.',
+  greeting_easter_title: 'Schöni Oschtere!',
+  greeting_easter_body: 'Schöni Fiirtig – bis bald i de Halle.',
+  greeting_aug1_title: 'Schöne Erschte Auguscht!',
+  greeting_aug1_body: 'De KSC Wiedikon wünscht dir en schöne Nationalfiirtig.',
+  greeting_halloween_title: 'Happy Halloween!',
+  greeting_halloween_body: 'Süesses oder Saures – aber zerscht is Training.',
+  greetingClose: 'Zuemache',
 } as const
