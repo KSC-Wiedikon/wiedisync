@@ -12,6 +12,7 @@ import type { Team } from '../../types'
 import { client, fetchItem } from '../../lib/api'
 import SupportContact from '@/components/SupportContact'
 import LanguageDropdown from '@/components/LanguageDropdown'
+import FestiveCrest from '../../components/festive/FestiveCrest'
 
 export default function PendingPage() {
   const { user, isApproved, isProfileComplete, isLoading, logout, isImpersonating } = useAuth()
@@ -65,7 +66,7 @@ export default function PendingPage() {
         <div className="relative w-full overflow-hidden rounded-3xl border border-hairline bg-card p-6 shadow-card-lg sm:p-8">
           <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-600 to-brand-400" />
           <div className="mb-6 flex justify-center">
-            <img
+            <FestiveCrest
               src={theme === 'light' ? '/wiedisync_blau.png' : '/wiedisync_weiss.png'}
               alt="KSC Wiedikon"
               className="h-11 w-auto"
