@@ -176,7 +176,8 @@ describe('Going + Return boards (migration 393)', () => {
     expect(b.back.requests[0].covered).toBe(false) // 8 rides back, not 7
     expect(b.there.mine).toEqual({ offer: null, request: 3, riding_in: [1] })
     expect(b.back.mine).toEqual({ offer: null, request: 4, riding_in: [] })
-    expect(b.totals).toEqual({ offers: 2, seats_free: 3, requests_open: 1 })
+    // one driver both ways = 1 ride, not 2; busier way: Return, 2 free seats
+    expect(b.totals).toEqual({ offers: 1, seats_free: 2, requests_open: 1 })
   })
   it('validates calendar days', () => {
     expect(normalizeDate('2026-10-03')).toBe('2026-10-03')

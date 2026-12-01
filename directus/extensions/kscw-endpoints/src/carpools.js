@@ -325,19 +325,23 @@ export function describeActivity(type, row, { teamName = null, today = zurichTod
 
 /**
  * Build the board from raw rows: one leg per way (393). Pure — unit-tested.
- * `totals` sums both legs, for the banner.
+ * `totals` is the busier way, for the banner (see wayTotals).
  */
 export function buildBoard(entries, passengers, me, opts = {}) {
   const there = buildLeg(entries.filter((e) => e.direction !== 'back'), passengers, me, opts)
   const back = buildLeg(entries.filter((e) => e.direction === 'back'), passengers, me, opts)
+  return { there, back, totals: wayTotals(there.totals, back.totals) }
+}
+
+/**
+ * Going + Return folded into one count: the bigger way per number, never the
+ * sum — one driver who goes and comes back is one ride, not two.
+ */
+export function wayTotals(there, back) {
   return {
-    there,
-    back,
-    totals: {
-      offers: there.totals.offers + back.totals.offers,
-      seats_free: there.totals.seats_free + back.totals.seats_free,
-      requests_open: there.totals.requests_open + back.totals.requests_open,
-    },
+    offers: Math.max(there.offers, back.offers),
+    seats_free: Math.max(there.seats_free, back.seats_free),
+    requests_open: Math.max(there.requests_open, back.requests_open),
   }
 }
 
@@ -802,18 +806,20 @@ export function registerCarpools(router, { services, database, logger, getSchema
         }
         for (const r of rows) {
           const k = keyOf(r)
-          const c = counts.get(k) ?? { offers: 0, seats_free: 0, requests_open: 0, my_role: null }
+          const zero = () => ({ offers: 0, seats_free: 0, requests_open: 0 })
+          const c = counts.get(k) ?? { there: zero(), back: zero(), my_role: null }
+          const way = c[r.direction === 'back' ? 'back' : 'there']
           const riders = ridersByAct.get(legKey(r)) ?? new Set()
           // Offers for other teams (380) are not this member's to count.
           const forMe = r.kind !== 'offer' || Number(r.member) === Number(me.id)
             || scopeAllows(parseScope(r.teams), teamIds) || riders.has(Number(me.id))
           if (r.kind === 'offer' && !forMe) { counts.set(k, c); continue }
           if (r.kind === 'offer') {
-            c.offers += 1
-            c.seats_free += Math.max(0, Number(r.seats) - (taken.get(Number(r.id)) ?? 0))
+            way.offers += 1
+            way.seats_free += Math.max(0, Number(r.seats) - (taken.get(Number(r.id)) ?? 0))
             if (Number(r.member) === Number(me.id)) c.my_role = 'driver'
           } else {
-            if (!riders.has(Number(r.member))) c.requests_open += 1
+            if (!riders.has(Number(r.member))) way.requests_open += 1
             if (Number(r.member) === Number(me.id) && !c.my_role) c.my_role = riders.has(Number(me.id)) ? 'passenger' : 'requester'
           }
           if (riders.has(Number(me.id)) && c.my_role !== 'driver') c.my_role = 'passenger'
@@ -822,7 +828,10 @@ export function registerCarpools(router, { services, database, logger, getSchema
       }
 
       const data = acts
-        .map((a) => ({ ...a, ...(counts.get(`${a.type}:${a.id}`) ?? { offers: 0, seats_free: 0, requests_open: 0, my_role: null }) }))
+        .map((a) => {
+          const c = counts.get(`${a.type}:${a.id}`)
+          return c ? { ...a, ...wayTotals(c.there, c.back), my_role: c.my_role } : { ...a, offers: 0, seats_free: 0, requests_open: 0, my_role: null }
+        })
         .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.time ?? '').localeCompare(String(b.time ?? '')))
       res.json({ data })
     } catch (err) { fail(res, err, 'GET carpools/upcoming') }
