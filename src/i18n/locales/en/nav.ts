@@ -44,6 +44,7 @@ export default {
   more: 'More',
   lightMode: 'Light mode',
   darkMode: 'Dark mode',
+  festiveLook: 'Holiday decorations',
   switchToDark: 'Switch to dark mode',
   switchToLight: 'Switch to light mode',
   logout: 'Logout',

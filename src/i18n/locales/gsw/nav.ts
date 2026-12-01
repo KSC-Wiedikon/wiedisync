@@ -44,6 +44,7 @@ export default {
   more: 'Meh',
   lightMode: 'Hell',
   darkMode: 'Dunkel',
+  festiveLook: 'Feschttags-Deko',
   switchToDark: 'Zum Dunkelmodus wächsle',
   switchToLight: 'Zum Hellmodus wächsle',
   logout: 'Abmälde',

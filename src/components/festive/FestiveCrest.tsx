@@ -1,5 +1,6 @@
-import { useId, useMemo, type ReactNode } from 'react'
-import { currentHoliday, type HolidayTheme } from '../../utils/holidays'
+import { useId, type CSSProperties, type ReactNode } from 'react'
+import type { HolidayTheme } from '../../utils/holidays'
+import { useFestiveTheme } from '../../hooks/useFestive'
 import { cn } from '../../lib/utils'
 
 /**
@@ -9,18 +10,19 @@ import { cn } from '../../lib/utils'
  * so it fits the shield at any size. Shield top arch runs (35,40) → (130,21) → (215,38);
  * the KSC band is y 26–60 and the WIEDIKON banner starts at y 63.
  */
-export default function FestiveCrest({ src, alt, className, wrapperClassName }: {
+export default function FestiveCrest({ src, alt, className, wrapperClassName, wrapperStyle }: {
   src: string
   alt: string
   /** Size of the logo image. */
   className?: string
   /** Margins / centring: on the wrapper, so the decoration stays on the logo box. */
   wrapperClassName?: string
+  wrapperStyle?: CSSProperties
 }) {
-  const theme = useMemo(() => currentHoliday().theme, [])
+  const theme = useFestiveTheme()
   return (
     // w-fit/h-fit: a grid or flex parent must not stretch the box the decoration is drawn in.
-    <span className={cn('relative inline-flex h-fit w-fit shrink-0', wrapperClassName)}>
+    <span className={cn('relative inline-flex h-fit w-fit shrink-0', wrapperClassName)} style={wrapperStyle}>
       <img src={src} alt={alt} className={className} />
       {theme && <CrestDecor theme={theme} />}
     </span>
