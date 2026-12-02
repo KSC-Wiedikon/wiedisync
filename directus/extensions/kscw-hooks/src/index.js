@@ -42,6 +42,7 @@ import { createEmailReminders, isWeeklyDigestTime } from './email-reminders.js'
 import { isLicenceStatus, notifyLicenceStatusChange, runLicenceStatusSweep } from '../../kscw-endpoints/src/licence-status.js'
 import { parseJsonArray, resolveMemberAudience } from '../../kscw-endpoints/src/audience.js'
 import { loadSuppressed } from '../../kscw-endpoints/src/email-suppression.js'
+import { getCronAccessToken } from './cron-token.js'
 import { sendFineIssuedEmail } from '../../kscw-endpoints/src/fine-email.js'
 import { deriveStatus, deriveSektion, autoSyncRegistrationToClubdesk, drainClubdeskAutoSyncQueue, linkBackAutoSyncedMembers, flagClubdeskFillOnlyGaps, flagClubdeskPush, contactValueChanged, CD_PUSH_FLAG_FIELDS, CD_PUSH_FLAG_CONTACT_FIELDS } from '../../kscw-endpoints/src/clubdesk-update.js'
 import { registerAuditHook } from './audit.js'
@@ -313,28 +314,9 @@ async function verifyTurnstile(token) {
 // Why password auth instead of a static admin token:
 // Directus can silently invalidate static tokens on role/schema changes,
 // which caused SV/BP syncs to log "401 Invalid user credentials" unnoticed.
-// Logging in per-run exchanges env credentials for a short-lived access_token,
-// which is resilient to those invalidations.
-async function getCronAccessToken(log, contextName) {
-  const email = process.env.DIRECTUS_SYNC_EMAIL
-  const password = process.env.DIRECTUS_SYNC_PASSWORD
-  if (!email || !password) {
-    log.warn(`${contextName} skipped: DIRECTUS_SYNC_EMAIL or DIRECTUS_SYNC_PASSWORD not set`)
-    return null
-  }
-  const r = await fetch('http://localhost:8055/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-  })
-  if (!r.ok) {
-    const body = await r.text().catch(() => '')
-    throw new Error(`auth/login ${r.status}: ${body.slice(0, 200)}`)
-  }
-  const { data } = await r.json()
-  if (!data?.access_token) throw new Error('auth/login returned no access_token')
-  return data.access_token
-}
+// Logging in exchanges env credentials for a short-lived access_token (shared
+// across crons until near expiry, see cron-token.js), resilient to those
+// invalidations.
 
 export default ({ action, filter, init, schedule }, { services, database, logger, getSchema }) => {
   initSentry().catch(() => {})
