@@ -5220,10 +5220,12 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     }
   })
 
-  // ── 9. Cron: Swiss Volley Sync (06:00 UTC) ────────────────────
+  // ── 9. Cron: Swiss Volley Sync (hourly at :50) ────────────────────
+  // Hourly so pairings the region enters during the day (cup rounds) show up
+  // the same day; :50 keeps it off the busy :00 slot (503 "Under pressure" 02.12).
   // Calls the existing SV sync endpoint via internal HTTP
 
-  schedule('0 6 * * *', async () => {
+  schedule('50 * * * *', async () => {
     const startedAt = Date.now()
     try {
       const token = await getCronAccessToken(log, 'SV sync')

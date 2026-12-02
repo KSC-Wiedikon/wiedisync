@@ -332,7 +332,7 @@ All crons are registered via `schedule(cron, fn)` in `kscw-hooks/src/index.js` (
 | `0 7 * * *` | participation reminders | Notify members whose `respond_by` is tomorrow | notifications + push |
 | `30 6 * * *` | daily reminders | Notify members of activities happening tomorrow (upcoming_activity) | notifications + push |
 | `0 9 * * *` | shell reminder | Email shell members expiring in 10 days | members.shell_reminder_sent; email |
-| `0 6 * * *` | SV sync | Scrape SwissVolley → games + rankings (calls `/admin/sv-sync`) | games, rankings, sync_runs |
+| `50 * * * *` | SV sync | Scrape SwissVolley → games + rankings (calls `/admin/sv-sync`) | games, rankings, sync_runs |
 | `5 6 * * *` | BP sync | Scrape Basketplan → games + rankings (calls `/admin/bp-sync`) | games, rankings, sync_runs |
 | `0 4 * * 1` | VM sync (weekly Mon) | Spawn `vm-sync-check.mjs` — Volleymanager team names/leagues + referee licences | teams (name/full_name/league), members (referee_vb), sv_vm_check, sync_runs |
 | `30 4 * * *` | SVRZ sync | Spawn `svrz-scheduling-sync.mjs` — game-scheduling contacts/feeds | game_scheduling_opponents, svrz_spielplaner_contacts, sync_runs |

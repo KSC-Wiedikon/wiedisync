@@ -36,7 +36,7 @@ const DAY = 24 * 3600000
  */
 // `path` overrides the default `/kscw/admin/<endpoint>` trigger.
 const SYNC_SOURCES: { key: string; labelKey: string; endpoint: string; staleMs: number; path?: string }[] = [
-  { key: 'sv_sync', labelKey: 'infraSvSync', endpoint: 'sv-sync', staleMs: 2 * DAY },      // daily 06:00
+  { key: 'sv_sync', labelKey: 'infraSvSync', endpoint: 'sv-sync', staleMs: 3 * 3600000 }, // hourly :50
   { key: 'bp_sync', labelKey: 'infraBpSync', endpoint: 'bp-sync', staleMs: 2 * DAY },      // daily 06:05
   { key: 'svrz_sync', labelKey: 'infraSvrzSync', endpoint: 'svrz-sync', staleMs: 2 * DAY },// daily 04:30
   { key: 'gcal_sync', labelKey: 'infraGcalSync', endpoint: 'gcal-sync', staleMs: 2 * DAY },// daily 04:00
