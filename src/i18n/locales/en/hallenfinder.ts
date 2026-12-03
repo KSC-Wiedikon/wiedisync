@@ -35,7 +35,7 @@ export default {
   calendar: 'Calendar',
   lastUpdated: 'Data updated {{ago}}',
   neverUpdated: 'Not yet synced',
-  noData: 'No availability data yet — the nightly sync has not run.',
+  noData: 'No availability data yet. The nightly sync has not run.',
   noResults: 'No halls are free for the whole season with these filters. Try a shorter duration or a later start.',
   loading: 'Loading availability…',
   error: 'Could not load availability.',

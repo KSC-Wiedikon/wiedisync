@@ -1,7 +1,7 @@
 export default {
   searchPlaceholder: 'Search games: team, hall, date, game no.…',
   title: 'Games & results',
-  subtitle: 'Swiss Volley data — upcoming games, results, rankings.',
+  subtitle: 'Swiss Volley data: upcoming games, results, rankings.',
 
   // Tabs
   tabUpcoming: 'Upcoming',
@@ -113,7 +113,7 @@ export default {
   venue: 'Venue',
   officialsDuties: 'Officials',
   // "Duty is late" alarm (coach/TR only, near kickoff)
-  dutyLateButton: '{{role}} is late — contact them',
+  dutyLateButton: '{{role}} is late: contact them',
   dutyLateConfirmTitle: 'Report {{role}} as late?',
   dutyLateConfirmMessage: 'This emails {{name}}, the {{sport}} TK and the admin that they haven\'t arrived. Their contact details will stay visible here until the game starts.',
   dutyLateConfirmCta: 'Report late & notify',
@@ -152,7 +152,7 @@ export default {
   drilldownColStatus: 'Status',
 
   // Embed page
-  embedTeamGames: '{{team}} — Games',
+  embedTeamGames: '{{team}}: games',
   embedNoGames: 'No games found.',
   embedNoRankings: 'No rankings available.',
 
@@ -173,7 +173,7 @@ export default {
   refereeExpensesSaved: 'Saved',
   refereeExpensesEdit: 'Edit',
   refereeExpensesNotRecorded: 'Not recorded yet',
-  refereeExpensesReimbursed: 'Reimbursed by the club — no longer editable.',
+  refereeExpensesReimbursed: 'Reimbursed by the club, so it can no longer be edited.',
   refereeExpensesTotal: 'Total (CHF)',
   refereeExpensesGboHint_one: 'GBO: {{count}} referee × (CHF {{fee}} fee + CHF {{travel}} travel) = CHF {{total}}',
   refereeExpensesGboHint_other: 'GBO: {{count}} referees × (CHF {{fee}} fee + CHF {{travel}} travel) = CHF {{total}}',
@@ -183,7 +183,7 @@ export default {
   refereeExpensesPerson: 'Person {{n}}',
   refereeExpensesShare: 'Share (CHF)',
   refereeExpensesRemovePerson: 'Remove person',
-  refereeExpensesChangedElsewhere: 'Someone else changed this fee in the meantime. The latest values are shown, please check them.',
+  refereeExpensesChangedElsewhere: 'Someone else changed this fee in the meantime. The latest values are shown. Please check them.',
 
 
   // Pre-game match sheet (coach / team responsible)
@@ -250,8 +250,8 @@ export default {
   idsWrongPassword: 'Wrong password.',
   idsNoKey: 'You have no encryption key yet. Create one in your profile first.',
   idsPreload: 'Download for offline',
-  idsPreloadHint: 'Download the documents while you still have signal — halls often have none.',
-  idsSheetSaved: 'No connection — showing the match roster saved on {{time}}.',
+  idsPreloadHint: 'Download the documents while you still have signal. Halls often have none.',
+  idsSheetSaved: 'No connection. Showing the match roster saved on {{time}}.',
   idsSheetUnavailable: 'The match roster could not be loaded, and none is saved on this device. Press Download for offline before the game, while you have signal.',
   idsDownloaded_one: '{{count}} document downloaded and ready offline.',
   idsDownloaded_other: '{{count}} documents downloaded and ready offline.',

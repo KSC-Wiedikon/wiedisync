@@ -4,7 +4,7 @@ export default {
     body: 'Install the app for faster access, a full-screen view and notifications (on an iPhone, the only way to get them).',
     showHow: 'Show me how',
     remindLater: 'Remind me later',
-    understood: 'I understood',
+    understood: 'Got it',
   },
   guide: {
     cardTitle: 'Install the app on your phone',

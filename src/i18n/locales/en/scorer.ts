@@ -88,8 +88,8 @@ export default {
 
   // Self-assign
   selfAssign: 'Sign me up',
-  selfAssignSuccess: 'Signed up — see you there!',
-  selfAssignError: 'Could not sign up — it may have just been taken, or you are not eligible.',
+  selfAssignSuccess: 'Signed up. See you there!',
+  selfAssignError: 'Could not sign up. Someone may have just taken it, or you are not eligible.',
   selfAssignClash: 'You already have a duty at that time.',
   staffAssignSuccess: 'Assigned.',
   staffUnassignSuccess: 'Removed.',
@@ -111,7 +111,7 @@ export default {
   selectTeam: 'Select team',
   selectPerson: 'Select person',
   pickDutyTeamTitle: 'Which duty team?',
-  pickDutyTeamBody: '{{name}} is in more than one team — pick the one covering this duty.',
+  pickDutyTeamBody: '{{name}} is in more than one team. Pick the one covering this duty.',
 
   // Overview
   overviewEmpty: 'No assignments found.',
@@ -134,7 +134,7 @@ export default {
   delegateConfirmTitle: 'Delegate duty?',
   delegateConfirmInstant: 'The duty will be transferred to {{name}} immediately.',
   delegateConfirmPending: '{{name}} will receive a request and must confirm.',
-  delegateSuccess: 'Duty delegated successfully.',
+  delegateSuccess: 'Duty delegated.',
   delegatePending: 'Request sent. Waiting for confirmation.',
   delegateRequestTitle: 'Duty request',
   delegateRequestMessage: '{{from}} wants to delegate the {{role}} duty for {{game}} on {{date}} to you.',
@@ -150,8 +150,8 @@ export default {
 
   // Reminder toggle
   reminderEmails: 'Reminder emails',
-  reminderEmailsOn: 'ON — Reminders will be sent the day before games',
-  reminderEmailsOff: 'OFF — No reminder emails will be sent',
+  reminderEmailsOn: 'On: reminders are sent the day before games',
+  reminderEmailsOff: 'Off: no reminder emails are sent',
 
   // Info panel
   infoTitle: 'Scorer duty info',
@@ -198,10 +198,10 @@ export default {
   // Duty banner + emergency (homepage)
   dutyBadge: 'On duty',
   dutyBannerTitle: 'You are on {{role}} duty',
-  dutyEmergencyButton: 'Emergency: Contact team leaders',
-  dutyEmergencySent: 'Team leaders shown — the club has been notified.',
+  dutyEmergencyButton: 'Emergency: contact team leaders',
+  dutyEmergencySent: 'Team leaders shown. The club has been notified.',
   dutyEmergencyError: 'Could not send the alert. Please call a team leader directly.',
-  dutyEmergencyRevealed: 'Team leaders — contact them now:',
+  dutyEmergencyRevealed: 'Contact these team leaders now:',
   dutyEmergencyNoLeaders: 'No team leaders on file. Contact Luca or Thamy.',
   roleCoach: 'Coach',
   roleResponsible: 'Team responsible',
