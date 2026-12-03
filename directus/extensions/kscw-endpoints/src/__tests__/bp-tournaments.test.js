@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { bpClient, bpDate, totpCode, holdRegistrations, parseTournamentDetail, parseTournamentList, planRemovals, planTournamentGames, planTournamentRows, syncBpTournaments } from '../bp-tournaments.js'
+import { bpClient, bpDate, parseProvisionalTournaments, provisionalId, totpCode, holdRegistrations, parseTournamentDetail, parseTournamentList, planRemovals, planTournamentGames, planTournamentRows, syncBpTournaments } from '../bp-tournaments.js'
 
 // Shapes copied from basketplan.ch (04.10.2026), names/contacts replaced.
 const LIST = `
@@ -174,6 +174,22 @@ describe('basketplan tournaments', () => {
       await expect(bpClient(twoStep([])).login('u', 'p', '')).rejects.toThrow(/TOTP_SECRET not set/)
       const mail = async (url) => new Response(new URL(url).pathname === '/authenticate.do' ? '<form action="/authenticate2wayEnterMailCode.do">' : '', { status: 200 })
       await expect(bpClient(mail).login('u', 'p', 'GEZDGNBVGY3TQOJQ')).rejects.toThrow(/e-mail 2FA/)
+    })
+  })
+
+  describe('provisional tournaments (listed, no page yet)', () => {
+    const ROWS = `<table>
+<tr><td><a href="/findTournamentById.do?tournamentId=438">01.11.26</a></td><td>Phönix Basket</td><td>X</td><td>Wisacher</td><td>08:00</td><td>18:00</td><td>39</td><td>Definitiv</td><td></td></tr>
+<tr><td><span>14.03.27</span></td><td><span>BC Seuzach-Stammheim</span></td><td>X</td><td><span>Primarschulhaus Rietacker</span></td><td>08:00</td><td>18:00</td><td>0</td><td>Provisorisch</td><td></td></tr>
+</table>`
+    it('reads only the rows without a tournament page, with a stable negative id', () => {
+      const [p, ...rest] = parseProvisionalTournaments(ROWS)
+      expect(rest).toEqual([])
+      expect(p).toMatchObject({ provisional: true, date: '2027-03-14', club: 'BC Seuzach-Stammheim', hall: 'Primarschulhaus Rietacker', from: '08:00' })
+      expect(p.id).toBeLessThan(0)
+      expect(provisionalId('2027-03-14', 'bc seuzach stammheim')).toBe(p.id)
+      expect(provisionalId('2027-03-21', 'BC Seuzach-Stammheim')).not.toBe(p.id)
+      expect(parseTournamentList(ROWS).map((t) => t.id)).toEqual([438])
     })
   })
 
