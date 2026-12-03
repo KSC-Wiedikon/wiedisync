@@ -474,7 +474,8 @@ export async function syncBpTournaments(db, log, {
   // a public row that is already a real tournament (same date + host club) is not provisional.
   let provisional = []
   try {
-    const res = await fetchImpl(`${BP_BASE}/findAllTournaments.do`, { headers: { 'User-Agent': 'KSCW-Sync/1.0' } })
+    // Node's default "Accept-Language: *" makes Basketplan leave the provisional rows out.
+    const res = await fetchImpl(`${BP_BASE}/findAllTournaments.do`, { headers: { 'User-Agent': 'KSCW-Sync/1.0', 'Accept-Language': 'de-CH' } })
     if (!res.ok) throw new Error(`public list → ${res.status}`)
     const real = new Set(list.map((t) => `${t.date}|${fold(t.club)}`))
     provisional = parseProvisionalTournaments(await res.text()).filter((t) => !real.has(`${t.date}|${fold(t.club)}`))
