@@ -130,7 +130,7 @@ export default {
   householdLinkedAccount: 'Linked account',
   householdBackTo: 'Back to {{name}}',
   switchAccount: 'Switch account',
-  householdSwitchDesync: 'Something went out of sync — reloading to be safe',
+  householdSwitchDesync: 'Something went out of sync. Reloading to be safe',
   householdResume: 'Continue with {{name}}',
   confirmDelete: 'Delete this item?',
   overlapDetected: 'Overlap detected:',
@@ -154,7 +154,7 @@ export default {
   hidePassword: 'Hide password',
   allSports: 'All sports',
   view: 'View',
-  showingFirstOf: 'Showing first {{shown}} of {{total}} — refine your search',
+  showingFirstOf: 'Showing first {{shown}} of {{total}}. Refine your search',
   verificationCode: 'Verification code',
   digitLabel: 'Digit {{n}}',
 
@@ -209,7 +209,7 @@ export default {
   reinstateEventConfirm: 'Reinstate this event?',
   reinstateGameConfirm: 'Reinstate this game?',
   cancelReasonLabel: 'Reason (optional)',
-  cancelReasonPlaceholder: 'Visible to the team — e.g. hall flooded',
+  cancelReasonPlaceholder: 'Visible to the team, e.g. hall flooded',
   keepBtn: 'Keep it',
   cancelConfirmBtn: 'Cancel it',
   reinstateConfirmBtn: 'Reinstate',
@@ -236,7 +236,7 @@ export default {
 
   // Not found (catch-all route)
   notFoundTitle: 'Page not found',
-  notFoundText: 'This page does not exist — or no longer does. The address may have changed.',
+  notFoundText: 'This page does not exist or no longer exists. The address may have changed.',
   notFoundHome: 'Go to home',
   notFoundBack: 'Back',
 
@@ -244,9 +244,9 @@ export default {
   sessionExpiredTitle: 'Session expired',
   sessionExpiredText: 'You have been signed out. Sign in again to continue.',
   sessionExpiredAction: 'Sign in again',
-  appUpdatedRepeatAction: 'Wiedisync was updated to the latest version — please repeat your last action.',
+  appUpdatedRepeatAction: 'Wiedisync was updated to the latest version. Please repeat your last action.',
   householdAnsweringFor: 'Answering for {{name}}',
-  householdNotSetUp: 'This profile isn\'t set up yet — you\'re back on your own account',
+  householdNotSetUp: 'This profile isn\'t set up yet, so you\'re back on your own account',
   householdNotWhileActing: 'Not available while using another account',
   householdSwitchTo: 'Switch to {{names}}',
   fileNotYours: 'You can only use an image you uploaded yourself',

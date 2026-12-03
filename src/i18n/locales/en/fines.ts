@@ -47,7 +47,7 @@ export default {
 
   // Issue / waive / pay
   issueFine: 'Issue fine',
-  issueFineFor: 'Issue fine — {{name}}',
+  issueFineFor: 'Issue fine: {{name}}',
   issueFineSubmit: 'Issue fine',
   issueFineSuccess: 'Fine issued',
   issueFineError: 'Could not issue fine: {{error}}',
@@ -59,8 +59,8 @@ export default {
   targetLabel: 'Who is being fined?',
   targetMember: 'A member',
   targetTeam: 'The whole team',
-  targetTeamHint: 'The team owes this one — nobody\'s personal balance changes. Escalation tiers do not apply, so enter the amount yourself.',
-  issueFineForTeam: 'Issue fine — {{name}} (team)',
+  targetTeamHint: 'The team owes this one; nobody\'s personal balance changes. Escalation tiers do not apply, so enter the amount yourself.',
+  issueFineForTeam: 'Issue fine: {{name}} (team)',
   teamFineRow: 'Whole team',
   amountPlaceholderTeam: 'Enter the amount',
   markPaid: 'Mark as paid',
@@ -92,7 +92,7 @@ export default {
   // Engine preview
   previewLine: '{{ordinal}} {{categoryLabel}} {{window}} → {{amount}}',
   previewNoRule: 'No rule configured for this category. Enter an amount manually.',
-  previewError: 'Could not compute amount — enter manually.',
+  previewError: 'Could not compute the amount. Enter it manually.',
 
   // Profile strip
   outstanding: 'Outstanding: {{amount}}',
@@ -109,7 +109,7 @@ export default {
 
   // Settings
   settingsTitle: 'Fines',
-  settingsDescription: 'Escalation tiers and reset windows per category — with their own ladder for trainings, games or events where you want one.',
+  settingsDescription: 'Escalation tiers and reset windows per category, with their own ladder for trainings, games or events where you want one.',
   settingsEnabled: 'Enabled',
   settingsLateSigninSweep: 'While this is on, anyone who has not answered by the deadline is marked as not coming and fined automatically the next morning.',
   settingsResetWindow: 'Reset window',
@@ -133,7 +133,7 @@ export default {
   settingsTypeTraining: 'Trainings',
   settingsTypeGame: 'Games',
   settingsTypeEvent: 'Events',
-  settingsOverrideOff: 'Off — no fines for this activity type.',
+  settingsOverrideOff: 'Off: no fines for this activity type.',
   settingsPerTypeOffConfirm: 'Switch back to one ladder for every activity? The per-type tiers are deleted.',
   settingsDownloadPdf: 'Download summary (PDF)',
   settingsPdfError: 'Could not create the PDF: {{error}}',

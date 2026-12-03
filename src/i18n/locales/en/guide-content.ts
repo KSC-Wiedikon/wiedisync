@@ -29,10 +29,10 @@ export default {
           "items": [
             "Players: your activities, saying whether you are coming, absences, scorer duties, bills and your profile.",
             "Parents: one login for the whole family; a bar at the top shows whose account you are using and lets you switch (see the section Households and family accounts).",
-            "Coaches and team responsibles: run the team — roster, trainings, events, games, forms, polls, fines and team finance. The group **Teams & coaching** is written for you.",
+            "Coaches and team responsibles: run the team: roster, trainings, events, games, forms, polls, fines and team finance. The group **Teams & coaching** is written for you.",
             "Captains: carry the **Captain** badge on the roster and can settle team bills under **Finances → Team finance**.",
             "Spielplaner: schedule the club's home games from the **Planning** entry in the menu (see the section Spielplanung).",
-            "Board and finance: club finances — dues, invoices, payments and the books (see the section Club finances).",
+            "Board and finance: club finances: dues, invoices, payments and the books (see the section Club finances).",
             "Admins: registrations, halls, scorer assignment, club communication and the member database. **VB admin** and **BB admin** cover one sport each; **Superadmin** tools are for those who run the app. Admin powers only apply while **Admin mode** is on in **Options**."
           ]
         },
@@ -72,7 +72,7 @@ export default {
       "body": [
         {
           "t": "p",
-          "text": "Wiedisync is a web app: nothing to download from an app store. On a phone you can add it to your home screen so it opens full screen like a normal app. The Home page shows the banner **Add Wiedisync to your home screen** until you install it. **Show me how** opens the steps for your device, **Remind me later** hides the banner until you next open the browser, and **I understood** hides it for good in this browser. The steps are also in the guide (**More → Options → Guide** on a phone, the **Guide** icon in the top bar on a computer) under **Install the app on your phone**."
+          "text": "Wiedisync is a web app: nothing to download from an app store. On a phone you can add it to your home screen so it opens full screen like a normal app. The Home page shows the banner **Add Wiedisync to your home screen** until you install it. **Show me how** opens the steps for your device, **Remind me later** hides the banner until you next open the browser, and **Got it** hides it for good in this browser. The steps are also in the guide (**More → Options → Guide** on a phone, the **Guide** icon in the top bar on a computer) under **Install the app on your phone**."
         },
         {
           "t": "h",
@@ -298,7 +298,7 @@ export default {
           "t": "ul",
           "items": [
             "**Duty request** (above **News**): someone wants to hand you a scoring duty. **Accept** or **Decline**.",
-            "**You are on … duty** (your role, such as Scorer): shown from 7 days before the game until 3 hours after the start; from 60 minutes before to 30 minutes after the start, **Emergency: Contact team leaders** reveals the playing team's coach and team responsible and alerts the club.",
+            "**You are on … duty** (your role, such as Scorer): shown from 7 days before the game until 3 hours after the start; from 60 minutes before to 30 minutes after the start, **Emergency: contact team leaders** reveals the playing team's coach and team responsible and alerts the club.",
             "**Add your IBAN** / **Confirm your IBAN**: shown until the club has an IBAN you have confirmed. **Add IBAN** or **Confirm in Finance** opens **Bills & reimbursements**; **Not now** hides the card on this device only."
           ]
         },
@@ -327,12 +327,12 @@ export default {
         {
           "t": "ul",
           "items": [
-            "**Activity** — a game, training or event was created, moved, cancelled or put back on, or you were called up.",
-            "**Upcoming** — a reminder the day before an activity. **Deadline** — a reminder the day before its RSVP deadline if you have not answered yet.",
-            "**Deadline missed** — you did not answer in time and were marked as not coming, fined where your team's rules say so (see the section Fines).",
-            "**Result** — a result was entered for your game.",
-            "**Scorer duty** — a duty was offered to you, or your request was answered.",
-            "**Expense** — your expense was paid or rejected. **Fine** — a fine for you or your team was issued, paid or waived.",
+            "**Activity**: a game, training or event was created, moved, cancelled or put back on, or you were called up.",
+            "**Upcoming**: a reminder the day before an activity. **Deadline**: a reminder the day before its RSVP deadline if you have not answered yet.",
+            "**Deadline missed**: you did not answer in time and were marked as not coming, fined where your team's rules say so (see the section Fines).",
+            "**Result**: a result was entered for your game.",
+            "**Scorer duty**: a duty was offered to you, or your request was answered.",
+            "**Expense**: your expense was paid or rejected. **Fine**: a fine for you or your team was issued, paid or waived.",
             "**Club news** opens News, **Event invitation** the event, **Licence** your profile. Forms open Forms; a **Join request** (coaches and team responsibles) opens the team page."
           ]
         },
@@ -404,7 +404,7 @@ export default {
             "Dark blue: home games. Yellow: away games. Indigo: your scoring duties.",
             "Green: trainings. Purple: events. Cyan: hall bookings. Pink: birthdays. Black: absences.",
             "Red: hall closures; the whole day is tinted.",
-            "Struck through: cancelled; a training dropped for a game day shows **Cancelled — game day** in its details."
+            "Struck through: cancelled; a training dropped for a game day shows **Cancelled (game day)** in its details."
           ]
         },
         {
@@ -474,7 +474,7 @@ export default {
         },
         {
           "t": "tip",
-          "text": "**View roster** lists who has answered; cards show **Coach present** once a coach confirmed and warn **WARNING: Incomplete team** below the minimum."
+          "text": "**View roster** lists who has answered; cards show **Coach present** once a coach confirmed and warn **Incomplete team** below the minimum."
         },
         {
           "t": "h",
@@ -543,8 +543,8 @@ export default {
           "items": [
             "A cancelled training stays listed, dimmed, with the reason in red; the team is notified.",
             "With **Auto-cancel** set, a training is cancelled once the deadline passes with fewer confirmed players than the minimum.",
-            "On a day your team has a game, home or away, its training is cancelled automatically (**Cancelled — game day** in the calendar).",
-            "If another team has a home game in your hall afterwards (from 45 minutes before the start), your training ends earlier (**Ends earlier — home game in this hall afterwards**) or is cancelled when the game covers it entirely.",
+            "On a day your team has a game, home or away, its training is cancelled automatically (**Cancelled (game day)** in the calendar).",
+            "If another team has a home game in your hall afterwards (from 45 minutes before the start), your training ends earlier (**Ends earlier: home game in this hall afterwards**) or is cancelled when the game covers it entirely.",
             "If you play in two teams and one has a game, you are set to **No** for the other team's training that day (note `Game <team>`); an answer you gave yourself is never overwritten.",
             "When the game moves or is cancelled, the training and automatic declines are restored."
           ]
@@ -746,7 +746,7 @@ export default {
           "t": "ul",
           "items": [
             "From one week before the game, the home page shows a yellow banner with your duty.",
-            "From 60 minutes before the start, **Emergency: Contact team leaders** reveals the playing team's coach and team responsible and alerts the club.",
+            "From 60 minutes before the start, **Emergency: contact team leaders** reveals the playing team's coach and team responsible and alerts the club.",
             "**Add to calendar** on a game card downloads the duty; a personal **Subscribe** link from the Calendar page always includes your duties (see the section Calendar).",
             "As the assigned scorer you can open **Roster** from 40 minutes before the game to see the home team's list."
           ]
@@ -767,7 +767,7 @@ export default {
       "body": [
         {
           "t": "p",
-          "text": "Open **Member tools → Team** on desktop (**Teams** once you are on more than one roster) or **More → Member tools → Teams** on a phone. The page **Teams & Members** shows the current season (**Season 2026/27**); seasons switch on 1 June."
+          "text": "Open **Member tools → Team** on desktop (**Teams** once you are on more than one roster) or **More → Member tools → Teams** on a phone. The page **Teams & members** shows the current season (**Season 2026/27**); seasons switch on 1 June."
         },
         {
           "t": "h",
@@ -900,7 +900,7 @@ export default {
       "body": [
         {
           "t": "p",
-          "text": "A household lets one adult login act for several members — typically a parent doing RSVPs, absences and forms for their children. Each child keeps their own member record, roster place, fees and licence; only the login is shared. Households are set up by the club's admins, and only ordinary members can be managed, not coaches, team responsibles, Spielplaner or anyone with an admin role."
+          "text": "A household lets one adult login act for several members, typically a parent doing RSVPs, absences and forms for their children. Each child keeps their own member record, roster place, fees and licence; only the login is shared. Households are set up by the club's admins, and only ordinary members can be managed, not coaches, team responsibles, Spielplaner or anyone with an admin role."
         },
         {
           "t": "h",
@@ -936,13 +936,13 @@ export default {
             "Changing or setting a password, and deleting the account",
             "Voting in polls (see the section Polls)",
             "Delegating a scorer duty (see the section Scorer duty)",
-            "Creating or renewing a calendar subscription link — **Subscribe** on the calendar page",
+            "Creating or renewing a calendar subscription link (**Subscribe** on the calendar page)",
             "Opening identity documents: a managed member has never signed in, so no key exists for them"
           ]
         },
         {
           "t": "tip",
-          "text": "If the app ever loses track of who you are acting as, it shows **Something went out of sync — reloading to be safe** and reloads itself."
+          "text": "If the app ever loses track of who you are acting as, it shows **Something went out of sync. Reloading to be safe** and reloads itself."
         },
         {
           "t": "h",
@@ -987,7 +987,7 @@ export default {
           "items": [
             "Tap **Fill in**. Questions marked with * are required.",
             "Answer the questions. For a file question tap **Choose a file**; the red cross next to the file name removes it so you can pick another.",
-            "Press **Submit**. You see the author's thank-you text or **Thanks — your response has been recorded.**, then press **Done**."
+            "Press **Submit**. You see the author's thank-you text or **Thanks, your response has been recorded.**, then press **Done**."
           ]
         },
         {
@@ -1005,7 +1005,7 @@ export default {
         {
           "t": "ul",
           "items": [
-            "Anonymous forms show **This form is anonymous — your answers are not linked to your name.** Nobody can tell which answer is yours, so it cannot be edited, and the form keeps showing **Fill in** after you answer. Do not fill it in twice.",
+            "Anonymous forms show **This form is anonymous: your answers are not linked to your name.** Nobody can tell which answer is yours, so it cannot be edited, and the form keeps showing **Fill in** after you answer. Do not fill it in twice.",
             "If the author allows several answers per person, the form stays listed with **Fill in** and the thank-you screen offers **Submit another**. Earlier answers cannot be changed."
           ]
         },
@@ -1015,7 +1015,7 @@ export default {
         },
         {
           "t": "p",
-          "text": "If you have not answered, the author can send a reminder: **Reminder — please fill in:** plus the form title in the bell, and a push titled **Reminder**. Both open the **Forms** page. Once you have answered, no further reminders reach you."
+          "text": "If you have not answered, the author can send a reminder: **Reminder to fill in:** plus the form title in the bell, and a push titled **Reminder**. Both open the **Forms** page. Once you have answered, no further reminders reach you."
         }
       ]
     },
@@ -1084,7 +1084,7 @@ export default {
         },
         {
           "t": "tip",
-          "text": "Polls are switched on per team in the roster editor under **Team Settings → Features → Polls (team voting & decisions)** (see the section Roster editor)."
+          "text": "Polls are switched on per team in the roster editor under **Team settings → Features → Polls (team voting & decisions)** (see the section Roster editor)."
         }
       ]
     },
@@ -1161,7 +1161,7 @@ export default {
         },
         {
           "t": "p",
-          "text": "The **Open balance** tile is what you still owe. Each invoice shows **Subject**, **Date**, **Due**, **Amount**, **Open** and **Status**: **Open**, **Partially paid**, **Pending confirmation**, **Paid** or **Cancelled**; bills mirrored from ClubDesk keep their German status text. A free membership either shows **Nothing to pay — your membership is free of charge.** or a CHF 0.00 invoice that lists why."
+          "text": "The **Open balance** tile is what you still owe. Each invoice shows **Subject**, **Date**, **Due**, **Amount**, **Open** and **Status**: **Open**, **Partially paid**, **Pending confirmation**, **Paid** or **Cancelled**; bills mirrored from ClubDesk keep their German status text. A free membership either shows **Nothing to pay: your membership is free of charge.** or a CHF 0.00 invoice that lists why."
         },
         {
           "t": "p",
@@ -1295,9 +1295,9 @@ export default {
         {
           "t": "ul",
           "items": [
-            "**Late sign-in** — you had not answered by the deadline, or a coach had to confirm you after it.",
-            "**No-show** — you were signed in but did not turn up.",
-            "**Late payment** and **Custom** — issued by hand for anything else.",
+            "**Late sign-in**: you had not answered by the deadline, or a coach had to confirm you after it.",
+            "**No-show**: you were signed in but did not turn up.",
+            "**Late payment** and **Custom**: issued by hand for anything else.",
             "Each team sets its own ladder: the amount rises with every repeat in the same category (for example CHF 10.00, then CHF 20.00) and resets after a window from **Calendar month** to **Lifetime**."
           ]
         },
@@ -1370,7 +1370,7 @@ export default {
           "t": "ul",
           "items": [
             "An envelope icon (**Send WiediSync invite**) appears next to players with an email but no login. Tap it: the invite is emailed and a QR code with **Copy link** opens; it works once, for 30 days.",
-            "**Add External User** is for someone not yet in the club. Choose **Join as:** **Player** or **Guest** L1–L3, tap **Generate QR Code** and show the code or **Copy Link**. The link works once and expires after 7 days; at most 20 open invites per team.",
+            "**Add external user** is for someone not yet in the club. Choose **Join as:** **Player** or **Guest** L1–L3, tap **Generate QR code** and show the code or **Copy link**. The link works once and expires after 7 days; at most 20 open invites per team.",
             "The person enters name and email, confirms the emailed code and sets a password. They join the roster at once, marked **Temporary**; if the login is not activated within 30 days the entry disappears by itself (a reminder email goes out 10 days before)."
           ]
         },
@@ -1628,7 +1628,7 @@ export default {
         },
         {
           "t": "p",
-          "text": "The club reimburses referee fees once a season, in one payout per member, run by finance. Until then a fee shows **Season end**; **Recorded** means it was entered with CHF 0.00; **Announced** means the payout exists but the money has not been sent; **Reimbursed 15.06.2026** means it is settled. After the run the game's entry is locked: **Reimbursed by the club — no longer editable.** The person who paid sees the same fees under **Referee fees you paid** in **Bills & reimbursements**."
+          "text": "The club reimburses referee fees once a season, in one payout per member, run by finance. Until then a fee shows **Season end**; **Recorded** means it was entered with CHF 0.00; **Announced** means the payout exists but the money has not been sent; **Reimbursed 15.06.2026** means it is settled. After the run the game's entry is locked: **Reimbursed by the club, so it can no longer be edited.** The person who paid sees the same fees under **Referee fees you paid** in **Bills & reimbursements**."
         },
         {
           "t": "tip",
@@ -1636,7 +1636,7 @@ export default {
         },
         {
           "t": "note",
-          "text": "If the page shows **No fiscal year exists for this season yet — entries and bills appear once finance opens it.** nothing is lost: finance has not opened the season's books yet."
+          "text": "If the page shows **No fiscal year exists for this season yet. Entries and bills appear once finance opens it.** nothing is lost: finance has not opened the season's books yet."
         }
       ]
     },
@@ -1646,7 +1646,7 @@ export default {
       "body": [
         {
           "t": "p",
-          "text": "Open **Member tools → Teams** (shown as **Team** unless you are on several teams; phone: **More → Member tools → Teams**), open your team, tap **Edit team** and find **Fines** at the end of **Team Settings**. Only the team's coaches and team responsibles (or admins in admin mode) see it."
+          "text": "Open **Member tools → Teams** (shown as **Team** unless you are on several teams; phone: **More → Member tools → Teams**), open your team, tap **Edit team** and find **Fines** at the end of **Team settings**. Only the team's coaches and team responsibles (or admins in admin mode) see it."
         },
         {
           "t": "h",
@@ -1949,8 +1949,8 @@ export default {
           "t": "ul",
           "items": [
             "**Some people have no J+S number and were skipped**: the names are listed under **Leaders** and **Players**. They stay out of the attendance file until their J+S Personennummer is on record.",
-            "**Some trainings have no location or time — J+S requires both and rejects the file without them**: the dates are listed under **No location** and **No time**. Add the hall and start time (see the section Managing trainings, games and events), then download again.",
-            "**No participants for this season — the export contains leaders only. Check the selected season.**: the team's roster for that season is empty. The file still downloads, so check the season before importing."
+            "**Some trainings have no location or time. J+S requires both and rejects the file without them**: the dates are listed under **No location** and **No time**. Add the hall and start time (see the section Managing trainings, games and events), then download again.",
+            "**No participants for this season, so the export contains leaders only. Check the selected season.**: the team's roster for that season is empty. The file still downloads, so check the season before importing."
           ]
         },
         {
@@ -2006,11 +2006,11 @@ export default {
         {
           "t": "ul",
           "items": [
-            "**Can open** — nothing to do.",
-            "**Will not open** — their key changed after the upload.",
-            "**No key yet** — never granted; fixable from the team page.",
-            "**No identity key set up** — they must create a key first; nobody can fix this for them.",
-            "**Former staff, still has access** — keeps the key until the player replaces or deletes the document."
+            "**Can open**: nothing to do.",
+            "**Will not open**: their key changed after the upload.",
+            "**No key yet**: never granted; fixable from the team page.",
+            "**No identity key set up**: they must create a key first; nobody can fix this for them.",
+            "**Former staff, still has access**: keeps the key until the player replaces or deletes the document."
           ]
         },
         {

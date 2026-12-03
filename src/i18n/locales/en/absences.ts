@@ -1,6 +1,6 @@
 export default {
   title: 'Absences',
-  subtitle: 'Centralized absence management',
+  subtitle: 'Report absences and see who is away',
 
   // Tabs
   tabMyAbsences: 'My absences',
@@ -72,7 +72,7 @@ export default {
   importPreview: 'Preview',
   importValidRows: '{{valid}} valid of {{total}}',
   importButton: 'Import ({{count}})',
-  importSuccess: '{{count}} absences imported successfully',
+  importSuccess: '{{count}} absences imported',
   importPartialSuccess: '{{created}} imported, {{failed}} failed',
   importNoValidRows: 'No valid rows found',
   importInvalidReason: 'Invalid reason: "{{value}}"',
@@ -149,10 +149,10 @@ export default {
   dayCount_one: '{{count}} day',
   dayCount_other: '{{count}} days',
   // Calendar closure label (generic "Halle geschlossen" closures)
-  hallClosed: 'Gym closed',
+  hallClosed: 'Hall closed',
   // Team blocking (migration 085) — coach/TR scheduling blackouts
   teamBlocks: 'Team blocks',
-  teamBlocksHint: 'Block all game scheduling for a team on these dates — a hard block, even when only a few players are away.',
+  teamBlocksHint: 'Block all game scheduling for a team on these dates. This is a hard block, even when only a few players are away.',
   addTeamBlock: 'Add team block',
   noTeamBlocks: 'No upcoming team blocks.',
   teamBlocking: 'Team blocking',
