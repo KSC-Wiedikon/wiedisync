@@ -33,6 +33,7 @@ import { createHash, createHmac } from 'node:crypto'
 import { sweepGameAutoConfirm } from './game-auto-confirm-sweep.js'
 import { logCronRun } from './error-log.js'
 import { bbTournamentListStatus } from './scheduling-values.js'
+import { ymd } from './bb-tournament-wishes.js'
 
 const BP_BASE = 'https://www.basketplan.ch'
 export const SOURCE = 'basketplan_tournament'
@@ -97,6 +98,61 @@ export function parseTournamentList(html) {
     out.push({ id: Number(id), date, club: c[1] || null, hall: c[3] || null, from: hhmm(c[4]), to: hhmm(c[5]), status: c[8] || c[7] || null })
   }
   return out
+}
+
+const fold = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
+
+/**
+ * Id for a tournament Basketplan lists before it has a page (status
+ * "Provisorisch", no tournamentId yet): negative, so it never meets a real one,
+ * and stable per date + host club, so every sync finds the same row.
+ */
+export function provisionalId(date, club) {
+  const n = createHash('sha1').update(`${date}|${fold(club)}`).digest().readUInt32BE(0) & 0x7fffffff
+  return -(n || 1)
+}
+
+/** The list's rows WITHOUT a tournament page yet → same shape as parseTournamentList, provisional: true. */
+export function parseProvisionalTournaments(html) {
+  const out = []
+  const seen = new Set()
+  for (const m of String(html).matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
+    const row = m[1]
+    if (/tournamentId=\d+/.test(row)) continue
+    const c = cellsOf(row)
+    const date = bpDate(c[0])
+    if (!date || !c[1]) continue
+    const id = provisionalId(date, c[1])
+    if (seen.has(id)) continue
+    seen.add(id)
+    out.push({ id, provisional: true, date, club: c[1], hall: c[3] || null, from: hhmm(c[4]), to: hhmm(c[5]), status: c[8] || c[7] || null })
+  }
+  return out
+}
+
+/**
+ * A provisional tournament got its Basketplan page: move its picks (and the
+ * worker's journal) to the real row, matched by date + host club, and drop the
+ * provisional row. Returns how many provisional rows were adopted.
+ */
+export async function adoptProvisional(db, realRows) {
+  const real = realRows.filter((r) => Number(r.id) > 0 && r.host_club)
+  if (!real.length) return 0
+  const provisional = await db('bb_tournaments').where('id', '<', 0).select('id', 'date', 'host_club')
+  let adopted = 0
+  for (const p of provisional) {
+    const match = real.find((r) => ymd(r.date) === ymd(p.date) && fold(r.host_club) === fold(p.host_club))
+    if (!match) continue
+    await db.transaction(async (trx) => {
+      const taken = await trx('bb_tournament_picks').where('tournament', match.id).pluck('team')
+      if (taken.length) await trx('bb_tournament_picks').where('tournament', p.id).whereIn('team', taken).del()
+      await trx('bb_tournament_picks').where('tournament', p.id).update({ tournament: match.id })
+      await trx('bb_tournament_registrations').where('tournament', p.id).update({ tournament: match.id })
+      await trx('bb_tournaments').where('id', p.id).del()
+    })
+    adopted++
+  }
+  return adopted
 }
 
 /**
@@ -394,7 +450,8 @@ export async function syncBpTournaments(db, log, {
 
   const client = bpClient(fetchImpl)
   await client.login(username, password)
-  const list = parseTournamentList(await client.getHtml('/findAllTournaments.do'))
+  const listHtml = await client.getHtml('/findAllTournaments.do')
+  const list = parseTournamentList(listHtml)
 
   const tournaments = []
   for (const t of list) {
@@ -412,7 +469,10 @@ export async function syncBpTournaments(db, log, {
   // The picking page's copy (migration 398). Written first: it is harmless on
   // its own, and a failure here must not leave half-updated game rows. A
   // registrations table that did not parse keeps the stored lists (holdRegistrations).
-  const planned = planTournamentRows(tournaments, Object.keys(teamsByBpId))
+  // Listed without a page yet (next phase, "Provisorisch"): pickable already,
+  // no detail to read, no registrations, no calendar days.
+  const provisional = parseProvisionalTournaments(listHtml)
+  const planned = planTournamentRows([...tournaments, ...provisional], Object.keys(teamsByBpId))
   const storedRegs = planned.length
     ? await db('bb_tournaments').whereIn('id', planned.map((r) => r.id)).select('id', 'kscw_bp_team_ids', 'registered_count')
     : []
@@ -422,6 +482,7 @@ export async function syncBpTournaments(db, log, {
     today,
   })
   await writeTournamentRows(db, regs.rows)
+  const adopted = await adoptProvisional(db, regs.rows)
 
   // A kept list stands for the tournament's teams here too, or the unread page
   // would read as a withdrawal below.
@@ -470,7 +531,7 @@ export async function syncBpTournaments(db, log, {
     removed = await db('games').whereIn('id', remove.map((r) => r.id)).del()
   }
 
-  const summary = `${list.length} tournaments, ${desired.length} KSCW days → ${created} created, ${updated} updated, ${unchanged} unchanged, ${removed} removed`
+  const summary = `${list.length} tournaments (+${provisional.length} provisional, ${adopted} adopted), ${desired.length} KSCW days → ${created} created, ${updated} updated, ${unchanged} unchanged, ${removed} removed`
   // 'registrations_unread': only some pages lacked the table, and stored lists hung on them.
   const regReason = regs.suspicious || (regs.held ? 'registrations_unread' : null)
   const problems = []
@@ -490,7 +551,7 @@ export async function syncBpTournaments(db, log, {
   })
   if (created > 0) await sweepGameAutoConfirm(db, log)
   return {
-    tournaments: list.length, kscwDays: desired.length, created, updated, unchanged, removed, suspicious, held: held.length,
+    tournaments: list.length, provisional: provisional.length, adopted, kscwDays: desired.length, created, updated, unchanged, removed, suspicious, held: held.length,
     registrations: regReason, registrationsKept: regs.held,
   }
 }

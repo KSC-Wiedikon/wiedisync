@@ -20,6 +20,12 @@ describe('bb tournament picks', () => {
     expect(leagueKey('U12M Mix')).toBe(leagueKey('MixU12M'))
     expect(leagueKey('U12TuF')).toBe(leagueKey('DU12Tu'))
     expect(leagueKey('U14M Mix')).not.toBe(leagueKey('MixU12M'))
+    // A provisional tournament (negative id, no categories yet) fits every youth tournament team, nobody else.
+    const prov = { id: -42, leagues: [] }
+    expect(teamFits({ league: 'MixU10M' }, prov)).toBe(true)
+    expect(teamFits({ league: 'DU12Tu' }, prov)).toBe(true)
+    expect(teamFits({ league: 'H1LRA' }, prov)).toBe(false)
+    expect(teamFits({ league: 'MixU10M' }, { id: 5, leagues: [] })).toBe(false)
     expect(teamFits(MU8, { leagues: ['mixu8m'] })).toBe(true)
     expect(teamFits(HU14, T)).toBe(false)
     expect(teamFits({ league: null }, T)).toBe(false)

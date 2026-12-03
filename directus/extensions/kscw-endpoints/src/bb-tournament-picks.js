@@ -238,7 +238,8 @@ export function registerBbTournamentPicks(router, { database, logger }) {
   /** Shared guard for both writes: caller may manage the team, team fits the tournament. */
   async function target(req) {
     const me = await caller(req)
-    const tid = idParam(req.params.id)
+    // Provisional tournaments (no Basketplan page yet) have negative ids.
+    const tid = /^-?\d+$/.test(String(req.params.id ?? '')) ? Number(req.params.id) : null
     const teamId = idParam(req.params.teamId)
     if (tid == null || teamId == null) throw httpError(400, 'Invalid id')
     const tournament = await database('bb_tournaments').where('id', tid).first()

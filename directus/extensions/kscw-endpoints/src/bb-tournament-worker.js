@@ -46,7 +46,7 @@
  * carry our own wording and HTTP status codes, never page text.
  */
 
-import { READ_PATHS, bpClient, parseTournamentDetail, parseTournamentList, planTournamentRows, syncBpTournaments } from './bp-tournaments.js'
+import { READ_PATHS, adoptProvisional, bpClient, parseTournamentDetail, parseTournamentList, planTournamentRows, syncBpTournaments } from './bp-tournaments.js'
 import { addDays, matchWishes, waitingWishes, zurichHour } from './bb-tournament-wishes.js'
 import { externalAccountsEnabled, EXTERNAL_DISABLED_CODE } from './external-accounts.js'
 import { bbTournamentListStatus } from './scheduling-values.js'
@@ -118,6 +118,8 @@ export function pendingPicks(picks, tournaments, teams, blocked, today) {
     const t = tournaments.get(Number(p.tournament))
     const team = teams.get(Number(p.team))
     if (!t || !team?.bb_source_id) continue
+    // Provisional (no Basketplan page yet): waits until the sync adopts it.
+    if (Number(p.tournament) < 0) continue
     if (ymd(t.deadline) && ymd(t.deadline) < today) continue
     if ((t.kscw_bp_team_ids || []).map(String).includes(String(team.bb_source_id))) continue
     if (blocked.has(`${p.tournament}:${p.team}`)) continue
@@ -212,7 +214,10 @@ export function createBbTournamentWorker({ database, log, fetchImpl = fetch, env
     return made
   }
 
+  /** Watch Basketplan every minute? A waiting wish, or a pick on a provisional tournament (no page yet). */
   async function hasWaitingWishes(today) {
+    const provisionalPick = await database('bb_tournament_picks').where('tournament', '<', 0).first('id')
+    if (provisionalPick) return true
     const ctx = await wishContext(today)
     return !!ctx && waitingWishes(ctx).length > 0
   }
@@ -325,8 +330,10 @@ export function createBbTournamentWorker({ database, log, fetchImpl = fetch, env
         })
       } else {
         const d = parseTournamentDetail(await client.getHtml(`/findTournamentById.do?tournamentId=${t.id}`))
-        const [row] = planTournamentRows([{ ...t, ...d, club: d.club || t.club }], ourBp)
+        const [row] = planTournamentRows([{ ...t, ...d, club: t.club || d.club }], ourBp)
         await database('bb_tournaments').insert({ ...row, first_seen_at: now, last_seen_at: now }).onConflict('id').ignore()
+        // Picks made on its provisional row move here, so they register in this same window.
+        if (await adoptProvisional(database, [row])) opened.add(t.id)
       }
     }
     return opened

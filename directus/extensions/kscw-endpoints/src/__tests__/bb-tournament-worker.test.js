@@ -36,6 +36,7 @@ describe('bb tournament worker', () => {
       [437, { id: 437, deadline: '2026-10-24', kscw_bp_team_ids: [] }],
       [438, { id: 438, deadline: '2026-10-25', kscw_bp_team_ids: ['5104'] }],
       [435, { id: 435, deadline: '2026-09-27', kscw_bp_team_ids: [] }],
+      [-7, { id: -7, deadline: null, kscw_bp_team_ids: [] }],
     ])
     const teams = new Map([[88, { bb_source_id: '6724' }], [70, { bb_source_id: '5104' }], [87, { bb_source_id: '5287' }]])
     const picks = [
@@ -44,6 +45,7 @@ describe('bb tournament worker', () => {
       { tournament: 435, team: 70 }, // deadline past
       { tournament: 438, team: 87 }, // a live attempt exists
       { tournament: 999, team: 88 }, // unknown tournament
+      { tournament: -7, team: 88 }, // provisional: no Basketplan page yet
     ]
     expect(pendingPicks(picks, tournaments, teams, new Set(['438:87']), '2026-10-04'))
       .toEqual([{ tournament: 437, team: 88, bp: '6724' }])
