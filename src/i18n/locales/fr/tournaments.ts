@@ -58,6 +58,7 @@ export default {
   result_not_offered: "Non proposé par Basketplan",
   result_closed: "Fermé",
   result_wish_picked: "Choisi d'après un week-end souhaité",
+  tabWishes: "Souhaits de week-end",
   wishesTitle: "Week-ends où vous voulez jouer",
   wishesHint: "Les nouveaux tournois sont ouverts dès leur publication. Ajoute les week-ends où ton équipe veut jouer : dès qu'un tournoi ouvert pour votre catégorie y apparaît, il est choisi et inscrit automatiquement — au plus un par week-end, jamais dans un lieu à éviter.",
   wishNone: "Aucun week-end pour l'instant.",

@@ -58,6 +58,7 @@ export default {
   result_not_offered: "Vo Basketplan nöd aabote",
   result_closed: "Gschlosse",
   result_wish_picked: "Us Wuchenänd-Wunsch gwählt",
+  tabWishes: "Wuchenänd-Wünsch",
   wishesTitle: "Wuchenänd, wo ihr wänd spiele",
   wishesHint: "Neui Turnier sind offe, sobald si publiziert werded. Trag d Wuchenänd ii, wo dis Team wott spiele: Sobald det es offes Turnier für eui Altersklass uftaucht, wirds automatisch gwählt und aagmäldet — höchstens eis pro Wuchenänd, nie amene Ort, wo ihr wänd meide.",
   wishNone: "No kei Wuchenänd.",
