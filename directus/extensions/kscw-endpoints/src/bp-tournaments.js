@@ -18,7 +18,8 @@
  * dropped here so the day is not listed twice.
  *
  * ACCESS: the tournament registrations are only visible logged in, with the
- * club's own account (BASKETPLAN_USERNAME / BASKETPLAN_PASSWORD, container env).
+ * club's own account (BASKETPLAN_USERNAME / BASKETPLAN_PASSWORD, container env), plus
+ * BASKETPLAN_TOTP_SECRET: the authenticator key (base32) Basketplan's 2FA asks a code from.
  * ⚠ Basketplan withdraws a team with a plain GET link
  * (withdrawTeamFromTournament.do). This module may only request the four
  * read pages in READ_PATHS — bpFetch refuses anything else, so no parsing
@@ -28,7 +29,7 @@
  * Only the team ids are extracted; nothing else of those rows is kept or logged.
  */
 
-import { createHash } from 'node:crypto'
+import { createHash, createHmac } from 'node:crypto'
 import { sweepGameAutoConfirm } from './game-auto-confirm-sweep.js'
 import { logCronRun } from './error-log.js'
 import { bbTournamentListStatus } from './scheduling-values.js'
@@ -41,10 +42,32 @@ export const SYNC_SOURCE = 'bp_tournaments'
 export const MAX_DROP_SHARE = 0.5
 /** …once that is at least this many (one withdrawal out of two days is ordinary). */
 export const MASS_DROP_MIN = 3
-export const READ_PATHS = ['/showLogin.do', '/authenticate.do', '/findAllTournaments.do', '/findTournamentById.do']
+/** Second login step once the account has an authenticator app (2FA, since Nov 2026). */
+export const TOTP_PATH = '/authenticate2wayEnterGoogleCode.do'
+export const READ_PATHS = ['/showLogin.do', '/authenticate.do', TOTP_PATH, '/findAllTournaments.do', '/findTournamentById.do']
 /** Never in any allow-list: Basketplan withdraws a team with a plain GET to this. */
 export const WITHDRAW_PATH = '/withdrawTeamFromTournament.do'
 const DETAIL_DELAY_MS = 300
+
+/** RFC 6238 code (SHA-1, 6 digits, 30 s) — what the authenticator app shows for this base32 key. */
+export function totpCode(secret, now = Date.now()) {
+  const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+  let bits = ''
+  for (const ch of String(secret).replace(/[\s=]/g, '').toUpperCase()) {
+    const v = ALPHABET.indexOf(ch)
+    if (v < 0) throw new Error('bp-tournaments: BASKETPLAN_TOTP_SECRET is not base32')
+    bits += v.toString(2).padStart(5, '0')
+  }
+  const key = Buffer.from((bits.match(/.{8}/g) || []).map((b) => parseInt(b, 2)))
+  const counter = Buffer.alloc(8)
+  counter.writeBigUInt64BE(BigInt(Math.floor(now / 30000)))
+  const h = createHmac('sha1', key).update(counter).digest()
+  const o = h[h.length - 1] & 15
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, '0')
+}
+
+/** Last 30 s step a code was sent for: the sync and the worker share one account, and a code may count once. */
+let lastTotpStep = -1
 
 const clean = (s) => String(s ?? '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
 const cellsOf = (rowHtml) => [...rowHtml.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => clean(m[1]))
@@ -306,7 +329,7 @@ export function bpClient(fetchImpl = fetch, { allow = READ_PATHS } = {}) {
     take(res)
     return res
   }
-  async function login(username, password) {
+  async function login(username, password, totpSecret = process.env.BASKETPLAN_TOTP_SECRET) {
     await bpFetch('/showLogin.do')
     const body = new URLSearchParams({
       j_username: username,
@@ -315,9 +338,25 @@ export function bpClient(fetchImpl = fetch, { allow = READ_PATHS } = {}) {
       deviceFingerprint: '',
     })
     const res = await bpFetch('/authenticate.do', { method: 'POST', body, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
-    const html = await res.text()
+    let html = await res.text()
     // Success redirects to the club page; a failed login re-renders the form.
     if (res.status >= 400 || /name="j_username"/.test(html)) throw new Error('bp-tournaments: Basketplan login failed')
+    if (/authenticate2wayEnterGoogleCode\.do/.test(html)) {
+      if (!totpSecret) throw new Error('bp-tournaments: Basketplan asks a 2FA code — BASKETPLAN_TOTP_SECRET not set')
+      let step = Math.floor(Date.now() / 30000)
+      if (step <= lastTotpStep) {
+        await new Promise((r) => setTimeout(r, (lastTotpStep + 1) * 30000 - Date.now() + 500))
+        step = lastTotpStep + 1
+      }
+      lastTotpStep = step
+      const code = new URLSearchParams({ deviceFingerprint: '', dummyText: '', googleCode: totpCode(totpSecret, step * 30000) })
+      const res2 = await bpFetch(TOTP_PATH, { method: 'POST', body: code, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
+      html = await res2.text()
+      if (res2.status >= 400 || /authenticate2way/.test(html)) throw new Error('bp-tournaments: Basketplan 2FA code rejected')
+    } else if (/authenticate2way\w+\.do/.test(html)) {
+      // E-mail or other second step: nothing a server can answer.
+      throw new Error('bp-tournaments: Basketplan asks an e-mail 2FA code — switch the account to an authenticator app')
+    }
   }
   async function getHtml(path) {
     const res = await bpFetch(path)
