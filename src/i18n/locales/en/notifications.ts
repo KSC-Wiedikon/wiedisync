@@ -54,7 +54,7 @@ export default {
   event_created: 'New event: {{title}}',
   form_published: 'New form: {{title}}',
   form_submission: 'New response: {{title}}',
-  form_reminder: 'Reminder — please fill in: {{title}}',
+  form_reminder: 'Reminder to fill in: {{title}}',
   event_updated: 'Event updated: {{title}}',
   event_deleted: 'Event cancelled: {{title}}',
   upcoming_game: '{{home_team}} vs {{away_team}} at {{hall}} on {{date}} {{time}}',
@@ -132,8 +132,8 @@ export default {
   // lives in `title`, a {team, date, amount} bag in `body`, so the bell renders
   // in the READER's language rather than the cron's.
   deadlineMissed: 'Deadline missed',
-  auto_declined_deadline: 'You missed the sign-up deadline for {{date}} ({{team}}) — marked as not coming',
-  auto_declined_deadline_fined: 'You missed the sign-up deadline for {{date}} ({{team}}) — marked as not coming, fine {{amount}}',
+  auto_declined_deadline: 'You missed the sign-up deadline for {{date}} ({{team}}): marked as not coming',
+  auto_declined_deadline_fined: 'You missed the sign-up deadline for {{date}} ({{team}}): marked as not coming, fine {{amount}}',
   // Car pooling (migration 378) — body JSON: { name, seats?, activity }
   carpoolLabel: 'Car pooling',
   carpool_joined: '{{name}} took {{seats}} seat(s) in your car, {{free}} left: {{activity}}',

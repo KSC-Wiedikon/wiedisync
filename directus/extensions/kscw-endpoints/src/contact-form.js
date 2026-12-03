@@ -43,7 +43,7 @@ const CF_LOCALES = ['de', 'gsw', 'en', 'fr', 'it']
 const ACK_BODY = {
   de: (name) => `Hallo ${name},\n\nDanke für deine Nachricht an den KSC Wiedikon. Wir melden uns so bald wie möglich bei dir.\n\nKopie deiner Nachricht:\n— — — — — — — — — —\n`,
   gsw: (name) => `Sali ${name},\n\nDanke für dini Nachricht ans KSC Wiedikon. Mer mälde üs so schnell wie möglich.\n\nKopie vo dinere Nachricht:\n— — — — — — — — — —\n`,
-  en: (name) => `Hi ${name},\n\nThanks for reaching out to KSC Wiedikon. We'll get back to you as soon as possible.\n\nA copy of your message:\n— — — — — — — — — —\n`,
+  en: (name) => `Hi ${name},\n\nThanks for your message to KSC Wiedikon. We'll get back to you as soon as possible.\n\nA copy of your message:\n— — — — — — — — — —\n`,
   fr: (name) => `Bonjour ${name},\n\nMerci pour ton message au KSC Wiedikon. Nous te répondrons dès que possible.\n\nCopie de ton message :\n— — — — — — — — — —\n`,
   it: (name) => `Ciao ${name},\n\nGrazie per il tuo messaggio a KSC Wiedikon. Ti risponderemo il prima possibile.\n\nCopia del tuo messaggio:\n— — — — — — — — — —\n`,
 }
@@ -155,7 +155,7 @@ const ACK_SUBJECT = {
 const ACK_CONFIRM = {
   de: (name) => `Hallo${name ? ` ${name}` : ''},\n\nDanke für deine Nachricht an den KSC Wiedikon. Wir melden uns so bald wie möglich bei dir.\n\nSportliche Grüsse\nKSC Wiedikon`,
   gsw: (name) => `Sali${name ? ` ${name}` : ''},\n\nDanke für dini Nachricht ans KSC Wiedikon. Mer mälde üs so schnell wie möglich.\n\nSportlechi Grüess\nKSC Wiedikon`,
-  en: (name) => `Hi${name ? ` ${name}` : ''},\n\nThanks for reaching out to KSC Wiedikon. We'll get back to you as soon as possible.\n\nBest regards\nKSC Wiedikon`,
+  en: (name) => `Hi${name ? ` ${name}` : ''},\n\nThanks for your message to KSC Wiedikon. We'll get back to you as soon as possible.\n\nBest regards\nKSC Wiedikon`,
   fr: (name) => `Bonjour${name ? ` ${name}` : ''},\n\nMerci pour ton message au KSC Wiedikon. Nous te répondrons dès que possible.\n\nMeilleures salutations\nKSC Wiedikon`,
   it: (name) => `Ciao${name ? ` ${name}` : ''},\n\nGrazie per il tuo messaggio a KSC Wiedikon. Ti risponderemo il prima possibile.\n\nCordiali saluti\nKSC Wiedikon`,
 }

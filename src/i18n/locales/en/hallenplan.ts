@@ -9,7 +9,7 @@ export default {
   searchTeam: 'Search team…',
   noTeamFound: 'No team found.',
   freeSlot: 'Free training slot',
-  freeSlotHint: 'No team assigned — released for any team to claim',
+  freeSlotHint: 'No team assigned: any team can claim it',
   dayOfWeek: 'Day of week',
   slotType: 'Type',
   startTime: 'Start time',
@@ -113,8 +113,8 @@ export default {
   gcalPushRemoveConfirm: 'Remove this closure from the hall administration\'s calendar?',
   gcalPushedToast: 'Published to the hall calendar',
   gcalPushRemovedToast: 'Removed from the hall calendar',
-  gcalPushDuplicateToast: 'Not published — the hall administration already has this covered ({{title}})',
-  gcalPushDryRunToast: 'Marked for publishing (dev runs dry — nothing was written)',
+  gcalPushDuplicateToast: 'Not published: the hall administration\'s calendar already has it ({{title}})',
+  gcalPushDryRunToast: 'Marked for publishing (dev is a dry run: nothing was written)',
   gcalPushDisabledToast: 'Marked, but calendar push is not configured on this environment',
 
 
@@ -184,7 +184,7 @@ export default {
   claimClaimedBy: 'Claimed by',
   claimClaimedAt: 'Claimed on',
   claimNotes: 'Notes',
-  claimSuccess: 'Slot claimed successfully!',
+  claimSuccess: 'Slot claimed.',
   claimReleased: 'Claim released.',
   claimDetailTitle: 'Claim details',
 
@@ -215,7 +215,7 @@ export default {
 
   // Grid / editor polish
   noDataToDisplay: 'No data to display',
-  breakExpand: 'Nothing booked {{from}}–{{to}} — click to show these hours',
+  breakExpand: 'Nothing booked {{from}}–{{to}}. Click to show these hours',
   switchOverlap: 'Switch overlap',
   labelPlaceholder: 'e.g. Trial training, Home game vs. TVA',
   sportVolleyball: 'Volleyball',
@@ -230,7 +230,7 @@ export default {
   addNewHall: 'Add hall',
   editHall: 'Edit hall',
   hallName: 'Name',
-  hallNameHint: 'Pick a known venue to fill in the address, or just type a name.',
+  hallNameHint: 'Pick a known venue to fill in the address, or type a name.',
   hallNamePlaceholder: 'e.g. KWI A',
   hallAddress: 'Address',
   hallCity: 'City',

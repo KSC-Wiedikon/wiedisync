@@ -10,11 +10,11 @@ export default {
       "body": [
         {
           "t": "p",
-          "text": "Wiedisync ist die Mitglieder-App des KSC Wiedikon. Sie ist der eine Ort für deine Spiele, Trainings und Events, deine Anwesenheit, deine Schreibereinsätze, die Vereinsfinanzen und dein persönliches Profil, auf dem Handy oder in jedem Browser."
+          "text": "Wiedisync ist die Mitglieder-App des KSC Wiedikon. Dort findest du deine Spiele, Trainings und Events, deine Anwesenheit, deine Schreibereinsätze, die Vereinsfinanzen und dein persönliches Profil, auf dem Handy oder in jedem Browser."
         },
         {
           "t": "note",
-          "text": "Sie ist gratis und das offizielle Tool des Vereins. Der Verein hat sie selbst gebaut und betreibt sie als kostenlosen Ersatz für bezahlte Teamverwaltungs-Apps; du brauchst sie für deine Absenzen, die Spielverwaltung und vor allem für deine Schreibereinsätze."
+          "text": "Sie ist das offizielle Tool des Vereins. Der Verein hat sie selbst gebaut und betreibt sie als kostenlosen Ersatz für bezahlte Teamverwaltungs-Apps; du brauchst sie für deine Absenzen, die Spielverwaltung und vor allem für deine Schreibereinsätze."
         },
         {
           "t": "h",

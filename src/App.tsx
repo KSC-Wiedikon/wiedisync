@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { ACCOUNTING_ORIGIN, SCHEDULING_ORIGIN } from './lib/api'
 import { legacyFinanceTarget } from './modules/finance/accounting/nav'
 import { toast } from 'sonner'
+import { fallbackText } from './lib/fallbackText'
 import { Toaster } from './components/ui/sonner'
 import { QueryProvider } from './lib/QueryProvider'
 import { AuthProvider } from './hooks/AuthProvider'
@@ -126,21 +127,21 @@ function ChunkReloadNotice() {
 }
 
 function SentryFallback({ error }: { error?: unknown } = {}) {
+  const tx = fallbackText()
   if (typeof window !== 'undefined' && maybeReloadOnStaleChunk(error)) {
     return null
   }
-  // Error boundary — cannot rely on i18n being loaded. Plain English + a
-  // compact DE translation as bilingual fallback for the Swiss audience.
+  // Error boundary: i18n may not be loaded, so the text comes from fallbackText.
   return (
     <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
       <div className="text-center space-y-4 p-8">
-        <h1 className="text-2xl font-bold tracking-tight">Something went wrong</h1>
-        <p className="text-muted-foreground">An unexpected error occurred. Etwas ist schiefgelaufen.</p>
+        <h1 className="text-2xl font-bold tracking-tight">{tx.errorTitle}</h1>
+        <p className="text-muted-foreground">{tx.errorBody}</p>
         <button
           className="inline-flex h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-9"
           onClick={() => reloadNow()}
         >
-          Reload page
+          {tx.reload}
         </button>
       </div>
     </div>

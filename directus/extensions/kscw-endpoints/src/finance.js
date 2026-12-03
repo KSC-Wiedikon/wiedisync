@@ -250,7 +250,7 @@ export function registerFinance(router, { database, logger, services, getSchema 
     const fy = await db('finance_fiscal_years').where('id', fiscalYearId).first('status')
     return fy?.status === 'closed'
   }
-  const FY_CLOSED_MSG = 'fiscal year is closed — post a correction in an open year'
+  const FY_CLOSED_MSG = 'fiscal year is closed: post a correction in an open year'
 
   // ── Referee fees + team finance helpers (migration 363) ──────────────────
 
@@ -840,7 +840,7 @@ export function registerFinance(router, { database, logger, services, getSchema 
         .select(database.raw("COALESCE(SUM(CASE WHEN COALESCE(entry_type,'payment')='payment' THEN amount WHEN entry_type='refund' THEN -amount ELSE 0 END),0) AS net_cash"))
         .first()
       const netCash = Math.round((Number(payAgg?.net_cash) || 0) * 100) / 100
-      if (netCash > 0.005) return res.status(409).json({ error: 'Cannot cancel an invoice with received payments — record a refund or write-off first', received: netCash })
+      if (netCash > 0.005) return res.status(409).json({ error: 'Cannot cancel an invoice with received payments. Record a refund or write-off first', received: netCash })
       const [row] = await database('finance_invoices').where('id', id).update({
         status: 'cancelled', open_amount: 0, cancelled_at: new Date(), date_updated: new Date(),
       }).returning('*')
@@ -1532,7 +1532,7 @@ export function registerFinance(router, { database, logger, services, getSchema 
       })
 
       // A concurrent run beat us to the whole cohort (advisory-lock re-check).
-      if (!result.runId) return res.status(409).json({ error: 'Nothing to bill — the cohort was already billed by a concurrent run' })
+      if (!result.runId) return res.status(409).json({ error: 'Nothing to bill: a concurrent run already billed the cohort' })
       await writeUserLog(database, log, { accountability: req.accountability, action: 'create', collection: 'finance_dues_runs', recordId: result.runId, data: { kind: 'dues_run_issue', fiscal_year: r.fy.id, count: result.created.length, total: result.total } })
       await autopostDuesRunSafe(database, log, result.runId)
       return res.json({
@@ -1757,7 +1757,7 @@ export function registerFinance(router, { database, logger, services, getSchema 
                 attachments.push({ filename: `${inv.number || 'Rechnung'}.pdf`, content: pdf, contentType: 'application/pdf' })
               } catch (pe) { log.warn?.({ msg: `dues qr-bill render failed: ${pe.message}`, invoice: inv.number }) }
               const html = composeDuesEmail(inv, amount, run.label, { testMode: settings.test_mode, realRecipient: inv.recipient_email, hasAttachment: attachments.length > 0 })
-              await withTimeout(mail.send({ to, subject: `${settings.test_mode ? '[TEST] ' : ''}Mitgliederbeitrag${run.label ? ` ${run.label}` : ''} — ${inv.number}`, html, ...(attachments.length ? { attachments } : {}) }), 60000, 'mail.send timeout')
+              await withTimeout(mail.send({ to, subject: `${settings.test_mode ? '[TEST] ' : ''}Mitgliederbeitrag${run.label ? ` ${run.label}` : ''} – ${inv.number}`, html, ...(attachments.length ? { attachments } : {}) }), 60000, 'mail.send timeout')
               // Mark LIVE sends so a resumed/retried run skips them (no double-email). Test sends don't mark.
               if (!settings.test_mode) { try { await database('finance_invoices').where('id', inv.id).update({ email_sent_at: new Date() }) } catch { /* noop */ } }
               sent++
@@ -2216,7 +2216,7 @@ export function registerFinance(router, { database, logger, services, getSchema 
               const pdf = await renderInvoiceQrBillPdf({ amount: total, number: inv.number, recipientName: inv.recipient_name, subject: inv.subject, message, reference: inv.reference_type === 'SCOR' ? inv.reference : null })
               attachments.push({ filename: `${inv.number || 'Mahnung'}.pdf`, content: pdf, contentType: 'application/pdf' })
             } catch { /* send without attachment */ }
-            await withTimeout(mail.send({ to, subject: `${settings.test_mode ? '[TEST] ' : ''}${level}. Mahnung — ${inv.number}`, html, ...(attachments.length ? { attachments } : {}) }), 60000, 'mahnung send timeout')
+            await withTimeout(mail.send({ to, subject: `${settings.test_mode ? '[TEST] ' : ''}${level}. Mahnung – ${inv.number}`, html, ...(attachments.length ? { attachments } : {}) }), 60000, 'mahnung send timeout')
             channel = 'email'; sentAt = new Date(); sendResult = settings.test_mode ? 'test' : 'sent'
           } catch (e) { sendResult = 'send_failed'; log.warn?.({ msg: `mahnung email failed: ${e.message}`, invoice: inv.number }) }
         }

@@ -266,7 +266,7 @@ export function registerForms(router, { database, logger, services, getSchema },
 
       const rateKey = `${req.accountability.user}:${form.id}`
       if (!userFormRateLimit(remindRateLimit, rateKey, 1, 10 * 60 * 1000)) {
-        return res.status(429).json({ error: 'Already reminded recently — please wait before reminding again' })
+        return res.status(429).json({ error: 'Already reminded recently. Please wait before reminding again' })
       }
 
       const [targeted, subRows] = await Promise.all([

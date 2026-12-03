@@ -164,7 +164,7 @@ async function sendLateEmails(database, MailService, getSchema, { game, def, off
     subtitle: matchup || undefined,
     greeting: official.first_name ? `Hallo ${official.first_name},` : undefined,
   })
-  const text = `${officialName} (${def.label}) wurde für ${matchup} (${kickoff}) als verspätet gemeldet — bitte umgehend melden.`
+  const text = `${officialName} (${def.label}) wurde für ${matchup} (${kickoff}) als verspätet gemeldet – bitte umgehend melden.`
     + `\n\n${officialName} (${def.label}) reported late for ${matchup} (${kickoff}).`
 
   const to = official.email || cc[0]
@@ -172,7 +172,7 @@ async function sendLateEmails(database, MailService, getSchema, { game, def, off
   await mail.send({
     to,
     ...(cc.length ? { cc } : {}),
-    subject: `⚠ Verspätung · Late: ${def.label} — ${matchup || 'Spiel'}`,
+    subject: `⚠ Verspätung · Late: ${def.label} – ${matchup || 'Spiel'}`,
     html,
     text,
   })
@@ -313,7 +313,7 @@ export function registerDutyLate(router, ctx) {
         reason: NO_SHOW_FINE_REASON,
         issued_by: reporterMemberId ?? null,
         auto_issued: true,
-        notes: `Auto-issued from the duty-late alarm — ${def.label}${matchup ? ` · ${matchup}` : ''}.`,
+        notes: `Auto-issued from the duty-late alarm: ${def.label}${matchup ? ` · ${matchup}` : ''}.`,
       })
       .returning('id')
     const fineId = Array.isArray(inserted)

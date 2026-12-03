@@ -307,7 +307,7 @@ ${GAME_ORDER}`,
     severity: 'warn',
     grain: 'game',
     title: 'Postponed game that now carries a future date',
-    description: 'A game marked postponed sits on a date that has not come yet. sv-sync keeps a local postponed across runs (applyLocalGuards), so when the league sets the new date the feed moves the row but the status stays postponed — the game is invisible as upcoming (no calendar, no RSVP, no duties). If the date shown is the NEW one, set the status back to scheduled; if it is still the old one, VolleyManager has not rescheduled yet. Basketplan rows are excluded: bp-sync owns their postponed state and flips it back itself.',
+    description: 'A game marked postponed sits on a date that has not come yet. sv-sync keeps a local postponed across runs (applyLocalGuards), so when the league sets the new date the feed moves the row but the status stays postponed — the game is invisible as upcoming (no calendar, no RSVP, no duties). If the date shown is the NEW one, set the status back to scheduled; if it is still the old one, Swiss Volley has not rescheduled yet. Basketplan rows are excluded: bp-sync owns their postponed state and flips it back itself.',
     sql: `
 SELECT ${GAME_COLS}, t.id AS team_id, t.name AS team, COALESCE(lower(t.sport), ${FEED_SPORT}) AS sport,
        g.source, g.season, ${ZTS('g.date_updated')} AS last_updated
@@ -445,7 +445,7 @@ ORDER BY g.date, g.time NULLS FIRST, g.id, fc.time`,
     severity: 'error',
     grain: 'game',
     title: 'Two games in the same hall at overlapping times',
-    description: 'Two distinct fixtures of the same sport within two hours of each other in the same hall or on overlapping KWI floors (A+B against A or B). Derby pairs (same fixture key or the same two KSCW labels) are skipped. Cross-sport clashes are covered by vb_home_vs_bb_floor_conflict. Typically two Saturday games pushed to VolleyManager after a rebalance failed.',
+    description: 'Two distinct fixtures of the same sport within two hours of each other in the same hall or on overlapping KWI floors (A+B against A or B). Derby pairs (same fixture key or the same two KSCW labels) are skipped. Cross-sport clashes are covered by vb_home_vs_bb_floor_conflict. Typically two Saturday games pushed to Swiss Volley after a rebalance failed.',
     sql: `
 SELECT a.id AS game_id, a.date::text AS date, to_char(a.time, 'HH24:MI') AS time,
        a.type AS home_away, a.home_team, a.away_team, a.league,
@@ -560,7 +560,7 @@ ORDER BY t.name, o.team_name, b.id`,
     severity: 'warn',
     grain: 'game',
     title: 'Mirrored game disagrees with its confirmed booking',
-    description: 'The games row members see does not match what the Spielplaner confirmed: a home game on another hall than the booked slot (before the season starts the booking owns the hall; once a game of the season has a result sv-sync takes the hall from VolleyManager, so a difference then means VM placed the game elsewhere than we booked), or a date/time that differs from the agreed slot / away proposal while the booking still owns the date (before the season’s vm_authority_date; afterwards the feed’s date wins and only the hall is compared). Halls that share a VolleyManager gym (Döltschi 1/2) count as equal. Fix: before the season, reconcile-games re-applies the slot; after it, move the booking to where VM has the game (or correct VM), since the next sync takes VM’s hall again.',
+    description: 'The games row members see does not match what the Spielplaner confirmed: a home game on another hall than the booked slot (before the season starts the booking owns the hall; once a game of the season has a result sv-sync takes the hall from Swiss Volley, so a difference then means VM placed the game elsewhere than we booked), or a date/time that differs from the agreed slot / away proposal while the booking still owns the date (before the season’s vm_authority_date; afterwards the feed’s date wins and only the hall is compared). Halls that share a Swiss Volley gym (Döltschi 1/2) count as equal. Fix: before the season, reconcile-games re-applies the slot; after it, move the booking to where VM has the game (or correct VM), since the next sync takes VM’s hall again.',
     sql: `
 WITH s AS (
   SELECT cur.id, (cur.vm_authority_date IS NOT NULL AND {{today}} >= cur.vm_authority_date) AS feed_owns
@@ -637,7 +637,7 @@ ORDER BY b.date_created, b.id`,
     severity: 'warn',
     grain: 'team',
     title: 'Opponent with no confirmed game after the season opened',
-    description: 'A league pairing with zero confirmed bookings once the fixture window has opened: the invite was never sent (invited_on empty), never opened (first_viewed_on empty), or the club never answered. feed_games_dated counts this pairing’s games rows already carrying a real date past the season-open placeholder — when it is not zero the games were fixed outside the tool (the opponent entered them in VolleyManager) and sync-away-from-vm can adopt them. Expected games per pairing are not derivable in SQL — for confirmed/total per team use GET /admin/terminplanung/season-summary.',
+    description: 'A league pairing with zero confirmed bookings once the fixture window has opened: the invite was never sent (invited_on empty), never opened (first_viewed_on empty), or the club never answered. feed_games_dated counts this pairing’s games rows already carrying a real date past the season-open placeholder — when it is not zero the games were fixed outside the tool (the opponent entered them in Swiss Volley) and sync-away-from-vm can adopt them. Expected games per pairing are not derivable in SQL — for confirmed/total per team use GET /admin/terminplanung/season-summary.',
     sql: `
 WITH s AS (
   SELECT cur.id, COALESCE(cur.season_opens, make_date(substring(cur.season FROM '^[0-9]{4}')::int, 9, 1)) AS opens
@@ -771,7 +771,7 @@ ORDER BY r.team_id, t.id`,
     severity: 'warn',
     grain: 'club',
     title: 'Background sync stale or failing',
-    description: 'One row per cron source whose last heartbeat errored or is older than its cadence allows (8 days — covers the weekly VIS check; 35 days for the monthly Schulferien import). Any row means the season data downstream (fixtures, rankings, licences, closures) is not being refreshed; a stale sv_sync or bp_sync explains every "result missing" finding at once. A 1970 timestamp is the migration seed — the cron has never run. The retired VolleyManager jobs (vm_*) keep their last row and are left out.',
+    description: 'One row per cron source whose last heartbeat errored or is older than its cadence allows (8 days — covers the weekly VIS check; 35 days for the monthly Schulferien import). Any row means the season data downstream (fixtures, rankings, licences, closures) is not being refreshed; a stale sv_sync or bp_sync explains every "result missing" finding at once. A 1970 timestamp is the migration seed — the cron has never run. The retired Swiss Volley jobs (vm_*) keep their last row and are left out.',
     sql: `
 SELECT sr.source, sr.status,
        ${ZTS('sr.last_run_at')} AS last_run,

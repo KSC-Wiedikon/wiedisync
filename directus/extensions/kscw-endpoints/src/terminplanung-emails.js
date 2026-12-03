@@ -22,7 +22,6 @@ const T = {
     home: (v) =>
       `Hallo ${v.contact},\n\n` +
       `Das Heimspiel ${v.kscw} – ${v.opp} ist gebucht:\n${v.date}, ${v.time} Uhr, ${v.hall}.\n\n` +
-      `Dieses Spiel tragen wir im VolleyManager (Swiss Volley) ein – du musst dafür nichts weiter tun.\n\n` +
       `Sportliche Grüsse\nKSC Wiedikon`,
     homePropSubject: 'Heimspiel-Vorschläge erhalten – KSC Wiedikon',
     homeProp: (v) =>
@@ -46,7 +45,6 @@ const T = {
     conf: (v) =>
       `Hallo ${v.contact},\n\n` +
       `Der Termin für das Auswärtsspiel ${v.opp} – ${v.kscw} ist bestätigt:\n${v.date}${v.time ? `, ${v.time} Uhr` : ''}.\n\n` +
-      `Bitte trage diesen Termin im VolleyManager (Swiss Volley) ein. Das Heimspiel tragen wir selbst ein.\n\n` +
       `Danke und sportliche Grüsse\nKSC Wiedikon`,
   },
   en: {
@@ -54,13 +52,12 @@ const T = {
     home: (v) =>
       `Hello ${v.contact},\n\n` +
       `The home game ${v.kscw} – ${v.opp} is booked:\n${v.date}, ${v.time}, ${v.hall}.\n\n` +
-      `We'll enter this game in VolleyManager (Swiss Volley) — nothing further needed from you for this one.\n\n` +
       `Best regards\nKSC Wiedikon`,
     homePropSubject: 'Home-game slot proposals received – KSC Wiedikon',
     homeProp: (v) =>
       `Hello ${v.contact},\n\n` +
       `We've received your slot proposals for the home game ${v.kscw} – ${v.opp} (in our hall):\n${v.list}\n\n` +
-      `Note: these slots are not reserved yet — we'll confirm one and get back to you. A proposed slot may be taken by someone else in the meantime.\n\n` +
+      `These slots are not reserved yet. We'll confirm one and get back to you. A proposed slot may be taken by someone else in the meantime.\n\n` +
       `Best regards\nKSC Wiedikon`,
     reproposalSubject: 'New home-game slots needed – KSC Wiedikon',
     reproposal: (v) =>
@@ -78,7 +75,6 @@ const T = {
     conf: (v) =>
       `Hello ${v.contact},\n\n` +
       `The date for the away game ${v.opp} – ${v.kscw} is confirmed:\n${v.date}${v.time ? `, ${v.time}` : ''}.\n\n` +
-      `Please enter this date in VolleyManager (Swiss Volley); we'll enter the home game ourselves.\n\n` +
       `Thanks and best regards\nKSC Wiedikon`,
   },
   fr: {
@@ -86,7 +82,6 @@ const T = {
     home: (v) =>
       `Bonjour ${v.contact},\n\n` +
       `Le match à domicile ${v.kscw} – ${v.opp} est réservé :\n${v.date}, ${v.time}, ${v.hall}.\n\n` +
-      `Nous saisirons ce match dans VolleyManager (Swiss Volley) — rien d'autre à faire de votre côté pour celui-ci.\n\n` +
       `Cordiales salutations sportives\nKSC Wiedikon`,
     homePropSubject: 'Propositions de créneaux à domicile reçues – KSC Wiedikon',
     homeProp: (v) =>
@@ -110,7 +105,6 @@ const T = {
     conf: (v) =>
       `Bonjour ${v.contact},\n\n` +
       `La date du match à l'extérieur ${v.opp} – ${v.kscw} est confirmée :\n${v.date}${v.time ? `, ${v.time}` : ''}.\n\n` +
-      `Merci de saisir cette date dans VolleyManager (Swiss Volley) ; nous saisirons nous-mêmes le match à domicile.\n\n` +
       `Merci et cordiales salutations sportives\nKSC Wiedikon`,
   },
   it: {
@@ -118,7 +112,6 @@ const T = {
     home: (v) =>
       `Ciao ${v.contact},\n\n` +
       `La partita in casa ${v.kscw} – ${v.opp} è prenotata:\n${v.date}, ${v.time}, ${v.hall}.\n\n` +
-      `Inseriremo noi questa partita in VolleyManager (Swiss Volley) — per questa non devi fare altro.\n\n` +
       `Cordiali saluti sportivi\nKSC Wiedikon`,
     homePropSubject: 'Proposte di slot per la partita in casa ricevute – KSC Wiedikon',
     homeProp: (v) =>
@@ -142,7 +135,6 @@ const T = {
     conf: (v) =>
       `Ciao ${v.contact},\n\n` +
       `La data della partita in trasferta ${v.opp} – ${v.kscw} è confermata:\n${v.date}${v.time ? `, ${v.time}` : ''}.\n\n` +
-      `Inserisci questa data in VolleyManager (Swiss Volley); la partita in casa la inseriamo noi.\n\n` +
       `Grazie e cordiali saluti sportivi\nKSC Wiedikon`,
   },
 }
@@ -154,14 +146,12 @@ T.gsw = T.de
 // Per-language micro-copy for the branded HTML rendering. Each language reuses
 // the same plain-text wording above (so meaning never drifts); these strings
 // only cover the few labels/headings the layout needs (greeting, title,
-// intro/outro sentences, info-card labels, the "not reserved yet" alert and the
-// VolleyManager instruction). gsw → de like the text layer.
+// intro/outro sentences, info-card labels and the "not reserved yet" alert). gsw → de like the text layer.
 const H = {
   de: {
     greeting: (n) => (n ? `Hallo ${n},` : 'Hallo,'),
     homeTitle: 'Heimspiel gebucht',
     homeIntro: (v) => `Das Heimspiel ${v.kscw} – ${v.opp} ist gebucht.`,
-    homeVm: 'Dieses Spiel tragen wir im VolleyManager (Swiss Volley) ein – du musst dafür nichts weiter tun.',
     homePropTitle: 'Heimspiel-Vorschläge erhalten',
     homePropIntro: (v) => `Wir haben deine Slot-Vorschläge für das Heimspiel ${v.kscw} – ${v.opp} (in unserer Halle) erhalten:`,
     homePropAlertTitle: 'Noch nicht reserviert',
@@ -174,7 +164,6 @@ const H = {
     propOutro: 'Wir bestätigen einen Termin in Kürze und melden uns wieder.',
     confTitle: 'Spieltermin bestätigt',
     confIntro: (v) => `Der Termin für das Auswärtsspiel ${v.opp} – ${v.kscw} ist bestätigt:`,
-    confVm: 'Bitte trage diesen Termin im VolleyManager (Swiss Volley) ein. Das Heimspiel tragen wir selbst ein.',
     signoff: 'Sportliche Grüsse, KSC Wiedikon',
     lblDate: 'Datum', lblTime: 'Zeit', lblHall: 'Halle', lblSlot: 'Slot', lblGame: 'Spiel',
   },
@@ -182,11 +171,10 @@ const H = {
     greeting: (n) => (n ? `Hello ${n},` : 'Hello,'),
     homeTitle: 'Home game booked',
     homeIntro: (v) => `The home game ${v.kscw} – ${v.opp} is booked.`,
-    homeVm: "We'll enter this game in VolleyManager (Swiss Volley) — nothing further needed from you for this one.",
     homePropTitle: 'Home-game slot proposals received',
     homePropIntro: (v) => `We've received your slot proposals for the home game ${v.kscw} – ${v.opp} (in our hall):`,
     homePropAlertTitle: 'Not reserved yet',
-    homePropAlert: "These slots are not reserved yet — we'll confirm one and get back to you. A proposed slot may be taken by someone else in the meantime.",
+    homePropAlert: "These slots are not reserved yet. We'll confirm one and get back to you. A proposed slot may be taken by someone else in the meantime.",
     reproposalTitle: 'New home-game slots needed',
     reproposalIntro: (v) => `Unfortunately the slots you proposed for the home game ${v.kscw} – ${v.opp} (in our hall) are no longer available. Please pick three new slots.`,
     reproposalCta: 'Pick three new slots',
@@ -195,7 +183,6 @@ const H = {
     propOutro: "We'll confirm one shortly and get back to you.",
     confTitle: 'Game date confirmed',
     confIntro: (v) => `The date for the away game ${v.opp} – ${v.kscw} is confirmed:`,
-    confVm: "Please enter this date in VolleyManager (Swiss Volley); we'll enter the home game ourselves.",
     signoff: 'Best regards, KSC Wiedikon',
     lblDate: 'Date', lblTime: 'Time', lblHall: 'Hall', lblSlot: 'Slot', lblGame: 'Game',
   },
@@ -203,7 +190,6 @@ const H = {
     greeting: (n) => (n ? `Bonjour ${n},` : 'Bonjour,'),
     homeTitle: 'Match à domicile réservé',
     homeIntro: (v) => `Le match à domicile ${v.kscw} – ${v.opp} est réservé.`,
-    homeVm: "Nous saisirons ce match dans VolleyManager (Swiss Volley) — rien d'autre à faire de votre côté pour celui-ci.",
     homePropTitle: 'Propositions de créneaux à domicile reçues',
     homePropIntro: (v) => `Nous avons bien reçu vos propositions de créneaux pour le match à domicile ${v.kscw} – ${v.opp} (dans notre salle) :`,
     homePropAlertTitle: 'Pas encore réservés',
@@ -216,7 +202,6 @@ const H = {
     propOutro: 'Nous en confirmerons une prochainement et reviendrons vers vous.',
     confTitle: 'Date de match confirmée',
     confIntro: (v) => `La date du match à l'extérieur ${v.opp} – ${v.kscw} est confirmée :`,
-    confVm: "Merci de saisir cette date dans VolleyManager (Swiss Volley) ; nous saisirons nous-mêmes le match à domicile.",
     signoff: 'Cordiales salutations sportives, KSC Wiedikon',
     lblDate: 'Date', lblTime: 'Heure', lblHall: 'Salle', lblSlot: 'Créneau', lblGame: 'Match',
   },
@@ -224,7 +209,6 @@ const H = {
     greeting: (n) => (n ? `Ciao ${n},` : 'Salve,'),
     homeTitle: 'Partita in casa prenotata',
     homeIntro: (v) => `La partita in casa ${v.kscw} – ${v.opp} è prenotata.`,
-    homeVm: 'Inseriremo noi questa partita in VolleyManager (Swiss Volley) — per questa non devi fare altro.',
     homePropTitle: 'Proposte di slot per la partita in casa ricevute',
     homePropIntro: (v) => `Abbiamo ricevuto le tue proposte di slot per la partita in casa ${v.kscw} – ${v.opp} (nella nostra palestra):`,
     homePropAlertTitle: 'Non ancora riservati',
@@ -237,7 +221,6 @@ const H = {
     propOutro: 'Ne confermeremo una a breve e ti faremo sapere.',
     confTitle: 'Data della partita confermata',
     confIntro: (v) => `La data della partita in trasferta ${v.opp} – ${v.kscw} è confermata:`,
-    confVm: 'Inserisci questa data in VolleyManager (Swiss Volley); la partita in casa la inseriamo noi.',
     signoff: 'Cordiali saluti sportivi, KSC Wiedikon',
     lblDate: 'Data', lblTime: 'Ora', lblHall: 'Palestra', lblSlot: 'Slot', lblGame: 'Partita',
   },
@@ -277,7 +260,7 @@ function buildHtml(lang, kind, vars) {
       { label: h.lblTime, value: vars.time || '', halfWidth: true },
       { label: h.lblHall, value: vars.hall || '' },
     ])
-    body = para(h.homeIntro(vars)) + card + '<div style="height:12px;font-size:0;line-height:0">&nbsp;</div>' + para(h.homeVm)
+    body = para(h.homeIntro(vars)) + card
   } else if (kind === 'home_proposals_sent') {
     title = h.homePropTitle
     body = para(h.homePropIntro(vars)) + slotsCard(h, vars.slots) +
@@ -297,8 +280,7 @@ function buildHtml(lang, kind, vars) {
     title = h.confTitle
     const rows = [{ label: h.lblGame, value: `${vars.opp} – ${vars.kscw}` }, { label: h.lblDate, value: vars.date || '' }]
     if (vars.time) rows.push({ label: h.lblTime, value: vars.time })
-    body = para(h.confIntro(vars)) + buildInfoCard(rows) +
-      '<div style="height:12px;font-size:0;line-height:0">&nbsp;</div>' + para(h.confVm)
+    body = para(h.confIntro(vars)) + buildInfoCard(rows)
   }
 
   return buildEmailLayout(body, {
@@ -386,7 +368,7 @@ export function inviteEmail(vars) {
     `Open the link below to pick your slots:\n${url}\n\n` +
     (expires ? `This link is valid until ${expires}.\n` : '') +
     (reminder ? `${remEn}\n\n` : '') +
-    `If you have any questions, just reply to this email.\n\n` +
+    `If you have any questions, reply to this email.\n\n` +
     `Best regards\nKSC Wiedikon`
 
   const body =
@@ -396,7 +378,7 @@ export function inviteEmail(vars) {
     '<div style="height:10px;font-size:0;line-height:0">&nbsp;</div>' +
     para(`KSC Wiedikon invites you to schedule your home and away matches for the ${season} season ${matchEn}. Use the link below to pick your slots.`) +
     (reminder ? paraStrong(remEn) : '') +
-    (expires ? para(`This link is valid until ${expires}. If you have any questions, just reply to this email.`) : para('If you have any questions, just reply to this email.'))
+    (expires ? para(`This link is valid until ${expires}. If you have any questions, reply to this email.`) : para('If you have any questions, reply to this email.'))
 
   const html = buildEmailLayout(body, {
     title: 'Spielplanung / Game scheduling',

@@ -1,6 +1,6 @@
 export default {
   /** Migration 354: trainings_hall_slot_date_uq rejected a concurrent create. */
-  duplicateSlotDate: 'A training already exists for this hall slot on that date. Refresh and try again — someone may have just created it.',
+  duplicateSlotDate: 'A training already exists for this hall slot on that date. Refresh and try again. Someone may have just created it.',
   title: 'Trainings',
   subtitle: 'Training overview with attendance tracking',
 
@@ -13,7 +13,7 @@ export default {
   cancelled: 'Cancelled',
 
   // Attendance sheet
-  attendanceTitle: 'Attendance — {{date}}',
+  attendanceTitle: 'Attendance: {{date}}',
   attendanceTitleShort: 'Attendance',
   noPlayers: 'No players',
   noPlayersAssigned: 'No players have been assigned to this team yet.',
@@ -97,7 +97,7 @@ export default {
   slotModeAuto: 'Auto hall slot',
   slotModeManual: 'Manual',
   autoCancelOnMin: 'Auto-cancel',
-  autoCancelOnMinHint: 'Training will be automatically cancelled at the deadline if fewer confirmations than the minimum',
+  autoCancelOnMinHint: 'The training is automatically cancelled at the deadline if fewer people than the minimum have confirmed',
   excludedGuestLevels: 'Excluded guests',
   excludedGuestLevelsHint: 'Guests at the selected tiers cannot confirm or mark themselves as tentative',
   excludeAllGuests: 'All guests',
@@ -111,8 +111,8 @@ export default {
   isTrialTrainingHint: 'Publicly visible on the team page when the team is open for new players.',
   trialBadge: 'Probetraining',
   shortenedBadge: 'Shortened',
-  shortenedHint: 'Ends earlier — home game in this hall afterwards',
-  shortenedHallHint: 'Shorter than usual ({{usual}}) — the hall is booked for part of the time',
+  shortenedHint: 'Ends earlier: home game in this hall afterwards',
+  shortenedHallHint: 'Shorter than usual ({{usual}}): the hall is booked for part of the time',
 
   // Recurring — manual (no hall slot)
   weekday: 'Weekday',

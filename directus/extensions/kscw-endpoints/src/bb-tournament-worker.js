@@ -318,12 +318,12 @@ export function createBbTournamentWorker({ database, log, fetchImpl = fetch, env
       } else if (/kein Platz mehr frei/i.test(res.html || '')) {
         // The form still offers the team when its category is full; Basketplan answers this instead.
         result = 'full'
-        message = 'Category full on Basketplan — ask the organiser for the waiting list'
+        message = 'Category full on Basketplan. Ask the organiser for the waiting list'
       } else {
-        message = `Submitted (HTTP ${res.status}) but the team is not on the tournament page — check Basketplan`
+        message = `Submitted (HTTP ${res.status}) but the team is not on the tournament page. Check Basketplan`
       }
     } catch (e) {
-      message = `Submitted, outcome unknown: ${String(e.message).slice(0, 200)} — check Basketplan`
+      message = `Submitted, outcome unknown: ${String(e.message).slice(0, 200)}. Check Basketplan`
     }
     await database('bb_tournament_registrations').where('id', journalId).update({ result, message, finished_at: new Date() })
     log.info(`[BB Worker] tournament ${p.tournament} team ${p.team}: ${result}`)
@@ -366,7 +366,7 @@ export function createBbTournamentWorker({ database, log, fetchImpl = fetch, env
       if (!link.test(page)) throw Object.assign(new Error('Basketplan no longer allows withdrawing this team (deadline passed?)'), { code: 'withdraw_closed' })
       await c.request(`${WITHDRAW_PATH}?tournamentId=${tournament}&teamId=${bp}`, { method: 'GET' })
       if (parseTournamentDetail(await c.getHtml(detailPath)).teamIds.includes(String(bp))) {
-        throw Object.assign(new Error('Withdrawal sent, but the team is still on the tournament page — check Basketplan'), { code: 'withdraw_unconfirmed' })
+        throw Object.assign(new Error('Withdrawal sent, but the team is still on the tournament page. Check Basketplan'), { code: 'withdraw_unconfirmed' })
       }
       await unregister()
       const now = new Date()

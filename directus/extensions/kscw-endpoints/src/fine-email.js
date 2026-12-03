@@ -26,7 +26,7 @@ const LANG_TO_CODE = { german: 'de', swiss_german: 'gsw', english: 'en', french:
 // Category labels mirror src/i18n/locales/<lang>/fines.ts (category*).
 const COPY = {
   de: {
-    subject: (team, amount) => `WiediSync — Neue Busse von ${team}: ${amount}`,
+    subject: (team, amount) => `WiediSync – Neue Busse von ${team}: ${amount}`,
     title: 'Neue Busse',
     greeting: (name) => `Hallo ${name}`,
     intro: (team, amount) => `Du hast von <strong>${team}</strong> eine Busse über <strong>${amount}</strong> erhalten.`,
@@ -37,7 +37,7 @@ const COPY = {
     cta: 'Meine Bussen ansehen',
   },
   gsw: {
-    subject: (team, amount) => `WiediSync — Neui Buess vo ${team}: ${amount}`,
+    subject: (team, amount) => `WiediSync – Neui Buess vo ${team}: ${amount}`,
     title: 'Neui Buess',
     greeting: (name) => `Hoi ${name}`,
     intro: (team, amount) => `Du häsch vo <strong>${team}</strong> e Buess über <strong>${amount}</strong> übercho.`,
@@ -48,7 +48,7 @@ const COPY = {
     cta: 'Mini Buesse aaluege',
   },
   en: {
-    subject: (team, amount) => `WiediSync — New fine from ${team}: ${amount}`,
+    subject: (team, amount) => `WiediSync – New fine from ${team}: ${amount}`,
     title: 'New fine',
     greeting: (name) => `Hi ${name}`,
     intro: (team, amount) => `<strong>${team}</strong> has fined you <strong>${amount}</strong>.`,
@@ -59,7 +59,7 @@ const COPY = {
     cta: 'View my fines',
   },
   fr: {
-    subject: (team, amount) => `WiediSync — Nouvelle amende de ${team} : ${amount}`,
+    subject: (team, amount) => `WiediSync – Nouvelle amende de ${team} : ${amount}`,
     title: 'Nouvelle amende',
     greeting: (name) => `Bonjour ${name}`,
     intro: (team, amount) => `<strong>${team}</strong> t'a infligé une amende de <strong>${amount}</strong>.`,
@@ -70,7 +70,7 @@ const COPY = {
     cta: 'Voir mes amendes',
   },
   it: {
-    subject: (team, amount) => `WiediSync — Nuova multa da ${team}: ${amount}`,
+    subject: (team, amount) => `WiediSync – Nuova multa da ${team}: ${amount}`,
     title: 'Nuova multa',
     greeting: (name) => `Ciao ${name}`,
     intro: (team, amount) => `<strong>${team}</strong> ti ha inflitto una multa di <strong>${amount}</strong>.`,

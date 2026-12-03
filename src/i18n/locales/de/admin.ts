@@ -43,7 +43,7 @@ export default {
   queryError: 'Abfragefehler',
   rowsReturned: '{{count}} Zeile(n)',
   dangerousQueryTitle: 'Destruktive Abfrage bestätigen',
-  dangerousQueryMessage: 'Diese Abfrage wird Daten verändern. Möchten Sie fortfahren?',
+  dangerousQueryMessage: 'Diese Abfrage verändert Daten. Möchtest du fortfahren?',
   resultsSummary: '{{rows}} Zeilen · {{cols}} Spalten',
   copyResults: 'Kopieren',
   copiedResults: 'Kopiert!',

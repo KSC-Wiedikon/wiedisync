@@ -154,7 +154,7 @@ export async function notifyGCalChanges({ changes, trigger, mail, log }) {
     ].filter(Boolean).join(', ')
     const alertText = [
       nApprove
-        ? 'Neue oder verschobene Einträge der Hallenverwaltung gelten erst, wenn du sie freigibst — bis dahin bleiben alle Trainings, wie sie sind. · New or moved entries from the hall administration only take effect once approved — until then every training stays as it is.'
+        ? 'Neue oder verschobene Einträge der Hallenverwaltung gelten erst, wenn du sie freigibst; bis dahin bleiben alle Trainings, wie sie sind. · New or moved entries from the hall administration only take effect once approved — until then every training stays as it is.'
         : 'Die Hallenverwaltung hat den Kalender geändert. · The hall administration changed the calendar.',
       nCancel || nShort ? 'Betroffene Trainings wurden automatisch angepasst. · Affected trainings were adjusted automatically.' : null,
     ].filter(Boolean).join(' ')

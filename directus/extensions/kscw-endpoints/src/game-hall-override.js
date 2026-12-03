@@ -186,7 +186,7 @@ export function registerGameHallOverride(router, { database, logger }) {
         return res.status(403).json({ error: 'Only admins and the sport admin of this game can change where its hall comes from', code: 'forbidden' })
       }
       if (!SYNCED_GAME_SOURCES.includes(game.source)) {
-        return res.status(400).json({ error: 'This game is not synced from Volleymanager or Basketplan — edit its hall directly', code: 'not_synced' })
+        return res.status(400).json({ error: 'This game is not synced from the official schedule or Basketplan. Edit its hall directly', code: 'not_synced' })
       }
 
       const fixture = game.game_id

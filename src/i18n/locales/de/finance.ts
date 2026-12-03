@@ -638,7 +638,7 @@ export default {
   // Native Buchhaltung (Hauptbuch)
   tabLedger: 'Buchhaltung',
   delete: 'Löschen',
-  ledIntro: 'Die native doppelte Buchhaltung – Ihr eigenes Hauptbuch. Sie spiegelt den Kontenplan und bucht sich selbst aus Rechnungen, Zahlungen und Teamfinanzen.',
+  ledIntro: 'Die doppelte Buchhaltung von Wiedisync mit eigenem Hauptbuch. Sie spiegelt den Kontenplan und bucht Rechnungen, Zahlungen und Teamfinanzen automatisch.',
   ledJournal: 'Journal',
   ledAccounts: 'Konten',
   ledTrialBalance: 'Saldenbilanz',
@@ -656,7 +656,7 @@ export default {
   ledDeleteSure: 'Diese Buchung löschen?',
   ledActionError: 'Aktion fehlgeschlagen',
   ledSelectAccount: 'Konto wählen',
-  ledAccountsHint: 'Ihr ClubDesk-Kontenplan wird mit der Buchhaltung geteilt – bei Bedarf hier zusätzliche Konten anlegen.',
+  ledAccountsHint: 'Der ClubDesk-Kontenplan wird mit der Buchhaltung geteilt – bei Bedarf hier zusätzliche Konten anlegen.',
   ledColSource: 'Quelle',
   ledSourceNative: 'Nativ',
   ledSourceClubdesk: 'ClubDesk',

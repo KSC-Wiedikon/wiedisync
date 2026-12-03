@@ -112,7 +112,7 @@ export function registerNewsletter(router, { database, logger, services, getSche
         const verifyUrl = `${WEBSITE_URL}/news/?verify=${existing.verify_token}`;
         await mail.send({
           to: email,
-          subject: loc === 'de' ? 'KSCW Newsletter — Bestätigung' : 'KSCW Newsletter — Confirmation',
+          subject: loc === 'de' ? 'KSCW Newsletter – Bestätigung' : 'KSCW Newsletter – Confirmation',
           text: loc === 'de'
             ? `Bitte bestätige dein Newsletter-Abo: ${verifyUrl}`
             : `Please confirm your newsletter subscription: ${verifyUrl}`,
@@ -141,7 +141,7 @@ export function registerNewsletter(router, { database, logger, services, getSche
 
       await mail.send({
         to: email,
-        subject: loc === 'de' ? 'KSCW Newsletter — Bestätigung' : 'KSCW Newsletter — Confirmation',
+        subject: loc === 'de' ? 'KSCW Newsletter – Bestätigung' : 'KSCW Newsletter – Confirmation',
         text: loc === 'de'
           ? `Bitte bestätige dein Newsletter-Abo: ${verifyUrl}`
           : `Please confirm your newsletter subscription: ${verifyUrl}`,

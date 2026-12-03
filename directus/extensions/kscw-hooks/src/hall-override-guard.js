@@ -33,7 +33,7 @@ export function refuseHallOverrideColumns(payload, accountability) {
   if (!payload || typeof payload !== 'object') return payload
   const hit = Object.keys(payload).filter((k) => HALL_OVERRIDE_COLUMNS.includes(k))
   if (hit.length) {
-    throw refusal(`Not writable here: ${hit.join(', ')} — use the hall switch in the game (Venue)`, 'FIELD_NOT_WRITABLE')
+    throw refusal(`Not writable here: ${hit.join(', ')}. Use the hall switch in the game (Venue)`, 'FIELD_NOT_WRITABLE')
   }
   return payload
 }
@@ -57,7 +57,7 @@ export async function refuseHallEditWhileOverridden(db, keys, payload, accountab
   const moved = (rows || []).some((r) =>
     (touchesHall && !sameHall(payload.hall, r.hall)) || (touchesExtra && !sameExtra(payload.additional_halls, r.additional_halls)))
   if (moved) {
-    throw refusal("This game's hall is overwritten — change it with the hall switch in the game (Venue)", 'HALL_OVERRIDDEN')
+    throw refusal("This game's hall is overwritten. Change it with the hall switch in the game (Venue)", 'HALL_OVERRIDDEN')
   }
   return payload
 }

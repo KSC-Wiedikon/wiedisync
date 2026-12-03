@@ -19,7 +19,7 @@ export default {
   pickedBy: 'Choisi par {{name}}',
   pickFor: 'Choisir {{tournament}} pour {{team}}',
   unpickFor: 'Retirer le choix de {{tournament}} pour {{team}}',
-  registeredHint: "Inscrite sur Basketplan. Le délai d'inscription est passé – contacte l'admin basketball pour une désinscription.",
+  registeredHint: "Inscrite sur Basketplan.",
   result_withdrawn: "Désinscrite",
   withdrawing: "Désinscription…",
   withdrawHint: "Inscrite – touche pour désinscrire",
