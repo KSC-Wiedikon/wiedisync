@@ -115,6 +115,11 @@ describe('basketplan tournaments', () => {
     await expect(c.getHtml('/withdrawTeamFromTournament.do?tournamentId=438&teamId=5104')).rejects.toThrow(/refusing/)
     await expect(c.getHtml('https://evil.example/findAllTournaments.do')).rejects.toThrow(/refusing/)
     await expect(c.getHtml('/registerTeamForTournament.do')).rejects.toThrow(/refusing/)
+    // Only an explicit withdraw client may reach it.
+    const w = bpClient(async () => new Response('<a>Logout</a>', { status: 200 }), { allow: ['/withdrawTeamFromTournament.do'], allowWithdraw: true })
+    await expect(w.getHtml('/withdrawTeamFromTournament.do?tournamentId=438&teamId=5104')).resolves.toContain('Logout')
+    const n = bpClient(async () => new Response('<a>Logout</a>', { status: 200 }), { allow: ['/withdrawTeamFromTournament.do'] })
+    await expect(n.getHtml('/withdrawTeamFromTournament.do?tournamentId=438&teamId=5104')).rejects.toThrow(/refusing/)
     expect(calls).toEqual([])
     await c.getHtml('/findTournamentById.do?tournamentId=438')
     expect(calls).toHaveLength(1)

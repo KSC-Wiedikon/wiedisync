@@ -17,11 +17,13 @@ export interface TournamentTeamState {
   picked_by_name: string | null
   note: string | null
   canPick: boolean
+  /** Registered and before the deadline: may be withdrawn on Basketplan. */
+  canWithdraw?: boolean
   /** Latest registration-worker attempt (migration 399). */
   attempt: { result: AttemptResult; message: string | null; at: string | null } | null
 }
 
-export type AttemptResult = 'submitting' | 'registered' | 'unconfirmed' | 'error' | 'dry_run' | 'already' | 'not_offered' | 'full' | 'closed' | 'wish_picked'
+export type AttemptResult = 'submitting' | 'registered' | 'unconfirmed' | 'error' | 'dry_run' | 'already' | 'not_offered' | 'full' | 'closed' | 'wish_picked' | 'withdrawn'
 export type WorkerMode = 'off' | 'dry' | 'live'
 
 /** Attempt results a person should look at. */
@@ -116,6 +118,16 @@ export function useSetPick() {
   return useMutation({
     mutationFn: ({ tournament, team, picked }: { tournament: number; team: number; picked: boolean }) =>
       kscwApi(`/bb-tournaments/${tournament}/picks/${team}`, { method: picked ? 'POST' : 'DELETE', body: picked ? {} : undefined }),
+    onSettled: () => qc.invalidateQueries({ queryKey: tournamentsKey(user?.id) }),
+  })
+}
+
+export function useWithdraw() {
+  const qc = useQueryClient()
+  const { user } = useAuth()
+  return useMutation({
+    mutationFn: ({ tournament, team }: { tournament: number; team: number }) =>
+      kscwApi<{ ok: boolean; result: string }>(`/bb-tournaments/${tournament}/withdraw/${team}`, { method: 'POST', body: {} }),
     onSettled: () => qc.invalidateQueries({ queryKey: tournamentsKey(user?.id) }),
   })
 }
