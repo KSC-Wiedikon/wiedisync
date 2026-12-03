@@ -5,6 +5,7 @@ import { Check, CircleCheck, Lock, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table'
 import { Switch } from '@/components/ui/switch'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatDate, formatDateCompact } from '../../utils/dateHelpers'
 import WishesPanel from './WishesPanel'
 import WorkerPanel from './WorkerPanel'
@@ -55,7 +56,13 @@ export default function TournamentsPage() {
       {data?.admin && teams.length === 0 && data.hidden_teams.length > 0 && <WishesPanel data={data} />}
 
       {teams.length > 0 && (
-        <>
+        <Tabs defaultValue="tournaments">
+          <TabsList className="mb-4 flex-wrap">
+            <TabsTrigger value="tournaments">{t('title')}</TabsTrigger>
+            <TabsTrigger value="wishes">{t('tabWishes')}</TabsTrigger>
+            {data?.admin && <TabsTrigger value="worker">{t('workerTitle')}</TabsTrigger>}
+          </TabsList>
+          <TabsContent value="tournaments" className="space-y-4">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {teams.map((team) => {
               const states = (data?.tournaments ?? []).flatMap((tr) => tr.teams.filter((x) => x.team === team.id))
@@ -84,10 +91,6 @@ export default function TournamentsPage() {
               </label>
             </div>
           )}
-
-          {data?.admin && <WorkerPanel />}
-
-          {data && <WishesPanel data={data} />}
 
           {rows.length === 0 && !isLoading && <Empty>{t('empty')}</Empty>}
 
@@ -149,7 +152,10 @@ export default function TournamentsPage() {
               </Table>
             </div>
           )}
-        </>
+          </TabsContent>
+          <TabsContent value="wishes">{data && <WishesPanel data={data} />}</TabsContent>
+          {data?.admin && <TabsContent value="worker"><WorkerPanel /></TabsContent>}
+        </Tabs>
       )}
     </div>
   )

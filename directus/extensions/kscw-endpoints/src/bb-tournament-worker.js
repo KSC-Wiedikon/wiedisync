@@ -237,7 +237,8 @@ export function createBbTournamentWorker({ database, log, fetchImpl = fetch, env
     const [tRows, teamRows, blockedRows] = await Promise.all([
       database('bb_tournaments').whereIn('id', tIds),
       database('teams').whereIn('id', teamIds).where('active', true).select('id', 'bb_source_id'),
-      database('bb_tournament_registrations').whereIn('result', FINAL_LIVE).select('tournament', 'team'),
+      // 'full' is final too: no resubmitting every 10 minutes into a full category.
+      database('bb_tournament_registrations').whereIn('result', [...FINAL_LIVE, 'full']).select('tournament', 'team'),
     ])
     return pendingPicks(
       picks,
@@ -296,6 +297,10 @@ export function createBbTournamentWorker({ database, log, fetchImpl = fetch, env
         result = 'registered'
         message = 'Registered on Basketplan'
         await markRegistered(p.tournament, p.bp)
+      } else if (/kein Platz mehr frei/i.test(res.html || '')) {
+        // The form still offers the team when its category is full; Basketplan answers this instead.
+        result = 'full'
+        message = 'Category full on Basketplan — ask the organiser for the waiting list'
       } else {
         message = `Submitted (HTTP ${res.status}) but the team is not on the tournament page — check Basketplan`
       }
