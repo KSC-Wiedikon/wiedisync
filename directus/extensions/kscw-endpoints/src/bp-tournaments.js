@@ -400,7 +400,8 @@ export async function syncBpTournaments(db, log, {
   for (const t of list) {
     try {
       const d = parseTournamentDetail(await client.getHtml(`/findTournamentById.do?tournamentId=${t.id}`))
-      tournaments.push({ ...t, club: d.club || t.club, days: d.days, teamIds: d.teamIds, deadline: d.deadline, leagues: d.leagues, open: d.open, registrations: d.registrations })
+      // Host club from the list: the detail page's "Verein" label now also heads its registrations table.
+      tournaments.push({ ...t, club: t.club || d.club, days: d.days, teamIds: d.teamIds, deadline: d.deadline, leagues: d.leagues, open: d.open, registrations: d.registrations })
     } catch (e) {
       // One unreadable tournament must not wipe the others' rows: abort before any write.
       throw new Error(`tournament ${t.id}: ${e.message}`)
