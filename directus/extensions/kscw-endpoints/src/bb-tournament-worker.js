@@ -47,7 +47,7 @@
  */
 
 import { READ_PATHS, adoptProvisional, bpClient, parseTournamentDetail, parseTournamentList, planTournamentRows, syncBpTournaments } from './bp-tournaments.js'
-import { addDays, matchWishes, waitingWishes, zurichHour } from './bb-tournament-wishes.js'
+import { addDays, matchWishes, waitingWishes, weekTournaments, zurichHour } from './bb-tournament-wishes.js'
 import { externalAccountsEnabled, EXTERNAL_DISABLED_CODE } from './external-accounts.js'
 import { bbTournamentListStatus } from './scheduling-values.js'
 
@@ -222,6 +222,24 @@ export function createBbTournamentWorker({ database, log, fetchImpl = fetch, env
     return !!ctx && waitingWishes(ctx).length > 0
   }
 
+  /**
+   * Anything the opening window can still do? A pick not yet registered or
+   * given up on (loadPending), a pick on a provisional tournament, a weekend
+   * wish that can be placed now, or one whose weekend still has a tournament
+   * that has not opened yet. When
+   * none is left, the window stops polling Basketplan.
+   */
+  async function workLeft(today) {
+    if ((await loadPending(today)).length) return true
+    if (await database('bb_tournament_picks').where('tournament', '<', 0).first('id')) return true
+    const ctx = await wishContext(today)
+    if (!ctx) return false
+    // A wish that can be placed right now (e.g. its first pick came back full) is work too.
+    if (matchWishes(ctx).length) return true
+    return waitingWishes(ctx).some((w) => weekTournaments(w, ctx.teams.get(Number(w.team)), ctx.tournaments)
+      .some((t) => !t.registration_open && !(ymd(t.deadline) && ymd(t.deadline) < today)))
+  }
+
   async function markRegistered(tournamentId, bp) {
     const row = await database('bb_tournaments').where('id', tournamentId).first('kscw_bp_team_ids')
     const ids = new Set((row?.kscw_bp_team_ids || []).map(String))
@@ -237,8 +255,8 @@ export function createBbTournamentWorker({ database, log, fetchImpl = fetch, env
     const [tRows, teamRows, blockedRows] = await Promise.all([
       database('bb_tournaments').whereIn('id', tIds),
       database('teams').whereIn('id', teamIds).where('active', true).select('id', 'bb_source_id'),
-      // 'full' is final too: no resubmitting every 10 minutes into a full category.
-      database('bb_tournament_registrations').whereIn('result', [...FINAL_LIVE, 'full']).select('tournament', 'team'),
+      // 'full' and 'not_offered' are final too: no resubmitting into a full or wrong category.
+      database('bb_tournament_registrations').whereIn('result', [...FINAL_LIVE, 'full', 'not_offered']).select('tournament', 'team'),
     ])
     return pendingPicks(
       picks,
@@ -401,7 +419,7 @@ export function createBbTournamentWorker({ database, log, fetchImpl = fetch, env
       const due = rush || force || now.getUTCMinutes() % NORMAL_EVERY_MIN === 0
       tally('wish_picked', await pickFromWishes(today, mode, fresh))
       let pending = await loadPending(today)
-      if (!pending.length && !rush && !watch) return { mode, rush, watch, pending: 0, quiet: journalled === 0 }
+      if (!pending.length && !watch && !(rush && await workLeft(today))) return { mode, rush, watch, pending: 0, quiet: journalled === 0 }
 
       const client = await getSession(username, password)
       const pollMs = Math.max(20, Number(s.poll_seconds) || 30) * 1000
@@ -427,6 +445,8 @@ export function createBbTournamentWorker({ database, log, fetchImpl = fetch, env
           }
         }
         if (!rush || Date.now() - started + pollMs > TICK_BUDGET_MS) break
+        // Every pick registered or given up, no wish left to place: stop polling for the rest of the window.
+        if (!(await workLeft(today))) break
         await sleepImpl(pollMs)
       }
       if (counts.registered) {
