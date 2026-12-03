@@ -61,7 +61,7 @@ export function avoided(tournament, avoid) {
 }
 
 /** Results after which a pick no longer holds its week (Basketplan refused the team). */
-export const DEAD_RESULTS = ['not_offered']
+export const DEAD_RESULTS = ['not_offered', 'full']
 
 const key = (tournament, team) => `${tournament}:${team}`
 

@@ -56,6 +56,7 @@ export default {
   result_dry_run: "Prova: iscriverebbe",
   result_already: "Già iscritto",
   result_not_offered: "Non offerto da Basketplan",
+  result_full: "Categoria completa",
   result_closed: "Chiuso",
   result_wish_picked: "Scelto da un weekend desiderato",
   tabWishes: "Desideri per il weekend",

@@ -56,6 +56,7 @@ export default {
   result_dry_run: "Testlauf: würde anmelden",
   result_already: "Bereits angemeldet",
   result_not_offered: "Von Basketplan nicht angeboten",
+  result_full: "Kategorie voll",
   result_closed: "Geschlossen",
   result_wish_picked: "Aus Wochenend-Wunsch gewählt",
   tabWishes: "Wochenend-Wünsche",

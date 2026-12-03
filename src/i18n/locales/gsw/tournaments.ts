@@ -56,6 +56,7 @@ export default {
   result_dry_run: "Testlauf: würd aamälde",
   result_already: "Scho aagmäldet",
   result_not_offered: "Vo Basketplan nöd aabote",
+  result_full: "Kategorie voll",
   result_closed: "Gschlosse",
   result_wish_picked: "Us Wuchenänd-Wunsch gwählt",
   tabWishes: "Wuchenänd-Wünsch",
