@@ -56,6 +56,7 @@ export default {
   result_dry_run: "Test run: would register",
   result_already: "Already registered",
   result_not_offered: "Not offered by Basketplan",
+  result_full: "Category full",
   result_closed: "Closed",
   result_wish_picked: "Picked from a weekend wish",
   tabWishes: "Weekend wishes",

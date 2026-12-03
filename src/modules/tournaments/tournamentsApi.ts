@@ -21,11 +21,11 @@ export interface TournamentTeamState {
   attempt: { result: AttemptResult; message: string | null; at: string | null } | null
 }
 
-export type AttemptResult = 'submitting' | 'registered' | 'unconfirmed' | 'error' | 'dry_run' | 'already' | 'not_offered' | 'closed' | 'wish_picked'
+export type AttemptResult = 'submitting' | 'registered' | 'unconfirmed' | 'error' | 'dry_run' | 'already' | 'not_offered' | 'full' | 'closed' | 'wish_picked'
 export type WorkerMode = 'off' | 'dry' | 'live'
 
 /** Attempt results a person should look at. */
-export const ATTENTION: AttemptResult[] = ['submitting', 'unconfirmed', 'error', 'not_offered']
+export const ATTENTION: AttemptResult[] = ['submitting', 'unconfirmed', 'error', 'not_offered', 'full']
 
 export interface WorkerJournalRow {
   id: number
