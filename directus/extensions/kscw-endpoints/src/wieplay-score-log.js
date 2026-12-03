@@ -254,6 +254,10 @@ function view(data, homeLeft) {
   }
 }
 
+const sameSets = (results, official) =>
+  !!official?.length && results.length === official.length &&
+  results.every(([x, y], i) => x === official[i]?.[0] && y === official[i]?.[1])
+
 /**
  * Snapshots ({ id, at, data }, oldest first) of the game's window → the game's events. Keeps
  * only snapshots naming the game's two teams, of the channel with most of them. A board that
@@ -326,6 +330,9 @@ export function snapshotsToLog(rows, game) {
     }
     if (cur.final && !before.final) replay.push('match_end', t, Math.max(1, cur.results.length), { serving: cur.serving })
     prev = cur
+    // The board's final equals the official result: what it sends later (a held "−", a reset
+    // while packing up; game 556 on 02.12.2026) is not the match.
+    if (cur.final && sameSets(cur.results, game?.sets)) break
   }
   const events = replay.finish()
   return {
