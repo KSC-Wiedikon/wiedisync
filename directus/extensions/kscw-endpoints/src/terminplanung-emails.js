@@ -54,13 +54,13 @@ const T = {
     home: (v) =>
       `Hello ${v.contact},\n\n` +
       `The home game ${v.kscw} – ${v.opp} is booked:\n${v.date}, ${v.time}, ${v.hall}.\n\n` +
-      `We'll enter this game in VolleyManager (Swiss Volley) — nothing further needed from you for this one.\n\n` +
+      `We'll enter this game in Swiss Volley's official schedule. You need to do nothing further for this one.\n\n` +
       `Best regards\nKSC Wiedikon`,
     homePropSubject: 'Home-game slot proposals received – KSC Wiedikon',
     homeProp: (v) =>
       `Hello ${v.contact},\n\n` +
       `We've received your slot proposals for the home game ${v.kscw} – ${v.opp} (in our hall):\n${v.list}\n\n` +
-      `Note: these slots are not reserved yet — we'll confirm one and get back to you. A proposed slot may be taken by someone else in the meantime.\n\n` +
+      `These slots are not reserved yet. We'll confirm one and get back to you. A proposed slot may be taken by someone else in the meantime.\n\n` +
       `Best regards\nKSC Wiedikon`,
     reproposalSubject: 'New home-game slots needed – KSC Wiedikon',
     reproposal: (v) =>
@@ -78,7 +78,7 @@ const T = {
     conf: (v) =>
       `Hello ${v.contact},\n\n` +
       `The date for the away game ${v.opp} – ${v.kscw} is confirmed:\n${v.date}${v.time ? `, ${v.time}` : ''}.\n\n` +
-      `Please enter this date in VolleyManager (Swiss Volley); we'll enter the home game ourselves.\n\n` +
+      `Please enter this date in Swiss Volley's official schedule; we'll enter the home game ourselves.\n\n` +
       `Thanks and best regards\nKSC Wiedikon`,
   },
   fr: {
@@ -182,11 +182,11 @@ const H = {
     greeting: (n) => (n ? `Hello ${n},` : 'Hello,'),
     homeTitle: 'Home game booked',
     homeIntro: (v) => `The home game ${v.kscw} – ${v.opp} is booked.`,
-    homeVm: "We'll enter this game in VolleyManager (Swiss Volley) — nothing further needed from you for this one.",
+    homeVm: "We'll enter this game in Swiss Volley's official schedule. You need to do nothing further for this one.",
     homePropTitle: 'Home-game slot proposals received',
     homePropIntro: (v) => `We've received your slot proposals for the home game ${v.kscw} – ${v.opp} (in our hall):`,
     homePropAlertTitle: 'Not reserved yet',
-    homePropAlert: "These slots are not reserved yet — we'll confirm one and get back to you. A proposed slot may be taken by someone else in the meantime.",
+    homePropAlert: "These slots are not reserved yet. We'll confirm one and get back to you. A proposed slot may be taken by someone else in the meantime.",
     reproposalTitle: 'New home-game slots needed',
     reproposalIntro: (v) => `Unfortunately the slots you proposed for the home game ${v.kscw} – ${v.opp} (in our hall) are no longer available. Please pick three new slots.`,
     reproposalCta: 'Pick three new slots',
@@ -195,7 +195,7 @@ const H = {
     propOutro: "We'll confirm one shortly and get back to you.",
     confTitle: 'Game date confirmed',
     confIntro: (v) => `The date for the away game ${v.opp} – ${v.kscw} is confirmed:`,
-    confVm: "Please enter this date in VolleyManager (Swiss Volley); we'll enter the home game ourselves.",
+    confVm: "Please enter this date in Swiss Volley's official schedule; we'll enter the home game ourselves.",
     signoff: 'Best regards, KSC Wiedikon',
     lblDate: 'Date', lblTime: 'Time', lblHall: 'Hall', lblSlot: 'Slot', lblGame: 'Game',
   },
@@ -386,7 +386,7 @@ export function inviteEmail(vars) {
     `Open the link below to pick your slots:\n${url}\n\n` +
     (expires ? `This link is valid until ${expires}.\n` : '') +
     (reminder ? `${remEn}\n\n` : '') +
-    `If you have any questions, just reply to this email.\n\n` +
+    `If you have any questions, reply to this email.\n\n` +
     `Best regards\nKSC Wiedikon`
 
   const body =
@@ -396,7 +396,7 @@ export function inviteEmail(vars) {
     '<div style="height:10px;font-size:0;line-height:0">&nbsp;</div>' +
     para(`KSC Wiedikon invites you to schedule your home and away matches for the ${season} season ${matchEn}. Use the link below to pick your slots.`) +
     (reminder ? paraStrong(remEn) : '') +
-    (expires ? para(`This link is valid until ${expires}. If you have any questions, just reply to this email.`) : para('If you have any questions, just reply to this email.'))
+    (expires ? para(`This link is valid until ${expires}. If you have any questions, reply to this email.`) : para('If you have any questions, reply to this email.'))
 
   const html = buildEmailLayout(body, {
     title: 'Spielplanung / Game scheduling',

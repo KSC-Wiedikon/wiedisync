@@ -194,7 +194,7 @@ export function registerEventNotify(router, { services, database, getSchema, log
       // caller, so the same user cannot repeatedly blast the audience.
       const rateKey = `${req.accountability.user}:${eventId}`
       if (!userEventRateLimit(notifyRateLimit, rateKey, 1, 10 * 60 * 1000)) {
-        return res.status(429).json({ error: 'Already notified recently — please wait before notifying again' })
+        return res.status(429).json({ error: 'Already notified recently. Please wait before notifying again' })
       }
 
       // Resolve audience: team members + role members + directly invited.
@@ -324,7 +324,7 @@ export function registerEventNotify(router, { services, database, getSchema, log
           })
         }
         if (!userEventRateLimit(userFanoutRateLimit, String(req.accountability.user), NON_PRIVILEGED_FANOUT_MAX_PER_HOUR, 60 * 60 * 1000)) {
-          return refuse(429, { error: 'Too many notifications — please wait before sending another', code: 'notify_rate_limited' })
+          return refuse(429, { error: 'Too many notifications. Please wait before sending another', code: 'notify_rate_limited' })
         }
       }
 
@@ -336,12 +336,12 @@ export function registerEventNotify(router, { services, database, getSchema, log
         const refuse = (status, body) => { notifyRateLimit.delete(rateKey); return res.status(status).json(body) }
         if (memberIdArray.length > NON_PRIVILEGED_EMAIL_MAX_RECIPIENTS) {
           return refuse(403, {
-            error: `Email notification to more than ${NON_PRIVILEGED_EMAIL_MAX_RECIPIENTS} people needs an admin — notify without email instead`,
+            error: `Email notification to more than ${NON_PRIVILEGED_EMAIL_MAX_RECIPIENTS} people needs an admin. Notify without email instead`,
             code: 'email_audience_too_large',
           })
         }
         if (!userEventRateLimit(userEmailRateLimit, String(req.accountability.user), NON_PRIVILEGED_EMAIL_MAX_PER_HOUR, 60 * 60 * 1000)) {
-          return refuse(429, { error: 'Too many email notifications — please wait before sending another', code: 'email_rate_limited' })
+          return refuse(429, { error: 'Too many email notifications. Please wait before sending another', code: 'email_rate_limited' })
         }
       }
 

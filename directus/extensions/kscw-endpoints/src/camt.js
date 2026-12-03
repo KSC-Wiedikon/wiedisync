@@ -104,7 +104,7 @@ export function parseCamt(xml) {
   let type, containers
   if (root.BkToCstmrDbtCdtNtfctn) { type = '054'; containers = arr(root.BkToCstmrDbtCdtNtfctn.Ntfctn) }
   else if (root.BkToCstmrStmt) { type = '053'; containers = arr(root.BkToCstmrStmt.Stmt) }
-  else throw new Error('Unsupported document — expected camt.053 or camt.054')
+  else throw new Error('Unsupported document: expected camt.053 or camt.054')
 
   const credits = []
   for (const c of containers) {
@@ -221,7 +221,7 @@ export function parseStatement(xml) {
   }
   const root = parser.parse(xml)?.Document
   if (!root) throw new Error('Not a camt file (no <Document> root)')
-  if (!root.BkToCstmrStmt) throw new Error('Not an account statement — expected camt.053 (BkToCstmrStmt)')
+  if (!root.BkToCstmrStmt) throw new Error('Not an account statement: expected camt.053 (BkToCstmrStmt)')
   const statements = []
   arr(root.BkToCstmrStmt.Stmt).forEach((st, si) => {
     const id = txt(st?.Id) || txt(st?.ElctrncSeqNb) || null

@@ -250,7 +250,7 @@ export function registerFinance(router, { database, logger, services, getSchema 
     const fy = await db('finance_fiscal_years').where('id', fiscalYearId).first('status')
     return fy?.status === 'closed'
   }
-  const FY_CLOSED_MSG = 'fiscal year is closed — post a correction in an open year'
+  const FY_CLOSED_MSG = 'fiscal year is closed: post a correction in an open year'
 
   // ── Referee fees + team finance helpers (migration 363) ──────────────────
 
@@ -840,7 +840,7 @@ export function registerFinance(router, { database, logger, services, getSchema 
         .select(database.raw("COALESCE(SUM(CASE WHEN COALESCE(entry_type,'payment')='payment' THEN amount WHEN entry_type='refund' THEN -amount ELSE 0 END),0) AS net_cash"))
         .first()
       const netCash = Math.round((Number(payAgg?.net_cash) || 0) * 100) / 100
-      if (netCash > 0.005) return res.status(409).json({ error: 'Cannot cancel an invoice with received payments — record a refund or write-off first', received: netCash })
+      if (netCash > 0.005) return res.status(409).json({ error: 'Cannot cancel an invoice with received payments. Record a refund or write-off first', received: netCash })
       const [row] = await database('finance_invoices').where('id', id).update({
         status: 'cancelled', open_amount: 0, cancelled_at: new Date(), date_updated: new Date(),
       }).returning('*')
@@ -1532,7 +1532,7 @@ export function registerFinance(router, { database, logger, services, getSchema 
       })
 
       // A concurrent run beat us to the whole cohort (advisory-lock re-check).
-      if (!result.runId) return res.status(409).json({ error: 'Nothing to bill — the cohort was already billed by a concurrent run' })
+      if (!result.runId) return res.status(409).json({ error: 'Nothing to bill: a concurrent run already billed the cohort' })
       await writeUserLog(database, log, { accountability: req.accountability, action: 'create', collection: 'finance_dues_runs', recordId: result.runId, data: { kind: 'dues_run_issue', fiscal_year: r.fy.id, count: result.created.length, total: result.total } })
       await autopostDuesRunSafe(database, log, result.runId)
       return res.json({

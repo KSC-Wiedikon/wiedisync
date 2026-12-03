@@ -6107,13 +6107,13 @@ export default ({ action, filter, init, schedule }, { services, database, logger
       name: 'Name', team: 'Team', sport: 'Sportart', ref: 'Referenz',
     },
     en: {
-      approvedTitle: 'Registration Approved',
+      approvedTitle: 'Registration approved',
       approvedSubtitle: 'Welcome to KSC Wiedikon!',
-      approvedSubject: 'Registration Approved — KSC Wiedikon',
+      approvedSubject: 'Registration approved — KSC Wiedikon',
       approvedGreeting: name => `Hello ${name},`,
       approvedBody: `<p style="text-align:justify">Your registration has been reviewed and approved. Welcome to KSC Wiedikon!</p>
         <p style="text-align:justify"><strong style="color:#e2e8f0">How to create your account on WiediSync:</strong></p>`,
-      approvedSteps: ['Tap the button below.', 'Choose a password and confirm it.', 'Done — you can see schedules, trainings, and team info.'],
+      approvedSteps: ['Tap the button below.', 'Choose a password and confirm it.', 'Done. You can now see schedules, trainings, and team info.'],
       approvedContactLine: `<p style="text-align:justify">For questions, reach us at <a href="mailto:kontakt@kscw.ch" style="color:#4A55A2">kontakt@kscw.ch</a>.</p>`,
       approvedCtaLabel: 'Create account',
       approvedCtaLabelLogin: 'Log in',
@@ -6121,10 +6121,10 @@ export default ({ action, filter, init, schedule }, { services, database, logger
         <p style="text-align:justify"><strong style="color:#e2e8f0">Next step:</strong> Log in with your existing WiediSync account to see schedules, trainings, and team info.</p>
         <p style="text-align:justify">For questions, reach us at <a href="mailto:kontakt@kscw.ch" style="color:#4A55A2">kontakt@kscw.ch</a>.</p>`,
       approvedTokenNote: 'The link is valid for 30 days and can only be used once.',
-      approvedFooter: 'Best regards — KSC Wiedikon',
-      rejectedTitle: 'Registration Rejected',
+      approvedFooter: 'Best regards, KSC Wiedikon',
+      rejectedTitle: 'Registration rejected',
       rejectedSubtitle: 'KSC Wiedikon',
-      rejectedSubject: 'Registration Rejected — KSC Wiedikon',
+      rejectedSubject: 'Registration rejected — KSC Wiedikon',
       rejectedGreeting: name => `Hello ${name},`,
       rejectedReasonLabel: 'Reason',
       rejectedBody: `<p style="text-align:justify">Unfortunately, your registration has been rejected.</p>`,
@@ -7097,7 +7097,7 @@ export default ({ action, filter, init, schedule }, { services, database, logger
             },
             en: {
               name: 'Name', type: 'Type', team: 'Team', email: 'Email', ref: 'Reference',
-              intro: 'The registration has been approved. The ClubDesk contact is created by Wiedisync at the next "Sync up" — please do not create it by hand in ClubDesk.',
+              intro: 'The registration has been approved. Wiedisync creates the ClubDesk contact at the next "Sync up", so please do not create it by hand in ClubDesk.',
               title: 'Registration approved', cta: 'Open in admin',
               subject: `[KSCW] Registration approved: ${reg.first_name} ${reg.last_name} (${sportLabel})`,
             },
@@ -8370,7 +8370,7 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     return false
   }
 
-  const OUT_OF_SPORT = 'This belongs to the other sport — only its admins can change it'
+  const OUT_OF_SPORT = 'This belongs to the other sport. Only its admins can change it'
 
   // collection → the fields that decide the row's sport, checked on create and
   // on an update that sends them. Not here: participations and absences (create

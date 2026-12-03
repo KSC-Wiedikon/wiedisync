@@ -210,7 +210,7 @@ export function registerEventSignupForm(router, { database, logger }) {
     if (!templateId) {
       return res.status(503).json({
         error: 'template_not_configured',
-        message: 'No signup form template is configured — set one in the event form (superuser only).',
+        message: 'No signup form template is configured. Set one in the event form (superuser only).',
       })
     }
 
@@ -273,7 +273,7 @@ export function registerEventSignupForm(router, { database, logger }) {
       res.json(form)
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
-        return res.status(403).json({ error: 'OpnForm rejected the request — the OPNFORM_PAT likely lacks form-write access' })
+        return res.status(403).json({ error: 'OpnForm rejected the request. The OPNFORM_PAT likely lacks form-write access' })
       }
       if (err.status === 404) {
         return res.status(404).json({ error: 'template_not_found', message: `OpnForm has no form ${templateId}` })

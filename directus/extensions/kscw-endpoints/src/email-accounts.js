@@ -344,7 +344,7 @@ export function registerEmailAccounts(router, { database, logger }) {
         // reads it looking for a corrupt database instead.
         log.error?.({ msg: `email-accounts decrypt failed for ${row.address}: ${err.message}` })
         return res.status(500).json({
-          error: 'Could not decrypt this password — the vault key does not match the one it was stored with',
+          error: 'Could not decrypt this password: the vault key does not match the one it was stored with',
           code: 'vault_key_mismatch',
         })
       }
@@ -606,7 +606,7 @@ export function registerEmailAccounts(router, { database, logger }) {
       // Refuse rather than "reconciling" an empty list into deactivating everything.
       if (seen.length === 0 && domainErrors.length === domains.length) {
         return res.status(502).json({
-          error: 'Migadu returned nothing for every domain — check MIGADU_API_USER / MIGADU_API_KEY',
+          error: 'Migadu returned nothing for every domain. Check MIGADU_API_USER / MIGADU_API_KEY',
           code: 'migadu_unreachable',
           domains: domainErrors,
         })

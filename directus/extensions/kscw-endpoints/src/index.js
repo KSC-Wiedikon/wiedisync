@@ -155,7 +155,7 @@ function validatePassword(password) {
     return { error: 'Password must be at least 8 characters', code: 'password_too_short' }
   }
   if (COMMON_PASSWORDS.has(password.toLowerCase())) {
-    return { error: 'Password is too common — please choose a stronger one', code: 'password_too_common' }
+    return { error: 'This password is too common. Please choose a stronger one.', code: 'password_too_common' }
   }
   const hasLetter = /[a-zA-Z]/.test(password)
   const hasDigitOrSpecial = /[0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)
@@ -1450,8 +1450,8 @@ export default {
         plainText: (code) => `Din Verifizierigscode: ${code}\n\nDe Code isch 10 Minute gültig.`,
       },
       english: {
-        subject: 'WiediSync — Verification Code',
-        title: 'Verification Code',
+        subject: 'WiediSync — Verification code',
+        title: 'Verification code',
         body: 'Use the following code to verify your email address:',
         validityLabel: 'Validity',
         validityText: 'This code is valid for 10 minutes.',
@@ -1745,7 +1745,7 @@ export default {
                 adoptedUserId = sameEmailUser.id
               } else if (someoneElseHasIt) {
                 return res.status(400).json({
-                  error: 'This email already has an account — each account needs its own email address. Ask an admin to set a personal email for you first.',
+                  error: 'This email already has an account, and each account needs its own email address. Ask an admin to set a personal email for you first.',
                   code: 'email_in_use',
                 })
               } else {
@@ -1766,7 +1766,7 @@ export default {
                   const msg = String(createErr?.message || '')
                   if (msg.includes('has to be unique') || msg.toLowerCase().includes('unique')) {
                     return res.status(400).json({
-                      error: 'This email already has an account — each account needs its own email address. Ask an admin to set a personal email for you first.',
+                      error: 'This email already has an account, and each account needs its own email address. Ask an admin to set a personal email for you first.',
                       code: 'email_in_use',
                     })
                   }
@@ -1796,7 +1796,7 @@ export default {
               .where('id', adoptedUserId).select('password').first()
             if (existing?.password) {
               return res.status(400).json({
-                error: 'This account already has a password — use "Forgot password" to reset it.',
+                error: 'This account already has a password. Use "Forgot password" to reset it.',
                 code: 'password_already_set',
               })
             }
@@ -1893,7 +1893,7 @@ export default {
           .first()
         if (!vmMatch) {
           return res.status(403).json({
-            error: 'Open registration is closed — please register on kscw.ch or ask your coach for an invite',
+            error: 'Open registration is closed. Please register on kscw.ch or ask your coach for an invite.',
             code: 'registration_closed',
           })
         }
@@ -2153,7 +2153,7 @@ export default {
         // Verify caller is the delegation recipient
         const callerMember = await database('members').where('user', req.accountability.user).select('id').first()
         if (!callerMember || String(callerMember.id) !== String(d.to_member)) {
-          return res.status(403).json({ error: 'Not authorized — only the recipient can accept' })
+          return res.status(403).json({ error: 'Not authorized: only the recipient can accept' })
         }
 
         // Transfer: update game record with new member. Role keys match the
@@ -2243,7 +2243,7 @@ export default {
         // Verify caller is the delegation recipient
         const callerMember = await database('members').where('user', req.accountability.user).select('id').first()
         if (!callerMember || String(callerMember.id) !== String(d.to_member)) {
-          return res.status(403).json({ error: 'Not authorized — only the recipient can decline' })
+          return res.status(403).json({ error: 'Not authorized: only the recipient can decline' })
         }
 
         await database('scorer_delegations').where('id', delegation_id)

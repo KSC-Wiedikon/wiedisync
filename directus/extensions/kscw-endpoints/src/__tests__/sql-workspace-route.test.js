@@ -126,7 +126,7 @@ describe('POST /admin/sql — read mode', () => {
     expect(r.body.code).toBe('credential_column_denied')
     expect(r.body.error).toMatch(/permission denied for table members/)
     expect(r.body.detail).toBe('permission denied for table members')
-    expect(r.body.hint).toMatch(/list the columns/)
+    expect(r.body.hint).toMatch(/List the columns/)
     expect(r.body.statement_index).toBe(1)
     expect(trx.rollback).toHaveBeenCalledTimes(1)
     expect(state.committed).toBe(0)

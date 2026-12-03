@@ -481,7 +481,7 @@ function buildGroupRepostRaw(parsed, row, acct) {
   ]
 
   const origText = (parsed.text || htmlToPlain(typeof parsed.html === 'string' ? parsed.html : '') || '').trim()
-  const text = `[Reposted by KSCW Spielplanung — reply goes to ${origAddr}]\n\n` +
+  const text = `[Reposted by KSCW Spielplanung; reply goes to ${origAddr}]\n\n` +
     headerLines.join('\n') + `\n\n` + origText
 
   const origHtml = (typeof parsed.html === 'string' && parsed.html.trim())
@@ -489,7 +489,7 @@ function buildGroupRepostRaw(parsed, row, acct) {
     : escHtml(origText).replace(/\n/g, '<br>')
   const html =
     `<div style="font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;font-size:14px;line-height:1.5">` +
-    `<div style="font-size:12px;color:#64748b;margin-bottom:10px">Reposted by KSCW Spielplanung — replies go to ${escHtml(origAddr)}.</div>` +
+    `<div style="font-size:12px;color:#64748b;margin-bottom:10px">Reposted by KSCW Spielplanung; replies go to ${escHtml(origAddr)}.</div>` +
     `<div style="border-left:3px solid #cbd5e1;padding-left:12px;color:#334155;font-size:12px;margin-bottom:12px">` +
     headerLines.map((l) => `<div>${escHtml(l)}</div>`).join('') +
     `</div><div>${origHtml}</div></div>`
@@ -507,7 +507,7 @@ function buildGroupRepostRaw(parsed, row, acct) {
   let bodyHtml = html
   if (attachments.length > ATTACH_MAX_FILES || total > ATTACH_MAX_TOTAL) {
     attachments = []
-    bodyHtml = html.replace('</div></div>', '</div><div style="margin-top:10px;font-size:12px;color:#b45309">[Attachments omitted — too large to repost; see the mailbox.]</div></div>')
+    bodyHtml = html.replace('</div></div>', '</div><div style="margin-top:10px;font-size:12px;color:#b45309">[Attachments omitted: too large to repost. See the mailbox.]</div></div>')
   }
 
   // Thread the repost into the original's conversation so group replies chain.
@@ -1703,7 +1703,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       if (ccOnce.length + bccOnce.length > SES_MAX_RECIPIENTS_PER_MESSAGE) {
         return res.status(400).json({
           error: `Cc + Bcc is one shared copy and cannot exceed ${SES_MAX_RECIPIENTS_PER_MESSAGE} addresses `
-            + `(got ${ccOnce.length + bccOnce.length}). Add them as recipients instead — those are sent one message each.`,
+            + `(got ${ccOnce.length + bccOnce.length}). Add them as recipients instead; each recipient gets their own message.`,
         })
       }
 
@@ -1787,7 +1787,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       if (bulkSendRunningFor.has(sendKey)) {
         sendKey = null // someone else's claim — the `finally` must not release it
         return res.status(409).json({
-          error: 'A send to this audience is already in progress. It appears in the mailbox history — wait for it to finish before sending again.',
+          error: 'A send to this audience is already in progress. It appears in the mailbox history. Wait for it to finish before sending again.',
         })
       }
       bulkSendRunningFor.add(sendKey)
