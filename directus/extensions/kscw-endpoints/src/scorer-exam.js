@@ -447,7 +447,7 @@ export async function notifyExamUpload(ctx, log, info) {
     body += '<div style="font-size:13px;color:#fbbf24;margin-top:12px">Ersetzt ein früher hochgeladenes Matchblatt.</div>'
   }
   if (!attachment) {
-    body += '<div style="font-size:13px;color:#fbbf24;margin-top:12px">Das Matchblatt konnte nicht angehängt werden — bitte im Admin öffnen.</div>'
+    body += '<div style="font-size:13px;color:#fbbf24;margin-top:12px">Das Matchblatt konnte nicht angehängt werden – bitte im Admin öffnen.</div>'
   }
 
   const courseParam = course?.id != null ? `&course=${encodeURIComponent(course.id)}` : ''
@@ -458,7 +458,7 @@ export async function notifyExamUpload(ctx, log, info) {
     greeting: 'Ein Kursteilnehmer hat sein Matchblatt für die Schreiber-Prüfung hochgeladen.',
     ctaUrl: `${WEBSITE_URL}/admin/?tab=scorer_courses${courseParam}`,
     ctaLabel: 'Im Admin prüfen',
-    footerExtra: 'Erst nach Sichtung „Prüfung bestanden“ setzen — ein Upload ist ein Anspruch, kein Nachweis.',
+    footerExtra: 'Erst nach Sichtung „Prüfung bestanden“ setzen. Ein Upload ist ein Anspruch, kein Nachweis.',
   })
 
   try {

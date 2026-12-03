@@ -337,7 +337,7 @@ export function buildExamResultMail({
     ? `<p style="${P}">${
       en
         ? 'We have forwarded your details to the SVRZ. They issue the scorer licence — you will hear from them directly.'
-        : 'Wir haben deine Angaben an den SVRZ weitergeleitet. Die Schreiberlizenz wird von dort ausgestellt — du hörst direkt von ihnen.'
+        : 'Wir haben deine Angaben an den SVRZ weitergeleitet. Die Schreiberlizenz wird von dort ausgestellt, du hörst direkt von ihnen.'
     }</p>`
     : '') + attachHtml + noteHtml
   const html = buildEmailLayout(alert + card + body, {
@@ -355,7 +355,7 @@ export function buildExamResultMail({
   const text = (passed
     ? (en
       ? 'Your scorer exam has been marked as passed. Congratulations!\n\nWe have forwarded your details to the SVRZ, who issue the licence.'
-      : 'Deine Schreiber-Prüfung wurde als bestanden erfasst. Herzliche Gratulation!\n\nWir haben deine Angaben an den SVRZ weitergeleitet — die Lizenz wird von dort ausgestellt.')
+      : 'Deine Schreiber-Prüfung wurde als bestanden erfasst. Herzliche Gratulation!\n\nWir haben deine Angaben an den SVRZ weitergeleitet; die Lizenz wird von dort ausgestellt.')
     : (en
       ? 'Your scorer exam has been recorded as not passed.'
       : 'Deine Schreiber-Prüfung wurde als nicht bestanden erfasst.')
