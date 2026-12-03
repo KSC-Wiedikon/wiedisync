@@ -1434,7 +1434,7 @@ export default {
 
     const OTP_TEMPLATES = {
       german: {
-        subject: 'WiediSync — Verifizierungscode',
+        subject: 'WiediSync – Verifizierungscode',
         title: 'Verifizierungscode',
         body: 'Verwende den folgenden Code, um deine E-Mail-Adresse zu verifizieren:',
         validityLabel: 'Gültigkeit',
@@ -1442,7 +1442,7 @@ export default {
         plainText: (code) => `Dein Verifizierungscode: ${code}\n\nDieser Code ist 10 Minuten gültig.`,
       },
       swiss_german: {
-        subject: 'WiediSync — Verifizierigscode',
+        subject: 'WiediSync – Verifizierigscode',
         title: 'Verifizierigscode',
         body: 'Bruuch de folgend Code, zum dini E-Mail-Adrässe z verifiziere:',
         validityLabel: 'Gültigkeit',
@@ -1450,7 +1450,7 @@ export default {
         plainText: (code) => `Din Verifizierigscode: ${code}\n\nDe Code isch 10 Minute gültig.`,
       },
       english: {
-        subject: 'WiediSync — Verification code',
+        subject: 'WiediSync – Verification code',
         title: 'Verification code',
         body: 'Use the following code to verify your email address:',
         validityLabel: 'Validity',
@@ -1458,7 +1458,7 @@ export default {
         plainText: (code) => `Your verification code: ${code}\n\nThis code is valid for 10 minutes.`,
       },
       french: {
-        subject: 'WiediSync — Code de vérification',
+        subject: 'WiediSync – Code de vérification',
         title: 'Code de vérification',
         body: 'Utilisez le code suivant pour vérifier votre adresse e-mail\u00a0:',
         validityLabel: 'Validité',
@@ -1466,7 +1466,7 @@ export default {
         plainText: (code) => `Votre code de vérification : ${code}\n\nCe code est valable 10 minutes.`,
       },
       italian: {
-        subject: 'WiediSync — Codice di verifica',
+        subject: 'WiediSync – Codice di verifica',
         title: 'Codice di verifica',
         body: 'Usa il seguente codice per verificare il tuo indirizzo e-mail:',
         validityLabel: 'Validità',
@@ -1989,35 +1989,35 @@ export default {
             const TJR_LANG_TO_CODE = { german: 'de', swiss_german: 'gsw', english: 'en', french: 'fr', italian: 'it' }
             const TJR = {
               de: {
-                subject: `WiediSync — Neue Beitrittsanfrage für ${teamName}`,
+                subject: `WiediSync – Neue Beitrittsanfrage für ${teamName}`,
                 intro: `<strong>${first_name} ${last_name}</strong> möchte dem Team <strong>${teamName}</strong> beitreten.`,
                 alertTitle: 'Aktion erforderlich',
                 alertBody: 'Bitte genehmige oder lehne die Anfrage auf der Teamseite ab.',
                 cta: 'Zur Teamseite', title: 'Neue Beitrittsanfrage',
               },
               gsw: {
-                subject: `WiediSync — Neui Bytrittsaafrog für ${teamName}`,
+                subject: `WiediSync – Neui Bytrittsaafrog für ${teamName}`,
                 intro: `<strong>${first_name} ${last_name}</strong> möcht zum Team <strong>${teamName}</strong>.`,
                 alertTitle: 'Aktion erforderlich',
                 alertBody: 'Bitte bewillig oder läne d Aafrog uf dr Team-Site ab.',
                 cta: 'Zur Team-Site', title: 'Neui Bytrittsaafrog',
               },
               en: {
-                subject: `WiediSync — New join request for ${teamName}`,
+                subject: `WiediSync – New join request for ${teamName}`,
                 intro: `<strong>${first_name} ${last_name}</strong> wants to join team <strong>${teamName}</strong>.`,
                 alertTitle: 'Action required',
                 alertBody: 'Please approve or reject the request on the team page.',
                 cta: 'Go to team page', title: 'New join request',
               },
               fr: {
-                subject: `WiediSync — Nouvelle demande d'adhésion pour ${teamName}`,
+                subject: `WiediSync – Nouvelle demande d'adhésion pour ${teamName}`,
                 intro: `<strong>${first_name} ${last_name}</strong> souhaite rejoindre l'équipe <strong>${teamName}</strong>.`,
                 alertTitle: 'Action requise',
                 alertBody: "Merci d'approuver ou de refuser la demande sur la page de l'équipe.",
                 cta: "Voir la page de l'équipe", title: "Nouvelle demande d'adhésion",
               },
               it: {
-                subject: `WiediSync — Nuova richiesta di adesione per ${teamName}`,
+                subject: `WiediSync – Nuova richiesta di adesione per ${teamName}`,
                 intro: `<strong>${first_name} ${last_name}</strong> vuole unirsi alla squadra <strong>${teamName}</strong>.`,
                 alertTitle: 'Azione richiesta',
                 alertBody: 'Approva o rifiuta la richiesta sulla pagina della squadra.',

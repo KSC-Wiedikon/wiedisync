@@ -1757,7 +1757,7 @@ export function registerFinance(router, { database, logger, services, getSchema 
                 attachments.push({ filename: `${inv.number || 'Rechnung'}.pdf`, content: pdf, contentType: 'application/pdf' })
               } catch (pe) { log.warn?.({ msg: `dues qr-bill render failed: ${pe.message}`, invoice: inv.number }) }
               const html = composeDuesEmail(inv, amount, run.label, { testMode: settings.test_mode, realRecipient: inv.recipient_email, hasAttachment: attachments.length > 0 })
-              await withTimeout(mail.send({ to, subject: `${settings.test_mode ? '[TEST] ' : ''}Mitgliederbeitrag${run.label ? ` ${run.label}` : ''} — ${inv.number}`, html, ...(attachments.length ? { attachments } : {}) }), 60000, 'mail.send timeout')
+              await withTimeout(mail.send({ to, subject: `${settings.test_mode ? '[TEST] ' : ''}Mitgliederbeitrag${run.label ? ` ${run.label}` : ''} – ${inv.number}`, html, ...(attachments.length ? { attachments } : {}) }), 60000, 'mail.send timeout')
               // Mark LIVE sends so a resumed/retried run skips them (no double-email). Test sends don't mark.
               if (!settings.test_mode) { try { await database('finance_invoices').where('id', inv.id).update({ email_sent_at: new Date() }) } catch { /* noop */ } }
               sent++
@@ -2216,7 +2216,7 @@ export function registerFinance(router, { database, logger, services, getSchema 
               const pdf = await renderInvoiceQrBillPdf({ amount: total, number: inv.number, recipientName: inv.recipient_name, subject: inv.subject, message, reference: inv.reference_type === 'SCOR' ? inv.reference : null })
               attachments.push({ filename: `${inv.number || 'Mahnung'}.pdf`, content: pdf, contentType: 'application/pdf' })
             } catch { /* send without attachment */ }
-            await withTimeout(mail.send({ to, subject: `${settings.test_mode ? '[TEST] ' : ''}${level}. Mahnung — ${inv.number}`, html, ...(attachments.length ? { attachments } : {}) }), 60000, 'mahnung send timeout')
+            await withTimeout(mail.send({ to, subject: `${settings.test_mode ? '[TEST] ' : ''}${level}. Mahnung – ${inv.number}`, html, ...(attachments.length ? { attachments } : {}) }), 60000, 'mahnung send timeout')
             channel = 'email'; sentAt = new Date(); sendResult = settings.test_mode ? 'test' : 'sent'
           } catch (e) { sendResult = 'send_failed'; log.warn?.({ msg: `mahnung email failed: ${e.message}`, invoice: inv.number }) }
         }

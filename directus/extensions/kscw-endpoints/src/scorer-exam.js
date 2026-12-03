@@ -466,7 +466,7 @@ export async function notifyExamUpload(ctx, log, info) {
     const mail = new MailService({ schema: await getSchema(), knex: database })
     await mail.send({
       to: EXAM_NOTIFY_EMAILS.join(', '),
-      subject: `Matchblatt — ${name || claim.k}${course?.date_iso ? ` — Kurs ${formatDateCH(course.date_iso)}` : ''}`,
+      subject: `Matchblatt – ${name || claim.k}${course?.date_iso ? ` – Kurs ${formatDateCH(course.date_iso)}` : ''}`,
       html,
       ...(attachment ? { attachments: [attachment] } : {}),
     })

@@ -48,7 +48,7 @@ describe('wording', () => {
     const c = dutyRecheckEmailContent({
       locale: 'en', kind: 'leaderRefused', vars: { ...vars, name: '<b>Anna</b>' }, firstName: 'Bea', url: 'https://x/',
     })
-    expect(c.subject).toBe('WiediSync — Duty needs a replacement: KSCW H3 – Voléro')
+    expect(c.subject).toBe('WiediSync – Duty needs a replacement: KSCW H3 – Voléro')
     expect(c.html).not.toContain('<b>Anna</b>')
     expect(c.html).toContain('&lt;b&gt;Anna')
     expect(c.text).toContain('Was: 10.01.2027, 20:00 · KWI A')

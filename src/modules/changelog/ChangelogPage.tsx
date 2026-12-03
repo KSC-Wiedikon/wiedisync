@@ -20,7 +20,7 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: 'Added',
         items: [
-          "Games: admins and the sport admin of a game can overwrite its hall. In the game, Venue → “Edit hall” switches between “Sync” (the hall from Volleymanager or Basketplan) and “Overwrite” (a hall you choose). The chosen hall shows everywhere at once — in the app, on kscw.ch and in the KWI hall calendar — and trainings in the hall are shortened or cancelled for the new hall. Back on “Sync”, the official hall applies again right away. Volleymanager and Basketplan are not changed.",
+          "Games: admins and the sport admin of a game can overwrite its hall. In the game, Venue → “Edit hall” switches between “Sync” (the hall from Swiss Volley or Basketplan) and “Overwrite” (a hall you choose). The chosen hall shows everywhere at once — in the app, on kscw.ch and in the KWI hall calendar — and trainings in the hall are shortened or cancelled for the new hall. Back on “Sync”, the official hall applies again right away. Swiss Volley and Basketplan are not changed.",
         ],
       },
     ],
@@ -80,14 +80,14 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: 'Changed',
         items: [
-          "The automatic Einsatzliste is off for every team. Wiedisync no longer files a list in Volleymanager by itself; it only checks the list before kickoff (−2 h and −45 min) and emails the coaches when it differs from the answers. The “Auto Einsatzliste” switches in the team settings and on games are gone.",
-          "The Create / Update Einsatzliste button now sits under Show roster, the RSVP list and Show IDs. Saving the match sheet still updates the list in Volleymanager.",
+          "The automatic Einsatzliste is off for every team. Wiedisync no longer files a list in Swiss Volley by itself; it only checks the list before kickoff (−2 h and −45 min) and emails the coaches when it differs from the answers. The “Auto Einsatzliste” switches in the team settings and on games are gone.",
+          "The Create / Update Einsatzliste button now sits under Show roster, the RSVP list and Show IDs. Saving the match sheet still updates the list in Swiss Volley.",
         ],
       },
       {
         title: 'Fixed',
         items: [
-          "Create Einsatzliste no longer refuses with “No head coach (C) set” when no C is set in Wiedisync but Volleymanager already has one: that C stays on the list.",
+          "Create Einsatzliste no longer refuses with “No head coach (C) set” when no C is set in Wiedisync but Swiss Volley already has one: that C stays on the list.",
         ],
       },
     ],
@@ -298,10 +298,10 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: 'Changed',
         items: [
-          'The match sheet is the one place to change who plays. Taking a player off makes their RSVP a No, adding one makes it a Yes, with no fine and no email, and the Einsatzliste in Volleymanager is saved again right away, up to kickoff.',
-          'If someone changes the list directly in Volleymanager, the match sheet follows at the next read and keeps numbers, captain and libero.',
+          'The match sheet is the one place to change who plays. Taking a player off makes their RSVP a No, adding one makes it a Yes, with no fine and no email, and the Einsatzliste in Swiss Volley is saved again right away, up to kickoff.',
+          'If someone changes the list directly in Swiss Volley, the match sheet follows at the next read and keeps numbers, captain and libero.',
           'Coaches and team responsibles can open the match sheet 24 hours before the game. Dates of birth still appear 6 hours before.',
-          'A list Volleymanager flags, such as too many players, is no longer saved again on its own. Coaches and team responsibles get one email about it, and the message says what is wrong in plain words.',
+          'A list Swiss Volley flags, such as too many players, is no longer saved again on its own. Coaches and team responsibles get one email about it, and the message says what is wrong in plain words.',
           'The Einsatzliste texts no longer ask you to close the list. The club saves it; the referee closes it after the game.',
         ],
       },
@@ -327,7 +327,7 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: 'Changed',
         items: [
-          'The automatic Einsatzliste only names officials who said Yes. If the head coach has not, an assistant who did moves up. If no default official said Yes, the default head coach stays, because Volleymanager requires one, and the coach sees a warning. Officials set by hand on a game\'s match sheet stay as they are.',
+          'The automatic Einsatzliste only names officials who said Yes. If the head coach has not, an assistant who did moves up. If no default official said Yes, the default head coach stays, because Swiss Volley requires one, and the coach sees a warning. Officials set by hand on a game\'s match sheet stay as they are.',
           'Coaches and team responsibles who do not play and never answered a game become a No at its deadline, without a fine.',
           'Show IDs also counts staff, for example 12 players + 1 staff.',
         ],
@@ -353,14 +353,14 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: 'Added',
         items: [
-          'Einsatzliste check 2 hours before a volleyball game: when the list in Volleymanager is empty or differs from the RSVPs, the team\'s coaches and team responsibles get an email saying who differs. Teams with the automatic Einsatzliste are left out, because their list is filed later from the RSVPs.',
-          'The match roster shows the result in colour, also after Recheck Volleymanager: No Einsatzliste (red), Einsatzliste differs from RSVPs (yellow), Einsatzliste matches RSVPs (green).',
+          'Einsatzliste check 2 hours before a volleyball game: when the list in Swiss Volley is empty or differs from the RSVPs, the team\'s coaches and team responsibles get an email saying who differs. Teams with the automatic Einsatzliste are left out, because their list is filed later from the RSVPs.',
+          'The match roster shows the result in colour, also after Recheck Swiss Volley: No Einsatzliste (red), Einsatzliste differs from RSVPs (yellow), Einsatzliste matches RSVPs (green).',
         ],
       },
       {
         title: 'Removed',
         items: [
-          'The warning that the Einsatzliste is not closed in Volleymanager. Referees close it, so before a game this is normal.',
+          'The warning that the Einsatzliste is not closed in Swiss Volley. Referees close it, so before a game this is normal.',
         ],
       },
     ],
@@ -660,7 +660,7 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: 'Changed',
         items: [
-          "Show IDs now also opens the ID of a player who is on another team's game only through the Volleymanager match lineup (Einsatzliste), without being invited in the app: the coaches and team responsibles of the game's team, and of any team opened on that game, can open it. The lineup is read 45 minutes before kickoff, or earlier with «Recheck» on the match sheet — the ID keys reach those coaches as soon as someone who already holds one opens the app after that.",
+          "Show IDs now also opens the ID of a player who is on another team's game only through the Swiss Volley match lineup (Einsatzliste), without being invited in the app: the coaches and team responsibles of the game's team, and of any team opened on that game, can open it. The lineup is read 45 minutes before kickoff, or earlier with «Recheck» on the match sheet — the ID keys reach those coaches as soon as someone who already holds one opens the app after that.",
         ],
       },
     ],
@@ -672,7 +672,7 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: 'Added',
         items: [
-          "A match scored live and ended with «End match» now shows its result right away as provisional on the game card and in the game («From the live score»), until the official result arrives. A result someone entered or confirmed stays first; VolleyManager's official result replaces the live one. Reopening the match takes it back.",
+          "A match scored live and ended with «End match» now shows its result right away as provisional on the game card and in the game («From the live score»), until the official result arrives. A result someone entered or confirmed stays first; Swiss Volley's official result replaces the live one. Reopening the match takes it back.",
         ],
       },
       {
@@ -1110,14 +1110,14 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: 'New',
         items: [
-          "Volleyball games: coaches and team responsibles can now create or update the Einsatzliste in Volleymanager at any time before kickoff with one button. A preview shows who will be entered (confirmed players, with anyone missing a licence flagged) and the coach and assistant coaches. Updating a list that is already filed asks first.",
+          "Volleyball games: coaches and team responsibles can now create or update the Einsatzliste in Swiss Volley at any time before kickoff with one button. A preview shows who will be entered (confirmed players, with anyone missing a licence flagged) and the coach and assistant coaches. Updating a list that is already filed asks first.",
           "Team settings: pick the coach (C) and assistant coaches (AC1, AC2) the Einsatzliste should name by default. A game's match sheet can override them.",
         ],
       },
       {
         title: 'Fixed',
         items: [
-          "The automatic Einsatzliste now enters the coach and actually files the list when Volleymanager reports no problem; players who could not be entered are listed under the status.",
+          "The automatic Einsatzliste now enters the coach and actually files the list when Swiss Volley reports no problem; players who could not be entered are listed under the status.",
         ],
       },
     ],
@@ -1172,7 +1172,7 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: 'New',
         items: [
-          "Enter the final result after the game. *Games → game → Result.* From 3 hours after kickoff, the players on the match sheet, the coaches and — for home games — the scorer duty can enter the set scores (prefilled from live scoring). If the other team already reported the result in VolleyManager, you see it and confirm it with one tap; otherwise your result is sent to VolleyManager as our report. The score shows right away as provisional on the game, the results list and the standings, until the official result from Swiss Volley replaces it. If the two teams' scores differ, the app shows both and never sends ours without you confirming it.",
+          "Enter the final result after the game. *Games → game → Result.* From 3 hours after kickoff, the players on the match sheet, the coaches and — for home games — the scorer duty can enter the set scores (prefilled from live scoring). If the other team already reported the result in Swiss Volley, you see it and confirm it with one tap; otherwise your result is sent to Swiss Volley as our report. The score shows right away as provisional on the game, the results list and the standings, until the official result from Swiss Volley replaces it. If the two teams' scores differ, the app shows both and never sends ours without you confirming it.",
         ],
       },
     ],
@@ -1402,7 +1402,7 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: "New",
         items: [
-          "VolleyManager rosters — put your players on their VolleyManager team in one go. Admin → Game operations → VolleyManager rosters. Every season the club has to list, per team, the players it may field, and VolleyManager only offers a player once their licence is activated — so the list used to be typed in by hand, in waves. The page shows every volleyball roster player with where they stand (on the VolleyManager team, ready to add, licence not activated, no licence number) and adds everyone who is ready with one tap. Run it again whenever late licences come through; nobody is ever removed from VolleyManager here. Preview shows what a run would do without changing anything.",
+          "Swiss Volley rosters — put your players on their Swiss Volley team in one go. Admin → Game operations → Swiss Volley rosters. Every season the club has to list, per team, the players it may field, and Swiss Volley only offers a player once their licence is activated — so the list used to be typed in by hand, in waves. The page shows every volleyball roster player with where they stand (on the Swiss Volley team, ready to add, licence not activated, no licence number) and adds everyone who is ready with one tap. Run it again whenever late licences come through; nobody is ever removed from Swiss Volley here. Preview shows what a run would do without changing anything.",
         ],
       },
     ],
@@ -1671,7 +1671,7 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: "The match sheet checks itself",
         items: [
-          "The match sheet now shows, next to each nominated player, whether they actually said they are coming. A green tick means confirmed, an amber mark means \"maybe\" or no answer yet, and a red cross means they declined \u2014 nominated in Volleymanager but not turning up. The Einsatzliste still decides who plays; this only checks it against the replies.",
+          "The match sheet now shows, next to each nominated player, whether they actually said they are coming. A green tick means confirmed, an amber mark means \"maybe\" or no answer yet, and a red cross means they declined \u2014 nominated in Swiss Volley but not turning up. The Einsatzliste still decides who plays; this only checks it against the replies.",
           "The same mark appears on the emergency bench list, where it answers the opposite question: who confirmed but was never nominated.",
           "Where there is no Einsatzliste to check against, the column stays hidden rather than showing a row of ticks that verified nothing.",
         ],
@@ -2137,7 +2137,7 @@ const CHANGELOG: ChangelogEntry[] = [
           "The transfers page has a third status: \"Not needed\". Until now the only way to take somebody off the transfer worklist was to change their federation of origin — which is the member's own answer about where they were first licensed, not a checkbox for clearing a task list. Ruling a transfer out is now its own decision, recorded next to who made it, and it leaves their federation of origin exactly as it was.",
           'Members Swiss Volley already licenses as Swiss come off the worklist by themselves. Swiss Volley is the body that would ask for the transfer certificate, so where their register counts somebody as Swiss there is nothing for us to chase — whether that is because no transfer was ever needed or because one already went through. Those members now say so instead of sitting on the list looking untouched.',
           'Except the ones you are chasing anyway. Marking somebody Pending or Done always wins over the automatic answer, in both directions.',
-          'The Volleymanager comparison table has a Decision column. Where our record and Swiss Volley\'s disagree, you can now settle it on the row that raised the question rather than somewhere else. The disagreement itself stays on screen afterwards — it is still the evidence that one of the two registers needs correcting.',
+          'The Swiss Volley comparison table has a Decision column. Where our record and Swiss Volley\'s disagree, you can now settle it on the row that raised the question rather than somewhere else. The disagreement itself stays on screen afterwards — it is still the evidence that one of the two registers needs correcting.',
           'Members licensed in Switzerland can now be marked as being chased. That is the case that had nowhere to go before: our record says Switzerland, Swiss Volley\'s says a foreign federation, and nobody was following up a transfer that might well be required.',
           'Nothing disappears quietly. Everyone taken off the worklist is listed under it, with the count in the heading and the decision reversible — a shorter list always says why it got shorter.',
         ],
@@ -2811,7 +2811,7 @@ const CHANGELOG: ChangelogEntry[] = [
         title: 'New: call up players from another team for a single game',
         items: [
           'A coach can now open one game to another team, or to individual players. A cup game filed under H1 can be opened to H3; a junior can be pulled up for one Saturday. The called-up players see the fixture on their home page, in their calendar and in their subscribed calendar file, and they answer yes/no/maybe there like any other game.',
-          'They appear in the participation list with everyone else, marked with the team they were called up from, so the coach picks a squad from one list instead of two. Their jersey number for that game is set on the match sheet as usual, and they are carried onto the Volleymanager nomination list.',
+          'They appear in the participation list with everyone else, marked with the team they were called up from, so the coach picks a squad from one list instead of two. Their jersey number for that game is set on the match sheet as usual, and they are carried onto the Swiss Volley nomination list.',
           'Nothing about their team membership changes. The call-up is scoped to that one fixture: their trainings, absences, attendance figures and ClubDesk group are untouched, and it disappears when the game does.',
           'They get a notification when they are called up, and their reminders \u2014 the answer deadline and the "game tomorrow" nudge \u2014 work exactly as for the home team. If they mark themselves absent that day, their answer is withdrawn automatically.',
           'The coach is warned about clashes, not blocked: anyone already playing a game that day is flagged in the picker and in the summary, and the two coaches decide.',
@@ -3128,7 +3128,7 @@ const CHANGELOG: ChangelogEntry[] = [
         title: 'New: go by the name you actually use',
         items: [
           'You can set a preferred display name in your profile. If people call you something other than your legal first name — Honza instead of Jan — set it once and the whole app shows it: rosters, RSVP lists, chat, absences, scheduling. Leave it empty to keep your first name.',
-          'Official documents are unaffected. Match sheets, Volleymanager, ClubDesk, invoices and the public website always use your legal name — only the in-app display changes.',
+          'Official documents are unaffected. Match sheets, Swiss Volley, ClubDesk, invoices and the public website always use your legal name — only the in-app display changes.',
         ],
       },
       {
@@ -3148,7 +3148,7 @@ const CHANGELOG: ChangelogEntry[] = [
         items: [
           'Coaches and team responsibles can now open the match sheet from a game, in the hours around kickoff, and hand the phone to the scorer. It is laid out the way the sheet is actually filled in: birthdate, number, then surname and first initial. The captain\u2019s number is circled, liberos appear again in their own block, and the officials are listed at the bottom.',
           'You can adjust it for that one game \u2014 change a number, move the captain\u2019s circle, flag a libero, or, in an emergency, add a player who turned up unnominated or strike out one who did not. None of this touches the player\u2019s normal shirt number, position, or the team\u2019s captain: it applies to that match only.',
-          'Adding or removing a player is the only change that can disagree with Volleymanager, and it is the only one that raises a warning. Numbers, captain and libero do not exist on the Einsatzliste at all, so changing them cannot contradict it. If you do add or drop someone, Wiedisync tells you, in red, that the same change must also be made by hand in Volleymanager \u2014 it does not send it for you.',
+          'Adding or removing a player is the only change that can disagree with Swiss Volley, and it is the only one that raises a warning. Numbers, captain and libero do not exist on the Einsatzliste at all, so changing them cannot contradict it. If you do add or drop someone, Wiedisync tells you, in red, that the same change must also be made by hand in Swiss Volley \u2014 it does not send it for you.',
         ],
       },
       {
@@ -3164,7 +3164,7 @@ const CHANGELOG: ChangelogEntry[] = [
         title: 'Fixed: away games were showing the wrong list',
         items: [
           'The Einsatzliste for away games was never being read. Wiedisync only ever looked at the home team\u2019s list, so for away games it quietly fell back to the RSVPs \u2014 which meant a nominated player who had not RSVP\u2019d was simply missing from the sheet, in the away hall, which is exactly where a referee is most likely to ask for it. Away games now show the real Einsatzliste, the same as home games.',
-          'Officials are now listed with their role (coach, assistant coach 1, assistant coach 2) instead of as one anonymous list. Volleymanager knew this all along; Wiedisync was throwing it away.',
+          'Officials are now listed with their role (coach, assistant coach 1, assistant coach 2) instead of as one anonymous list. Swiss Volley knew this all along; Wiedisync was throwing it away.',
         ],
       },
     ],
@@ -3176,9 +3176,9 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: 'New: the Einsatzliste can file itself',
         items: [
-          'Volleymanager’s Einsatzliste can now be filled in automatically from the RSVPs. About an hour before a game, Wiedisync takes everyone who confirmed, matches them to their Swiss Volley licence, enters them into the Einsatzliste in Volleymanager, and closes it. This works for away games too, not just home games.',
+          'Swiss Volley’s Einsatzliste can now be filled in automatically from the RSVPs. About an hour before a game, Wiedisync takes everyone who confirmed, matches them to their Swiss Volley licence, enters them into the Einsatzliste in Swiss Volley, and closes it. This works for away games too, not just home games.',
           'It is off by default, and you turn it on per team (Team settings → Game defaults), or per game if you want to override the team’s setting for one match.',
-          'It will not close a list that Volleymanager is unhappy with. If Volleymanager warns that the list is too short or has no coach — the kind of thing the club can be fined for — Wiedisync enters the players but leaves the list open and tells you to check it. It never files a list you could be fined for without a human looking at it.',
+          'It will not close a list that Swiss Volley is unhappy with. If Swiss Volley warns that the list is too short or has no coach — the kind of thing the club can be fined for — Wiedisync enters the players but leaves the list open and tells you to check it. It never files a list you could be fined for without a human looking at it.',
           'Only players who hold a licence can be nominated, so anyone who confirmed but has no licence number on file is reported rather than quietly dropped.',
         ],
       },
@@ -3606,7 +3606,7 @@ const CHANGELOG: ChangelogEntry[] = [
         title: 'Scheduling: lone Saturday games move to the small hall',
         items: [
           'A Saturday home game that is the only one at its time is now placed automatically in KWI C (the single hall) — freeing the double hall (KWI A+B) for basketball. Two games at the same time take KWI A+B, three fill A+B+C.',
-          'This runs by itself whenever a game is booked, moved or cancelled, and VolleyManager is kept in sync. A new "Optimize now" button (Scheduling → Settings) applies it on demand.',
+          'This runs by itself whenever a game is booked, moved or cancelled, and Swiss Volley is kept in sync. A new "Optimize now" button (Scheduling → Settings) applies it on demand.',
         ],
       },
     ],
@@ -3726,7 +3726,7 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: 'Game scheduling: hand schedules over to the Swiss Volley feed on a set date',
         items: [
-          'Set a "Feed takeover date" per season in the scheduling settings. Until that date, the dates, times and venues you arranged in the tool are protected from the official Swiss Volley feed — which can still show a placeholder until your opponents enter your away games in Volleymanager.',
+          'Set a "Feed takeover date" per season in the scheduling settings. Until that date, the dates, times and venues you arranged in the tool are protected from the official Swiss Volley feed — which can still show a placeholder until your opponents enter your away games in Swiss Volley.',
           'On and after that date, the official feed takes over date, time and venue automatically, since by then every opponent has had time to enter their away games. Scores and results always sync regardless.',
           'Leave the date empty to keep protecting scheduled games until they are played, as before.',
         ],
@@ -3921,7 +3921,7 @@ const CHANGELOG: ChangelogEntry[] = [
         title: 'Game scheduling (Spielplanung)',
         items: [
           'Plan a whole season against opponents: send a club a tokenized invite, they propose home and away slots, and you confirm — with the tool enforcing availability, absences, hall closures, game spacing and intra-club derby rules automatically.',
-          'Confirmed home games push straight into VolleyManager, and confirmed games appear on the app calendars right away.',
+          'Confirmed home games push straight into Swiss Volley, and confirmed games appear on the app calendars right away.',
           'An in-app mailbox brings opponent email replies into the dashboard; leave remarks both ways, see per-team availability, export to Excel / PDF and search across all teams.',
           'Scheduling lives on its own address (spielplanung.wiedisync.kscw.ch) with single sign-on.',
         ],
@@ -3978,7 +3978,7 @@ const CHANGELOG: ChangelogEntry[] = [
         items: [
           'Log in with email and password; seven clear roles, each with their own view; privacy settings and GDPR account deletion.',
           'Five languages (German, English, French, Italian, Swiss German), dark mode, Swiss dd.mm.yyyy dates throughout, install-to-home-screen (PWA) and step-by-step guided tours.',
-          'Your Swiss Volley licence card on your profile, kept live from Volleymanager.',
+          'Your Swiss Volley licence card on your profile, kept live from Swiss Volley.',
         ],
       },
     ],

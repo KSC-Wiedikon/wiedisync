@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { initSentry } from './lib/sentry'
 import { startErrorLogQueue } from './lib/errorLogQueue'
 import { startNativeSystemBars } from './lib/nativeSystemBars'
+import { fallbackText } from './lib/fallbackText'
 import { forceReloadOnStaleChunk, isChunkLoadError, maybeReloadOnStaleChunk, reloadNow, stripCacheBustParam } from './lib/chunkReload'
 // Pre-boot watchdog handshake — see public/boot-watchdog.js.
 import { BootSignal } from './lib/BootSignal'
@@ -95,11 +96,12 @@ function renderStaleVersionFallback() {
   const bg = dark ? '#0b0f19' : '#ffffff'
   const fg = dark ? '#f3f4f6' : '#111827'
   const muted = dark ? '#9ca3af' : '#6b7280'
+  const tx = fallbackText()
   el.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;background:${bg};color:${fg};padding:1.5rem">
     <div style="text-align:center;max-width:24rem">
-      <h1 style="font-size:1.25rem;font-weight:700;margin:0 0 .5rem">A new version is available</h1>
-      <p style="color:${muted};margin:0 0 1.25rem;line-height:1.5">Reload to continue.<br>Eine neue Version ist verfügbar — bitte neu laden.</p>
-      <button id="kscw-reload-btn" style="background:#3e4889;color:#fff;border:0;border-radius:.5rem;padding:.6rem 1.25rem;font-size:1rem;font-weight:600;cursor:pointer">Reload</button>
+      <h1 style="font-size:1.25rem;font-weight:700;margin:0 0 .5rem">${tx.staleTitle}</h1>
+      <p style="color:${muted};margin:0 0 1.25rem;line-height:1.5">${tx.staleBody}</p>
+      <button id="kscw-reload-btn" style="background:#3e4889;color:#fff;border:0;border-radius:.5rem;padding:.6rem 1.25rem;font-size:1rem;font-weight:600;cursor:pointer">${tx.reload}</button>
     </div>
   </div>`
   document.getElementById('kscw-reload-btn')?.addEventListener('click', () => reloadNow())
