@@ -184,7 +184,7 @@ export default {
   claimClaimedBy: 'Beansprucht von',
   claimClaimedAt: 'Beansprucht am',
   claimNotes: 'Notizen',
-  claimSuccess: 'Slot erfolgreich beansprucht!',
+  claimSuccess: 'Slot beansprucht.',
   claimReleased: 'Beanspruchung aufgehoben.',
   claimDetailTitle: 'Beanspruchung Details',
 
