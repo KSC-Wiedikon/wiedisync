@@ -97,8 +97,8 @@ const INVITE_T = {
     title: 'Create your account',
     subtitle: 'KSC Wiedikon',
     greeting: name => `Hello ${name},`,
-    body: 'A WiediSync access has been prepared for you. Here is how to activate your account:',
-    steps: ['Tap "Create account" below.', 'Choose a password and confirm it.', 'Done — you are logged in and can see schedules, trainings, and team info.'],
+    body: 'We have prepared a WiediSync login for you. To activate your account:',
+    steps: ['Tap "Create account" below.', 'Choose a password and confirm it.', 'Done. You are logged in and can see schedules, trainings, and team info.'],
     button: 'Create account',
     expiry: 'This link is valid for 30 days and can only be used once.',
     ignore: 'If you were not expecting this invitation, you can safely ignore this email.',
@@ -387,14 +387,14 @@ export function registerSignupInvites(router, { database, logger, services, getS
         // Mirrors /set-password mode 3's `password_already_set` guard.
         if (sameEmailUser.password) {
           return res.status(400).json({
-            error: 'This account already has a password — use "Forgot password" to reset it.',
+            error: 'This account already has a password. Use "Forgot password" to reset it.',
             code: 'password_already_set',
           })
         }
         if (sameEmailUser.role != null && String(sameEmailUser.role) !== String(memberRole.id)) {
           log.warn({ msg: 'signup-invites/redeem: refused to adopt a non-Member orphan login', member: member.id })
           return res.status(400).json({
-            error: 'This email already has an account — ask an admin to set a personal email for you first.',
+            error: 'This email already has an account. Ask an admin to set a personal email for you first.',
             code: 'email_in_use',
           })
         }
@@ -404,7 +404,7 @@ export function registerSignupInvites(router, { database, logger, services, getS
       } else if (someoneElseHasIt) {
         // A same-email login exists but belongs to another member.
         return res.status(400).json({
-          error: 'This email already has an account — each account needs its own email address. Ask an admin to set a personal email for you first.',
+          error: 'This email already has an account, and each account needs its own email address. Ask an admin to set a personal email for you first.',
           code: 'email_in_use',
         })
       } else {
@@ -423,7 +423,7 @@ export function registerSignupInvites(router, { database, logger, services, getS
           const msg = String(createErr?.message || '')
           if (msg.includes('has to be unique') || msg.toLowerCase().includes('unique')) {
             return res.status(400).json({
-              error: 'This email already has an account — each account needs its own email address. Ask an admin to set a personal email for you first.',
+              error: 'This email already has an account, and each account needs its own email address. Ask an admin to set a personal email for you first.',
               code: 'email_in_use',
             })
           }

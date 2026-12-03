@@ -54,7 +54,7 @@ const TEMPLATES = {
     button: 'Set password',
     expiry: 'This link expires in 1 hour and can only be used once.',
     ignore: 'If you did not request this, you can safely ignore this email.',
-    footer: 'KSC Wiedikon — Volleyball & Basketball since 1972',
+    footer: 'KSC Wiedikon, Volleyball & Basketball since 1972',
   },
   french: {
     subject: 'WiediSync – Définir votre mot de passe',

@@ -329,26 +329,26 @@ function shouldAutoLimit(stmt) {
 // different, nonexistent function — refusing it costs nothing).
 
 const MIGRATION_HINT = 'Functions, triggers, rules, roles, grants and ownership changes belong in a numbered migration ' +
-  '(directus/scripts/NNN-*.sql), where they are reviewed — code created here would later run inside superuser tooling.'
+  '(directus/scripts/NNN-*.sql), where they are reviewed. Code created here would later run inside superuser tooling.'
 /** Read mode: what a 42501 from the reader role means. */
 const CREDENTIAL_DENIED_HINT = 'Read mode cannot see passwords, tokens, 2FA secrets, private keys, sessions, shares, ' +
   'reset/verification codes, identity documents or VM sheets. SELECT * fails on a table that has such a column ' +
-  '(directus_users, members, …) — list the columns you need instead; the schema sidebar shows only readable columns.'
+  '(directus_users, members, …). List the columns you need instead; the schema sidebar shows only readable columns.'
 const POOLED_HINT = 'The workspace borrows a pooled database connection that later requests reuse, so nothing it runs may ' +
   'leave session state behind.'
 
 const TX_CONTROL = 'each run is already exactly one transaction (read mode always rolls back, write mode commits once ' +
-  'at the end) — remove the transaction control'
+  'at the end). Remove the transaction control'
 /** Leading keywords refused in both modes → why. */
 const SESSION_STATEMENTS = new Map([
-  ['set', 'changes a setting on the connection — read one with SHOW or current_setting()'],
-  ['reset', 'changes a setting on the connection — read one with SHOW or current_setting()'],
+  ['set', 'changes a setting on the connection. Read one with SHOW or current_setting()'],
+  ['reset', 'changes a setting on the connection. Read one with SHOW or current_setting()'],
   ['discard', 'resets session state on the connection'],
   ['listen', 'subscribes the connection to notifications'],
   ['unlisten', 'changes the connection\'s notification subscriptions'],
   ['notify', 'sends a notification'],
   ['load', 'loads a server library'],
-  ['copy', 'copies to or from the server — export from the result grid instead'],
+  ['copy', 'copies to or from the server. Export from the result grid instead'],
   ['prepare', 'creates a prepared statement or transaction that outlives the request'],
   ['deallocate', 'drops prepared statements on the connection'],
   ['execute', 'runs a prepared statement'],
@@ -519,7 +519,7 @@ export function createWritePinGate({ maxFails = PIN_MAX_FAILS, lockMs = PIN_LOCK
     }
     const state = fails.get(userId)
     if (state?.lockedUntil && state.lockedUntil > now) {
-      return { status: 429, code: 'write_pin_locked', message: 'Too many wrong PINs — write mode is locked for 15 minutes' }
+      return { status: 429, code: 'write_pin_locked', message: 'Too many wrong PINs. Write mode is locked for 15 minutes' }
     }
     const given = Buffer.from(String(pin ?? ''))
     const want = Buffer.from(String(expected))
@@ -530,7 +530,7 @@ export function createWritePinGate({ maxFails = PIN_MAX_FAILS, lockMs = PIN_LOCK
     const count = (state?.lockedUntil && state.lockedUntil <= now ? 0 : state?.count ?? 0) + 1
     fails.set(userId, { count, lockedUntil: count >= maxFails ? now + lockMs : null })
     return count >= maxFails
-      ? { status: 429, code: 'write_pin_locked', message: 'Too many wrong PINs — write mode is locked for 15 minutes' }
+      ? { status: 429, code: 'write_pin_locked', message: 'Too many wrong PINs. Write mode is locked for 15 minutes' }
       : { status: 403, code: 'write_pin_invalid', message: 'Wrong PIN' }
   }
 }
@@ -674,7 +674,7 @@ export function registerSqlWorkspace(router, ctx) {
             // Read mode runs as kscw_sql_reader, which has no SELECT on
             // credential tables/columns — Postgres reports that as 42501.
             if (!writeMode && pgErr?.code === '42501') {
-              wrapped.message = `${pgMessage} — the SQL workspace cannot read credential tables or columns`
+              wrapped.message = `${pgMessage}: the SQL workspace cannot read credential tables or columns`
               wrapped.code = 'credential_column_denied'
               wrapped.detail = pgMessage
               wrapped.hint = CREDENTIAL_DENIED_HINT

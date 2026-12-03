@@ -357,7 +357,7 @@ export function buildUploadLinkMail({ en = false, firstName = '', links = [], tt
     ? `The link is valid for ${ttlHours} hours and only works for your registration. Don't forward it.`
     : `Der Link ist ${ttlHours} Stunden gültig und gilt nur für deine Anmeldung. Bitte leite ihn nicht weiter.`
   const notYou = en
-    ? "Didn't request this? Then you can simply ignore this email."
+    ? "Didn't request this? You can ignore this email."
     : 'Du hast das nicht angefordert? Dann kannst du diese E-Mail einfach ignorieren.'
   const courseLabel = (iso) => (iso
     ? (en ? `Scorer course of ${formatDateCH(iso)}` : `Schreiberkurs vom ${formatDateCH(iso)}`)

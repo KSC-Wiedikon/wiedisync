@@ -275,7 +275,7 @@ export async function checkBroadcastPermission(database, sender, activityType, a
   const teamId = activity?.team
   if (teamId == null) {
     throw new BroadcastError(403, 'broadcast/not_authorized',
-      'Activity has no team — only sport admins can broadcast for it')
+      'Activity has no team, so only sport admins can broadcast for it')
   }
   const memberId = sender?.id
   const isCoach = await database('teams_coaches')

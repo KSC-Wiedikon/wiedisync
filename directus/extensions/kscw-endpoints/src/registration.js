@@ -290,35 +290,35 @@ const T = {
     greeting: name => `Hello ${name},`,
     vbTitle: 'Welcome to KSC Wiedikon!',
     vbSubtitle: 'Your volleyball registration has been received',
-    vbSubject: 'Welcome to KSC Wiedikon — Volleyball',
-    vbFooter: 'Best regards — KSC Wiedikon Volleyball',
-    vbFeeHeader: 'Membership Fees',
-    vbBody: `<p>Please note that the licensing process takes at least one week after payment of the membership fee.</p>
-      <p>You will receive an invoice from us in the next few days (or in August, the main billing period). Your licence will only be ordered once the fee has been received by KSCW — so please pay as soon as possible.</p>
+    vbSubject: 'Welcome to KSC Wiedikon Volleyball',
+    vbFooter: 'Best regards, KSC Wiedikon Volleyball',
+    vbFeeHeader: 'Membership fees',
+    vbBody: `<p>The licensing process takes at least one week after payment of the membership fee.</p>
+      <p>You will receive an invoice from us in the next few days (or in August, the main billing period). We order your licence only once KSCW has received the fee, so please pay as soon as possible.</p>
       <p>You also need to create a login at <a href="https://volleymanager.volleyball.ch/login" style="color:#FFC832">volleymanager.volleyball.ch</a> if you don't have one yet.</p>
-      <p>For questions about the club, your team or the licensing process, your coach or we are happy to help.</p>`,
+      <p>For questions about the club, your team or the licensing process, ask your coach or us.</p>`,
     bbTitle: 'Registration received',
     bbSubtitle: 'KSC Wiedikon Basketball',
     bbSubject: 'Registration received — KSC Wiedikon Basketball',
     bbFooter: 'KSC Wiedikon Basketball',
-    bbBody: `<p>Your registration will be reviewed by our admin team. You will be notified once it has been approved.</p>
+    bbBody: `<p>Our admin team reviews your registration and lets you know once it is approved.</p>
       <p><strong style="color:#e2e8f0">Next steps:</strong></p>
       <ul style="padding-left:20px;margin:8px 0">
         <li>Make sure you have uploaded your ID copy (front and back)</li>
-        <li>The licence application will be prepared by the admin</li>
+        <li>An admin prepares the licence application</li>
         <li>Processing usually takes a few business days</li>
       </ul>
       <p>For questions, contact your coach or <a href="mailto:kontakt@kscw.ch" style="color:#F97316">kontakt@kscw.ch</a>.</p>`,
-    passiveTitle: 'Passive Membership',
+    passiveTitle: 'Passive membership',
     passiveSubtitle: 'Registration received',
-    passiveSubject: 'Passive Membership — KSC Wiedikon',
-    passiveBody: `<p>Your registration as a passive member has been received and will be reviewed.</p>
+    passiveSubject: 'Passive membership — KSC Wiedikon',
+    passiveBody: `<p>We have received your registration as a passive member and will review it.</p>
       <p>You will receive an invoice for the passive membership fee (CHF 40.–) in the next few days.</p>
       <p>For questions, reach us at <a href="mailto:kontakt@kscw.ch" style="color:#4A55A2">kontakt@kscw.ch</a>.</p>`,
-    name: 'Name', team: 'Team', fee: 'Fee Category', dob: 'Date of Birth',
+    name: 'Name', team: 'Team', fee: 'Fee category', dob: 'Date of birth',
     email: 'Email', phone: 'Phone', address: 'Address', nationality: 'Nationality',
-    gender: 'Sex', licence: 'Licence', refLevel: 'Referee Level', ref: 'Reference',
-    adminTitle: 'New Registration',
+    gender: 'Sex', licence: 'Licence', refLevel: 'Referee level', ref: 'Reference',
+    adminTitle: 'New registration',
     adminCta: 'Review in admin',
     adminSubject: (firstName, lastName, type) => `[KSCW] New registration: ${firstName} ${lastName} (${type})`,
     adminType: 'Type', adminAhv: 'AHV', adminKantonsschule: 'Cantonal School', adminBemerkungen: 'Notes',
@@ -435,8 +435,8 @@ const DOC_LABELS = {
     bb_doc_schoolcert: 'Schulbestätigung (optional)',
   },
   en: {
-    id_upload_front: 'ID / passport — front',
-    id_upload_back: 'ID / passport — back',
+    id_upload_front: 'ID / passport (front)',
+    id_upload_back: 'ID / passport (back)',
     bb_doc_licence: 'Licence application (signed)',
     bb_doc_release_letter: 'Release letter / Freibrief (signed)',
     bb_doc_selfdecl: "Player's Self Declaration",
@@ -503,14 +503,14 @@ const DOCS_T = {
     subject: 'Please re-upload your documents — KSC Wiedikon Basketball',
     title: 'Documents missing',
     greeting: 'Hi {{name}},',
-    body_html: `<p>because of a technical fault on our side, the documents for <strong style="color:#e2e8f0">{{name}}</strong>'s registration did not reach us in a readable state. This was not your mistake — but we do have to ask you to upload them once more.</p>
+    body_html: `<p>Because of a technical fault on our side, the documents for <strong style="color:#e2e8f0">{{name}}</strong>'s registration did not reach us in a readable state. This was not your mistake, but we have to ask you to upload them once more.</p>
 <p><strong style="color:#e2e8f0">These documents are still missing:</strong></p>
 {{documents}}
-<p>The button below takes you straight to the upload page. Your reference and email are already filled in — you only need to pick the files (JPG, PNG or PDF, max. 10 MB each).</p>
+<p>The button below takes you straight to the upload page. Your reference and email are already filled in, so you only need to pick the files (JPG, PNG or PDF, max. 10 MB each).</p>
 <p style="font-size:13px;color:#94a3b8">Reference: {{reference}} · Email: {{email}}</p>
-<p>The registration itself stays valid — only the documents for the Swiss Basketball licence are missing. If anything is unclear, just reply to this email or write to <a href="mailto:kontakt@kscw.ch" style="color:#F97316">kontakt@kscw.ch</a>.</p>`,
+<p>The registration itself stays valid; only the documents for the Swiss Basketball licence are missing. If anything is unclear, reply to this email or write to <a href="mailto:kontakt@kscw.ch" style="color:#F97316">kontakt@kscw.ch</a>.</p>`,
     cta_label: 'Upload documents',
-    footer: 'Thank you — KSC Wiedikon Basketball',
+    footer: 'Thank you, KSC Wiedikon Basketball',
   },
   fr: {
     subject: 'Merci de téléverser à nouveau tes documents — KSC Wiedikon Basketball',
@@ -971,7 +971,7 @@ export function registerRegistration(router, { database, logger, services, getSc
       if (!phoneNorm.ok) {
         return res.status(400).json({
           error: isEn
-            ? 'Please check the phone number — it does not look like a valid number.'
+            ? 'Please check the phone number. It does not look like a valid number.'
             : 'Bitte überprüfe die Telefonnummer – sie scheint ungültig zu sein.',
           code: 'invalid_phone',
         })
@@ -980,7 +980,7 @@ export function registerRegistration(router, { database, logger, services, getSc
       if (!ahvNorm.ok) {
         return res.status(400).json({
           error: isEn
-            ? 'Please check the AHV number (format 756.XXXX.XXXX.XX) — the check digit does not match.'
+            ? 'Please check the AHV number (format 756.XXXX.XXXX.XX). The check digit does not match.'
             : 'Bitte überprüfe die AHV-Nummer (Format 756.XXXX.XXXX.XX) – die Prüfziffer stimmt nicht.',
           code: 'invalid_ahv',
         })
@@ -992,7 +992,7 @@ export function registerRegistration(router, { database, logger, services, getSc
       if (!ibanNorm.ok) {
         return res.status(400).json({
           error: isEn
-            ? 'Please check the IBAN — it is not a valid account number.'
+            ? 'Please check the IBAN. It is not a valid account number.'
             : 'Bitte überprüfe die IBAN – sie ist keine gültige Kontonummer.',
           code: 'invalid_iban',
         })
@@ -1155,7 +1155,7 @@ export function registerRegistration(router, { database, logger, services, getSc
       const federationOfOrigin = normalizeFederation(body.federation_of_origin)
       if (vbFederationMissing(body.membership_type, isGuest, federationOfOrigin)) {
         const msg = isEn
-          ? 'Please select your federation of origin — choose Switzerland if this is your first licence. If you cannot see this field, please reload the page.'
+          ? 'Please select your federation of origin. Choose Switzerland if this is your first licence. If you cannot see this field, please reload the page.'
           : 'Bitte wähle deinen Herkunftsverband – wähle die Schweiz, falls dies deine erste Lizenz ist. Falls du dieses Feld nicht siehst, lade die Seite bitte neu.'
         return res.status(400).json({ error: msg, code: 'federation_required' })
       }

@@ -234,7 +234,7 @@ async function loadFile(database, fileId, ownerId, deps) {
     throw err
   }
   if (!ALLOWED_MIME.has(row.type)) {
-    const err = new Error('Unsupported file type — upload a PDF or image (JPG/PNG)')
+    const err = new Error('Unsupported file type. Upload a PDF or image (JPG/PNG)')
     err.status = 400
     throw err
   }
@@ -262,7 +262,7 @@ export function registerExpenseUpload(router, { database, logger, services, getS
       }
       // Bot protection (Cloudflare Turnstile) — gates the costly vision call.
       if (!(await verifyTurnstile(req.body?.turnstile_token))) {
-        const err = new Error('Security check failed — please try again')
+        const err = new Error('Security check failed. Please try again')
         err.status = 400
         err.code = 'turnstile'
         throw err

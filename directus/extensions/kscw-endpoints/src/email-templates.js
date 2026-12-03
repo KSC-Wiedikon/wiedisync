@@ -154,7 +154,7 @@ export function validateTemplate(key, fields) {
   if (body.trim()) {
     for (const p of spec.required) {
       if (!placeholdersIn(body).includes(p)) {
-        errors.push(`The message body must contain {{${p}}} — without it the email does not say which documents are missing.`)
+        errors.push(`The message body must contain {{${p}}}. Without it, the email does not say which documents are missing.`)
       }
     }
   }

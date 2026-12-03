@@ -1009,7 +1009,7 @@ export function registerGameScheduling(router, { database, logger, services, get
   /** Human-readable refusal for a slot a basketball game already holds. */
   const bbConflictMessage = (hit) =>
     `${hit.bb_hall} is taken by ${hit.bb_team ? `KSCW ${hit.bb_team}` : 'a basketball game'}` +
-    `${hit.bb_opponent ? ` vs ${hit.bb_opponent}` : ''} (basketball) at ${String(hit.bb_time).slice(0, 5)} — pick another court or time.`
+    `${hit.bb_opponent ? ` vs ${hit.bb_opponent}` : ''} (basketball) at ${String(hit.bb_time).slice(0, 5)}. Pick another court or time.`
 
   // ── Intra-club derby anchoring (Art. 27 SVRZ) ────────────────────────
   // When two KSCW teams share a league group (e.g. H1 & H3 in 2L), their two
@@ -2705,7 +2705,7 @@ export function registerGameScheduling(router, { database, logger, services, get
           .filter((v) => v != null).map((v) => Number(v)),
       )
       if (ids.some((x) => siblingSlotIds.has(x))) {
-        return res.status(400).json({ error: 'A chosen slot is already proposed for another of your games — each game needs its own slots.' })
+        return res.status(400).json({ error: 'A chosen slot is already proposed for another of your games. Each game needs its own slots.' })
       }
 
       // Validate each proposed slot against its tier (picks 1-2 strict: home gap
@@ -2826,23 +2826,23 @@ export function registerGameScheduling(router, { database, logger, services, get
           return res.status(400).json({ error: `Slot ${i + 1} is invalid` })
         }
         if (slot.status !== 'available') {
-          return res.status(400).json({ error: `Slot ${i + 1} is no longer available — please pick another.` })
+          return res.status(400).json({ error: `Slot ${i + 1} is no longer available. Please pick another.` })
         }
         const day = toYmd(slot.date)
         if (usedDays.has(day)) {
-          return res.status(400).json({ error: `Slot ${i + 1} is on the same day as another of your picks — your three options must be on three different days.` })
+          return res.status(400).json({ error: `Slot ${i + 1} is on the same day as another of your picks. Your three options must be on three different days.` })
         }
         usedDays.add(day)
         if (homeWindow && (day < homeWindow.start || day > homeWindow.end)) {
-          return res.status(400).json({ error: `Slot ${i + 1} is outside the season window — please pick another.` })
+          return res.status(400).json({ error: `Slot ${i + 1} is outside the season window. Please pick another.` })
         }
         if (isSaturday(day) && !satDatesHome.has(day) && satDatesHome.size >= satCapHome) {
-          return res.status(400).json({ error: `Slot ${i + 1} is a Saturday but this team has used its Saturday home-game allotment — please pick another.` })
+          return res.status(400).json({ error: `Slot ${i + 1} is a Saturday but this team has used its Saturday home-game allotment. Please pick another.` })
         }
         const xConflict = await teamsCommittedOnDate(sharedTeamsHome, day, database)
         if (xConflict.length) {
           const xNames = await database('teams').whereIn('id', xConflict).pluck('name')
-          return res.status(400).json({ error: `Slot ${i + 1} is on a day a team sharing a player/coach already plays (${xNames.join(', ')}) — please pick another.` })
+          return res.status(400).json({ error: `Slot ${i + 1} is on a day a team sharing a player/coach already plays (${xNames.join(', ')}). Please pick another.` })
         }
         // Juniors: Friday Spielhalle and Sundays are last-resort home picks. Friday
         // is allowed at picks 1 & 2 when promoted (strict pool < 2 dates); a Sunday
@@ -2859,16 +2859,16 @@ export function registerGameScheduling(router, { database, logger, services, get
           .where('et.teams_id', opponent.kscw_team)
           .whereRaw("?::date BETWEEN (e.start_date AT TIME ZONE 'Europe/Zurich')::date AND (COALESCE(e.end_date, e.start_date) AT TIME ZONE 'Europe/Zurich')::date", [day])
           .first()
-        if (eventCover) return res.status(400).json({ error: `Slot ${i + 1} falls on a team event — please pick another.` })
+        if (eventCover) return res.status(400).json({ error: `Slot ${i + 1} falls on a team event. Please pick another.` })
 
         const blockCover = await database('scheduling_blocks')
           .where('team', opponent.kscw_team)
           .whereRaw('?::date BETWEEN start_date AND end_date', [day])
           .first()
-        if (blockCover) return res.status(400).json({ error: `Slot ${i + 1} falls on a team block — please pick another.` })
+        if (blockCover) return res.status(400).json({ error: `Slot ${i + 1} falls on a team block. Please pick another.` })
 
         if (derbyDateBlocked(day, homeDerbyAnchors, homeRueckStart)) {
-          return res.status(400).json({ error: `Slot ${i + 1} falls before the intra-club derby for this half — please pick another.` })
+          return res.status(400).json({ error: `Slot ${i + 1} falls before the intra-club derby for this half. Please pick another.` })
         }
 
         const absRow = await database('absences as a')
@@ -2885,10 +2885,10 @@ export function registerGameScheduling(router, { database, logger, services, get
         const gapSet = i < 2 ? committedHome : committedProposal3
         const absMax = i < 2 ? 0 : 2
         if (gapSet.has(day)) {
-          return res.status(400).json({ error: `Slot ${i + 1} is too close to an existing game — please pick another.` })
+          return res.status(400).json({ error: `Slot ${i + 1} is too close to an existing game. Please pick another.` })
         }
         if (absCount > absMax) {
-          return res.status(400).json({ error: `Slot ${i + 1} has too many absent players — please pick another.` })
+          return res.status(400).json({ error: `Slot ${i + 1} has too many absent players. Please pick another.` })
         }
       }
 
@@ -2925,7 +2925,7 @@ export function registerGameScheduling(router, { database, logger, services, get
         for (let i = 0; i < ids.length; i++) {
           const live = liveById.get(ids[i])
           if (!live || live.status !== 'available') {
-            raceError = `Slot ${i + 1} is no longer available — please pick another.`
+            raceError = `Slot ${i + 1} is no longer available. Please pick another.`
             return
           }
         }
@@ -2944,7 +2944,7 @@ export function registerGameScheduling(router, { database, logger, services, get
               slot: null,
             })
           if (replaced !== 1) {
-            raceError = 'This game was confirmed while you were picking — please reload the page.'
+            raceError = 'This game was confirmed while you were picking. Please reload the page.'
             return
           }
           if (priorHome.length > 1) {
@@ -3080,7 +3080,7 @@ export function registerGameScheduling(router, { database, logger, services, get
           throw Object.assign(new Error('This proposal is already confirmed'), { httpStatus: 409 })
         }
         if (Number(freshBooking[`proposed_slot_${n}`]) !== Number(slotId)) {
-          throw Object.assign(new Error('This proposal changed while you were confirming — reload the dashboard.'), { httpStatus: 409 })
+          throw Object.assign(new Error('This proposal changed while you were confirming. Reload the dashboard.'), { httpStatus: 409 })
         }
         const slotYmd = (typeof slot.date === 'string' ? slot.date : new Date(slot.date).toISOString()).slice(0, 10)
 
@@ -3348,7 +3348,7 @@ export function registerGameScheduling(router, { database, logger, services, get
         }
         const pDay = String(p.date).slice(0, 10)
         if (usedAwayDays.has(pDay)) {
-          return res.status(400).json({ error: `${p.date} is the same day as another of your proposals — your dates must be on different days.` })
+          return res.status(400).json({ error: `${p.date} is the same day as another of your proposals. Your dates must be on different days.` })
         }
         usedAwayDays.add(pDay)
         // Season window: reject away dates before the season opens / after it closes.
@@ -3374,14 +3374,14 @@ export function registerGameScheduling(router, { database, logger, services, get
           )
           .first('e.title')
         if (eventCover) {
-          return res.status(400).json({ error: `${p.date} falls on a team event${eventCover.title ? ` (${eventCover.title})` : ''} — please pick another date.` })
+          return res.status(400).json({ error: `${p.date} falls on a team event${eventCover.title ? ` (${eventCover.title})` : ''}. Please pick another date.` })
         }
         // Reject if the team already plays within the gap of this date — a real
         // game, a home slot another opponent booked, or a confirmed away proposal
         // (pending proposals don't count). Proposal 3 (i===2) uses the lenient gap.
         const committedForProposal = i < 2 ? committedStrict : committedLoose
         if (committedForProposal.has(String(p.date).slice(0, 10))) {
-          return res.status(400).json({ error: `${p.date} is too close to an existing game — please pick another date.` })
+          return res.status(400).json({ error: `${p.date} is too close to an existing game. Please pick another date.` })
         }
         // C1 cross-team: a roster-sharing team must not already play this date.
         const xTeams = await teamsCommittedOnDate(sharedTeams, String(p.date), database)
@@ -3412,7 +3412,7 @@ export function registerGameScheduling(router, { database, logger, services, get
           return res.status(400).json({
             error: i < 2
               ? `${p.date}: proposals 1 and 2 must have no player absences.`
-              : `${p.date} has 3 or more players absent — please pick another date.`,
+              : `${p.date} has 3 or more players absent. Please pick another date.`,
           })
         }
         const rawPlace = String(p.location || p.place || '').slice(0, 200)
@@ -4271,14 +4271,14 @@ export function registerGameScheduling(router, { database, logger, services, get
           )
           .first('e.title')
         if (eventCover) {
-          return res.status(400).json({ error: `${chosenDay} falls on a team event${eventCover.title ? ` (${eventCover.title})` : ''} — please pick another date.` })
+          return res.status(400).json({ error: `${chosenDay} falls on a team event${eventCover.title ? ` (${eventCover.title})` : ''}. Please pick another date.` })
         }
         // Gap: the chosen proposal slot decides strict vs lenient (1-2 strict, 3 loose).
         const awayGaps = await seasonGaps(awayOpponent.season)
         const held = { includeHeld: true, excludeOpponent: awayOpponent.id, season: awayOpponent.season }
         const committedGap = await committedGameDates(awayOpponent.kscw_team, n < 3 ? awayGaps.proposal : awayGaps.proposal3, held)
         if (committedGap.has(chosenDay)) {
-          return res.status(400).json({ error: `${chosenDay} is too close to an existing game — please pick another date.` })
+          return res.status(400).json({ error: `${chosenDay} is too close to an existing game. Please pick another date.` })
         }
         const sharedTeams = await sharedPlayerTeams(awayOpponent.kscw_team)
         const xTeams = await teamsCommittedOnDate(sharedTeams, chosenDay, database)
@@ -4445,7 +4445,7 @@ export function registerGameScheduling(router, { database, logger, services, get
             if (clash) {
               const hallRow = await database('halls').where('id', clash.hall).first('name')
               return res.status(400).json({
-                error: `${hallRow?.name || `Hall ${clash.hall}`} is already ${clash.status} at that time${clash.team_name ? ` (${clash.team_name})` : ''} — it cannot also be used by this game.`,
+                error: `${hallRow?.name || `Hall ${clash.hall}`} is already ${clash.status} at that time${clash.team_name ? ` (${clash.team_name})` : ''}, so this game cannot use it too.`,
               })
             }
             homeExtraHalls = JSON.stringify(extras)
@@ -4488,7 +4488,7 @@ export function registerGameScheduling(router, { database, logger, services, get
             }
             // Never silently promote a deliberately blocked slot to booked.
             if (existing.status === 'blocked') {
-              throw Object.assign(new Error('That slot is blocked — unblock it first'), { httpStatus: 400 })
+              throw Object.assign(new Error('That slot is blocked. Unblock it first'), { httpStatus: 400 })
             }
             await trx('game_scheduling_slots').where('id', existing.id)
               .update({
@@ -4808,7 +4808,7 @@ export function registerGameScheduling(router, { database, logger, services, get
       if (season.status !== 'archived') {
         return res.status(400).json({ error: 'only archived seasons can be restored' })
       }
-      if (!season.season) return res.status(400).json({ error: 'season has no name — cannot match teams' })
+      if (!season.season) return res.status(400).json({ error: 'Season has no name, so teams cannot be matched' })
 
       // Guard against the rollover double-activation trap: if a NEWER season
       // already has active volleyball teams, this season was rolled forward and
@@ -4823,7 +4823,7 @@ export function registerGameScheduling(router, { database, logger, services, get
         .first()
       if (newerActive && req.body?.force !== true) {
         return res.status(409).json({
-          error: 'A newer active season exists — this season was rolled over. Restoring would create duplicate active teams. Re-send with { "force": true } to override.',
+          error: 'A newer active season exists: this season was rolled over. Restoring would create duplicate active teams. Re-send with { "force": true } to override.',
         })
       }
 
@@ -4868,7 +4868,7 @@ export function registerGameScheduling(router, { database, logger, services, get
       if (season.status !== 'closed') {
         return res.status(400).json({ error: 'season must be closed before it can be archived' })
       }
-      if (!season.season) return res.status(400).json({ error: 'season has no name — cannot match teams' })
+      if (!season.season) return res.status(400).json({ error: 'Season has no name, so teams cannot be matched' })
 
       // 1. Deactivate volleyball teams for this season string
       const teamsArchived = await database('teams')
@@ -5268,7 +5268,7 @@ export function registerGameScheduling(router, { database, logger, services, get
       if (!(await spielplanerCanManageTeam(req, slot.kscw_team))) return res.status(403).json({ error: 'Not authorized for this team' })
       // Only available ⇄ blocked transitions — never overwrite a booked slot.
       if (slot.status !== 'available' && slot.status !== 'blocked') {
-        return res.status(400).json({ error: 'Slot is booked — free it before blocking' })
+        return res.status(400).json({ error: 'Slot is booked. Free it before blocking' })
       }
       await database('game_scheduling_slots').where('id', slot_id)
         .update({ status: action === 'block' ? 'blocked' : 'available' })

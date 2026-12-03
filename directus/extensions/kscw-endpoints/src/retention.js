@@ -162,7 +162,7 @@ export function registerRetention(router, { database, logger }) {
       // Re-derive eligibility server-side rather than trusting the list the
       // caller clicked — this destroys data, and a Data Health scan can be old.
       if (m.kscw_membership_active !== false) {
-        return res.status(409).json({ error: 'Member is active — erasure applies to former members only', code: 'still_active' })
+        return res.status(409).json({ error: 'Member is active. Erasure applies to former members only', code: 'still_active' })
       }
       if (!m.deactivated_at) {
         return res.status(409).json({ error: 'This departure has no date, so no retention period has started', code: 'undated' })
@@ -174,7 +174,7 @@ export function registerRetention(router, { database, logger }) {
       }
       if (m.user) {
         return res.status(409).json({
-          error: 'This member still has a login — remove the account in the Data Explorer instead of clearing fields',
+          error: 'This member still has a login. Remove the account in the Data Explorer instead of clearing fields',
           code: 'has_login',
         })
       }

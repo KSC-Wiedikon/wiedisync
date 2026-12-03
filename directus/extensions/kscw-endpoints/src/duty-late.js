@@ -313,7 +313,7 @@ export function registerDutyLate(router, ctx) {
         reason: NO_SHOW_FINE_REASON,
         issued_by: reporterMemberId ?? null,
         auto_issued: true,
-        notes: `Auto-issued from the duty-late alarm — ${def.label}${matchup ? ` · ${matchup}` : ''}.`,
+        notes: `Auto-issued from the duty-late alarm: ${def.label}${matchup ? ` · ${matchup}` : ''}.`,
       })
       .returning('id')
     const fineId = Array.isArray(inserted)

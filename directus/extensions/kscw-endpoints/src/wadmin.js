@@ -336,7 +336,7 @@ export function buildExamResultMail({
   const body = (passed
     ? `<p style="${P}">${
       en
-        ? 'We have forwarded your details to the SVRZ. They issue the scorer licence — you will hear from them directly.'
+        ? 'We have forwarded your details to the SVRZ. They issue the scorer licence, and you will hear from them directly.'
         : 'Wir haben deine Angaben an den SVRZ weitergeleitet. Die Schreiberlizenz wird von dort ausgestellt, du hörst direkt von ihnen.'
     }</p>`
     : '') + attachHtml + noteHtml
@@ -1029,7 +1029,7 @@ export function registerWadmin(router, ctx) {
     } catch (err) {
       if (err.status === 404) return res.status(404).json({ error: 'Form not found' })
       if (err.status === 401 || err.status === 403) {
-        return res.status(403).json({ error: 'OpnForm rejected the update — the OPNFORM_PAT likely lacks the forms-write ability' })
+        return res.status(403).json({ error: 'OpnForm rejected the update. The OPNFORM_PAT likely lacks the forms-write ability' })
       }
       if (err.status === 422) {
         // The upstream body stays in the log (F-66): it is OpnForm's internals, and
@@ -1129,7 +1129,7 @@ export function registerWadmin(router, ctx) {
       if (err.status === 404) return res.status(404).json({ error: 'Submission not found' })
       if (err.status === 401 || err.status === 403) {
         log.warn({ msg: 'wadmin opnform delete unauthorized', slug: req.params.slug, id: req.params.id, status: err.status })
-        return res.status(403).json({ error: 'OpnForm rejected the delete — the OPNFORM_PAT likely lacks the forms-write ability' })
+        return res.status(403).json({ error: 'OpnForm rejected the delete. The OPNFORM_PAT likely lacks the forms-write ability' })
       }
       log.warn({ msg: 'wadmin opnform delete failed', slug: req.params.slug, status: err.status })
       return res.status(err.status || 502).json({ error: 'Upstream error' })

@@ -419,7 +419,7 @@ export function registerBugfixes(router, ctx) {
       if (!errorEntry) {
         if (sawIneligible) {
           return res.status(422).json({
-            error: 'Only anonymous client reports of this error exist — not eligible for an AI fix',
+            error: 'Only anonymous client reports of this error exist, so it is not eligible for an AI fix',
             code: 'unauthenticated_source',
           })
         }
@@ -431,7 +431,7 @@ export function registerBugfixes(router, ctx) {
       if (signals.length && ackUntrusted !== true) {
         log.warn({ msg: 'bugfixes/fix refused: instruction-shaped error text', error_hash, signals })
         return res.status(422).json({
-          error: 'This error text looks like instructions, not an error — review it before sending it to the AI',
+          error: 'This error text looks like instructions, not an error. Review it before sending it to the AI',
           code: 'suspicious_content',
           signals,
         })
@@ -729,27 +729,27 @@ export function registerBugfixes(router, ctx) {
         // answer 409 instead of squash-merging unchecked files.
         const prResp = await githubApi(`/pulls/${job.pr_number}`, {}, jobRepo)
         if (!prResp.ok) {
-          return res.status(502).json({ error: 'Could not read the PR — not merging' })
+          return res.status(502).json({ error: 'Could not read the PR. Not merging' })
         }
         const headSha = (await prResp.json())?.head?.sha
         if (!headSha) {
-          return res.status(502).json({ error: 'Could not read the PR head — not merging' })
+          return res.status(502).json({ error: 'Could not read the PR head. Not merging' })
         }
         const filesResp = await githubApi(`/pulls/${job.pr_number}/files?per_page=100`, {}, jobRepo)
         if (!filesResp.ok) {
-          return res.status(502).json({ error: 'Could not read the PR file list — not merging' })
+          return res.status(502).json({ error: 'Could not read the PR file list. Not merging' })
         }
         // A rename counts under both names — moving a file out of .github/ is a change to it.
         const fileEntries = await filesResp.json()
         const prFiles = fileEntries.flatMap((f) => (f.previous_filename ? [f.filename, f.previous_filename] : [f.filename]))
         if (fileEntries.length >= 100) {
-          return res.status(422).json({ error: 'PR too large for one-click merge — review it on GitHub', code: 'pr_too_large' })
+          return res.status(422).json({ error: 'PR too large for one-click merge. Review it on GitHub', code: 'pr_too_large' })
         }
         const touched = protectedPathsTouched(prFiles)
         if (touched.length) {
           log.warn({ msg: 'bugfixes/deploy refused: protected paths', hash, pr: job.pr_number, touched })
           return res.status(422).json({
-            error: 'This PR changes protected files — review and merge it on GitHub',
+            error: 'This PR changes protected files. Review and merge it on GitHub',
             code: 'protected_paths',
             files: touched,
           })
@@ -798,7 +798,7 @@ export function registerBugfixes(router, ctx) {
       } else {
         // Deploy to prod via workflow dispatch
         if (!job.merge_sha) {
-          return res.status(400).json({ error: 'No merge SHA — deploy to dev first' })
+          return res.status(400).json({ error: 'No merge SHA. Deploy to dev first' })
         }
         if (job.status !== 'deployed_dev') {
           return res.status(400).json({ error: `Cannot deploy to prod: status is "${job.status}"` })
