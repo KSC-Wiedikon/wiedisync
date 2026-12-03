@@ -80,6 +80,29 @@ describe('time', () => {
 })
 
 describe('snapshotsToLog', () => {
+  it('stops at a final equal to the official result: later presses are not the match', () => {
+    const game = { ...GAME, sets: [[1, 3], [2, 0]] }
+    const rows = [
+      snap(0),
+      snap(1, { p: [1, 0] }),
+      snap(2, { p: [1, 1], srv: 'right' }),
+      snap(3, { p: [1, 2], srv: 'right' }),
+      snap(4, { p: [1, 3], srv: 'right', res: [[1, 3]] }),
+      snap(5, { left: VOL, right: H3, p: [0, 0], res: [[3, 1]], srv: 'right' }),
+      snap(6, { left: VOL, right: H3, p: [0, 1], res: [[3, 1]], srv: 'right' }),
+      snap(7, { left: VOL, right: H3, p: [0, 2], res: [[3, 1], [0, 2]], srv: 'right', status: 'final' }),
+      // minutes later: the set end taken back and points removed, as on 02.12.2026
+      snap(30, { left: VOL, right: H3, p: [0, 1], res: [[3, 1]], srv: 'right' }),
+      snap(31, { left: VOL, right: H3, p: [0, 0], res: [[3, 1]], srv: 'right' }),
+    ]
+    const log = snapshotsToLog(rows, game)
+    expect(setFinals(log.events).map((s) => [s.no, s.a, s.b])).toEqual([[1, 1, 3], [2, 2, 0]])
+    expect(kinds(log.events).at(-1)).toBe('match_end')
+    expect(kinds(log.events)).not.toContain('undo')
+    // without that official result, the later snapshots still count
+    expect(setFinals(snapshotsToLog(rows, GAME).events).map((s) => s.no)).toEqual([1])
+  })
+
   it('points by team across a change of ends, set finals by team, the match end', () => {
     const rows = [
       snap(0),
