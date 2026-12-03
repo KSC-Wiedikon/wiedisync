@@ -164,7 +164,7 @@ async function sendLateEmails(database, MailService, getSchema, { game, def, off
     subtitle: matchup || undefined,
     greeting: official.first_name ? `Hallo ${official.first_name},` : undefined,
   })
-  const text = `${officialName} (${def.label}) wurde für ${matchup} (${kickoff}) als verspätet gemeldet — bitte umgehend melden.`
+  const text = `${officialName} (${def.label}) wurde für ${matchup} (${kickoff}) als verspätet gemeldet – bitte umgehend melden.`
     + `\n\n${officialName} (${def.label}) reported late for ${matchup} (${kickoff}).`
 
   const to = official.email || cc[0]

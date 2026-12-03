@@ -3736,7 +3736,7 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     if (kind === 'requested') {
       recipient = d.to_member; team = d.to_team || null
       title = 'Einsatz-Anfrage · Duty request'
-      body = `${fromName} möchte dir den Dienst «${roleLabel}» übergeben (${matchup}) — bitte bestätigen · asked you to take the ${roleLabel} duty — please confirm.`
+      body = `${fromName} möchte dir den Dienst «${roleLabel}» übergeben (${matchup}) – bitte bestätigen · asked you to take the ${roleLabel} duty — please confirm.`
     } else if (kind === 'accepted') {
       recipient = d.from_member; team = d.from_team || null
       title = 'Angenommen · Accepted'
@@ -6087,7 +6087,7 @@ export default ({ action, filter, init, schedule }, { services, database, logger
       approvedGreeting: name => `Hallo ${name},`,
       approvedBody: `<p style="text-align:justify">Deine Anmeldung wurde geprüft und bestätigt. Willkommen beim KSC Wiedikon!</p>
         <p style="text-align:justify"><strong style="color:#e2e8f0">So erstellst du dein Konto auf WiediSync:</strong></p>`,
-      approvedSteps: ['Klicke unten auf den Button.', 'Wähle ein Passwort und bestätige es.', 'Fertig — du siehst Spielpläne, Trainings und Teaminfos.'],
+      approvedSteps: ['Klicke unten auf den Button.', 'Wähle ein Passwort und bestätige es.', 'Fertig – du siehst Spielpläne, Trainings und Teaminfos.'],
       approvedContactLine: `<p style="text-align:justify">Bei Fragen erreichst du uns unter <a href="mailto:kontakt@kscw.ch" style="color:#4A55A2">kontakt@kscw.ch</a>.</p>`,
       approvedCtaLabel: 'Konto erstellen',
       approvedCtaLabelLogin: 'Zum Login',
@@ -7091,7 +7091,7 @@ export default ({ action, filter, init, schedule }, { services, database, logger
           const adminCsvCopy = {
             de: {
               name: 'Name', type: 'Typ', team: 'Team', email: 'E-Mail', ref: 'Referenz',
-              intro: 'Die Anmeldung wurde bestätigt. Der ClubDesk-Kontakt wird von Wiedisync beim nächsten „Sync up“ angelegt — bitte nicht von Hand in ClubDesk erfassen.',
+              intro: 'Die Anmeldung wurde bestätigt. Der ClubDesk-Kontakt wird von Wiedisync beim nächsten „Sync up“ angelegt – bitte nicht von Hand in ClubDesk erfassen.',
               title: 'Anmeldung bestätigt', cta: 'Im Admin öffnen',
               subject: `[KSCW] Anmeldung bestätigt: ${reg.first_name} ${reg.last_name} (${sportLabel})`,
             },

@@ -212,7 +212,7 @@ const T = {
     vbFooter: 'Sportliche Grüsse — KSC Wiedikon Volleyball',
     vbFeeHeader: 'Mitgliederbeiträge',
     vbBody: `<p>Bitte beachte, dass der Lizenzierungsprozess ab Zahlung des Mitgliederbeitrags mind. eine Woche dauert.</p>
-      <p>Du erhältst in den nächsten Tagen (oder im August, der Hauptrechnungsperiode) eine Rechnung von uns. Deine Lizenz wird erst bestellt, wenn der Beitrag beim KSCW eingetroffen ist — also einfach möglichst bald einzahlen.</p>
+      <p>Du erhältst in den nächsten Tagen (oder im August, der Hauptrechnungsperiode) eine Rechnung von uns. Deine Lizenz wird erst bestellt, wenn der Beitrag beim KSCW eingetroffen ist – also möglichst bald einzahlen.</p>
       <p>Neu musst du dir unter <a href="https://volleymanager.volleyball.ch/login" style="color:#FFC832">volleymanager.volleyball.ch</a> ein Login erstellen, falls du noch keines besitzt.</p>
       <p>Bei Fragen zum Club, deinem Team oder dem Lizenzierungsprozess kann dir dein Coach oder auch wir gerne Auskunft geben.</p>`,
     bbTitle: 'Anmeldung eingegangen',
@@ -490,12 +490,12 @@ const DOCS_T = {
     subject: 'Bitte Dokumente erneut hochladen — KSC Wiedikon Basketball',
     title: 'Dokumente fehlen',
     greeting: 'Hallo {{name}},',
-    body_html: `<p>wegen eines technischen Fehlers auf unserer Seite sind die Dokumente zur Anmeldung von <strong style="color:#e2e8f0">{{name}}</strong> bei uns nicht lesbar angekommen. Das liegt nicht an dir — wir müssen dich leider trotzdem bitten, sie noch einmal hochzuladen.</p>
+    body_html: `<p>wegen eines technischen Fehlers auf unserer Seite sind die Dokumente zur Anmeldung von <strong style="color:#e2e8f0">{{name}}</strong> bei uns nicht lesbar angekommen. Das liegt nicht an dir, wir müssen dich leider trotzdem bitten, sie noch einmal hochzuladen.</p>
 <p><strong style="color:#e2e8f0">Diese Dokumente fehlen uns noch:</strong></p>
 {{documents}}
-<p>Über den Button unten kommst du direkt auf die Upload-Seite. Referenz und E-Mail sind bereits ausgefüllt — du musst nur noch die Dateien auswählen (JPG, PNG oder PDF, max. 10 MB pro Datei).</p>
+<p>Über den Button unten kommst du direkt auf die Upload-Seite. Referenz und E-Mail sind bereits ausgefüllt; du musst nur noch die Dateien auswählen (JPG, PNG oder PDF, max. 10 MB pro Datei).</p>
 <p style="font-size:13px;color:#94a3b8">Referenz: {{reference}} · E-Mail: {{email}}</p>
-<p>Die Anmeldung selbst bleibt gültig — es fehlen nur die Dokumente für die Lizenz bei Swiss Basketball. Bei Fragen antworte einfach auf diese E-Mail oder schreib an <a href="mailto:kontakt@kscw.ch" style="color:#F97316">kontakt@kscw.ch</a>.</p>`,
+<p>Die Anmeldung selbst bleibt gültig, es fehlen nur die Dokumente für die Lizenz bei Swiss Basketball. Bei Fragen antworte einfach auf diese E-Mail oder schreib an <a href="mailto:kontakt@kscw.ch" style="color:#F97316">kontakt@kscw.ch</a>.</p>`,
     cta_label: 'Dokumente hochladen',
     footer: 'Vielen Dank — KSC Wiedikon Basketball',
   },
@@ -972,7 +972,7 @@ export function registerRegistration(router, { database, logger, services, getSc
         return res.status(400).json({
           error: isEn
             ? 'Please check the phone number — it does not look like a valid number.'
-            : 'Bitte überprüfe die Telefonnummer — sie scheint ungültig zu sein.',
+            : 'Bitte überprüfe die Telefonnummer – sie scheint ungültig zu sein.',
           code: 'invalid_phone',
         })
       }
@@ -981,7 +981,7 @@ export function registerRegistration(router, { database, logger, services, getSc
         return res.status(400).json({
           error: isEn
             ? 'Please check the AHV number (format 756.XXXX.XXXX.XX) — the check digit does not match.'
-            : 'Bitte überprüfe die AHV-Nummer (Format 756.XXXX.XXXX.XX) — die Prüfziffer stimmt nicht.',
+            : 'Bitte überprüfe die AHV-Nummer (Format 756.XXXX.XXXX.XX) – die Prüfziffer stimmt nicht.',
           code: 'invalid_ahv',
         })
       }
@@ -993,7 +993,7 @@ export function registerRegistration(router, { database, logger, services, getSc
         return res.status(400).json({
           error: isEn
             ? 'Please check the IBAN — it is not a valid account number.'
-            : 'Bitte überprüfe die IBAN — sie ist keine gültige Kontonummer.',
+            : 'Bitte überprüfe die IBAN – sie ist keine gültige Kontonummer.',
           code: 'invalid_iban',
         })
       }
@@ -1156,7 +1156,7 @@ export function registerRegistration(router, { database, logger, services, getSc
       if (vbFederationMissing(body.membership_type, isGuest, federationOfOrigin)) {
         const msg = isEn
           ? 'Please select your federation of origin — choose Switzerland if this is your first licence. If you cannot see this field, please reload the page.'
-          : 'Bitte wähle deinen Herkunftsverband — wähle die Schweiz, falls dies deine erste Lizenz ist. Falls du dieses Feld nicht siehst, lade die Seite bitte neu.'
+          : 'Bitte wähle deinen Herkunftsverband – wähle die Schweiz, falls dies deine erste Lizenz ist. Falls du dieses Feld nicht siehst, lade die Seite bitte neu.'
         return res.status(400).json({ error: msg, code: 'federation_required' })
       }
       if (bbRecentLicenceMissing(body.membership_type, isGuest, bbSituation, body.birthdate, bbRecentLicence)) {

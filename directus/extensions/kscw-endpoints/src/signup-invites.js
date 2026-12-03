@@ -76,7 +76,7 @@ const INVITE_T = {
     subtitle: 'KSC Wiedikon',
     greeting: name => `Hallo ${name},`,
     body: 'Für dich wurde ein WiediSync-Zugang vorbereitet. So aktivierst du dein Konto:',
-    steps: ['Klicke unten auf «Konto erstellen».', 'Wähle ein Passwort und bestätige es.', 'Fertig — du bist angemeldet und siehst Spielpläne, Trainings und Teaminfos.'],
+    steps: ['Klicke unten auf «Konto erstellen».', 'Wähle ein Passwort und bestätige es.', 'Fertig – du bist angemeldet und siehst Spielpläne, Trainings und Teaminfos.'],
     button: 'Konto erstellen',
     expiry: 'Dieser Link ist 30 Tage gültig und kann nur einmal verwendet werden.',
     ignore: 'Falls du diese Einladung nicht erwartet hast, kannst du diese E-Mail ignorieren.',
