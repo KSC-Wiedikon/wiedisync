@@ -112,6 +112,9 @@ export function initSentry() {
       // Suppress browser-extension DOM manipulation errors (Google Translate, Grammarly, etc.)
       if (errMsg.includes("removeChild' on 'Node'") ||
           errMsg.includes("insertBefore' on 'Node'")) return null
+      // Browser-injected script (DuckDuckGo on Mac, in-app WebViews) calling Apple's
+      // native bridge where it doesn't exist; the app never uses window.webkit.
+      if (errMsg.includes('window.webkit.messageHandlers')) return null
       // Suppress Directus's generic "public role" rejection — raised when a fetch
       // fires before the SDK finishes (re)hydrating its auth token. Callers that
       // care already catch and treat as empty; a real permission
