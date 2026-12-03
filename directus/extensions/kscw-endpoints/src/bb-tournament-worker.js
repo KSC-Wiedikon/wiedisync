@@ -46,7 +46,7 @@
  * carry our own wording and HTTP status codes, never page text.
  */
 
-import { READ_PATHS, adoptProvisional, bpClient, parseTournamentDetail, parseTournamentList, planTournamentRows, syncBpTournaments } from './bp-tournaments.js'
+import { READ_PATHS, WITHDRAW_PATH, adoptProvisional, bpClient, parseTournamentDetail, parseTournamentList, planTournamentRows, syncBpTournaments } from './bp-tournaments.js'
 import { addDays, matchWishes, waitingWishes, weekTournaments, zurichHour } from './bb-tournament-wishes.js'
 import { externalAccountsEnabled, EXTERNAL_DISABLED_CODE } from './external-accounts.js'
 import { bbTournamentListStatus } from './scheduling-values.js'
@@ -331,6 +331,56 @@ export function createBbTournamentWorker({ database, log, fetchImpl = fetch, env
   }
 
   /**
+   * Withdraw a registered team (a coach or admin asked, with confirmation).
+   * Only in live mode, only through the exact "Zurückziehen" link Basketplan
+   * shows for this team on this tournament, and checked afterwards. The
+   * journal's registration rows become 'withdrawn' so the team can be picked
+   * and registered again later. → 'withdrawn' | 'not_registered'; throws with
+   * a code otherwise.
+   */
+  async function withdraw({ tournament, team, bp, byName }) {
+    const s = await settings()
+    if (effectiveMode(s?.mode, liveAllowed) !== 'live') throw Object.assign(new Error('Automatic registration is not live'), { code: 'not_live' })
+    const username = env.BASKETPLAN_USERNAME
+    const password = env.BASKETPLAN_PASSWORD
+    if (!username || !password) throw Object.assign(new Error('No Basketplan login'), { code: 'no_credentials' })
+    // One Basketplan conversation at a time: wait for a running tick.
+    while (inFlight) await inFlight.catch(() => {})
+    let release
+    inFlight = new Promise((r) => { release = r })
+    try {
+      const c = bpClient(fetchImpl, { allow: [...WORKER_PATHS, WITHDRAW_PATH], allowWithdraw: true })
+      await c.login(username, password)
+      const detailPath = `/findTournamentById.do?tournamentId=${tournament}`
+      const page = await c.getHtml(detailPath)
+      const unregister = async () => {
+        const row = await database('bb_tournaments').where('id', tournament).first('kscw_bp_team_ids')
+        const ids = (row?.kscw_bp_team_ids || []).map(String).filter((x) => x !== String(bp))
+        await database('bb_tournaments').where('id', tournament).update({ kscw_bp_team_ids: ids })
+      }
+      if (!parseTournamentDetail(page).teamIds.includes(String(bp))) {
+        await unregister()
+        return 'not_registered'
+      }
+      const link = new RegExp(`withdrawTeamFromTournament\\.do\\?tournamentId=${tournament}&(?:amp;)?teamId=${bp}\\b`)
+      if (!link.test(page)) throw Object.assign(new Error('Basketplan no longer allows withdrawing this team (deadline passed?)'), { code: 'withdraw_closed' })
+      await c.request(`${WITHDRAW_PATH}?tournamentId=${tournament}&teamId=${bp}`, { method: 'GET' })
+      if (parseTournamentDetail(await c.getHtml(detailPath)).teamIds.includes(String(bp))) {
+        throw Object.assign(new Error('Withdrawal sent, but the team is still on the tournament page — check Basketplan'), { code: 'withdraw_unconfirmed' })
+      }
+      await unregister()
+      const now = new Date()
+      await database('bb_tournament_registrations').where({ tournament, team }).whereIn('result', FINAL_LIVE).update({ result: 'withdrawn', finished_at: now })
+      await database('bb_tournament_registrations').insert({ tournament, team, mode: 'live', result: 'withdrawn', message: `Withdrawn on Basketplan${byName ? ` by ${byName}` : ''}`, attempted_at: now, finished_at: now })
+      log.info(`[BB Worker] tournament ${tournament} team ${team}: withdrawn${byName ? ` by ${byName}` : ''}`)
+      return 'withdrawn'
+    } finally {
+      inFlight = null
+      release()
+    }
+  }
+
+  /**
    * Re-read the list (opening window, wish watch): refresh open flags, add new
    * tournaments. Returns the ids that are open now and were not before.
    */
@@ -461,5 +511,5 @@ export function createBbTournamentWorker({ database, log, fetchImpl = fetch, env
     }
   }
 
-  return { run, kick, liveAllowed }
+  return { run, kick, withdraw, liveAllowed }
 }

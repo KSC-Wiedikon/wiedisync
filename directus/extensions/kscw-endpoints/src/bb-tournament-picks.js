@@ -78,6 +78,8 @@ export function pickState(team, tournament, pick, today, attempt = null) {
     picked_by_name: pick?.picked_by_name ?? null,
     note: pick?.note ?? null,
     canPick: !closed,
+    // Registered and the deadline not past: a coach may withdraw (Basketplan has the last word).
+    canWithdraw: registered && !(deadline != null && deadline < today),
     // Latest registration-worker attempt (migration 399), if any.
     attempt: attempt ? { result: attempt.result, message: attempt.message ?? null, at: attempt.attempted_at ?? null } : null,
   }
@@ -290,6 +292,28 @@ export function registerBbTournamentPicks(router, { database, logger }) {
       }
       res.json({ ok: true })
     } catch (e) { fail(res, e, 'DELETE /bb-tournaments/:id/picks/:teamId') }
+  })
+
+  // Withdraw a registered team on Basketplan (the page asks for confirmation first).
+  router.post('/bb-tournaments/:id/withdraw/:teamId', async (req, res) => {
+    try {
+      const { me, tournament, team } = await target(req)
+      if (!team.bb_source_id) throw httpError(409, 'Team has no Basketplan id', 'no_bp_team')
+      let result
+      try {
+        result = await worker.withdraw({ tournament: Number(tournament.id), team: Number(team.id), bp: String(team.bb_source_id), byName: me.name })
+      } catch (e) {
+        if (e?.code) throw httpError(409, e.message, e.code)
+        throw e
+      }
+      const pick = await database('bb_tournament_picks').where({ tournament: tournament.id, team: team.id }).first('id')
+      if (pick) await database('bb_tournament_picks').where('id', pick.id).del()
+      await writeUserLog(database, log, {
+        accountability: req.accountability, action: 'delete', collection: 'bb_tournament_registrations',
+        recordId: `${tournament.id}:${team.id}`, data: { tournament: tournament.id, team: team.id, withdrawn: result },
+      })
+      res.json({ ok: true, result })
+    } catch (e) { fail(res, e, 'POST /bb-tournaments/:id/withdraw/:teamId') }
   })
 
   // ── Weekend wishes + team preferences (migration 400) ─────────────────────

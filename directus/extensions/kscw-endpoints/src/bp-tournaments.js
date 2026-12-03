@@ -362,8 +362,10 @@ export function planRemovals(existing, { wantedKeys, desiredCount, realKeys, syn
  * four read pages unless a caller (the registration worker) adds its two.
  * The withdraw path can never be allowed.
  */
-export function bpClient(fetchImpl = fetch, { allow = READ_PATHS } = {}) {
+export function bpClient(fetchImpl = fetch, { allow = READ_PATHS, allowWithdraw = false } = {}) {
+  // Withdrawing is a plain GET on Basketplan: only the worker's explicit withdraw() asks for it.
   const allowed = new Set(allow.filter((p) => p !== WITHDRAW_PATH))
+  if (allowWithdraw) allowed.add(WITHDRAW_PATH)
   let cookie = ''
   const take = (res) => {
     const set = typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : [res.headers.get('set-cookie')].filter(Boolean)

@@ -9,7 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatDate, formatDateCompact } from '../../utils/dateHelpers'
 import WishesPanel from './WishesPanel'
 import WorkerPanel from './WorkerPanel'
-import { ATTENTION, useSetPick, useTournaments, type Tournament, type TournamentTeam, type TournamentTeamState } from './tournamentsApi'
+import { useConfirm } from '../../components/ConfirmProvider'
+import { ATTENTION, useSetPick, useTournaments, useWithdraw, type Tournament, type TournamentTeam, type TournamentTeamState } from './tournamentsApi'
 
 /**
  * /tournaments — basketball youth tournaments (migration 398). One row per
@@ -21,6 +22,19 @@ export default function TournamentsPage() {
   const { t } = useTranslation('tournaments')
   const { data, isLoading, isError } = useTournaments()
   const setPick = useSetPick()
+  const withdraw = useWithdraw()
+  const confirm = useConfirm()
+  const askWithdraw = async (tr: Tournament, team: TournamentTeam) => {
+    const ok = await confirm({ message: t('withdrawConfirm', { team: team.name, tournament: tr.host_club ?? '', date: formatDate(tr.date) }), danger: true })
+    if (!ok) return
+    withdraw.mutate(
+      { tournament: tr.id, team: team.id },
+      {
+        onSuccess: () => toast.success(t('withdrawn', { team: team.name })),
+        onError: (e) => toast.error(`${t('withdrawError')}${e instanceof Error && e.message ? `: ${e.message}` : ''}`),
+      },
+    )
+  }
   const [onlyToRegister, setOnlyToRegister] = useState(false)
 
   const toRegister = (tt: TournamentTeamState) => tt.status === 'picked'
@@ -139,6 +153,8 @@ export default function TournamentsPage() {
                                 labelOff={t('pickFor', { tournament: tr.host_club ?? '', team: team.name })}
                                 busy={setPick.isPending && setPick.variables?.tournament === tr.id && setPick.variables?.team === team.id}
                                 onToggle={() => toggle(tr, team, state)}
+                                withdrawing={withdraw.isPending && withdraw.variables?.tournament === tr.id && withdraw.variables?.team === team.id}
+                                onWithdraw={() => askWithdraw(tr, team)}
                               />
                             ) : (
                               <span className="text-muted-foreground" aria-hidden>·</span>
@@ -166,15 +182,32 @@ function Empty({ children }: { children: React.ReactNode }) {
 }
 
 /** One team × tournament: registered (from Basketplan), a pick toggle, or closed. */
-function PickCell({ state, admin, labelOn, labelOff, busy, onToggle }: {
+function PickCell({ state, admin, labelOn, labelOff, busy, onToggle, withdrawing, onWithdraw }: {
   state: TournamentTeamState
   admin: boolean
   labelOn: string
   labelOff: string
   busy: boolean
   onToggle: () => void
+  withdrawing: boolean
+  onWithdraw: () => void
 }) {
   const { t } = useTranslation('tournaments')
+  if (state.status === 'registered' && state.canWithdraw) {
+    return (
+      <button
+        type="button"
+        onClick={onWithdraw}
+        disabled={withdrawing}
+        title={t('withdrawHint')}
+        aria-label={t('withdrawHint')}
+        className="inline-flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-lg px-1.5 text-green-700 transition-colors hover:bg-surface-sunken disabled:opacity-50 dark:text-green-400"
+      >
+        <CircleCheck className="h-5 w-5" aria-hidden />
+        <span className="text-[11px] leading-none">{withdrawing ? t('withdrawing') : t('registered')}</span>
+      </button>
+    )
+  }
   if (state.status === 'registered') {
     return (
       <span className="inline-flex min-h-11 flex-col items-center justify-center gap-0.5 text-green-700 dark:text-green-400" title={t('registeredHint')}>
