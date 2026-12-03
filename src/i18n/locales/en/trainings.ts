@@ -97,7 +97,7 @@ export default {
   slotModeAuto: 'Auto hall slot',
   slotModeManual: 'Manual',
   autoCancelOnMin: 'Auto-cancel',
-  autoCancelOnMinHint: 'The training is cancelled at the deadline if fewer people than the minimum have confirmed',
+  autoCancelOnMinHint: 'The training is automatically cancelled at the deadline if fewer people than the minimum have confirmed',
   excludedGuestLevels: 'Excluded guests',
   excludedGuestLevelsHint: 'Guests at the selected tiers cannot confirm or mark themselves as tentative',
   excludeAllGuests: 'All guests',
