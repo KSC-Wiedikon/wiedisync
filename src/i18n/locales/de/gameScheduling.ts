@@ -464,7 +464,7 @@ export default {
   slotRulesVenue: 'Die gemeinsam genutzte Halle ist zu diesem Zeitpunkt bereits belegt.',
   slotRulesSunday: 'Bei Juniorenteams werden Sonntage nur angeboten, wenn kein Samstag mehr verfügbar ist.',
   slotRulesAway: 'Für Auswärtsspiele sind Daten gesperrt, an denen unser Team nicht spielen kann.',
-  slotRulesOutro: 'Passt keine der angebotenen Optionen? Unten eine Notiz hinterlassen, dann suchen wir zusammen einen Termin.',
+  slotRulesOutro: 'Falls keine der angebotenen Optionen passt, hinterlasst uns unten eine Notiz. Wir finden dann gemeinsam eine Lösung.',
   yourRemarks: 'Deine Bemerkungen',
   yourRemarksHint: 'Gibt es etwas, das wir wissen sollten? (z. B. bevorzugte Zeiten, Daten die nicht passen)',
   yourRemarksPlaceholder: 'Bemerkung für KSC Wiedikon hinzufügen…',
