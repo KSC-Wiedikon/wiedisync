@@ -134,7 +134,7 @@ export default {
   delegateConfirmTitle: 'Einsatz weitergeben?',
   delegateConfirmInstant: 'Der Einsatz wird sofort an {{name}} übertragen.',
   delegateConfirmPending: '{{name}} erhält eine Anfrage und muss bestätigen.',
-  delegateSuccess: 'Einsatz erfolgreich weitergegeben.',
+  delegateSuccess: 'Einsatz weitergegeben.',
   delegatePending: 'Anfrage gesendet. Warte auf Bestätigung.',
   delegateRequestTitle: 'Einsatz-Anfrage',
   delegateRequestMessage: '{{from}} möchte dir den {{role}}-Einsatz für {{game}} am {{date}} übergeben.',

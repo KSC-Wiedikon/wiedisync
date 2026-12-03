@@ -72,7 +72,7 @@ export default {
   importPreview: 'Vorschau',
   importValidRows: '{{valid}} gültig von {{total}}',
   importButton: 'Importieren ({{count}})',
-  importSuccess: '{{count}} Absenzen erfolgreich importiert',
+  importSuccess: '{{count}} Absenzen importiert',
   importPartialSuccess: '{{created}} importiert, {{failed}} fehlgeschlagen',
   importNoValidRows: 'Keine gültigen Zeilen gefunden',
   importInvalidReason: 'Ungültiger Grund: "{{value}}"',

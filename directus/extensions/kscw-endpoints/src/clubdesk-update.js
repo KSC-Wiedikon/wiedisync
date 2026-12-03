@@ -2507,7 +2507,7 @@ export async function enqueueClubdeskUp(database, ids, { accountability = null, 
   // hazard (a) above: the payload is frozen here, so the refresh cannot help
   // it. Refuse and let the operator re-open the modal once the down settles.
   if (['queued', 'running'].includes(s?.down_state)) {
-    return { status: 409, body: { error: 'A sync-down is in progress — wait for it to finish, then review the push again', state: s.down_state, code: 'down_in_progress' } }
+    return { status: 409, body: { error: 'A sync-down is in progress. Wait for it to finish, then review the push again', state: s.down_state, code: 'down_in_progress' } }
   }
   const fetched = await database('members').whereIn('id', ids)
     .select([...PUSH_FIELDS, 'clubdesk_push_pending', 'clubdesk_pushed_at', 'clubdesk_sync_exclude'])
@@ -2522,7 +2522,7 @@ export async function enqueueClubdeskUp(database, ids, { accountability = null, 
     !m.clubdesk_sync_exclude &&
     ((m.clubdesk_push_pending && m.clubdesk_id) || (!m.clubdesk_id && !m.clubdesk_pushed_at)))
   if (!members.length) {
-    return { status: 409, body: { error: 'No eligible members — already in ClubDesk or awaiting link-back', code: 'not_eligible' } }
+    return { status: 409, body: { error: 'No eligible members: all are already in ClubDesk or awaiting link-back', code: 'not_eligible' } }
   }
   // Split into the two push sets: linked members get a contact-fields-only
   // UPDATE row; unlinked members get a CREATE row that additionally carries
@@ -2701,15 +2701,15 @@ export async function enqueueClubdeskUp(database, ids, { accountability = null, 
     const dupOnly = wouldDuplicateSkipped.length && !blankRiskSkipped.length && !staleLinkSkipped.length
     return { status: 409, body: {
       error: dupOnly
-        ? 'Every eligible member already exists in ClubDesk under this name (divergent email) — relink them to the existing contact instead of creating a duplicate'
+        ? 'Every eligible member already exists in ClubDesk under this name (divergent email). Relink them to the existing contact instead of creating a duplicate'
         : staleOnly
-          ? 'Every eligible member has a stale ClubDesk link (contact no longer exists in ClubDesk) — mute or relink them'
+          ? 'Every eligible member has a stale ClubDesk link (contact no longer exists in ClubDesk). Mute or relink them'
           // ⚠ NOT "run Sync down first". Since migration 321 a sync-down
           // only PROPOSES the fill, and it skips clubdesk_push_pending
           // members outright — so for the members who see this, the old
           // advice was unreachable twice over. Name the thing that actually
           // clears it.
-          : 'Every eligible member would blank ClubDesk data (empty fields ClubDesk still owns) — fill those fields in wiedisync, or accept the pending fill proposals; a sync-down cannot do it for a member already flagged for a push',
+          : 'Every eligible member would blank ClubDesk data (empty fields ClubDesk still owns). Fill those fields in wiedisync, or accept the pending fill proposals; a sync-down cannot do it for a member already flagged for a push',
       code: dupOnly ? 'would_duplicate' : staleOnly ? 'stale_link' : 'blank_risk',
       skipped_blank_risk: blankRiskSkipped, skipped_stale_link: staleLinkSkipped,
       skipped_would_duplicate: wouldDuplicateSkipped,
@@ -2823,10 +2823,10 @@ export async function enqueueClubdeskDown(database, { accountability = null, log
   // would refresh clubdesk_export under a push that already passed its
   // preview — refuse until the push settles.
   if (DOWN_BUSY.includes(s?.up_state)) {
-    return { status: 409, body: { error: 'A sync-up is in progress — wait for it to finish', state: s.up_state, code: 'up_in_progress' } }
+    return { status: 409, body: { error: 'A sync-up is in progress. Wait for it to finish', state: s.up_state, code: 'up_in_progress' } }
   }
   if (DOWN_BUSY.includes(s?.grp_state)) {
-    return { status: 409, body: { error: 'A group fix is in progress — wait for it to finish', state: s.grp_state, code: 'grp_in_progress' } }
+    return { status: 409, body: { error: 'A group fix is in progress. Wait for it to finish', state: s.grp_state, code: 'grp_in_progress' } }
   }
   await database('clubdesk_member_sync').where('id', 1).update({
     down_requested_at: new Date(), down_state: 'queued', down_message: null, down_finished_at: null,
@@ -3290,7 +3290,7 @@ export function planGroupFixCommit(previewResult, { add = [], remove = [] } = {}
   if (!ok.size) {
     return {
       error: {
-        error: 'The preview found nothing that can be written — fix what skipped it, then run the preview again',
+        error: 'The preview found nothing that can be written. Fix what skipped it, then run the preview again',
         code: 'preview_nothing_writable',
       },
     }
@@ -3300,7 +3300,7 @@ export function planGroupFixCommit(previewResult, { add = [], remove = [] } = {}
   if (unseen.length) {
     return {
       error: {
-        error: `${unseen.length} of these changes were not in the preview — run the preview again`,
+        error: `${unseen.length} of these changes were not in the preview. Run the preview again`,
         code: 'preview_stale', unseen: unseen.length,
       },
     }
@@ -3956,7 +3956,7 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
       const ids = Array.isArray(req.body?.member_ids) ? req.body.member_ids.map(Number).filter((n) => Number.isInteger(n)) : []
       if (!ids.length) return res.status(400).json({ error: 'member_ids required' })
       const computed = await computeClubdeskDrift(database, ids)
-      if (!computed.length) return res.status(409).json({ error: 'No drift found for these members — refresh Data health', code: 'no_drift' })
+      if (!computed.length) return res.status(409).json({ error: 'No drift found for these members. Refresh Data health', code: 'no_drift' })
       // Refuse members whose push would blank ClubDesk-owned data (empty
       // wiedisync field + non-empty ClubDesk value): buildPushCsv always sends
       // the full row. (Spike 2026-07-08: ClubDesk provably ignores empty cells
@@ -3966,7 +3966,7 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
       const candidates = computed.filter((c) => !c.blank_risk.length)
       const skipped = computed.length - candidates.length
       if (!candidates.length) {
-        return res.status(409).json({ error: 'Push would blank ClubDesk data (member has empty fields ClubDesk still owns) — fill those fields in wiedisync, or accept the pending fill proposals; a sync-down cannot do it for a member already flagged for a push', code: 'blank_risk' })
+        return res.status(409).json({ error: 'Push would blank ClubDesk data (member has empty fields ClubDesk still owns). Fill those fields in wiedisync, or accept the pending fill proposals; a sync-down cannot do it for a member already flagged for a push', code: 'blank_risk' })
       }
       for (const c of candidates) {
         const changes = [
@@ -4681,13 +4681,13 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
       const stale = await computeStaleLinks()
       if (stale.suppressed) {
         return res.status(409).json({
-          error: 'The ClubDesk snapshot is not usable right now — run a sync down first',
+          error: 'The ClubDesk snapshot is not usable right now. Run a sync down first',
           code: stale.suppressed,
         })
       }
       if (!stale.candidates.some((c) => c.member_id === memberId)) {
         return res.status(409).json({
-          error: 'This ClubDesk link is no longer broken — refresh Data Health',
+          error: 'This ClubDesk link is no longer broken. Refresh Data Health',
           code: 'not_stale',
         })
       }
@@ -4962,22 +4962,22 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
         return res.status(409).json({ error: 'Member is already linked to a ClubDesk contact', code: 'linked' })
       }
       if (!member.clubdesk_pushed_at) {
-        return res.status(409).json({ error: 'Member was never pushed — it is already offered as a create', code: 'not_pushed' })
+        return res.status(409).json({ error: 'Member was never pushed, so it is already offered as a create', code: 'not_pushed' })
       }
       const busy = await database('clubdesk_member_sync').where('id', 1).first('down_state')
       if (isBusy(busy?.down_state)) {
-        return res.status(409).json({ error: 'A sync down is running — wait for it, it may link the contact', code: 'down_busy' })
+        return res.status(409).json({ error: 'A sync down is running. Wait for it: it may link the contact', code: 'down_busy' })
       }
       const verdict = (await computeLostCreates()).get(String(memberId))
       if (!verdict) {
         return res.status(409).json({
-          error: 'No sync down has run since this member was pushed — run "Sync down" first; it links the contact if it exists',
+          error: 'No sync down has run since this member was pushed. Run "Sync down" first; it links the contact if it exists',
           code: 'no_down_since_push',
         })
       }
       if (!verdict.lost) {
         return res.status(409).json({
-          error: `ClubDesk holds a contact that may be this person (${verdict.match.name}, ${verdict.match.clubdesk_id}) — link it instead of pushing again`,
+          error: `ClubDesk holds a contact that may be this person (${verdict.match.name}, ${verdict.match.clubdesk_id}). Link it instead of pushing again`,
           code: 'contact_exists', match: verdict.match,
         })
       }
@@ -5841,7 +5841,7 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
         return res.status(409).json({ error: 'A sync-down is in progress — wait for it to finish', state: s.down_state, code: 'down_in_progress' })
       }
       if (isBusy(s?.up_state)) {
-        return res.status(409).json({ error: 'A sync-up is in progress — wait for it to finish', state: s.up_state, code: 'up_in_progress' })
+        return res.status(409).json({ error: 'A sync-up is in progress. Wait for it to finish', state: s.up_state, code: 'up_in_progress' })
       }
 
       // ⚠ A commit must be preceded by a SUCCESSFUL preview of the same shape. The
@@ -5856,7 +5856,7 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
           : s?.grp_result
         if (s?.grp_mode !== 'preview' || !prev) {
           return res.status(409).json({
-            error: 'Run a preview first — a commit writes to the club register',
+            error: 'Run a preview first: a commit writes to the club register',
             code: 'preview_required',
           })
         }
@@ -5904,7 +5904,7 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
       // "write 400 allocations into the register".
       if (total > GROUP_FIX_CAP) {
         return res.status(409).json({
-          error: `${total} changes exceed the safety cap of ${GROUP_FIX_CAP} — review the findings first`,
+          error: `${total} changes exceed the safety cap of ${GROUP_FIX_CAP}. Review the findings first`,
           code: 'cap_exceeded', total, cap: GROUP_FIX_CAP,
         })
       }
@@ -5988,8 +5988,8 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
   const DEACTIVATE_REFUSALS = {
     not_found: 'Member not found',
     not_linked: 'Member is not linked to a ClubDesk contact',
-    ambiguous_link: 'clubdesk_id is shared by multiple members — resolve the duplicate link first',
-    not_departed: 'ClubDesk contact is not in a departed status — refresh Data Health',
+    ambiguous_link: 'clubdesk_id is shared by multiple members. Resolve the duplicate link first',
+    not_departed: 'ClubDesk contact is not in a departed status. Refresh Data Health',
   }
 
   /**
@@ -6086,7 +6086,7 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
       const nowMs = Date.now()
       const rl = clubdeskUpdateRl.get(member.id)
       if (rl && nowMs < rl.resetAt) {
-        if (rl.count >= 5) return res.status(429).json({ error: 'Too many update requests — try again later' })
+        if (rl.count >= 5) return res.status(429).json({ error: 'Too many update requests. Try again later' })
         rl.count++
       } else {
         clubdeskUpdateRl.set(member.id, { count: 1, resetAt: nowMs + 60 * 60 * 1000 })

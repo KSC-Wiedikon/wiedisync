@@ -164,7 +164,7 @@ export function registerFinanceLedger(router, { database, logger }) {
       const o = await database('finance_transactions').where('id', id).andWhere('source', 'native').first()
       if (!o) return res.status(404).json({ error: 'Not found (native entry expected)' })
       const fy = await database('finance_fiscal_years').where('id', o.fiscal_year).first('status')
-      if (fy?.status === 'closed') return res.status(409).json({ error: 'fiscal year is closed — reverse in an open year' })
+      if (fy?.status === 'closed') return res.status(409).json({ error: 'fiscal year is closed: reverse in an open year' })
       // Idempotency (#6): a repeat/double-clicked reverse would post multiple
       // Stornos and silently over-correct the ledger (each Storno balances, so
       // the trial balance still ties). Reject reversing a reversal, or an entry
@@ -216,7 +216,7 @@ export function registerFinanceLedger(router, { database, logger }) {
           await trx('finance_transactions').where('id', id).del() // trigger blocks closed-year native rows
         })
       } catch (e) {
-        if (/closed fiscal year/i.test(e.message)) return res.status(409).json({ error: 'Entry is in a closed fiscal year — post a reversal instead' })
+        if (/closed fiscal year/i.test(e.message)) return res.status(409).json({ error: 'Entry is in a closed fiscal year. Post a reversal instead' })
         throw e
       }
       await writeUserLog(database, log, { accountability: req.accountability, action: 'delete', collection: 'finance_transactions', recordId: id, data: { kind: 'journal_delete' } })
@@ -294,7 +294,7 @@ export function registerFinanceLedger(router, { database, logger }) {
         if (fy.status === 'closed') return { code: 409, msg: 'Fiscal year is already closed' }
         const nextFy = await trx('finance_fiscal_years').where('starts_on', '>', fy.ends_on).orderBy('starts_on').first('id', 'label', 'starts_on', 'status')
         if (!nextFy) return { code: 400, msg: 'Create the next fiscal year before closing this one' }
-        if (nextFy.status === 'closed') return { code: 409, msg: 'The next fiscal year is already closed — cannot carry opening balances into it' }
+        if (nextFy.status === 'closed') return { code: 409, msg: 'The next fiscal year is already closed, so opening balances cannot be carried into it' }
         const existingOpen = await trx('finance_transactions').where({ source: 'native', fiscal_year: nextFy.id, entry_type: 'opening' }).first('id')
         if (existingOpen) return { code: 409, msg: 'The next fiscal year already has opening (Eröffnung) entries' }
 
@@ -319,7 +319,7 @@ export function registerFinanceLedger(router, { database, logger }) {
         const summary = { fiscal_year: id, next_fiscal_year: nextFy.id, income: plan.income, expense: plan.expense, net: plan.net, closing_entries: plan.closing.length, opening_entries: plan.opening.length, balanced: plan.balanced, unposted_ar: unpostedAr }
         if (!plan.balanced) {
           const residue = Math.abs(plan.clearingResidue) >= 0.005 ? ` (the Eröffnungsbilanz account ${op.number} carries a non-zero balance of ${plan.clearingResidue} — reconcile it first)` : ''
-          return { code: 409, msg: `Books do not balance — opening clearing nets to ${plan.clearingNet}${residue}.`, body: { ...summary, clearing_net: plan.clearingNet } }
+          return { code: 409, msg: `Books do not balance: opening clearing nets to ${plan.clearingNet}${residue}.`, body: { ...summary, clearing_net: plan.clearingNet } }
         }
         if (dryRun) return { dryRun: true, summary }
 

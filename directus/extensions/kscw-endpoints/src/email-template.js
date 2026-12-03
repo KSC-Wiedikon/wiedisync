@@ -272,7 +272,7 @@ export function buildBroadcastEmail({
     en: {
       title: 'Message about the event', greeting: n => (n ? `Hi ${n},` : 'Hi,'),
       from: 'From', eventLabel: 'Event', gameLabel: 'Game', trainingLabel: 'Training',
-      date: 'Date', location: 'Location', team: 'Team', cta: 'Open in Wiedisync',
+      date: 'Date', location: 'Location', team: 'Team', cta: 'Open in WiediSync',
     },
     fr: {
       title: "Message à propos de l'événement", greeting: n => (n ? `Salut ${n},` : 'Bonjour,'),

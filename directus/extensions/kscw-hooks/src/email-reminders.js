@@ -264,8 +264,8 @@ const COPY = {
     answerBy: (d) => `Antworten bis ${d}`,
     footer: (url) => `Du bekommst diese E-Mail, weil die Erinnerungen in deinem Profil eingeschaltet sind. Ausschalten: ${url}`,
     rsvp: {
-      subjectOne: (label) => `WiediSync — Deine Antwort fehlt: ${label}`,
-      subjectMany: (n) => `WiediSync — Deine Antwort fehlt bei ${n} Aktivitäten`,
+      subjectOne: (label) => `WiediSync – Deine Antwort fehlt: ${label}`,
+      subjectMany: (n) => `WiediSync – Deine Antwort fehlt bei ${n} Aktivitäten`,
       title: 'Deine Antwort fehlt',
       intro: 'Hier hast du noch nicht geantwortet:',
       outro: 'Ein Tipp in der App genügt. So weiss dein Team, mit wem es rechnen kann.',
@@ -274,7 +274,7 @@ const COPY = {
     status: { yes: 'Ja', no: 'Nein', maybe: 'Vielleicht', waiting: 'Warteliste', open: 'Noch keine Antwort' },
     yourAnswer: 'Deine Antwort:',
     weekly: {
-      subject: (day, open) => `WiediSync — Deine Woche ab ${day}${open ? ` · ${open} offen` : ''}`,
+      subject: (day, open) => `WiediSync – Deine Woche ab ${day}${open ? ` · ${open} offen` : ''}`,
       title: 'Deine Woche',
       intro: 'Das steht nächste Woche an:',
       outroOpen: 'Offene Antworten gibst du mit einem Tipp in der App.',
@@ -282,7 +282,7 @@ const COPY = {
       cta: 'WiediSync öffnen',
     },
     activityMail: {
-      subject: (label, when) => `WiediSync — Erinnerung: ${label}, ${when}`,
+      subject: (label, when) => `WiediSync – Erinnerung: ${label}, ${when}`,
       title: 'Erinnerung',
       introYes: 'Du bist angemeldet für:',
       introMaybe: 'Du hast «Vielleicht» gesagt für:',
@@ -299,8 +299,8 @@ const COPY = {
     answerBy: (d) => `Antwort bis ${d}`,
     footer: (url) => `Du überchunsch die E-Mail, will d Erinnerige i dim Profil iigschalte sind. Uusschalte: ${url}`,
     rsvp: {
-      subjectOne: (label) => `WiediSync — Dini Antwort fehlt: ${label}`,
-      subjectMany: (n) => `WiediSync — Dini Antwort fehlt bi ${n} Aktivitäte`,
+      subjectOne: (label) => `WiediSync – Dini Antwort fehlt: ${label}`,
+      subjectMany: (n) => `WiediSync – Dini Antwort fehlt bi ${n} Aktivitäte`,
       title: 'Dini Antwort fehlt',
       intro: 'Da häsch nonig gantwortet:',
       outro: 'En Tipp i de App längt. So weiss dis Team, mit wem es cha rächne.',
@@ -309,7 +309,7 @@ const COPY = {
     status: { yes: 'Ja', no: 'Nei', maybe: 'Villicht', waiting: 'Wartelischtä', open: 'Nonig gantwortet' },
     yourAnswer: 'Dini Antwort:',
     weekly: {
-      subject: (day, open) => `WiediSync — Dini Wuche ab ${day}${open ? ` · ${open} offe` : ''}`,
+      subject: (day, open) => `WiediSync – Dini Wuche ab ${day}${open ? ` · ${open} offe` : ''}`,
       title: 'Dini Wuche',
       intro: 'Das staht nächschti Wuche aa:',
       outroOpen: 'Offeni Antworte gisch mit eme Tipp i de App.',
@@ -317,7 +317,7 @@ const COPY = {
       cta: 'WiediSync öffne',
     },
     activityMail: {
-      subject: (label, when) => `WiediSync — Erinnerig: ${label}, ${when}`,
+      subject: (label, when) => `WiediSync – Erinnerig: ${label}, ${when}`,
       title: 'Erinnerig',
       introYes: 'Du bisch aagmäldet für:',
       introMaybe: 'Du häsch «Villicht» gseit für:',
@@ -334,8 +334,8 @@ const COPY = {
     answerBy: (d) => `Answer by ${d}`,
     footer: (url) => `You get this email because reminders are switched on in your profile. Switch them off: ${url}`,
     rsvp: {
-      subjectOne: (label) => `WiediSync — Your answer is missing: ${label}`,
-      subjectMany: (n) => `WiediSync — Your answer is missing for ${n} activities`,
+      subjectOne: (label) => `WiediSync – Your answer is missing: ${label}`,
+      subjectMany: (n) => `WiediSync – Your answer is missing for ${n} activities`,
       title: 'Your answer is missing',
       intro: "You haven't answered yet:",
       outro: 'One tap in the app is enough. It tells your team who they can count on.',
@@ -344,7 +344,7 @@ const COPY = {
     status: { yes: 'Yes', no: 'No', maybe: 'Maybe', waiting: 'Waiting list', open: 'No answer yet' },
     yourAnswer: 'Your answer:',
     weekly: {
-      subject: (day, open) => `WiediSync — Your week from ${day}${open ? ` · ${open} open` : ''}`,
+      subject: (day, open) => `WiediSync – Your week from ${day}${open ? ` · ${open} open` : ''}`,
       title: 'Your week',
       intro: 'Coming up next week:',
       outroOpen: 'Open answers take one tap in the app.',
@@ -352,7 +352,7 @@ const COPY = {
       cta: 'Open WiediSync',
     },
     activityMail: {
-      subject: (label, when) => `WiediSync — Reminder: ${label}, ${when}`,
+      subject: (label, when) => `WiediSync – Reminder: ${label}, ${when}`,
       title: 'Reminder',
       introYes: "You're signed up for:",
       introMaybe: 'You said Maybe to:',
@@ -369,8 +369,8 @@ const COPY = {
     answerBy: (d) => `Répondre d'ici le ${d}`,
     footer: (url) => `Tu reçois cet e-mail parce que les rappels sont activés dans ton profil. Pour les désactiver : ${url}`,
     rsvp: {
-      subjectOne: (label) => `WiediSync — Ta réponse manque : ${label}`,
-      subjectMany: (n) => `WiediSync — Ta réponse manque pour ${n} activités`,
+      subjectOne: (label) => `WiediSync – Ta réponse manque : ${label}`,
+      subjectMany: (n) => `WiediSync – Ta réponse manque pour ${n} activités`,
       title: 'Ta réponse manque',
       intro: "Tu n'as pas encore répondu ici :",
       outro: "Un geste dans l'app suffit. Ton équipe sait ainsi sur qui compter.",
@@ -379,7 +379,7 @@ const COPY = {
     status: { yes: 'Oui', no: 'Non', maybe: 'Peut-être', waiting: "Liste d'attente", open: 'Pas encore répondu' },
     yourAnswer: 'Ta réponse :',
     weekly: {
-      subject: (day, open) => `WiediSync — Ta semaine dès le ${day}${open ? ` · ${open} sans réponse` : ''}`,
+      subject: (day, open) => `WiediSync – Ta semaine dès le ${day}${open ? ` · ${open} sans réponse` : ''}`,
       title: 'Ta semaine',
       intro: 'Au programme la semaine prochaine :',
       outroOpen: "Les réponses manquantes se donnent d'un geste dans l'app.",
@@ -387,7 +387,7 @@ const COPY = {
       cta: 'Ouvrir WiediSync',
     },
     activityMail: {
-      subject: (label, when) => `WiediSync — Rappel : ${label}, ${when}`,
+      subject: (label, when) => `WiediSync – Rappel : ${label}, ${when}`,
       title: 'Rappel',
       introYes: 'Tu as dit Oui pour :',
       introMaybe: 'Tu as répondu « Peut-être » pour :',
@@ -404,8 +404,8 @@ const COPY = {
     answerBy: (d) => `Rispondi entro il ${d}`,
     footer: (url) => `Ricevi questa e-mail perché i promemoria sono attivi nel tuo profilo. Per disattivarli: ${url}`,
     rsvp: {
-      subjectOne: (label) => `WiediSync — Manca la tua risposta: ${label}`,
-      subjectMany: (n) => `WiediSync — Manca la tua risposta per ${n} attività`,
+      subjectOne: (label) => `WiediSync – Manca la tua risposta: ${label}`,
+      subjectMany: (n) => `WiediSync – Manca la tua risposta per ${n} attività`,
       title: 'Manca la tua risposta',
       intro: 'Qui non hai ancora risposto:',
       outro: "Basta un tocco nell'app. Così la tua squadra sa su chi può contare.",
@@ -414,7 +414,7 @@ const COPY = {
     status: { yes: 'Sì', no: 'No', maybe: 'Forse', waiting: "Lista d'attesa", open: 'Nessuna risposta' },
     yourAnswer: 'La tua risposta:',
     weekly: {
-      subject: (day, open) => `WiediSync — La tua settimana da ${day}${open ? ` · ${open} senza risposta` : ''}`,
+      subject: (day, open) => `WiediSync – La tua settimana da ${day}${open ? ` · ${open} senza risposta` : ''}`,
       title: 'La tua settimana',
       intro: 'In programma la prossima settimana:',
       outroOpen: "Le risposte mancanti si danno con un tocco nell'app.",
@@ -422,7 +422,7 @@ const COPY = {
       cta: 'Apri WiediSync',
     },
     activityMail: {
-      subject: (label, when) => `WiediSync — Promemoria: ${label}, ${when}`,
+      subject: (label, when) => `WiediSync – Promemoria: ${label}, ${when}`,
       title: 'Promemoria',
       introYes: 'Sei iscritto/a a:',
       introMaybe: 'Hai risposto «Forse» a:',

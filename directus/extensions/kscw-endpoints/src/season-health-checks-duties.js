@@ -620,7 +620,7 @@ export const CHECKS = [
     key: 'scorer_course_passed_unflagged',
     section: 'duties', sport: 'vb', severity: 'warn', grain: 'player',
     title: 'Member passed the scorer exam but scorer_vb is still false',
-    description: 'Course participants who passed the exam (exam_result; the exam_passed column is dead) and are members by licence number, but the register lag (Volleymanager indoorwriter list / ClubDesk VB SC) has not reached scorer_vb yet — they cannot claim scorer spots and still owe the no-licence surcharge. Chase the federation if weeks_since_exam is above 2.',
+    description: 'Course participants who passed the exam (exam_result; the exam_passed column is dead) and are members by licence number, but the register lag (Swiss Volley indoorwriter list / ClubDesk VB SC) has not reached scorer_vb yet — they cannot claim scorer spots and still owe the no-licence surcharge. Chase the federation if weeks_since_exam is above 2.',
     sql: `SELECT ${MEMBER_COLS}, a.form_slug AS course, a.exam_date::text AS exam_date,
          CASE WHEN a.exam_date IS NULL THEN NULL ELSE (({{today}} - a.exam_date) / 7) END AS weeks_since_exam,
          btrim(a.sv_license) AS licence_nr

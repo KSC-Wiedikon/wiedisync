@@ -10,7 +10,7 @@ const base = { activityType: 'training', vars: { team: 'H3', date: '04.11.2026',
 describe('waitlistEmailContent', () => {
   it('promoted, German', () => {
     const c = waitlistEmailContent({ ...base, locale: 'de', move: 'confirmed', firstName: 'Anna' })
-    expect(c.subject).toBe('WiediSync — Du hast einen Platz: Training H3, 04.11.2026')
+    expect(c.subject).toBe('WiediSync – Du hast einen Platz: Training H3, 04.11.2026')
     expect(c.text).toContain('Hallo Anna,')
     expect(c.text).toContain('Für Training H3 am 04.11.2026 ist ein Platz frei geworden. Du bist jetzt angemeldet.')
     expect(c.text).toContain('Datum: 04.11.2026, 18:00')
@@ -19,7 +19,7 @@ describe('waitlistEmailContent', () => {
 
   it('a bumped guest is told why; a bumped team player is not', () => {
     const guest = waitlistEmailContent({ ...base, locale: 'en', move: 'waitlisted', isGuest: true })
-    expect(guest.subject).toBe('WiediSync — Waiting list: Training H3, 04.11.2026')
+    expect(guest.subject).toBe('WiediSync – Waiting list: Training H3, 04.11.2026')
     expect(guest.text).toContain('Team players have priority over guest players.')
     const player = waitlistEmailContent({ ...base, locale: 'en', move: 'waitlisted', isGuest: false })
     expect(player.text).not.toContain('priority')

@@ -107,14 +107,14 @@ const T = {
   'autoDeclined.body': {
     de: '{date} – du bist als nicht dabei eingetragen',
     gsw: '{date} — du bisch als nöd debi iiträit',
-    en: '{date} — you\'ve been marked as not coming',
+    en: '{date}: you\'ve been marked as not coming',
     fr: '{date} — tu es inscrit comme absent',
     it: '{date} — sei registrato come assente',
   },
   'autoDeclinedFined.body': {
     de: '{date} – als nicht dabei eingetragen, Busse {amount}',
     gsw: '{date} — als nöd debi iiträit, Bueß {amount}',
-    en: '{date} — marked as not coming, fine {amount}',
+    en: '{date}: marked as not coming, fine {amount}',
     fr: '{date} — inscrit comme absent, amende {amount}',
     it: '{date} — registrato come assente, multa {amount}',
   },
@@ -639,7 +639,7 @@ const T = {
   'fineReminder.body': {
     de: 'Du hast {count} offene Busse(n) – total {amount}',
     gsw: 'Du häsch {count} offeni Bueße — total {amount}',
-    en: 'You have {count} open fine(s) — total {amount}',
+    en: 'You have {count} open fine(s), total {amount}',
     fr: 'Tu as {count} amende(s) ouverte(s) — total {amount}',
     it: 'Hai {count} multa(e) aperta(e) — totale {amount}',
   },
@@ -655,7 +655,7 @@ const T = {
   'formPublished.body': {
     de: '{title} – bitte ausfüllen',
     gsw: '{title} — bitte usfülle',
-    en: '{title} — please fill in',
+    en: '{title}: please fill in',
     fr: '{title} — merci de remplir',
     it: '{title} — si prega di compilare',
   },
@@ -728,7 +728,7 @@ const T = {
   'licenceStatus.body.finalized': {
     de: 'Deine Lizenz für {season} ist abgeschlossen – wir warten auf die Bestätigung des Verbands.',
     gsw: 'Dini Lizänz für {season} isch fertig — mir warte uf d Bestätigung vom Verband.',
-    en: 'Your licence for {season} is complete — waiting for the federation to confirm.',
+    en: 'Your licence for {season} is complete. The federation still has to confirm it.',
     fr: 'Ta licence pour {season} est finalisée — en attente de la confirmation de la fédération.',
     it: 'La tua licenza per {season} è completa — in attesa della conferma della federazione.',
   },
@@ -786,7 +786,7 @@ const T = {
   'carpool_cancelled.push': {
     de: '{name} hat die Fahrt abgesagt – such dir eine neue: {activity}',
     gsw: '{name} hät d Fahrt abgseit — lueg für ä neui: {activity}',
-    en: '{name} cancelled the ride — find another one: {activity}',
+    en: '{name} cancelled the ride. Find another one: {activity}',
     fr: '{name} a annulé le trajet — trouve une autre voiture : {activity}',
     it: '{name} ha annullato il passaggio — cercane un altro: {activity}',
   },

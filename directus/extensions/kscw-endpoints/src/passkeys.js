@@ -234,7 +234,7 @@ export function registerPasskeys(router, ctx) {
   const manageUser = createKeyedLimiter(60, 60 * 1000)
 
   const unavailable = (res) => res.status(503).json({ error: 'Passkeys are not available', code: 'passkeys_unavailable' })
-  const tooMany = (res) => res.status(429).json({ error: 'Too many attempts — try again later', code: 'rate_limited' })
+  const tooMany = (res) => res.status(429).json({ error: 'Too many attempts. Try again later', code: 'rate_limited' })
   /** A refused ceremony: logged (code, page, account if known — never the answer itself), so
    *  a copied key (counter backwards) or a page that is not ours shows up in the logs. */
   const refuse = (res, err, { route, userId = null, req } = {}) => {
@@ -411,7 +411,7 @@ export function registerPasskeys(router, ctx) {
 
       const existing = await rowsOf(userId)
       if (existing.length >= PASSKEYS_PER_USER_MAX) {
-        return res.status(409).json({ error: 'Too many passkeys — remove one first', code: 'passkeys_full' })
+        return res.status(409).json({ error: 'Too many passkeys. Remove one first', code: 'passkeys_full' })
       }
       const member = await database('members').where('user', userId).first('first_name', 'last_name')
       const displayName = [member?.first_name, member?.last_name].filter(Boolean).join(' ').trim()
@@ -462,7 +462,7 @@ export function registerPasskeys(router, ctx) {
         }, ['id', 'credential_id', 'label', 'created_at', 'last_used_at'])
         return inserted
       })
-      if (!row) return res.status(409).json({ error: 'Too many passkeys — remove one first', code: 'passkeys_full' })
+      if (!row) return res.status(409).json({ error: 'Too many passkeys. Remove one first', code: 'passkeys_full' })
 
       await writeUserLog(database, log, {
         accountability: req.accountability, action: 'create', collection: 'passkeys', recordId: row.id,

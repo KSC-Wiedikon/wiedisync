@@ -65,7 +65,7 @@ describe('candidate queries', () => {
 describe('content', () => {
   it('RSVP digest, one item: label in subject, deadline and link', () => {
     const c = rsvpDigestContent({ locale: 'de', firstName: 'Anna', items: [training] })
-    expect(c.subject).toBe('WiediSync — Deine Antwort fehlt: Training H3')
+    expect(c.subject).toBe('WiediSync – Deine Antwort fehlt: Training H3')
     expect(c.text).toContain('Hallo Anna,')
     // Weekday abbreviations come from ICU ("Mi" or "Mi."), the date format is fixed.
     expect(c.text).toMatch(/Mi\.?, 04\.11\.2026, 20:00 · KWI A/)
@@ -78,7 +78,7 @@ describe('content', () => {
 
   it('RSVP digest, several items: count in subject, HTML escaped', () => {
     const c = rsvpDigestContent({ locale: 'en', firstName: 'Anna', items: [training, game] })
-    expect(c.subject).toBe('WiediSync — Your answer is missing for 2 activities')
+    expect(c.subject).toBe('WiediSync – Your answer is missing for 2 activities')
     expect(c.text).toContain("You haven't answered yet:")
     expect(c.text).not.toContain('Maybe')
     expect(c.html).toContain('VBC &lt;Züri&gt;')
@@ -87,7 +87,7 @@ describe('content', () => {
 
   it('activity reminder: Yes vs Maybe wording, per locale', () => {
     const yes = activityReminderContent({ locale: 'fr', firstName: 'Anna', item: { ...training, yes: true } })
-    expect(yes.subject).toMatch(/^WiediSync — Rappel : Entraînement H3, Mer\.?, 04\.11\.2026, 20:00$/)
+    expect(yes.subject).toMatch(/^WiediSync – Rappel : Entraînement H3, Mer\.?, 04\.11\.2026, 20:00$/)
     expect(yes.text).toContain('Pour les désactiver : https://')
     const itYes = activityReminderContent({ locale: 'it', item: { ...game, yes: true } })
     expect(itYes.subject).toMatch(/, Mer\.?, 04\.11\.2026, 20:00$/)
@@ -103,7 +103,7 @@ describe('content', () => {
   it('all-day event: no time', () => {
     const ev = { ...training, activity_type: 'event', title: 'GV', all_day: true, starts_at: '2026-11-07T23:00:00Z' }
     const c = activityReminderContent({ locale: 'en', item: { ...ev, yes: true } })
-    expect(c.subject).toMatch(/^WiediSync — Reminder: GV, Sun\.?, 08\.11\.2026$/)
+    expect(c.subject).toMatch(/^WiediSync – Reminder: GV, Sun\.?, 08\.11\.2026$/)
     expect(c.html).toContain('All day')
   })
 
@@ -168,8 +168,8 @@ describe('sending', () => {
     const r = createEmailReminders(deps(db, send))
     expect(await r.runRsvpReminders(new Date('2026-11-03T17:05:00Z'))).toMatchObject({ emails: 2, sent: 2, failed: 0 })
     expect(send).toHaveBeenCalledTimes(2)
-    expect(send.mock.calls[0][0].subject).toBe('WiediSync — Deine Antwort fehlt bei 2 Aktivitäten')
-    expect(send.mock.calls[1][0]).toMatchObject({ to: 'ben@example.ch', subject: 'WiediSync — Your answer is missing: Training H3' })
+    expect(send.mock.calls[0][0].subject).toBe('WiediSync – Deine Antwort fehlt bei 2 Aktivitäten')
+    expect(send.mock.calls[1][0]).toMatchObject({ to: 'ben@example.ch', subject: 'WiediSync – Your answer is missing: Training H3' })
     expect(db.log.size).toBe(3)
     // Same candidates again (e.g. a second run before the log is read): nothing new is sent.
     expect(await r.runRsvpReminders()).toMatchObject({ sent: 0, skipped: 2 })
@@ -237,7 +237,7 @@ describe('weekly overview', () => {
       { ...training, activity_id: '43', starts_at: '2026-11-11T19:00:00Z', deadline: '2026-11-08T12:00:00Z' },
     ]
     const c = weeklyDigestContent({ locale: 'de', firstName: 'Anna', items, now })
-    expect(c.subject).toMatch(/^WiediSync — Deine Woche ab Mo\.?, 09\.11\.2026 · 2 offen$/)
+    expect(c.subject).toMatch(/^WiediSync – Deine Woche ab Mo\.?, 09\.11\.2026 · 2 offen$/)
     expect(c.text).toContain('Deine Antwort: Ja')
     expect(c.text).toContain('Deine Antwort: Noch keine Antwort')
     expect(c.text).toContain('Antworten bis 12.11.2026, 23:59')

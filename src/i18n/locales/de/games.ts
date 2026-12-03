@@ -39,7 +39,7 @@ export default {
   lossesClear: '0:3 / 1:3 Niederlagen',
   lossesNarrow: '2:3 Niederlagen',
   breakdownTotal: 'Total',
-  breakdownUnavailable: 'Die Detailaufteilung erscheint nach dem naechsten Ranglisten-Sync.',
+  breakdownUnavailable: 'Die Detailaufteilung erscheint nach dem nächsten Ranglisten-Sync.',
   scoreboardTitle: 'KSCW Scoreboard',
   scoreboardSubtitle: 'Beste KSCW-Teams nach Saisonstatistiken',
   scoreboardVolleyball: 'Volleyball',

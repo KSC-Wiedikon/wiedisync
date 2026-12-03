@@ -163,7 +163,7 @@ export default {
   newPassword: 'Neues Passwort',
   resetPasswordButton: 'Passwort speichern',
   resettingPassword: 'Wird gespeichert...',
-  resetSuccess: 'Dein Passwort wurde erfolgreich geändert. Du kannst dich jetzt anmelden.',
+  resetSuccess: 'Dein Passwort ist geändert. Du kannst dich jetzt anmelden.',
   resetError: 'Der Link ist ungültig oder abgelaufen. Bitte fordere einen neuen Link an.',
   noAccountFound: 'Kein Konto mit dieser E-Mail-Adresse gefunden.',
   noAccountFoundHint: 'Falls du bereits Mitglied bist, versuche es mit der Adresse, die der Club von dir hinterlegt hat. Sie kann von dieser abweichen. Andernfalls erstelle ein Konto.',
@@ -202,13 +202,13 @@ export default {
   // Password setting form
   setPasswordButton: 'Passwort setzen',
   settingPassword: 'Passwort wird gesetzt...',
-  passwordSetSuccess: 'Passwort erfolgreich gesetzt!',
+  passwordSetSuccess: 'Passwort gesetzt.',
   passwordTooShort: 'Das Passwort muss mindestens 8 Zeichen lang sein.',
   passwordNeedsLetterAndNumber: 'Das Passwort muss mindestens einen Buchstaben und eine Zahl oder ein Sonderzeichen enthalten.',
   passwordTooCommon: 'Dieses Passwort ist zu häufig. Bitte wähle ein stärkeres.',
   passwordRequirements: 'Mindestens 8 Zeichen, mit einem Buchstaben und einer Zahl oder einem Sonderzeichen.',
   passwordResetSent: 'Prüfe deine E-Mails, um dein Passwort festzulegen.',
-  passwordResetSuccess: 'Dein Passwort wurde erfolgreich geändert. Du kannst dich jetzt anmelden.',
+  passwordResetSuccess: 'Dein Passwort ist geändert. Du kannst dich jetzt anmelden.',
 
   // OTP forgot-password flow
   sendingOtp: 'Code wird gesendet...',

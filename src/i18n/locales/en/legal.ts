@@ -41,32 +41,32 @@ export default {
   legalBasisText:
     'The processing of personal data is based on:',
   legalBasisContract:
-    'Contract fulfillment (club membership) — for managing member data, training, and game planning.',
+    'Contract fulfillment (club membership): for managing member data, training, and game planning.',
   legalBasisInterest:
-    'Legitimate interest — for the public display of team rosters, as is customary in club sports and expected by members.',
+    'Legitimate interest: for the public display of team rosters, as is customary in club sports and expected by members.',
   legalBasisConsent:
-    'Consent — Members upload their own profile photo and can change or remove it at any time.',
+    'Consent: Members upload their own profile photo and can change or remove it at any time.',
 
   thirdPartyTitle: '4. Sub-processors',
   thirdPartyIntro: 'The following service providers are used as sub-processors:',
   thirdPartyCloudflare:
-    'Cloudflare, Inc. — Frontend hosting (Cloudflare Pages) | Global (US-based) | DPA, Standard Contractual Clauses, Swiss-US Data Privacy Framework',
+    'Cloudflare, Inc.: Frontend hosting (Cloudflare Pages) | Global (US-based) | DPA, Standard Contractual Clauses, Swiss-US Data Privacy Framework',
   thirdPartySwissVolley:
-    'Swiss Volley Game Center (www.svrz.ch) — We retrieve Swiss Volley\'s publicly available game data and rankings from its public Game Center. No personal data is transmitted to Swiss Volley.',
+    'Swiss Volley Game Center (www.svrz.ch): We retrieve Swiss Volley\'s publicly available game data and rankings from its public Game Center. No personal data is transmitted to Swiss Volley.',
   thirdPartyGCal:
-    'Google Calendar — We retrieve a public calendar feed to display hall schedules. No personal data is transmitted to Google.',
+    'Google Calendar: We retrieve a public calendar feed to display hall schedules. No personal data is transmitted to Google.',
   thirdPartyBasketplan:
-    'Basketplan (basketball.ch) — We retrieve publicly available game data and rankings. No personal data is transmitted to Basketplan.',
+    'Basketplan (basketball.ch): We retrieve publicly available game data and rankings. No personal data is transmitted to Basketplan.',
   thirdPartyMigadu:
-    'Migadu (migadu.com) — Email delivery for notifications and reminders | Switzerland | DPA',
+    'Migadu (migadu.com): Email delivery for notifications and reminders | Switzerland | DPA',
   thirdPartyInfomaniak:
-    'Infomaniak Network SA — Backend hosting (Directus) | Switzerland (Geneva datacenter) | DPA, nDSG- and GDPR-compliant',
+    'Infomaniak Network SA: Backend hosting (Directus) | Switzerland (Geneva datacenter) | DPA, nDSG- and GDPR-compliant',
   thirdPartyClubDesk:
     'ClubDesk (club administration, Switzerland): member master data including contact details, AHV number and payment details is synchronised with the ClubDesk club administration system, which is the original source of most of this data.',
   thirdPartySentry:
-    'Sentry (sentry.io) — Error tracking and performance monitoring | EU (de.sentry.io, Germany) | DPA, GDPR-compliant. No personal data (name, email) is transmitted to Sentry.',
+    'Sentry (sentry.io): Error tracking and performance monitoring | EU (de.sentry.io, Germany) | DPA, GDPR-compliant. No personal data (name, email) is transmitted to Sentry.',
   thirdPartyCloudflareWorkers:
-    'Cloudflare Workers — Processing of push notifications | Global (US-based) | DPA, Standard Contractual Clauses, Swiss-US Data Privacy Framework',
+    'Cloudflare Workers: Processing of push notifications | Global (US-based) | DPA, Standard Contractual Clauses, Swiss-US Data Privacy Framework',
 
   retentionTitle: '5. Data retention',
   retentionText:
@@ -83,11 +83,11 @@ export default {
   rightsTitle: '7. Your rights',
   rightsText:
     'Under the Swiss Data Protection Act (nDSG), you have the following rights:',
-  rightsAccess: 'Right of access — You can request information about your stored data.',
-  rightsCorrection: 'Right to rectification — You can request the correction of inaccurate data. Most data can be updated directly in your profile.',
-  rightsDeletion: 'Right to deletion — You can request deletion of your data, or delete your account yourself.',
-  rightsPortability: 'Right to data portability — You can receive your data in a commonly used format.',
-  rightsObject: 'Right to object — You may object to the processing of your data at any time.',
+  rightsAccess: 'Right of access: You can request information about your stored data.',
+  rightsCorrection: 'Right to rectification: You can request the correction of inaccurate data. Most data can be updated directly in your profile.',
+  rightsDeletion: 'Right to deletion: You can request deletion of your data, or delete your account yourself.',
+  rightsPortability: 'Right to data portability: You can receive your data in a commonly used format.',
+  rightsObject: 'Right to object: You may object to the processing of your data at any time.',
   rightsContact:
     'For requests regarding your rights, please contact: kscw@kscw.ch',
   rightsFDPIC:

@@ -357,7 +357,7 @@ export function buildUploadLinkMail({ en = false, firstName = '', links = [], tt
     ? `The link is valid for ${ttlHours} hours and only works for your registration. Don't forward it.`
     : `Der Link ist ${ttlHours} Stunden gültig und gilt nur für deine Anmeldung. Bitte leite ihn nicht weiter.`
   const notYou = en
-    ? "Didn't request this? Then you can simply ignore this email."
+    ? "Didn't request this? You can ignore this email."
     : 'Du hast das nicht angefordert? Dann kannst du diese E-Mail einfach ignorieren.'
   const courseLabel = (iso) => (iso
     ? (en ? `Scorer course of ${formatDateCH(iso)}` : `Schreiberkurs vom ${formatDateCH(iso)}`)
@@ -447,7 +447,7 @@ export async function notifyExamUpload(ctx, log, info) {
     body += '<div style="font-size:13px;color:#fbbf24;margin-top:12px">Ersetzt ein früher hochgeladenes Matchblatt.</div>'
   }
   if (!attachment) {
-    body += '<div style="font-size:13px;color:#fbbf24;margin-top:12px">Das Matchblatt konnte nicht angehängt werden — bitte im Admin öffnen.</div>'
+    body += '<div style="font-size:13px;color:#fbbf24;margin-top:12px">Das Matchblatt konnte nicht angehängt werden – bitte im Admin öffnen.</div>'
   }
 
   const courseParam = course?.id != null ? `&course=${encodeURIComponent(course.id)}` : ''
@@ -458,7 +458,7 @@ export async function notifyExamUpload(ctx, log, info) {
     greeting: 'Ein Kursteilnehmer hat sein Matchblatt für die Schreiber-Prüfung hochgeladen.',
     ctaUrl: `${WEBSITE_URL}/admin/?tab=scorer_courses${courseParam}`,
     ctaLabel: 'Im Admin prüfen',
-    footerExtra: 'Erst nach Sichtung „Prüfung bestanden“ setzen — ein Upload ist ein Anspruch, kein Nachweis.',
+    footerExtra: 'Erst nach Sichtung „Prüfung bestanden“ setzen. Ein Upload ist ein Anspruch, kein Nachweis.',
   })
 
   try {
@@ -466,7 +466,7 @@ export async function notifyExamUpload(ctx, log, info) {
     const mail = new MailService({ schema: await getSchema(), knex: database })
     await mail.send({
       to: EXAM_NOTIFY_EMAILS.join(', '),
-      subject: `Matchblatt — ${name || claim.k}${course?.date_iso ? ` — Kurs ${formatDateCH(course.date_iso)}` : ''}`,
+      subject: `Matchblatt – ${name || claim.k}${course?.date_iso ? ` – Kurs ${formatDateCH(course.date_iso)}` : ''}`,
       html,
       ...(attachment ? { attachments: [attachment] } : {}),
     })

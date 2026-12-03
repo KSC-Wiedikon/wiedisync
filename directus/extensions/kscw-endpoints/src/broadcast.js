@@ -159,7 +159,7 @@ export function registerBroadcastRoutes(router, ctx) {
       const inFlightKey = `${activity.type}:${activity.id}`
       if (broadcastsInFlight.has(inFlightKey)) {
         throw new BroadcastError(409, 'broadcast/already_in_flight',
-          'A broadcast for this activity is already being sent — please wait',
+          'A broadcast for this activity is already being sent. Please wait',
           { activityType: activity.type, activityId: activity.id })
       }
       broadcastsInFlight.add(inFlightKey)
@@ -169,7 +169,7 @@ export function registerBroadcastRoutes(router, ctx) {
       const rate = await checkRateLimit(database, type, activityId, sender?.id)
       if (!rate.allowed) {
         const err = new BroadcastError(429, 'broadcast/rate_limited',
-          'Too many broadcasts for this activity — please wait',
+          'Too many broadcasts for this activity. Please wait',
           { retryAfterSec: rate.retryAfterSec })
         res.set('Retry-After', String(rate.retryAfterSec))
         throw err

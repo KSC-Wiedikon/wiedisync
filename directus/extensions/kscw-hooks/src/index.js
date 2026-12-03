@@ -2039,35 +2039,35 @@ export default ({ action, filter, init, schedule }, { services, database, logger
       const safeTeamNameHtml = escapeEmailHtml(teamName)
       const TJR = {
         de: {
-          subject: `WiediSync — Neue Beitrittsanfrage für ${teamName}`,
+          subject: `WiediSync – Neue Beitrittsanfrage für ${teamName}`,
           intro: `<strong>${safeMemberName}</strong> möchte dem Team <strong>${safeTeamNameHtml}</strong> beitreten.`,
           alertTitle: 'Aktion erforderlich',
           alertBody: 'Bitte genehmige oder lehne die Anfrage auf der Teamseite ab.',
           cta: 'Zur Teamseite', title: 'Neue Beitrittsanfrage',
         },
         gsw: {
-          subject: `WiediSync — Neui Bytrittsaafrog für ${teamName}`,
+          subject: `WiediSync – Neui Bytrittsaafrog für ${teamName}`,
           intro: `<strong>${safeMemberName}</strong> möcht zum Team <strong>${safeTeamNameHtml}</strong>.`,
           alertTitle: 'Aktion erforderlich',
           alertBody: 'Bitte bewillig oder läne d Aafrog uf dr Team-Site ab.',
           cta: 'Zur Team-Site', title: 'Neui Bytrittsaafrog',
         },
         en: {
-          subject: `WiediSync — New join request for ${teamName}`,
+          subject: `WiediSync – New join request for ${teamName}`,
           intro: `<strong>${safeMemberName}</strong> wants to join team <strong>${safeTeamNameHtml}</strong>.`,
           alertTitle: 'Action required',
           alertBody: 'Please approve or reject the request on the team page.',
           cta: 'Go to team page', title: 'New join request',
         },
         fr: {
-          subject: `WiediSync — Nouvelle demande d'adhésion pour ${teamName}`,
+          subject: `WiediSync – Nouvelle demande d'adhésion pour ${teamName}`,
           intro: `<strong>${safeMemberName}</strong> souhaite rejoindre l'équipe <strong>${safeTeamNameHtml}</strong>.`,
           alertTitle: 'Action requise',
           alertBody: "Merci d'approuver ou de refuser la demande sur la page de l'équipe.",
           cta: "Voir la page de l'équipe", title: "Nouvelle demande d'adhésion",
         },
         it: {
-          subject: `WiediSync — Nuova richiesta di adesione per ${teamName}`,
+          subject: `WiediSync – Nuova richiesta di adesione per ${teamName}`,
           intro: `<strong>${safeMemberName}</strong> vuole unirsi alla squadra <strong>${safeTeamNameHtml}</strong>.`,
           alertTitle: 'Azione richiesta',
           alertBody: 'Approva o rifiuta la richiesta sulla pagina della squadra.',
@@ -3736,7 +3736,7 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     if (kind === 'requested') {
       recipient = d.to_member; team = d.to_team || null
       title = 'Einsatz-Anfrage · Duty request'
-      body = `${fromName} möchte dir den Dienst «${roleLabel}» übergeben (${matchup}) — bitte bestätigen · asked you to take the ${roleLabel} duty — please confirm.`
+      body = `${fromName} möchte dir den Dienst «${roleLabel}» übergeben (${matchup}) – bitte bestätigen · asked you to take the ${roleLabel} duty — please confirm.`
     } else if (kind === 'accepted') {
       recipient = d.from_member; team = d.from_team || null
       title = 'Angenommen · Accepted'
@@ -5186,7 +5186,7 @@ export default ({ action, filter, init, schedule }, { services, database, logger
           const linkLine = m.user ? '' : `\n\nDu hast noch kein Konto? Erstelle es hier:\n${FRONTEND_URL}/signup`
           await mailService.send({
             to: m.email,
-            subject: 'WiediSync — Dein Gastkonto läuft bald ab',
+            subject: 'WiediSync – Dein Gastkonto läuft bald ab',
             text: `Hallo ${m.first_name || ''},\n\nDein WiediSync-Gastkonto läuft am ${m.shell_expires} ab.\nMelde dich bei deinem Coach, um es zu verlängern.${linkLine}\n\nKSC Wiedikon`,
           })
           await database('members').where('id', m.id).update({ shell_reminder_sent: true })
@@ -6083,11 +6083,11 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     de: {
       approvedTitle: 'Anmeldung bestätigt',
       approvedSubtitle: 'Willkommen beim KSC Wiedikon!',
-      approvedSubject: 'Anmeldung bestätigt — KSC Wiedikon',
+      approvedSubject: 'Anmeldung bestätigt – KSC Wiedikon',
       approvedGreeting: name => `Hallo ${name},`,
       approvedBody: `<p style="text-align:justify">Deine Anmeldung wurde geprüft und bestätigt. Willkommen beim KSC Wiedikon!</p>
         <p style="text-align:justify"><strong style="color:#e2e8f0">So erstellst du dein Konto auf WiediSync:</strong></p>`,
-      approvedSteps: ['Klicke unten auf den Button.', 'Wähle ein Passwort und bestätige es.', 'Fertig — du siehst Spielpläne, Trainings und Teaminfos.'],
+      approvedSteps: ['Klicke unten auf den Button.', 'Wähle ein Passwort und bestätige es.', 'Fertig – du siehst Spielpläne, Trainings und Teaminfos.'],
       approvedContactLine: `<p style="text-align:justify">Bei Fragen erreichst du uns unter <a href="mailto:kontakt@kscw.ch" style="color:#4A55A2">kontakt@kscw.ch</a>.</p>`,
       approvedCtaLabel: 'Konto erstellen',
       approvedCtaLabelLogin: 'Zum Login',
@@ -6098,7 +6098,7 @@ export default ({ action, filter, init, schedule }, { services, database, logger
       approvedFooter: 'Sportliche Grüsse — KSC Wiedikon',
       rejectedTitle: 'Anmeldung abgelehnt',
       rejectedSubtitle: 'KSC Wiedikon',
-      rejectedSubject: 'Anmeldung abgelehnt — KSC Wiedikon',
+      rejectedSubject: 'Anmeldung abgelehnt – KSC Wiedikon',
       rejectedGreeting: name => `Hallo ${name},`,
       rejectedReasonLabel: 'Begründung',
       rejectedBody: `<p style="text-align:justify">Leider wurde deine Anmeldung abgelehnt.</p>`,
@@ -6107,13 +6107,13 @@ export default ({ action, filter, init, schedule }, { services, database, logger
       name: 'Name', team: 'Team', sport: 'Sportart', ref: 'Referenz',
     },
     en: {
-      approvedTitle: 'Registration Approved',
+      approvedTitle: 'Registration approved',
       approvedSubtitle: 'Welcome to KSC Wiedikon!',
-      approvedSubject: 'Registration Approved — KSC Wiedikon',
+      approvedSubject: 'Registration approved – KSC Wiedikon',
       approvedGreeting: name => `Hello ${name},`,
       approvedBody: `<p style="text-align:justify">Your registration has been reviewed and approved. Welcome to KSC Wiedikon!</p>
         <p style="text-align:justify"><strong style="color:#e2e8f0">How to create your account on WiediSync:</strong></p>`,
-      approvedSteps: ['Tap the button below.', 'Choose a password and confirm it.', 'Done — you can see schedules, trainings, and team info.'],
+      approvedSteps: ['Tap the button below.', 'Choose a password and confirm it.', 'Done. You can now see schedules, trainings, and team info.'],
       approvedContactLine: `<p style="text-align:justify">For questions, reach us at <a href="mailto:kontakt@kscw.ch" style="color:#4A55A2">kontakt@kscw.ch</a>.</p>`,
       approvedCtaLabel: 'Create account',
       approvedCtaLabelLogin: 'Log in',
@@ -6121,10 +6121,10 @@ export default ({ action, filter, init, schedule }, { services, database, logger
         <p style="text-align:justify"><strong style="color:#e2e8f0">Next step:</strong> Log in with your existing WiediSync account to see schedules, trainings, and team info.</p>
         <p style="text-align:justify">For questions, reach us at <a href="mailto:kontakt@kscw.ch" style="color:#4A55A2">kontakt@kscw.ch</a>.</p>`,
       approvedTokenNote: 'The link is valid for 30 days and can only be used once.',
-      approvedFooter: 'Best regards — KSC Wiedikon',
-      rejectedTitle: 'Registration Rejected',
+      approvedFooter: 'Best regards, KSC Wiedikon',
+      rejectedTitle: 'Registration rejected',
       rejectedSubtitle: 'KSC Wiedikon',
-      rejectedSubject: 'Registration Rejected — KSC Wiedikon',
+      rejectedSubject: 'Registration rejected – KSC Wiedikon',
       rejectedGreeting: name => `Hello ${name},`,
       rejectedReasonLabel: 'Reason',
       rejectedBody: `<p style="text-align:justify">Unfortunately, your registration has been rejected.</p>`,
@@ -7091,13 +7091,13 @@ export default ({ action, filter, init, schedule }, { services, database, logger
           const adminCsvCopy = {
             de: {
               name: 'Name', type: 'Typ', team: 'Team', email: 'E-Mail', ref: 'Referenz',
-              intro: 'Die Anmeldung wurde bestätigt. Der ClubDesk-Kontakt wird von Wiedisync beim nächsten „Sync up“ angelegt — bitte nicht von Hand in ClubDesk erfassen.',
+              intro: 'Die Anmeldung wurde bestätigt. Der ClubDesk-Kontakt wird von Wiedisync beim nächsten „Sync up“ angelegt – bitte nicht von Hand in ClubDesk erfassen.',
               title: 'Anmeldung bestätigt', cta: 'Im Admin öffnen',
               subject: `[KSCW] Anmeldung bestätigt: ${reg.first_name} ${reg.last_name} (${sportLabel})`,
             },
             en: {
               name: 'Name', type: 'Type', team: 'Team', email: 'Email', ref: 'Reference',
-              intro: 'The registration has been approved. The ClubDesk contact is created by Wiedisync at the next "Sync up" — please do not create it by hand in ClubDesk.',
+              intro: 'The registration has been approved. Wiedisync creates the ClubDesk contact at the next "Sync up", so please do not create it by hand in ClubDesk.',
               title: 'Registration approved', cta: 'Open in admin',
               subject: `[KSCW] Registration approved: ${reg.first_name} ${reg.last_name} (${sportLabel})`,
             },
@@ -8370,7 +8370,7 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     return false
   }
 
-  const OUT_OF_SPORT = 'This belongs to the other sport — only its admins can change it'
+  const OUT_OF_SPORT = 'This belongs to the other sport. Only its admins can change it'
 
   // collection → the fields that decide the row's sport, checked on create and
   // on an update that sends them. Not here: participations and absences (create

@@ -519,7 +519,7 @@ export function registerOpnform(router, { logger, database }) {
       if (err.status === 404) return res.status(404).json({ error: 'Submission not found' })
       if (err.status === 401 || err.status === 403) {
         log.warn({ msg: 'OpnForm delete unauthorized', slug, id, status: err.status })
-        return res.status(403).json({ error: 'OpnForm rejected the delete — the OPNFORM_PAT likely lacks the forms-write ability' })
+        return res.status(403).json({ error: 'OpnForm rejected the delete. The OPNFORM_PAT likely lacks the forms-write ability' })
       }
       log.warn({ msg: 'OpnForm delete failed', slug, id, status: err.status, error: err.message })
       res.status(err.status || 502).json({ error: 'Upstream error' })

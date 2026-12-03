@@ -1,7 +1,7 @@
 export default {
   pageTitle: 'Club news',
   newAnnouncement: 'New post',
-  empty: 'No club news yet. Click "New post" to get started.',
+  empty: 'No club news yet. Click "New post" to write one.',
   loadError: 'Could not load club news',
 
   createTitle: 'New club news',
@@ -103,7 +103,7 @@ export default {
   confirmDeleteBody: 'This action cannot be undone.',
 
   openLink: 'Read more',
-  linkHint: 'Link to the discounted ticket — the discount should already be applied.',
+  linkHint: 'Link to the discounted ticket, with the discount already applied.',
   loadMore: 'Load more',
   signInRequired: 'Please sign in to see news.',
 

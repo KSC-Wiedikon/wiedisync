@@ -252,7 +252,7 @@ export function registerFinanceBooks(router, { database, logger, services, getSc
       if (fy.status === 'closed') return { code: 409, error: 'The fiscal year is closed' }
       await trx.raw('SELECT pg_advisory_xact_lock(?::int, ?::int)', [FISCAL_YEAR_LOCK_NS, fy.id])
       const legs = bankPostingLegs(line, bankId, acctId)
-      if (!(legs.amount > 0)) return { code: 400, error: 'A zero line cannot be booked — ignore it instead' }
+      if (!(legs.amount > 0)) return { code: 400, error: 'A zero line cannot be booked. Ignore it instead' }
       const dr = byId.get(legs.debit), cr = byId.get(legs.credit)
       const body = String(text ?? line.proposed_text ?? bankLineText(line)).trim().slice(0, 250) || bankLineText(line)
       const [entry] = await trx('finance_transactions').insert({
@@ -330,7 +330,7 @@ export function registerFinanceBooks(router, { database, logger, services, getSc
         if (line.status === 'ignored') { await trx('finance_bank_lines').where('id', id).update({ ...reset, note: null }); return {} }
         const entry = await trx('finance_transactions').where({ id: line.entry, source: 'native' }).first('id', 'fiscal_year')
         const fy = entry ? await trx('finance_fiscal_years').where('id', entry.fiscal_year).first('status') : null
-        if (fy?.status === 'closed') return { code: 409, error: 'The entry is in a closed fiscal year — post a reversal in an open year instead' }
+        if (fy?.status === 'closed') return { code: 409, error: 'The entry is in a closed fiscal year. Post a reversal in an open year instead' }
         await trx('finance_bank_lines').where('id', id).update(reset)
         if (entry) await trx('finance_transactions').where('id', entry.id).del()
         return { deletedEntry: entry?.id ?? null }
@@ -589,7 +589,7 @@ export function registerFinanceBooks(router, { database, logger, services, getSc
         if (f.nativeOpenings > 0) return { code: 409, error: 'This year already has native opening entries' }
         if (!f.plan.legs.length) return { code: 409, error: 'ClubDesk has no opening (Eröffnung) bookings for this year yet' }
         if (!f.plan.balanced) return { code: 409, error: `ClubDesk's opening does not balance (debit ${f.plan.debit}, credit ${f.plan.credit})` }
-        if (f.plan.legs.some((l) => l.account === clearingId)) return { code: 400, error: 'The opening-balance account already carries an opening balance — choose a separate clearing account' }
+        if (f.plan.legs.some((l) => l.account === clearingId)) return { code: 400, error: 'The opening-balance account already carries an opening balance. Choose a separate clearing account' }
         const entries = openingEntries(f.plan.legs, clearingId)
         const accts = await trx('finance_accounts').whereIn('id', [...new Set(entries.flatMap((e) => [e.debit, e.credit]))]).select('id', 'number', 'name')
         const byId = new Map(accts.map((x) => [Number(x.id), x]))
@@ -667,7 +667,7 @@ export function registerFinanceBooks(router, { database, logger, services, getSc
       if (through >= new Date().toISOString().slice(0, 10)) return res.status(400).json({ error: 'A month can be signed off once it is over' })
       const books = await booksOf(fyId)
       const c = compareBooks({ ...books, throughISO: through })
-      if (c.accountsDifferent > 0 && !note) return res.status(400).json({ error: 'The books differ — explain the differences in a note to sign off' })
+      if (c.accountsDifferent > 0 && !note) return res.status(400).json({ error: 'The books differ. Explain the differences in a note to sign off' })
       let row
       try {
         [row] = await database('finance_parallel_signoffs').insert({

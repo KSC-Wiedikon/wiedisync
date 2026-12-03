@@ -78,8 +78,9 @@ export function pickState(team, tournament, pick, today, attempt = null) {
     picked_by_name: pick?.picked_by_name ?? null,
     note: pick?.note ?? null,
     canPick: !closed,
-    // Registered and the deadline not past: a coach may withdraw (Basketplan has the last word).
-    canWithdraw: registered && !(deadline != null && deadline < today),
+    // Registered and the tournament not over: a coach may withdraw, also after
+    // the deadline (owner 03.12). Basketplan has the last word (withdraw_closed).
+    canWithdraw: registered && !(ymd(tournament.date) != null && ymd(tournament.date) < today),
     // Latest registration-worker attempt (migration 399), if any.
     attempt: attempt ? { result: attempt.result, message: attempt.message ?? null, at: attempt.attempted_at ?? null } : null,
   }

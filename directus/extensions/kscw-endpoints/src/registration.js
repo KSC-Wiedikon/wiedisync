@@ -208,16 +208,15 @@ const T = {
     greeting: name => `Hallo ${name},`,
     vbTitle: 'Willkommen beim KSC Wiedikon!',
     vbSubtitle: 'Deine Volleyball-Anmeldung ist eingegangen',
-    vbSubject: 'Willkommen beim KSC Wiedikon — Volleyball',
+    vbSubject: 'Willkommen beim KSC Wiedikon – Volleyball',
     vbFooter: 'Sportliche Grüsse — KSC Wiedikon Volleyball',
     vbFeeHeader: 'Mitgliederbeiträge',
     vbBody: `<p>Bitte beachte, dass der Lizenzierungsprozess ab Zahlung des Mitgliederbeitrags mind. eine Woche dauert.</p>
-      <p>Du erhältst in den nächsten Tagen (oder im August, der Hauptrechnungsperiode) eine Rechnung von uns. Deine Lizenz wird erst bestellt, wenn der Beitrag beim KSCW eingetroffen ist — also einfach möglichst bald einzahlen.</p>
-      <p>Neu musst du dir unter <a href="https://volleymanager.volleyball.ch/login" style="color:#FFC832">volleymanager.volleyball.ch</a> ein Login erstellen, falls du noch keines besitzt.</p>
+      <p>Du erhältst in den nächsten Tagen (oder im August, der Hauptrechnungsperiode) eine Rechnung von uns. Deine Lizenz wird erst bestellt, wenn der Beitrag beim KSCW eingetroffen ist – also möglichst bald einzahlen.</p>
       <p>Bei Fragen zum Club, deinem Team oder dem Lizenzierungsprozess kann dir dein Coach oder auch wir gerne Auskunft geben.</p>`,
     bbTitle: 'Anmeldung eingegangen',
     bbSubtitle: 'KSC Wiedikon Basketball',
-    bbSubject: 'Anmeldung eingegangen — KSC Wiedikon Basketball',
+    bbSubject: 'Anmeldung eingegangen – KSC Wiedikon Basketball',
     bbFooter: 'KSC Wiedikon Basketball',
     bbBody: `<p>Deine Anmeldung wird von unserem Admin-Team geprüft. Du wirst benachrichtigt, sobald sie genehmigt wurde.</p>
       <p><strong style="color:#e2e8f0">Nächste Schritte:</strong></p>
@@ -229,7 +228,7 @@ const T = {
       <p>Bei Fragen wende dich an deinen Coach oder an <a href="mailto:kontakt@kscw.ch" style="color:#F97316">kontakt@kscw.ch</a>.</p>`,
     passiveTitle: 'Passivmitgliedschaft',
     passiveSubtitle: 'Anmeldung eingegangen',
-    passiveSubject: 'Passivmitgliedschaft — KSC Wiedikon',
+    passiveSubject: 'Passivmitgliedschaft – KSC Wiedikon',
     passiveBody: `<p>Deine Anmeldung als Passivmitglied ist eingegangen und wird geprüft.</p>
       <p>Du erhältst in den nächsten Tagen eine Rechnung für den Passivmitgliederbeitrag (CHF 40.–).</p>
       <p>Bei Fragen erreichst du uns unter <a href="mailto:kontakt@kscw.ch" style="color:#4A55A2">kontakt@kscw.ch</a>.</p>`,
@@ -243,22 +242,21 @@ const T = {
     adminNextSteps: 'Nächste Schritte:',
     adminStep1: 'Daten im Admin-Bereich prüfen und ggf. bearbeiten',
     adminStep2: 'Anmeldung bestätigen oder ablehnen',
-    adminStep3: 'Nach Bestätigung wird automatisch eine CSV-Datei generiert',
+    adminStep3: 'Nach der Bestätigung legt Wiedisync den ClubDesk-Kontakt beim nächsten „Sync up“ an',
   },
   gsw: {
     greeting: name => `Hoi ${name},`,
     vbTitle: 'Willkomme bim KSC Wiedikon!',
     vbSubtitle: 'Dini Volleyball-Aamäldig isch agcho',
-    vbSubject: 'Willkomme bim KSC Wiedikon — Volleyball',
+    vbSubject: 'Willkomme bim KSC Wiedikon – Volleyball',
     vbFooter: 'Sportlichi Grüess — KSC Wiedikon Volleyball',
     vbFeeHeader: 'Mitgliederbyträg',
     vbBody: `<p>Bitte beachte, dass de Lizenzierigsprozess ab dr Zahlig vom Mitgliederbytrag mind. ä Wuche dauert.</p>
       <p>Du überchunsch i de nächste Täg (oder im Auguscht, dr Haupträchnigsperiode) ä Rächnig vo eus. Dini Lizenz wird erst bstellt, wenn de Bytrag bim KSCW aacho isch — also eifach so schnäll wie möglich yzahle.</p>
-      <p>Neu muesch dir under <a href="https://volleymanager.volleyball.ch/login" style="color:#FFC832">volleymanager.volleyball.ch</a> ä Login mache, falls du no kä hesch.</p>
       <p>Bi Frage zum Club, dym Team oder em Lizenzierigsprozess cha dir dini Trainerin oder dr Trainer oder au mir gärn Uskunft geh.</p>`,
     bbTitle: 'Aamäldig agcho',
     bbSubtitle: 'KSC Wiedikon Basketball',
-    bbSubject: 'Aamäldig agcho — KSC Wiedikon Basketball',
+    bbSubject: 'Aamäldig agcho – KSC Wiedikon Basketball',
     bbFooter: 'KSC Wiedikon Basketball',
     bbBody: `<p>Dini Aamäldig wird vo eusem Admin-Team prüeft. Du wirsch informiert, sobald si bewilligt isch.</p>
       <p><strong style="color:#e2e8f0">Nächsti Schritt:</strong></p>
@@ -270,7 +268,7 @@ const T = {
       <p>Bi Frage chunsch zu dym Coach oder a <a href="mailto:kontakt@kscw.ch" style="color:#F97316">kontakt@kscw.ch</a>.</p>`,
     passiveTitle: 'Passivmitgliedschaft',
     passiveSubtitle: 'Aamäldig agcho',
-    passiveSubject: 'Passivmitgliedschaft — KSC Wiedikon',
+    passiveSubject: 'Passivmitgliedschaft – KSC Wiedikon',
     passiveBody: `<p>Dini Aamäldig als Passivmitglied isch agcho und wird prüeft.</p>
       <p>Du überchunsch i de nächste Täg ä Rächnig für de Passivmitgliedsbytrag (CHF 40.–).</p>
       <p>Bi Frage erreichsch eus under <a href="mailto:kontakt@kscw.ch" style="color:#4A55A2">kontakt@kscw.ch</a>.</p>`,
@@ -284,63 +282,61 @@ const T = {
     adminNextSteps: 'Nächsti Schritt:',
     adminStep1: 'Date im Admin-Bereich prüefe und ev. bearbeite',
     adminStep2: 'Aamäldig bestätige oder abläne',
-    adminStep3: 'Noch dr Bestätigig wird automatisch ä CSV-Datei gmacht',
+    adminStep3: 'Noch dr Bestätigig leit Wiedisync dr ClubDesk-Kontakt bim nächschte „Sync up“ aa',
   },
   en: {
     greeting: name => `Hello ${name},`,
     vbTitle: 'Welcome to KSC Wiedikon!',
     vbSubtitle: 'Your volleyball registration has been received',
-    vbSubject: 'Welcome to KSC Wiedikon — Volleyball',
-    vbFooter: 'Best regards — KSC Wiedikon Volleyball',
-    vbFeeHeader: 'Membership Fees',
-    vbBody: `<p>Please note that the licensing process takes at least one week after payment of the membership fee.</p>
-      <p>You will receive an invoice from us in the next few days (or in August, the main billing period). Your licence will only be ordered once the fee has been received by KSCW — so please pay as soon as possible.</p>
-      <p>You also need to create a login at <a href="https://volleymanager.volleyball.ch/login" style="color:#FFC832">volleymanager.volleyball.ch</a> if you don't have one yet.</p>
-      <p>For questions about the club, your team or the licensing process, your coach or we are happy to help.</p>`,
+    vbSubject: 'Welcome to KSC Wiedikon Volleyball',
+    vbFooter: 'Best regards, KSC Wiedikon Volleyball',
+    vbFeeHeader: 'Membership fees',
+    vbBody: `<p>The licensing process takes at least one week after payment of the membership fee.</p>
+      <p>You will receive an invoice from us in the next few days (or in August, the main billing period). We order your licence only once KSCW has received the fee, so please pay as soon as possible.</p>
+      <p>For questions about the club, your team or the licensing process, ask your coach or us.</p>`,
     bbTitle: 'Registration received',
     bbSubtitle: 'KSC Wiedikon Basketball',
-    bbSubject: 'Registration received — KSC Wiedikon Basketball',
+    bbSubject: 'Registration received – KSC Wiedikon Basketball',
     bbFooter: 'KSC Wiedikon Basketball',
-    bbBody: `<p>Your registration will be reviewed by our admin team. You will be notified once it has been approved.</p>
+    bbBody: `<p>Our admin team reviews your registration and lets you know once it is approved.</p>
       <p><strong style="color:#e2e8f0">Next steps:</strong></p>
       <ul style="padding-left:20px;margin:8px 0">
         <li>Make sure you have uploaded your ID copy (front and back)</li>
-        <li>The licence application will be prepared by the admin</li>
+        <li>An admin prepares the licence application</li>
         <li>Processing usually takes a few business days</li>
       </ul>
       <p>For questions, contact your coach or <a href="mailto:kontakt@kscw.ch" style="color:#F97316">kontakt@kscw.ch</a>.</p>`,
-    passiveTitle: 'Passive Membership',
+    passiveTitle: 'Passive membership',
     passiveSubtitle: 'Registration received',
-    passiveSubject: 'Passive Membership — KSC Wiedikon',
-    passiveBody: `<p>Your registration as a passive member has been received and will be reviewed.</p>
+    passiveSubject: 'Passive membership – KSC Wiedikon',
+    passiveBody: `<p>We have received your registration as a passive member and will review it.</p>
       <p>You will receive an invoice for the passive membership fee (CHF 40.–) in the next few days.</p>
       <p>For questions, reach us at <a href="mailto:kontakt@kscw.ch" style="color:#4A55A2">kontakt@kscw.ch</a>.</p>`,
-    name: 'Name', team: 'Team', fee: 'Fee Category', dob: 'Date of Birth',
+    name: 'Name', team: 'Team', fee: 'Fee category', dob: 'Date of birth',
     email: 'Email', phone: 'Phone', address: 'Address', nationality: 'Nationality',
-    gender: 'Sex', licence: 'Licence', refLevel: 'Referee Level', ref: 'Reference',
-    adminTitle: 'New Registration',
+    gender: 'Sex', licence: 'Licence', refLevel: 'Referee level', ref: 'Reference',
+    adminTitle: 'New registration',
     adminCta: 'Review in admin',
     adminSubject: (firstName, lastName, type) => `[KSCW] New registration: ${firstName} ${lastName} (${type})`,
     adminType: 'Type', adminAhv: 'AHV', adminKantonsschule: 'Cantonal School', adminBemerkungen: 'Notes',
     adminNextSteps: 'Next steps:',
     adminStep1: 'Review the data in the admin area and edit if needed',
     adminStep2: 'Approve or reject the registration',
-    adminStep3: 'After approval, a CSV file is automatically generated',
+    adminStep3: 'After approval, Wiedisync creates the ClubDesk contact at the next "Sync up"',
   },
   fr: {
     greeting: name => `Salut ${name},`,
     vbTitle: 'Bienvenue au KSC Wiedikon !',
     vbSubtitle: 'Ton inscription en volleyball a été reçue',
-    vbSubject: 'Bienvenue au KSC Wiedikon — Volleyball',
+    vbSubject: 'Bienvenue au KSC Wiedikon – Volleyball',
     vbFooter: 'Salutations sportives — KSC Wiedikon Volleyball',
     vbFeeHeader: 'Cotisations',
     vbBody: `<p>Note que la procédure de licence prend au minimum une semaine à partir du paiement de la cotisation.</p>
       <p>Tu recevras une facture de notre part dans les prochains jours (ou en août, la principale période de facturation). Ta licence ne sera commandée qu'une fois la cotisation reçue par le KSCW — donc paie aussi vite que possible.</p>
-      <p>Tu dois en plus te créer un compte sur <a href="https://volleymanager.volleyball.ch/login" style="color:#FFC832">volleymanager.volleyball.ch</a> si tu n'en as pas encore.</p>
       <p>Pour toute question sur le club, ton équipe ou la procédure de licence, ton coach ou nous-mêmes te répondrons volontiers.</p>`,
     bbTitle: 'Inscription reçue',
     bbSubtitle: 'KSC Wiedikon Basketball',
-    bbSubject: 'Inscription reçue — KSC Wiedikon Basketball',
+    bbSubject: 'Inscription reçue – KSC Wiedikon Basketball',
     bbFooter: 'KSC Wiedikon Basketball',
     bbBody: `<p>Ta candidature sera examinée par notre équipe d'administration. Tu seras notifié·e dès qu'elle sera approuvée.</p>
       <p><strong style="color:#e2e8f0">Prochaines étapes :</strong></p>
@@ -352,7 +348,7 @@ const T = {
       <p>Pour toute question, contacte ton coach ou <a href="mailto:kontakt@kscw.ch" style="color:#F97316">kontakt@kscw.ch</a>.</p>`,
     passiveTitle: 'Membre passif·ve',
     passiveSubtitle: 'Inscription reçue',
-    passiveSubject: 'Membre passif·ve — KSC Wiedikon',
+    passiveSubject: 'Membre passif·ve – KSC Wiedikon',
     passiveBody: `<p>Ton inscription comme membre passif·ve a été reçue et sera examinée.</p>
       <p>Tu recevras dans les prochains jours une facture pour la cotisation de membre passif·ve (CHF 40.–).</p>
       <p>Pour toute question, écris-nous à <a href="mailto:kontakt@kscw.ch" style="color:#4A55A2">kontakt@kscw.ch</a>.</p>`,
@@ -366,22 +362,21 @@ const T = {
     adminNextSteps: 'Prochaines étapes :',
     adminStep1: "Vérifier les données dans l'espace admin et les modifier si nécessaire",
     adminStep2: "Approuver ou refuser l'inscription",
-    adminStep3: 'Après approbation, un fichier CSV est généré automatiquement',
+    adminStep3: 'Après approbation, Wiedisync crée le contact ClubDesk au prochain « Sync up »',
   },
   it: {
     greeting: name => `Ciao ${name},`,
     vbTitle: 'Benvenuto al KSC Wiedikon!',
     vbSubtitle: 'La tua iscrizione al volleyball è stata ricevuta',
-    vbSubject: 'Benvenuto al KSC Wiedikon — Volleyball',
+    vbSubject: 'Benvenuto al KSC Wiedikon – Volleyball',
     vbFooter: 'Saluti sportivi — KSC Wiedikon Volleyball',
     vbFeeHeader: 'Quote associative',
     vbBody: `<p>Tieni presente che il processo di licenza richiede almeno una settimana a partire dal pagamento della quota associativa.</p>
       <p>Riceverai una fattura da noi nei prossimi giorni (o in agosto, il principale periodo di fatturazione). La tua licenza verrà ordinata solo dopo che la quota sarà stata ricevuta dal KSCW — quindi paga il prima possibile.</p>
-      <p>Devi inoltre creare un account su <a href="https://volleymanager.volleyball.ch/login" style="color:#FFC832">volleymanager.volleyball.ch</a> se non ne hai già uno.</p>
       <p>Per domande sul club, sulla tua squadra o sul processo di licenza, il tuo coach o noi stessi ti risponderemo volentieri.</p>`,
     bbTitle: 'Iscrizione ricevuta',
     bbSubtitle: 'KSC Wiedikon Basketball',
-    bbSubject: 'Iscrizione ricevuta — KSC Wiedikon Basketball',
+    bbSubject: 'Iscrizione ricevuta – KSC Wiedikon Basketball',
     bbFooter: 'KSC Wiedikon Basketball',
     bbBody: `<p>La tua iscrizione sarà esaminata dal nostro team di amministrazione. Riceverai una notifica non appena sarà approvata.</p>
       <p><strong style="color:#e2e8f0">Prossimi passi:</strong></p>
@@ -393,7 +388,7 @@ const T = {
       <p>Per domande, contatta il tuo coach o <a href="mailto:kontakt@kscw.ch" style="color:#F97316">kontakt@kscw.ch</a>.</p>`,
     passiveTitle: 'Socio passivo',
     passiveSubtitle: 'Iscrizione ricevuta',
-    passiveSubject: 'Socio passivo — KSC Wiedikon',
+    passiveSubject: 'Socio passivo – KSC Wiedikon',
     passiveBody: `<p>La tua iscrizione come socio passivo è stata ricevuta e sarà esaminata.</p>
       <p>Riceverai nei prossimi giorni una fattura per la quota di socio passivo (CHF 40.–).</p>
       <p>Per domande scrivici a <a href="mailto:kontakt@kscw.ch" style="color:#4A55A2">kontakt@kscw.ch</a>.</p>`,
@@ -407,7 +402,7 @@ const T = {
     adminNextSteps: 'Prossimi passi:',
     adminStep1: "Verifica i dati nell'area admin e modificali se necessario",
     adminStep2: "Approva o rifiuta l'iscrizione",
-    adminStep3: "Dopo l'approvazione, viene generato automaticamente un file CSV",
+    adminStep3: "Dopo l'approvazione, Wiedisync crea il contatto ClubDesk al prossimo «Sync up»",
   },
 }
 
@@ -435,8 +430,8 @@ const DOC_LABELS = {
     bb_doc_schoolcert: 'Schulbestätigung (optional)',
   },
   en: {
-    id_upload_front: 'ID / passport — front',
-    id_upload_back: 'ID / passport — back',
+    id_upload_front: 'ID / passport (front)',
+    id_upload_back: 'ID / passport (back)',
     bb_doc_licence: 'Licence application (signed)',
     bb_doc_release_letter: 'Release letter / Freibrief (signed)',
     bb_doc_selfdecl: "Player's Self Declaration",
@@ -487,33 +482,33 @@ const DOCS_REQUEST_KEY = 'registration_docs_request'
 const DOCS_SUBTITLE = 'KSC Wiedikon Basketball'
 const DOCS_T = {
   de: {
-    subject: 'Bitte Dokumente erneut hochladen — KSC Wiedikon Basketball',
+    subject: 'Bitte Dokumente erneut hochladen – KSC Wiedikon Basketball',
     title: 'Dokumente fehlen',
     greeting: 'Hallo {{name}},',
-    body_html: `<p>wegen eines technischen Fehlers auf unserer Seite sind die Dokumente zur Anmeldung von <strong style="color:#e2e8f0">{{name}}</strong> bei uns nicht lesbar angekommen. Das liegt nicht an dir — wir müssen dich leider trotzdem bitten, sie noch einmal hochzuladen.</p>
+    body_html: `<p>wegen eines technischen Fehlers auf unserer Seite sind die Dokumente zur Anmeldung von <strong style="color:#e2e8f0">{{name}}</strong> bei uns nicht lesbar angekommen. Das liegt nicht an dir, wir müssen dich leider trotzdem bitten, sie noch einmal hochzuladen.</p>
 <p><strong style="color:#e2e8f0">Diese Dokumente fehlen uns noch:</strong></p>
 {{documents}}
-<p>Über den Button unten kommst du direkt auf die Upload-Seite. Referenz und E-Mail sind bereits ausgefüllt — du musst nur noch die Dateien auswählen (JPG, PNG oder PDF, max. 10 MB pro Datei).</p>
+<p>Über den Button unten kommst du direkt auf die Upload-Seite. Referenz und E-Mail sind bereits ausgefüllt; du musst nur noch die Dateien auswählen (JPG, PNG oder PDF, max. 10 MB pro Datei).</p>
 <p style="font-size:13px;color:#94a3b8">Referenz: {{reference}} · E-Mail: {{email}}</p>
-<p>Die Anmeldung selbst bleibt gültig — es fehlen nur die Dokumente für die Lizenz bei Swiss Basketball. Bei Fragen antworte einfach auf diese E-Mail oder schreib an <a href="mailto:kontakt@kscw.ch" style="color:#F97316">kontakt@kscw.ch</a>.</p>`,
+<p>Die Anmeldung selbst bleibt gültig, es fehlen nur die Dokumente für die Lizenz bei Swiss Basketball. Bei Fragen antworte einfach auf diese E-Mail oder schreib an <a href="mailto:kontakt@kscw.ch" style="color:#F97316">kontakt@kscw.ch</a>.</p>`,
     cta_label: 'Dokumente hochladen',
     footer: 'Vielen Dank — KSC Wiedikon Basketball',
   },
   en: {
-    subject: 'Please re-upload your documents — KSC Wiedikon Basketball',
+    subject: 'Please re-upload your documents – KSC Wiedikon Basketball',
     title: 'Documents missing',
     greeting: 'Hi {{name}},',
-    body_html: `<p>because of a technical fault on our side, the documents for <strong style="color:#e2e8f0">{{name}}</strong>'s registration did not reach us in a readable state. This was not your mistake — but we do have to ask you to upload them once more.</p>
+    body_html: `<p>Because of a technical fault on our side, the documents for <strong style="color:#e2e8f0">{{name}}</strong>'s registration did not reach us in a readable state. This was not your mistake, but we have to ask you to upload them once more.</p>
 <p><strong style="color:#e2e8f0">These documents are still missing:</strong></p>
 {{documents}}
-<p>The button below takes you straight to the upload page. Your reference and email are already filled in — you only need to pick the files (JPG, PNG or PDF, max. 10 MB each).</p>
+<p>The button below takes you straight to the upload page. Your reference and email are already filled in, so you only need to pick the files (JPG, PNG or PDF, max. 10 MB each).</p>
 <p style="font-size:13px;color:#94a3b8">Reference: {{reference}} · Email: {{email}}</p>
-<p>The registration itself stays valid — only the documents for the Swiss Basketball licence are missing. If anything is unclear, just reply to this email or write to <a href="mailto:kontakt@kscw.ch" style="color:#F97316">kontakt@kscw.ch</a>.</p>`,
+<p>The registration itself stays valid; only the documents for the Swiss Basketball licence are missing. If anything is unclear, reply to this email or write to <a href="mailto:kontakt@kscw.ch" style="color:#F97316">kontakt@kscw.ch</a>.</p>`,
     cta_label: 'Upload documents',
-    footer: 'Thank you — KSC Wiedikon Basketball',
+    footer: 'Thank you, KSC Wiedikon Basketball',
   },
   fr: {
-    subject: 'Merci de téléverser à nouveau tes documents — KSC Wiedikon Basketball',
+    subject: 'Merci de téléverser à nouveau tes documents – KSC Wiedikon Basketball',
     title: 'Documents manquants',
     greeting: 'Salut {{name}},',
     body_html: `<p>en raison d'une erreur technique de notre côté, les documents de l'inscription de <strong style="color:#e2e8f0">{{name}}</strong> ne nous sont pas parvenus dans un état lisible. Ce n'est pas de ta faute — nous devons malgré tout te demander de les téléverser une nouvelle fois.</p>
@@ -526,7 +521,7 @@ const DOCS_T = {
     footer: 'Merci beaucoup — KSC Wiedikon Basketball',
   },
   it: {
-    subject: 'Per favore ricarica i tuoi documenti — KSC Wiedikon Basketball',
+    subject: 'Per favore ricarica i tuoi documenti – KSC Wiedikon Basketball',
     title: 'Documenti mancanti',
     greeting: 'Ciao {{name}},',
     body_html: `<p>a causa di un errore tecnico da parte nostra, i documenti dell'iscrizione di <strong style="color:#e2e8f0">{{name}}</strong> non ci sono arrivati in forma leggibile. Non è colpa tua — dobbiamo comunque chiederti di caricarli un'altra volta.</p>
@@ -971,8 +966,8 @@ export function registerRegistration(router, { database, logger, services, getSc
       if (!phoneNorm.ok) {
         return res.status(400).json({
           error: isEn
-            ? 'Please check the phone number — it does not look like a valid number.'
-            : 'Bitte überprüfe die Telefonnummer — sie scheint ungültig zu sein.',
+            ? 'Please check the phone number. It does not look like a valid number.'
+            : 'Bitte überprüfe die Telefonnummer – sie scheint ungültig zu sein.',
           code: 'invalid_phone',
         })
       }
@@ -980,8 +975,8 @@ export function registerRegistration(router, { database, logger, services, getSc
       if (!ahvNorm.ok) {
         return res.status(400).json({
           error: isEn
-            ? 'Please check the AHV number (format 756.XXXX.XXXX.XX) — the check digit does not match.'
-            : 'Bitte überprüfe die AHV-Nummer (Format 756.XXXX.XXXX.XX) — die Prüfziffer stimmt nicht.',
+            ? 'Please check the AHV number (format 756.XXXX.XXXX.XX). The check digit does not match.'
+            : 'Bitte überprüfe die AHV-Nummer (Format 756.XXXX.XXXX.XX) – die Prüfziffer stimmt nicht.',
           code: 'invalid_ahv',
         })
       }
@@ -992,8 +987,8 @@ export function registerRegistration(router, { database, logger, services, getSc
       if (!ibanNorm.ok) {
         return res.status(400).json({
           error: isEn
-            ? 'Please check the IBAN — it is not a valid account number.'
-            : 'Bitte überprüfe die IBAN — sie ist keine gültige Kontonummer.',
+            ? 'Please check the IBAN. It is not a valid account number.'
+            : 'Bitte überprüfe die IBAN – sie ist keine gültige Kontonummer.',
           code: 'invalid_iban',
         })
       }
@@ -1155,8 +1150,8 @@ export function registerRegistration(router, { database, logger, services, getSc
       const federationOfOrigin = normalizeFederation(body.federation_of_origin)
       if (vbFederationMissing(body.membership_type, isGuest, federationOfOrigin)) {
         const msg = isEn
-          ? 'Please select your federation of origin — choose Switzerland if this is your first licence. If you cannot see this field, please reload the page.'
-          : 'Bitte wähle deinen Herkunftsverband — wähle die Schweiz, falls dies deine erste Lizenz ist. Falls du dieses Feld nicht siehst, lade die Seite bitte neu.'
+          ? 'Please select your federation of origin. Choose Switzerland if this is your first licence. If you cannot see this field, please reload the page.'
+          : 'Bitte wähle deinen Herkunftsverband – wähle die Schweiz, falls dies deine erste Lizenz ist. Falls du dieses Feld nicht siehst, lade die Seite bitte neu.'
         return res.status(400).json({ error: msg, code: 'federation_required' })
       }
       if (bbRecentLicenceMissing(body.membership_type, isGuest, bbSituation, body.birthdate, bbRecentLicence)) {
