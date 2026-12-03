@@ -450,8 +450,7 @@ export async function syncBpTournaments(db, log, {
 
   const client = bpClient(fetchImpl)
   await client.login(username, password)
-  const listHtml = await client.getHtml('/findAllTournaments.do')
-  const list = parseTournamentList(listHtml)
+  const list = parseTournamentList(await client.getHtml('/findAllTournaments.do'))
 
   const tournaments = []
   for (const t of list) {
@@ -470,8 +469,18 @@ export async function syncBpTournaments(db, log, {
   // its own, and a failure here must not leave half-updated game rows. A
   // registrations table that did not parse keeps the stored lists (holdRegistrations).
   // Listed without a page yet (next phase, "Provisorisch"): pickable already,
-  // no detail to read, no registrations, no calendar days.
-  const provisional = parseProvisionalTournaments(listHtml)
+  // no detail to read, no registrations, no calendar days. Logged in, Basketplan
+  // hides them; the public list shows them, but without links for any row — so
+  // a public row that is already a real tournament (same date + host club) is not provisional.
+  let provisional = []
+  try {
+    const res = await fetchImpl(`${BP_BASE}/findAllTournaments.do`, { headers: { 'User-Agent': 'KSCW-Sync/1.0' } })
+    if (!res.ok) throw new Error(`public list → ${res.status}`)
+    const real = new Set(list.map((t) => `${t.date}|${fold(t.club)}`))
+    provisional = parseProvisionalTournaments(await res.text()).filter((t) => !real.has(`${t.date}|${fold(t.club)}`))
+  } catch (e) {
+    log.warn(`[BP Tournaments] provisional tournaments not read: ${e.message}`)
+  }
   const planned = planTournamentRows([...tournaments, ...provisional], Object.keys(teamsByBpId))
   const storedRegs = planned.length
     ? await db('bb_tournaments').whereIn('id', planned.map((r) => r.id)).select('id', 'kscw_bp_team_ids', 'registered_count')
