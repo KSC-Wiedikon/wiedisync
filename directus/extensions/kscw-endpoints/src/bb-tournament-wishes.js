@@ -46,6 +46,9 @@ export function weekStart(day) {
 /** Does the team's league appear in the tournament's leagues? */
 export function teamFits(team, tournament) {
   const k = leagueKey(team.league)
+  // A provisional tournament has no categories yet: every youth tournament team
+  // (MixU10M, DU12Tu…) may pick it; Basketplan's form decides at registration.
+  if (Number(tournament.id) < 0 && !(tournament.leagues || []).length) return /^(mixu\d+m|du\d+tu)$/.test(k)
   return !!k && (tournament.leagues || []).some((l) => leagueKey(l) === k)
 }
 
