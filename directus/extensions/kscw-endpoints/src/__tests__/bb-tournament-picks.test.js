@@ -39,6 +39,12 @@ describe('bb tournament picks', () => {
     expect(pickState(MU8, T, null, '2026-10-26').canPick).toBe(false)
     expect(pickState(MU8, { ...T, registration_open: false, list_status: 'closed' }, null, '2026-10-04').canPick).toBe(false)
   })
+  it('a registered team can withdraw after the deadline, until the tournament is over', () => {
+    expect(pickState(DU12, T, null, '2026-10-26').canWithdraw).toBe(true)
+    expect(pickState(DU12, T, null, '2026-11-01').canWithdraw).toBe(true)
+    expect(pickState(DU12, T, null, '2026-11-02').canWithdraw).toBe(false)
+    expect(pickState(MU8, T, null, '2026-10-04').canWithdraw).toBe(false)
+  })
   it('a tournament listed but not open yet can be picked in advance', () => {
     expect(pickState(MU8, { ...T, registration_open: false, list_status: null }, null, '2026-10-04').canPick).toBe(true)
   })

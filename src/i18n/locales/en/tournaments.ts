@@ -19,7 +19,7 @@ export default {
   pickedBy: 'Picked by {{name}}',
   pickFor: 'Pick {{tournament}} for {{team}}',
   unpickFor: 'Remove the pick of {{tournament}} for {{team}}',
-  registeredHint: "Registered on Basketplan. The sign-up deadline has passed: contact the basketball admin to withdraw.",
+  registeredHint: "Registered on Basketplan.",
   result_withdrawn: "Withdrawn",
   withdrawing: "Withdrawing…",
   withdrawHint: "Registered: tap to withdraw",

@@ -19,7 +19,7 @@ export default {
   pickedBy: 'Gwählt vo {{name}}',
   pickFor: '{{tournament}} für {{team}} wähle',
   unpickFor: 'Wahl vo {{tournament}} für {{team}} entferne',
-  registeredHint: "Uf Basketplan aagmäldet. D Aamäldefrischt isch verbii – für es Abmälde mäld di bi de Basketball-Admin.",
+  registeredHint: "Uf Basketplan aagmäldet.",
   result_withdrawn: "Abgmäldet",
   withdrawing: "Wird abgmäldet…",
   withdrawHint: "Aagmäldet – tippe zum Abmälde",
