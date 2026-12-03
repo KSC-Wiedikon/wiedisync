@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { bpClient, bpDate, holdRegistrations, parseTournamentDetail, parseTournamentList, planRemovals, planTournamentGames, planTournamentRows, syncBpTournaments } from '../bp-tournaments.js'
+import { bpClient, bpDate, totpCode, holdRegistrations, parseTournamentDetail, parseTournamentList, planRemovals, planTournamentGames, planTournamentRows, syncBpTournaments } from '../bp-tournaments.js'
 
 // Shapes copied from basketplan.ch (04.10.2026), names/contacts replaced.
 const LIST = `
@@ -145,6 +145,36 @@ describe('basketplan tournaments', () => {
     expect([p.suspicious, ids(p.remove), ids(p.held)]).toEqual(['empty_parse', [], [1]])
     // Nothing stored that the parse could drop: nothing to flag.
     expect(planRemovals([existing[6]], ctx([], 0)).suspicious).toBeNull()
+  })
+
+  describe('2FA login', () => {
+    it('totpCode matches the RFC 6238 SHA-1 vectors', () => {
+      const rfcSeed = 'GEZDGNBVGY3TQOJQ'.repeat(2) // RFC 6238 test key, base32 of "12345678901234567890"
+      expect(totpCode(rfcSeed, 59000)).toBe('287082')
+      expect(totpCode(rfcSeed, 1111111109000)).toBe('081804')
+      expect(() => totpCode('not base32!', 0)).toThrow(/base32/)
+    })
+
+    const twoStep = (posts) => async (url, init = {}) => {
+      const u = new URL(url)
+      if (init.method === 'POST') posts.push({ path: u.pathname, body: String(init.body) })
+      if (u.pathname === '/authenticate.do') return new Response('<form action="/authenticate2wayEnterGoogleCode.do"><input name="googleCode"></form>', { status: 200 })
+      if (u.pathname === '/authenticate2wayEnterGoogleCode.do') return new Response('', { status: 302, headers: { location: '/showClub.do' } })
+      return new Response('<a>Logout</a>', { status: 200 })
+    }
+
+    it('answers the authenticator step with the current code', async () => {
+      const posts = []
+      await bpClient(twoStep(posts)).login('u', 'p', 'GEZDGNBVGY3TQOJQ'.repeat(2))
+      expect(posts.map((p) => p.path)).toEqual(['/authenticate.do', '/authenticate2wayEnterGoogleCode.do'])
+      expect(new URLSearchParams(posts[1].body).get('googleCode')).toMatch(/^\d{6}$/)
+    })
+
+    it('fails clearly without a key or on an e-mail code step', async () => {
+      await expect(bpClient(twoStep([])).login('u', 'p', '')).rejects.toThrow(/TOTP_SECRET not set/)
+      const mail = async (url) => new Response(new URL(url).pathname === '/authenticate.do' ? '<form action="/authenticate2wayEnterMailCode.do">' : '', { status: 200 })
+      await expect(bpClient(mail).login('u', 'p', 'GEZDGNBVGY3TQOJQ')).rejects.toThrow(/e-mail 2FA/)
+    })
   })
 
   describe('syncBpTournaments end to end', () => {
