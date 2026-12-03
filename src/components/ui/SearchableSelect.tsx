@@ -127,10 +127,12 @@ export default function SearchableSelect({
       const triggerRect = triggerRef.current!.getBoundingClientRect()
       if (dialogAncestor) {
         const targetRect = dialogAncestor.getBoundingClientRect()
+        // The dialog scrolls (Modal: overflow-y-auto), so absolute coords live in its
+        // scrolled content box: add scrollTop or the list runs away on every scroll.
         setDropdownStyle({
           position: 'absolute',
-          top: triggerRect.bottom - targetRect.top + 4,
-          left: triggerRect.left - targetRect.left,
+          top: triggerRect.bottom - targetRect.top - dialogAncestor.clientTop + dialogAncestor.scrollTop + 4,
+          left: triggerRect.left - targetRect.left - dialogAncestor.clientLeft + dialogAncestor.scrollLeft,
           width: triggerRect.width,
           zIndex: 9999,
         })
@@ -152,6 +154,11 @@ export default function SearchableSelect({
       window.removeEventListener('resize', updatePosition)
     }
   }, [open, isDesktop])
+
+  // A list opened low in a dialog lands below its fold: bring it into view once.
+  useEffect(() => {
+    if (open && isDesktop && portalTarget) dropdownRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [open, isDesktop, portalTarget])
 
   // Focus input when dropdown opens — desktop only. On mobile we avoid the
   // search input entirely (would pop the iOS keyboard and break the layout).
