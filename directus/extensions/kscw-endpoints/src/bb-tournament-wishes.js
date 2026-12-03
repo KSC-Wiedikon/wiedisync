@@ -12,8 +12,14 @@
  * (bb-tournament-worker.js); kept free of either to avoid an import cycle.
  */
 
-/** 'MixU 8M' and 'mixu8m' are the same league. */
+/**
+ * 'MixU 8M' and 'mixu8m' are the same league. Basketplan renamed its tournament
+ * leagues in Nov 2026 ('U10M Mix' = 'MixU10M', 'U12TuF' = 'DU12Tu'); both
+ * spellings map to the old key the teams carry.
+ */
 export const leagueKey = (s) => String(s ?? '').replace(/\s+/g, '').toLowerCase()
+  .replace(/^u(\d+)mmix$/, 'mixu$1m')
+  .replace(/^u(\d+)tuf$/, 'du$1tu')
 
 export function zurichToday(now = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zurich' }).format(now)

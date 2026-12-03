@@ -14,6 +14,12 @@ const HU14 = { id: 83, name: 'HU14', league: 'HU14B', bb_source_id: '5790' }
 describe('bb tournament picks', () => {
   it('matches leagues ignoring spaces and case', () => {
     expect(leagueKey('MixU 8M')).toBe('mixu8m')
+    // Basketplan's new names (Nov 2026) match the teams' old ones.
+    expect(leagueKey('U8M Mix')).toBe(leagueKey('MixU 8M'))
+    expect(leagueKey('U10M Mix')).toBe(leagueKey('MixU10M'))
+    expect(leagueKey('U12M Mix')).toBe(leagueKey('MixU12M'))
+    expect(leagueKey('U12TuF')).toBe(leagueKey('DU12Tu'))
+    expect(leagueKey('U14M Mix')).not.toBe(leagueKey('MixU12M'))
     expect(teamFits(MU8, { leagues: ['mixu8m'] })).toBe(true)
     expect(teamFits(HU14, T)).toBe(false)
     expect(teamFits({ league: null }, T)).toBe(false)
