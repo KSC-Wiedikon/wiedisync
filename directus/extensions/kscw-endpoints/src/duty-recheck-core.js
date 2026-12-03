@@ -74,7 +74,7 @@ export function dutyRecheckEmailContent({ locale, kind, vars, firstName, url }) 
     '',
     url,
   ].filter((l, i, a) => l !== '' || (a[i - 1] ?? '') !== '').join('\n')
-  return { subject: `WiediSync — ${title}: ${vars.game || ''}`, html, text }
+  return { subject: `WiediSync – ${title}: ${vars.game || ''}`, html, text }
 }
 
 async function sendEmail(ctx, member, locale, kind, vars, url) {

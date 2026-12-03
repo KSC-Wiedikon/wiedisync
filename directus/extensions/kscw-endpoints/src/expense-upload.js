@@ -200,18 +200,18 @@ const CARD_LABELS = {
 // Per-locale member email strings for the status-change notification.
 const STATUS_MAIL = {
   paid: {
-    de: { subject: (a) => `WiediSync — Spesen bezahlt (${a})`, title: 'Spesen bezahlt', intro: (a) => `Deine Spesen über <strong>${a}</strong> wurden bezahlt.`, noteLabel: 'Notiz der Finanzabteilung', cta: 'Spesen ansehen' },
-    gsw: { subject: (a) => `WiediSync — Spese zahlt (${a})`, title: 'Spese zahlt', intro: (a) => `Dini Spese über <strong>${a}</strong> sind zahlt worde.`, noteLabel: 'Notiz vo de Finanzabteilig', cta: 'Spese aaluege' },
-    en: { subject: (a) => `WiediSync — Expense paid (${a})`, title: 'Expense paid', intro: (a) => `Your expense of <strong>${a}</strong> has been paid.`, noteLabel: 'Note from finance', cta: 'View expenses' },
-    fr: { subject: (a) => `WiediSync — Note de frais payée (${a})`, title: 'Note de frais payée', intro: (a) => `Ta note de frais de <strong>${a}</strong> a été payée.`, noteLabel: 'Note du service financier', cta: 'Voir les notes de frais' },
-    it: { subject: (a) => `WiediSync — Spesa pagata (${a})`, title: 'Spesa pagata', intro: (a) => `La tua spesa di <strong>${a}</strong> è stata pagata.`, noteLabel: 'Nota della finanza', cta: 'Vedi le spese' },
+    de: { subject: (a) => `WiediSync – Spesen bezahlt (${a})`, title: 'Spesen bezahlt', intro: (a) => `Deine Spesen über <strong>${a}</strong> wurden bezahlt.`, noteLabel: 'Notiz der Finanzabteilung', cta: 'Spesen ansehen' },
+    gsw: { subject: (a) => `WiediSync – Spese zahlt (${a})`, title: 'Spese zahlt', intro: (a) => `Dini Spese über <strong>${a}</strong> sind zahlt worde.`, noteLabel: 'Notiz vo de Finanzabteilig', cta: 'Spese aaluege' },
+    en: { subject: (a) => `WiediSync – Expense paid (${a})`, title: 'Expense paid', intro: (a) => `Your expense of <strong>${a}</strong> has been paid.`, noteLabel: 'Note from finance', cta: 'View expenses' },
+    fr: { subject: (a) => `WiediSync – Note de frais payée (${a})`, title: 'Note de frais payée', intro: (a) => `Ta note de frais de <strong>${a}</strong> a été payée.`, noteLabel: 'Note du service financier', cta: 'Voir les notes de frais' },
+    it: { subject: (a) => `WiediSync – Spesa pagata (${a})`, title: 'Spesa pagata', intro: (a) => `La tua spesa di <strong>${a}</strong> è stata pagata.`, noteLabel: 'Nota della finanza', cta: 'Vedi le spese' },
   },
   rejected: {
-    de: { subject: (a) => `WiediSync — Spesen abgelehnt (${a})`, title: 'Spesen abgelehnt', intro: (a) => `Deine Spesen über <strong>${a}</strong> wurden abgelehnt.`, noteLabel: 'Begründung', cta: 'Spesen ansehen' },
-    gsw: { subject: (a) => `WiediSync — Spese abglehnt (${a})`, title: 'Spese abglehnt', intro: (a) => `Dini Spese über <strong>${a}</strong> sind abglehnt worde.`, noteLabel: 'Begründig', cta: 'Spese aaluege' },
-    en: { subject: (a) => `WiediSync — Expense rejected (${a})`, title: 'Expense rejected', intro: (a) => `Your expense of <strong>${a}</strong> was rejected.`, noteLabel: 'Reason', cta: 'View expenses' },
-    fr: { subject: (a) => `WiediSync — Note de frais refusée (${a})`, title: 'Note de frais refusée', intro: (a) => `Ta note de frais de <strong>${a}</strong> a été refusée.`, noteLabel: 'Motif', cta: 'Voir les notes de frais' },
-    it: { subject: (a) => `WiediSync — Spesa respinta (${a})`, title: 'Spesa respinta', intro: (a) => `La tua spesa di <strong>${a}</strong> è stata respinta.`, noteLabel: 'Motivo', cta: 'Vedi le spese' },
+    de: { subject: (a) => `WiediSync – Spesen abgelehnt (${a})`, title: 'Spesen abgelehnt', intro: (a) => `Deine Spesen über <strong>${a}</strong> wurden abgelehnt.`, noteLabel: 'Begründung', cta: 'Spesen ansehen' },
+    gsw: { subject: (a) => `WiediSync – Spese abglehnt (${a})`, title: 'Spese abglehnt', intro: (a) => `Dini Spese über <strong>${a}</strong> sind abglehnt worde.`, noteLabel: 'Begründig', cta: 'Spese aaluege' },
+    en: { subject: (a) => `WiediSync – Expense rejected (${a})`, title: 'Expense rejected', intro: (a) => `Your expense of <strong>${a}</strong> was rejected.`, noteLabel: 'Reason', cta: 'View expenses' },
+    fr: { subject: (a) => `WiediSync – Note de frais refusée (${a})`, title: 'Note de frais refusée', intro: (a) => `Ta note de frais de <strong>${a}</strong> a été refusée.`, noteLabel: 'Motif', cta: 'Voir les notes de frais' },
+    it: { subject: (a) => `WiediSync – Spesa respinta (${a})`, title: 'Spesa respinta', intro: (a) => `La tua spesa di <strong>${a}</strong> è stata respinta.`, noteLabel: 'Motivo', cta: 'Vedi le spese' },
   },
 }
 
@@ -515,7 +515,7 @@ export function registerExpenseUpload(router, { database, logger, services, getS
           await mail.send({
             to: financeTo,
             ...(submitterEmail ? { cc: submitterEmail } : {}),
-            subject: `Spesen / expense — ${submitterName} — ${fmtAmount}`,
+            subject: `Spesen / expense – ${submitterName} – ${fmtAmount}`,
             html,
             attachments: [{
               filename: row.filename_download || 'receipt',

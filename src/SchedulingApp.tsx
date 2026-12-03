@@ -10,6 +10,7 @@ import { PageReadyProvider } from './hooks/PageReadyProvider'
 import BootOverlay from './components/BootOverlay'
 import { SentryErrorBoundary } from './lib/sentry'
 import { reloadNow } from './lib/chunkReload'
+import { fallbackText } from './lib/fallbackText'
 import SchedulingLayout from './components/SchedulingLayout'
 import AdminOrSpielplanerRoute from './components/AdminOrSpielplanerRoute'
 import AdminRoute from './components/AdminRoute'
@@ -38,16 +39,17 @@ import HallsPage from './modules/hallenplan/HallsPage'
 import SchedulingHome from './modules/gameScheduling/pages/SchedulingHome'
 
 function SchedulingFallback() {
+  const tx = fallbackText()
   return (
     <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
       <div className="space-y-4 p-8 text-center">
-        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Something went wrong</h1>
-        <p className="text-muted-foreground">An unexpected error occurred. Etwas ist schiefgelaufen.</p>
+        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{tx.errorTitle}</h1>
+        <p className="text-muted-foreground">{tx.errorBody}</p>
         <button
           className="inline-flex h-11 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-9"
           onClick={() => reloadNow()}
         >
-          Reload page
+          {tx.reload}
         </button>
       </div>
     </div>

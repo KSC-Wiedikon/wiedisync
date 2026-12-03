@@ -172,7 +172,7 @@ async function sendLateEmails(database, MailService, getSchema, { game, def, off
   await mail.send({
     to,
     ...(cc.length ? { cc } : {}),
-    subject: `⚠ Verspätung · Late: ${def.label} — ${matchup || 'Spiel'}`,
+    subject: `⚠ Verspätung · Late: ${def.label} – ${matchup || 'Spiel'}`,
     html,
     text,
   })
