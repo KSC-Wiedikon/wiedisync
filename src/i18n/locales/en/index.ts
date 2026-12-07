@@ -38,6 +38,7 @@ import support from './support'
 import live from './live'
 import jsExport from './jsExport'
 import seasonHealth from './seasonHealth'
+import livestream from './livestream'
 
 // Every namespace of this language. English ships in the first load; a key missing here falls back to it.
 export default {
@@ -81,4 +82,5 @@ export default {
   live,
   jsExport,
   seasonHealth,
+  livestream,
 }

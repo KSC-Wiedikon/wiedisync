@@ -38,6 +38,7 @@ import { registerBbTournamentPicks } from './bb-tournament-picks.js'
 import { registerLiveScoring } from './live-scoring.js'
 import { registerGameResult } from './game-result.js'
 import { registerGameHallOverride } from './game-hall-override.js'
+import { registerLivestream } from './livestream.js'
 import { registerIdentityDocument } from './identity-document.js'
 import { registerChangePassword } from './change-password.js'
 import { registerPasskeys } from './passkeys.js'
@@ -2766,6 +2767,7 @@ export default {
     registerLiveScoring(router, ctx)
     registerGameResult(router, ctx)
     registerGameHallOverride(router, ctx)
+    registerLivestream(router, ctx)
     registerIdentityDocument(router, ctx)
     registerChangePassword(router, ctx, { validatePassword })
     registerPasskeys(router, ctx)

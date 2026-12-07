@@ -30,6 +30,7 @@ export default {
   adminGroupData: 'Données & analyses',
   memberTools: 'Outils membres',
   jsExport: 'Export J+S',
+  livestream: 'Livestream',
   tournaments: 'Tournois',
   finance: 'Finances',
   uploadInvoice: 'Téléverser une facture',
