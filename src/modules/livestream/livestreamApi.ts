@@ -60,3 +60,13 @@ export const stopLivestream = () => kscwApi<{ ok: true }>('/livestream/stop', { 
 export const reconnectScore = () => kscwApi<{ ok: true }>('/livestream/score', { method: 'POST' })
 export const scheduleLivestream = (gameId: number, showOnWebsite: boolean) =>
   kscwApi<{ ok: true; livestream_url: string }>('/livestream/schedule', { method: 'POST', body: { gameId, showOnWebsite } })
+
+export interface RtmpInfo {
+  platform: string | null
+  server: string | null
+  serverAlt: string | null
+  key: string
+  piState: StreamState | null
+}
+/** The stream key — a secret. Kept only in component state while the section is open; never logged. */
+export const fetchRtmp = () => kscwApi<RtmpInfo>('/livestream/rtmp')

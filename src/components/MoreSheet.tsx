@@ -62,7 +62,7 @@ const toSheetItem = (e: AdminNavEntry | FinanceNavEntry): SheetItem => ({
 function buildSecondaryItems(
   sched: {
     isAdmin: boolean; isVorstand: boolean; canAccessFinance: boolean; isVbAdmin: boolean; isBbAdmin: boolean; hasTeam: boolean
-    is_spielplaner: boolean; spielplanerTeamIds: string[]; coachTeamIds: string[]; teamResponsibleIds: string[]; canManageForms: boolean
+    is_spielplaner: boolean; spielplanerTeamIds: string[]; coachTeamIds: string[]; teamResponsibleIds: string[]; canManageForms: boolean; canUseLivestream: boolean
     showTournaments: boolean
   },
 ): { primary: SheetItem[]; memberTools: SheetItem[]; finance: SheetGroup[]; spielplaner: SheetItem[] } {
@@ -80,8 +80,8 @@ function buildSecondaryItems(
     ...(sched.canManageForms ? [{ to: '/forms', labelKey: 'forms', icon: <ScrollText className={iconClass} /> }] : []),
     // J+S export — coaches and above (same audience as Forms authoring).
     ...(sched.canManageForms ? [{ to: '/js-export', labelKey: 'jsExport', icon: <GraduationCap className={iconClass} /> }] : []),
-    // Stream Pi control — admins (incl. sport admins), coaches and TRs; same gate as LivestreamPage.
-    ...(sched.isAdmin || sched.coachTeamIds.length > 0 || sched.teamResponsibleIds.length > 0 ? [{ to: '/livestream', labelKey: 'livestream', icon: <Video className={iconClass} /> }] : []),
+    // Stream Pi control — volleyball staff only (canUseLivestream); same gate as LivestreamPage.
+    ...(sched.canUseLivestream ? [{ to: '/livestream', labelKey: 'livestream', icon: <Video className={iconClass} /> }] : []),
     ...(sched.showTournaments ? [{ to: '/tournaments', labelKey: 'tournaments', icon: <Trophy className={iconClass} /> }] : []),
     { to: '/news', labelKey: 'news', icon: <Newspaper className={iconClass} /> },
   ]
@@ -233,7 +233,7 @@ interface MoreSheetProps {
 }
 
 export default function MoreSheet({ onClose, unreadNotifications = 0, onOpenNotifications, teamNames = [] }: MoreSheetProps) {
-  const { user, isApproved, isAdmin, isGlobalAdmin, isSuperAdmin, isVorstand, canAccessFinance, isVbAdmin, isBbAdmin, is_spielplaner, spielplanerTeamIds, coachTeamIds, teamResponsibleIds, memberTeamIds, captainTeamIds, logout, householdMembers, actingMember } = useAuth()
+  const { user, isApproved, isAdmin, isGlobalAdmin, isSuperAdmin, isVorstand, canAccessFinance, isVbAdmin, isBbAdmin, is_spielplaner, spielplanerTeamIds, coachTeamIds, teamResponsibleIds, memberTeamIds, captainTeamIds, canUseLivestream, logout, householdMembers, actingMember } = useAuth()
   // While on a linked account the avatar wears that member's accent ring.
   const actingAccent = actingMember
     ? accentOf(householdMembers.find((m) => Number(m.id) === Number(actingMember.id))?.accent)
@@ -405,7 +405,7 @@ export default function MoreSheet({ onClose, unreadNotifications = 0, onOpenNoti
               block below. The bottom tab bar has no room for it. */}
           {showLive && renderNavItem({ to: liveNow.live ? liveHref(liveNow.channel) : '/live', labelKey: 'live', icon: <Radio className={cn(iconClass, liveNow.live && 'text-red-500 motion-safe:animate-pulse')} /> })}
           {(!user || !isApproved) ? null : (() => {
-            const groups = buildSecondaryItems({ isAdmin, isVorstand, canAccessFinance, isVbAdmin, isBbAdmin, hasTeam, is_spielplaner, spielplanerTeamIds, coachTeamIds, teamResponsibleIds, canManageForms, showTournaments })
+            const groups = buildSecondaryItems({ isAdmin, isVorstand, canAccessFinance, isVbAdmin, isBbAdmin, hasTeam, is_spielplaner, spielplanerTeamIds, coachTeamIds, teamResponsibleIds, canManageForms, canUseLivestream, showTournaments })
             const renderItem = (item: SheetItem) => (
               item.external ? (
                 <a
