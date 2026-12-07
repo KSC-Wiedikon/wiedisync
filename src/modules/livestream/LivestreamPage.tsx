@@ -3,7 +3,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Check, Play, Square, RefreshCw } from 'lucide-react'
+import { Check, Play, Square, RefreshCw, CalendarPlus, Copy } from 'lucide-react'
+import IconButton from '../../components/IconButton'
+import { sanitizeUrl } from '../../utils/sanitizeUrl'
 import { useAuth } from '../../hooks/useAuth'
 import { useConfirm } from '../../components/ConfirmProvider'
 import LoadingSpinner from '../../components/LoadingSpinner'
@@ -11,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { formatDateZurich } from '../../utils/dateHelpers'
 import {
-  fetchLivestream, startLivestream, stopLivestream, reconnectScore,
+  fetchLivestream, startLivestream, stopLivestream, reconnectScore, scheduleLivestream,
   type Quality, type StreamState,
 } from './livestreamApi'
 
@@ -43,11 +45,13 @@ export default function LivestreamPage() {
   const [gameId, setGameId] = useState<number | null>(null)
   const [quality, setQuality] = useState<Quality | null>(null)
   const [busy, setBusy] = useState<'start' | 'stop' | 'score' | null>(null)
+  const [scheduling, setScheduling] = useState<number | null>(null)
 
   const errorText = useCallback((err: unknown) => {
     const e = err as { body?: { code?: string; detail?: string } }
     const code = e?.body?.code
-    const known = ['not_configured', 'pi_unreachable', 'pi_auth', 'pi_locked', 'pi_error', 'already_running', 'start_failed', 'stop_failed', 'score_failed', 'forbidden', 'not_today']
+    const known = ['not_configured', 'pi_unreachable', 'pi_auth', 'pi_locked', 'pi_error', 'already_running', 'start_failed', 'stop_failed', 'score_failed', 'forbidden', 'not_today',
+      'already_scheduled', 'in_past', 'not_played', 'schedule_failed']
     const base = code && known.includes(code) ? t(`error_${code}`) : t('error_generic')
     return e?.body?.detail ? `${base} (${e.body.detail})` : base
   }, [t])
@@ -93,6 +97,28 @@ export default function LivestreamPage() {
     await run('stop', stopLivestream, t('stopped'))
   }
   const onScore = () => run('score', reconnectScore, t('scoreRequested'))
+  const onSchedule = async (g: { id: number; home_team: string; away_team: string; date: string; time: string | null }) => {
+    const when = `${formatDateZurich(g.date)}${g.time ? ` ${g.time}` : ''}`
+    if (!(await confirm({ title: t('scheduleTitle'), message: t('scheduleConfirm', { home: g.home_team, away: g.away_team, when }), confirmLabel: t('schedule') }))) return
+    setScheduling(g.id)
+    try {
+      await scheduleLivestream(g.id)
+      toast.success(t('scheduled'))
+      await load()
+    } catch (err) {
+      toast.error(errorText(err))
+    } finally {
+      setScheduling(null)
+    }
+  }
+  const copyLink = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url)
+      toast.success(t('linkCopied'))
+    } catch {
+      toast.error(t('error_generic'))
+    }
+  }
 
   const cameraText = !status?.camera ? '–' : t(`camera_${status.camera}`)
   const scoreText = status?.overlay && status.overlay !== 'off' ? t(`overlay_${status.overlay}`) : '–'
@@ -210,6 +236,41 @@ export default function LivestreamPage() {
           {t('connectScore')}
         </Button>
         <p className="pt-1 text-xs text-muted-foreground">{t('fallbackHint')}</p>
+      </section>
+
+      {/* Schedule a YouTube broadcast per game (today + 14 days) */}
+      <section className="rounded-2xl border border-hairline bg-card p-4 shadow-card sm:p-5">
+        <h2 className="text-sm font-semibold text-foreground">{t('upcoming')}</h2>
+        <p className="mt-1 text-xs text-muted-foreground">{t('upcomingHint')}</p>
+        {(data?.upcoming.length ?? 0) === 0 ? (
+          <p className="mt-3 text-sm text-muted-foreground">{t('noUpcoming')}</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-border">
+            {data!.upcoming.map((g) => (
+              <li key={g.id} className="py-3 first:pt-0 last:pb-0">
+                <p className="text-xs tabular-nums text-muted-foreground">{formatDateZurich(g.date)}{g.time ? ` · ${g.time}` : ''}</p>
+                <p className="break-words text-sm font-medium leading-snug text-foreground">{g.home_team}</p>
+                <p className="break-words text-sm leading-snug text-muted-foreground">{g.away_team}</p>
+                {g.livestream_url ? (
+                  <div className="mt-2 flex items-center gap-2">
+                    <a href={sanitizeUrl(g.livestream_url)} target="_blank" rel="noopener noreferrer"
+                      className="min-w-0 flex-1 break-all text-sm text-primary hover:underline dark:text-brand-300">
+                      {g.livestream_url}
+                    </a>
+                    <IconButton label={t('copyLink')} onClick={() => copyLink(g.livestream_url!)}><Copy /></IconButton>
+                  </div>
+                ) : g.canSchedule ? (
+                  <Button className="mt-2 w-full" variant="outline" icon={<CalendarPlus />}
+                    loading={scheduling === g.id} disabled={scheduling != null} onClick={() => onSchedule(g)}>
+                    {t('schedule')}
+                  </Button>
+                ) : (
+                  <p className="mt-1 text-xs text-muted-foreground">{t('alreadyStarted')}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   )

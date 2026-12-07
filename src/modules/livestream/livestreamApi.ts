@@ -33,11 +33,24 @@ export interface StreamGame {
   canStart: boolean
 }
 
+export interface UpcomingGame {
+  id: number
+  date: string
+  time: string | null
+  home_team: string
+  away_team: string
+  team_name: string | null
+  sport: 'volleyball' | 'basketball' | null
+  livestream_url: string | null
+  canSchedule: boolean
+}
+
 export interface LivestreamData {
   status: StreamStatus | null
   piError: { code: string; error: string } | null
   canControl: boolean
   games: StreamGame[]
+  upcoming: UpcomingGame[]
 }
 
 export const fetchLivestream = () => kscwApi<LivestreamData>('/livestream')
@@ -45,3 +58,5 @@ export const startLivestream = (gameId: number, quality: Quality) =>
   kscwApi<{ ok: true }>('/livestream/start', { method: 'POST', body: { gameId, quality } })
 export const stopLivestream = () => kscwApi<{ ok: true }>('/livestream/stop', { method: 'POST' })
 export const reconnectScore = () => kscwApi<{ ok: true }>('/livestream/score', { method: 'POST' })
+export const scheduleLivestream = (gameId: number) =>
+  kscwApi<{ ok: true; livestream_url: string }>('/livestream/schedule', { method: 'POST', body: { gameId } })

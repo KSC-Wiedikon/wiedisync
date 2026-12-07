@@ -6,6 +6,8 @@
  *   POST /kscw/livestream/start   { gameId, quality? } → set the game title, then start
  *   POST /kscw/livestream/stop
  *   POST /kscw/livestream/score   → "Connect score": reconnect the LedBox scorebug
+ *   POST /kscw/livestream/schedule { gameId } → schedule an unlisted YouTube broadcast for an
+ *                                   upcoming game and store its link on the game (migration 458)
  *
  * The Pi keeps its own software and its own page (stream.kscw.ch, the emergency
  * fallback). This module talks to its HTTP API server-to-server with the
@@ -15,16 +17,19 @@
  * sport admin (vb_admin / bb_admin) of the game's sport — same rule as
  * canSwitchGameHall. A coach or team responsible of the game's kscw_team (active
  * team) may start that game. Stop / Connect score: any admin or sport admin, or a
- * coach / TR whose team plays today. Nobody while acting for a household member.
+ * coach / TR whose team plays today. Schedule: same rule as start. Nobody while acting
+ * for a household member.
  */
 
 import { writeUserLog } from './activity-log.js'
 import { canSwitchGameHall } from './game-hall-override.js'
 import { parseRoles } from './sport-scope.js'
+import { gameStartMs } from './scorer-roster.js'
 
 export const DEFAULT_STREAMPI_URL = 'https://stream.kscw.ch'
 const TIMEOUT_MS = 10_000
 const QUALITIES = ['1080p', '720p']
+const UPCOMING_DAYS = 14
 
 const httpError = (status, code, error, detail) => Object.assign(new Error(error), { status, code, detail })
 
@@ -54,7 +59,11 @@ export async function piCall(path, { method = 'GET', body } = {}, { env = proces
   }
   if (res.status === 401) throw httpError(502, 'pi_auth', 'The Stream Pi refused the club credential')
   if (res.status === 429) throw httpError(503, 'pi_locked', 'The Stream Pi is locked for a few minutes after failed logins. Try again later')
-  if (!res.ok) throw httpError(502, 'pi_error', `The Stream Pi answered with an error (${res.status})`)
+  if (!res.ok) {
+    // The Pi explains a refusal in `error` (e.g. "YouTube not connected", "YouTube said: …").
+    const why = await res.json().then((b) => (typeof b?.error === 'string' ? b.error.slice(0, 300) : null), () => null)
+    throw httpError(502, 'pi_error', `The Stream Pi answered with an error (${res.status})`, why)
+  }
   try {
     return await res.json()
   } catch {
@@ -136,16 +145,25 @@ export function registerLivestream(router, { database, logger }, { env = process
   const canStart = (c, game) => isGameAdmin(c.roles, game.sport, c.directusAdmin)
     || (game.kscw_team != null && c.leaderTeams.has(Number(game.kscw_team)))
 
-  async function todaysGames() {
+  async function gamesFrom(from, to = from) {
     const rows = await database('games as g')
       .leftJoin('teams as t', 't.id', 'g.kscw_team')
-      .where('g.date', zurichToday())
+      .where('g.date', '>=', from).andWhere('g.date', '<=', to)
       .select('g.id', 'g.date', 'g.time', 'g.home_team', 'g.away_team', 'g.kscw_team', 'g.type', 'g.league', 'g.status',
-        't.name as team_name', 't.sport as sport')
+        'g.livestream_url', 't.name as team_name', 't.sport as sport')
     return rows
       .filter((g) => g.status !== 'cancelled' && g.status !== 'postponed')
-      .sort((x, y) => String(x.time ?? '').localeCompare(String(y.time ?? '')))
+      .sort((x, y) => `${ymd(x.date)} ${x.time ?? ''}`.localeCompare(`${ymd(y.date)} ${y.time ?? ''}`))
   }
+  const todaysGames = () => gamesFrom(zurichToday())
+  const upcomingGames = () => gamesFrom(zurichToday(), zurichToday(new Date(Date.now() + UPCOMING_DAYS * 86_400_000)))
+
+  /** Kickoff still ahead (a game without a time counts until its day is over). */
+  const isAhead = (g, now) => {
+    const start = gameStartMs(g)
+    return start != null ? start > now : ymd(g.date) >= zurichToday(new Date(now))
+  }
+  const scheduling = new Set() // gameIds with a schedule call in flight — one broadcast per game
 
   const mayControl = (c, games) => isAnyAdmin(c.roles, c.directusAdmin) || games.some((g) => canStart(c, g))
 
@@ -162,7 +180,10 @@ export function registerLivestream(router, { database, logger }, { env = process
       if (!isAnyAdmin(c.roles, c.directusAdmin) && c.leaderTeams.size === 0) {
         throw httpError(403, 'forbidden', 'Only admins, coaches and team responsibles can control the livestream')
       }
-      const games = await todaysGames()
+      const upcoming = await upcomingGames()
+      const today = zurichToday()
+      const games = upcoming.filter((g) => ymd(g.date) === today)
+      const now = Date.now()
       let status = null
       let piError = null
       try {
@@ -186,6 +207,18 @@ export function registerLivestream(router, { database, logger }, { env = process
           league: g.league ?? null,
           type: g.type ?? null,
           canStart: canStart(c, g),
+        })),
+        // Games the caller may schedule a YouTube broadcast for (today + 14 days).
+        upcoming: upcoming.filter((g) => canStart(c, g)).map((g) => ({
+          id: g.id,
+          date: ymd(g.date),
+          time: g.time ? String(g.time).slice(0, 5) : null,
+          home_team: g.home_team,
+          away_team: g.away_team,
+          team_name: g.team_name ?? null,
+          sport: g.sport ?? null,
+          livestream_url: g.livestream_url ?? null,
+          canSchedule: !g.livestream_url && isAhead(g, now),
         })),
       })
     } catch (err) { fail(res, err, 'GET') }
@@ -215,6 +248,45 @@ export function registerLivestream(router, { database, logger }, { env = process
       })
       res.json({ ok: true })
     } catch (err) { fail(res, err, 'start') }
+  })
+
+  router.post('/livestream/schedule', async (req, res) => {
+    let claimed = null
+    try {
+      const c = await caller(req)
+      const gameId = Number(req.body?.gameId)
+      if (!Number.isInteger(gameId) || gameId <= 0) throw httpError(400, 'invalid_game', 'Choose a game')
+      const game = await database('games as g')
+        .leftJoin('teams as t', 't.id', 'g.kscw_team')
+        .where('g.id', gameId)
+        .first('g.id', 'g.date', 'g.time', 'g.home_team', 'g.away_team', 'g.kscw_team', 'g.status', 'g.livestream_url', 't.sport as sport')
+      if (!game) throw httpError(404, 'not_found', 'Game not found')
+      if (!canStart(c, game)) throw httpError(403, 'forbidden', 'Only admins and the coaches of this team can schedule its livestream')
+      if (game.livestream_url) throw httpError(409, 'already_scheduled', 'This game already has a livestream link')
+      if (game.status === 'cancelled' || game.status === 'postponed') throw httpError(409, 'not_played', 'This game is not being played')
+      if (!isAhead(game, Date.now())) throw httpError(409, 'in_past', 'This game has already started')
+      if (scheduling.has(gameId)) throw httpError(409, 'already_scheduled', 'This game is being scheduled right now')
+      scheduling.add(gameId)
+      claimed = gameId
+
+      const out = await pi('/youtube/schedule', {
+        method: 'POST',
+        body: { date: ymd(game.date), time: game.time ? String(game.time).slice(0, 5) : '', home: game.home_team || '', away: game.away_team || '' },
+      })
+      const b = out?.broadcast
+      if (out?.ok === false || !b?.id || !/^https:\/\//.test(String(b.url ?? ''))) {
+        throw httpError(502, 'schedule_failed', 'The Stream Pi could not schedule the broadcast', out?.error ?? null)
+      }
+      // Only if still empty: a link set meanwhile is never overwritten.
+      const updated = await database('games').where('id', gameId).whereNull('livestream_url')
+        .update({ livestream_url: String(b.url).slice(0, 255), livestream_id: String(b.id).slice(0, 64), date_updated: new Date() })
+      if (!updated) log.warn({ msg: `livestream schedule: game ${gameId} got a link meanwhile; broadcast ${b.id} not stored`, event: 'livestream_schedule_race' })
+      await writeUserLog(database, log, {
+        accountability: req.accountability, action: 'livestream_schedule', collection: 'games', recordId: gameId,
+        data: { broadcast: b.id, url: b.url, start: b.start ?? null },
+      })
+      res.json({ ok: true, livestream_url: b.url, broadcast: { id: b.id, title: b.title ?? null, start: b.start ?? null } })
+    } catch (err) { fail(res, err, 'schedule') } finally { if (claimed != null) scheduling.delete(claimed) }
   })
 
   for (const [route, piPath, action] of [['stop', '/stop', 'livestream_stop'], ['score', '/overlay/retry', 'livestream_score']]) {

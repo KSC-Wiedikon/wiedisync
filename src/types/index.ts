@@ -471,6 +471,9 @@ export interface Game extends BaseRecord {
   /** Who / when set the active override (null while on Sync). */
   hall_override_by_name?: string | null
   hall_override_at?: string | null
+  /** Scheduled YouTube broadcast (migration 458). Written only by POST /kscw/livestream/schedule. */
+  livestream_url?: string | null
+  livestream_id?: string | null
   away_hall_json: { name: string; address: string; city: string; plus_code?: string } | null
   date: string
   time: string
