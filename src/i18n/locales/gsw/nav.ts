@@ -31,6 +31,7 @@ export default {
   adminGroupData: 'Date & Uswertige',
   memberTools: 'Mitglieder-Tools',
   jsExport: 'J+S-Export',
+  livestream: 'Livestream',
   tournaments: 'Turnier',
   finance: 'Finanze',
   uploadInvoice: 'Rächnig ufelade',

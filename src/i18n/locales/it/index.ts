@@ -38,6 +38,7 @@ import hallenfinder from './hallenfinder'
 import join from './join'
 import jsExport from './jsExport'
 import seasonHealth from './seasonHealth'
+import livestream from './livestream'
 
 // Every namespace of this language, loaded as one chunk by src/i18n/index.ts. A new namespace goes in here too.
 export default {
@@ -81,4 +82,5 @@ export default {
   join,
   jsExport,
   seasonHealth,
+  livestream,
 }

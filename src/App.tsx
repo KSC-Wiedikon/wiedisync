@@ -62,6 +62,7 @@ import TkRoute from './components/TkRoute'
 // the code and rich-text editors they pull in they were about 1.5 MB of it. Only pages a
 // member needs at the hall must stay eager: see the note above ShowIdsPage.
 const InfraHealthPage = lazy(() => import('./modules/admin/InfraHealthPage'))
+const LivestreamPage = lazy(() => import('./modules/livestream/LivestreamPage'))
 const DataHealthPage = lazy(() => import('./modules/admin/DataHealthPage'))
 const TransfersPage = lazy(() => import('./modules/admin/TransfersPage'))
 const AuditLogPage = lazy(() => import('./modules/admin/AuditLogPage'))
@@ -270,6 +271,8 @@ export default function App() {
             <Route path="carpool/:type/:id" element={<AuthRoute><CarpoolPage /></AuthRoute>} />
             <Route path="tournaments" element={<AuthRoute><TournamentsPage /></AuthRoute>} />
             <Route path="forms" element={<AuthRoute><FormsPage /></AuthRoute>} />
+            {/* Stream Pi control — admins, coaches, TRs; the page and /kscw/livestream gate it. */}
+            <Route path="livestream" element={<AuthRoute><Suspense fallback={null}><LivestreamPage /></Suspense></AuthRoute>} />
             <Route path="js-export" element={<AuthRoute><Suspense fallback={null}><JsExportPage /></Suspense></AuthRoute>} />
             <Route path="forms/new" element={<AuthRoute><FormBuilderPage /></AuthRoute>} />
             <Route path="forms/:formId/edit" element={<AuthRoute><FormBuilderPage /></AuthRoute>} />

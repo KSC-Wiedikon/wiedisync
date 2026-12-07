@@ -35,6 +35,7 @@ import finance from './finance'
 import support from './support'
 import live from './live'
 import seasonHealth from './seasonHealth'
+import livestream from './livestream'
 import jsExport from './jsExport'
 import hallenfinder from './hallenfinder'
 import forms from './forms'
@@ -78,6 +79,7 @@ export default {
   support,
   live,
   seasonHealth,
+  livestream,
   jsExport,
   hallenfinder,
   forms,

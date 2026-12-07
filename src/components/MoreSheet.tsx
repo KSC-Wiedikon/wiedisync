@@ -13,7 +13,7 @@ import LanguageDropdown from '@/components/LanguageDropdown'
 import { getFileUrl } from '../utils/fileUrl'
 import AdminToggle from './AdminToggle'
 import { Button } from '@/components/ui/button'
-import { Bell, LayoutGrid, UserX, PenSquare, PartyPopper, CalendarClock, LogIn, User, Users, Settings, ChevronDown, ScrollText, MessageSquare, Activity, GraduationCap, Newspaper, Coffee, Radio, ArrowLeftRight, Trophy, Globe, ExternalLink } from 'lucide-react'
+import { Bell, LayoutGrid, UserX, PenSquare, PartyPopper, CalendarClock, LogIn, User, Users, Settings, ChevronDown, ScrollText, MessageSquare, Activity, GraduationCap, Newspaper, Coffee, Radio, ArrowLeftRight, Trophy, Globe, ExternalLink, Video } from 'lucide-react'
 import { memberDisplayName } from '../utils/relations'
 import { SCHEDULING_ORIGIN, externalAccountingOrigin } from '../lib/api'
 import { buildAdminGroups, buildSuperadminItems, type AdminNavEntry } from '../lib/adminNav'
@@ -80,6 +80,8 @@ function buildSecondaryItems(
     ...(sched.canManageForms ? [{ to: '/forms', labelKey: 'forms', icon: <ScrollText className={iconClass} /> }] : []),
     // J+S export — coaches and above (same audience as Forms authoring).
     ...(sched.canManageForms ? [{ to: '/js-export', labelKey: 'jsExport', icon: <GraduationCap className={iconClass} /> }] : []),
+    // Stream Pi control — admins (incl. sport admins), coaches and TRs; same gate as LivestreamPage.
+    ...(sched.isAdmin || sched.coachTeamIds.length > 0 || sched.teamResponsibleIds.length > 0 ? [{ to: '/livestream', labelKey: 'livestream', icon: <Video className={iconClass} /> }] : []),
     ...(sched.showTournaments ? [{ to: '/tournaments', labelKey: 'tournaments', icon: <Trophy className={iconClass} /> }] : []),
     { to: '/news', labelKey: 'news', icon: <Newspaper className={iconClass} /> },
   ]
