@@ -59,6 +59,8 @@ export async function piCall(path, { method = 'GET', body } = {}, { env = proces
   }
   if (res.status === 401) throw httpError(502, 'pi_auth', 'The Stream Pi refused the club credential')
   if (res.status === 429) throw httpError(503, 'pi_locked', 'The Stream Pi is locked for a few minutes after failed logins. Try again later')
+  // Cloudflare 52x (530 = tunnel down): the Pi is off or offline, not erroring.
+  if (res.status >= 520 && res.status <= 530) throw httpError(502, 'pi_unreachable', 'The Stream Pi cannot be reached. Check that it is switched on and online')
   if (!res.ok) {
     // The Pi explains a refusal in `error` (e.g. "YouTube not connected", "YouTube said: …").
     const why = await res.json().then((b) => (typeof b?.error === 'string' ? b.error.slice(0, 300) : null), () => null)
