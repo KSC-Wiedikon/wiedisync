@@ -63,4 +63,8 @@ export default {
   error_in_past: 'Das Spiel hät scho agfange',
   error_not_played: 'Das Spiel findet nöd statt',
   error_schedule_failed: 'De Stream Pi hät d Übertragig nöd chöne plane',
+  showOnWebsite: 'Uf kscw.ch zeige',
+  showOnWebsiteHint: 'De Link wird uf de Club-Websiite hervorghobe, bis s Spiel gspilt isch.',
+  cancel: 'Abbräche',
+  error_too_many_links: 'Das Spiel hät scho 10 Video-Links',
 }

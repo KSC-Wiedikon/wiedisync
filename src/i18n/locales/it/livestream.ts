@@ -63,4 +63,8 @@ export default {
   error_in_past: 'Questa partita è già iniziata',
   error_not_played: 'Questa partita non si gioca',
   error_schedule_failed: 'Lo Stream Pi non ha potuto pianificare la trasmissione',
+  showOnWebsite: 'Mostra su kscw.ch',
+  showOnWebsiteHint: 'Il link è in evidenza sul sito del club fino alla partita.',
+  cancel: 'Annulla',
+  error_too_many_links: 'Questa partita ha già 10 link video',
 }

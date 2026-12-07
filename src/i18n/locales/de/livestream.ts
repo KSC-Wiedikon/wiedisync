@@ -63,4 +63,8 @@ export default {
   error_in_past: 'Dieses Spiel hat schon begonnen',
   error_not_played: 'Dieses Spiel findet nicht statt',
   error_schedule_failed: 'Der Stream Pi konnte die Übertragung nicht planen',
+  showOnWebsite: 'Auf kscw.ch zeigen',
+  showOnWebsiteHint: 'Der Link wird auf der Club-Website hervorgehoben, bis das Spiel gespielt ist.',
+  cancel: 'Abbrechen',
+  error_too_many_links: 'Dieses Spiel hat schon 10 Video-Links',
 }
