@@ -22,7 +22,7 @@
 
 import { writeUserLog } from './activity-log.js'
 
-const MAX_RECORDINGS = 10
+export const MAX_RECORDINGS = 10
 const MAX_URL = 1000
 const MAX_TITLE = 120
 
