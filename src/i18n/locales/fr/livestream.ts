@@ -1,5 +1,5 @@
 export default {
-  title: 'Livestream',
+  title: 'Diffuser via YouTube',
   status: 'Stream Pi',
   state_stopped: 'Pas de stream',
   state_starting: 'Démarrage…',
@@ -81,7 +81,9 @@ export default {
   copyServer: 'Copier le serveur',
   copied: 'Copié',
   loading: 'Chargement…',
-  hideSection: 'Masquer',
   error_not_volleyball: 'Le Stream Pi est réservé aux matchs de volleyball',
   error_rtmp_failed: "Aucune clé de stream n'est définie sur le Stream Pi",
+  tabOwnCamera: 'Ta caméra',
+  tabStreamPi: 'Stream Pi',
+  modeLabel: 'Comment diffuser',
 }
