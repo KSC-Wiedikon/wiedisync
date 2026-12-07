@@ -1,0 +1,234 @@
+/**
+ * Livestream — control the club's Stream Pi (Raspberry Pi + action camera that
+ * streams games to YouTube) from inside Wiedisync.
+ *
+ *   GET  /kscw/livestream         → Pi status + today's games (Europe/Zurich), each with canStart
+ *   POST /kscw/livestream/start   { gameId, quality? } → set the game title, then start
+ *   POST /kscw/livestream/stop
+ *   POST /kscw/livestream/score   → "Connect score": reconnect the LedBox scorebug
+ *
+ * The Pi keeps its own software and its own page (stream.kscw.ch, the emergency
+ * fallback). This module talks to its HTTP API server-to-server with the
+ * STREAMPI_TOKEN credential; the token never leaves this process.
+ *
+ * WHO. Full admins (Directus admin_access, members.role admin / superuser) and the
+ * sport admin (vb_admin / bb_admin) of the game's sport — same rule as
+ * canSwitchGameHall. A coach or team responsible of the game's kscw_team (active
+ * team) may start that game. Stop / Connect score: any admin or sport admin, or a
+ * coach / TR whose team plays today. Nobody while acting for a household member.
+ */
+
+import { writeUserLog } from './activity-log.js'
+import { canSwitchGameHall } from './game-hall-override.js'
+import { parseRoles } from './sport-scope.js'
+
+export const DEFAULT_STREAMPI_URL = 'https://stream.kscw.ch'
+const TIMEOUT_MS = 10_000
+const QUALITIES = ['1080p', '720p']
+
+const httpError = (status, code, error, detail) => Object.assign(new Error(error), { status, code, detail })
+
+export function streampiConfig(env = process.env) {
+  const url = String(env.STREAMPI_URL || DEFAULT_STREAMPI_URL).replace(/\/+$/, '')
+  const token = String(env.STREAMPI_TOKEN || '').trim()
+  return { url, token }
+}
+
+/** One call to the Pi → its JSON body. Every failure becomes an httpError with a human message. */
+export async function piCall(path, { method = 'GET', body } = {}, { env = process.env, fetchImpl = fetch } = {}) {
+  const { url, token } = streampiConfig(env)
+  if (!token) throw httpError(503, 'not_configured', 'Livestream not configured')
+  let res
+  try {
+    res = await fetchImpl(`${url}/api${path}`, {
+      method,
+      headers: { 'x-api-token': token, ...(body ? { 'content-type': 'application/json' } : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+  } catch (err) {
+    const timeout = err?.name === 'TimeoutError' || err?.name === 'AbortError'
+    throw httpError(502, 'pi_unreachable', timeout
+      ? 'The Stream Pi did not answer in time. Check that it is switched on and online'
+      : 'The Stream Pi cannot be reached. Check that it is switched on and online')
+  }
+  if (res.status === 401) throw httpError(502, 'pi_auth', 'The Stream Pi refused the club credential')
+  if (res.status === 429) throw httpError(503, 'pi_locked', 'The Stream Pi is locked for a few minutes after failed logins. Try again later')
+  if (!res.ok) throw httpError(502, 'pi_error', `The Stream Pi answered with an error (${res.status})`)
+  try {
+    return await res.json()
+  } catch {
+    throw httpError(502, 'pi_error', 'The Stream Pi sent an unreadable answer')
+  }
+}
+
+/** What the page needs from /api/status — never the output URL or anything credential-like. */
+export function pickStatus(s) {
+  const settings = s?.settings || {}
+  let game = null
+  try { game = settings.game ? JSON.parse(settings.game) : null } catch { game = null }
+  return {
+    state: s?.state ?? 'stopped',
+    detail: s?.detail ?? null,
+    // The Pi reports a device path / UDP URL; the page only needs what kind it is.
+    camera: s?.camera === 'test' ? 'test' : /^udp:/.test(s?.camera || '') ? 'gopro' : s?.camera ? 'connected' : null,
+    sound: s?.sound ? true : false,
+    overlay: s?.overlay ?? null,
+    overlaySource: s?.overlaySource ?? null,
+    fps: Number.isFinite(Number(s?.fps)) && s?.fps != null ? Number(s.fps) : null,
+    // ffmpeg's bitrate is "1234.5kbits/s"
+    mbit: Number.isFinite(parseFloat(s?.bitrate)) ? Math.round(parseFloat(s.bitrate) / 100) / 10 : null,
+    since: s?.since ?? null,
+    title: s?.title ?? null,
+    quality: settings.quality ?? null,
+    autoTitle: settings.autoTitle === true,
+    ytConnected: settings.ytConnected === true,
+    game: game && typeof game === 'object' ? { date: game.date ?? null, home: game.home ?? null, away: game.away ?? null } : null,
+  }
+}
+
+/** Today in Zurich as YYYY-MM-DD. */
+export function zurichToday(now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+}
+
+const ymd = (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v ?? '').slice(0, 10))
+
+/** The Pi's `game` setting: a JSON string it uses to rename the broadcast on that day. */
+export function gameSetting(game) {
+  return JSON.stringify({ date: ymd(game.date), home: game.home_team || '', away: game.away_team || '' })
+}
+
+/** Admin, superuser or the sport admin of this sport (Directus admin_access too). Pure. */
+export const isGameAdmin = (roles, sport, directusAdmin) => canSwitchGameHall(roles, sport, { directusAdmin })
+
+/** Any admin or sport admin, whatever the sport. Pure. */
+export function isAnyAdmin(roles, directusAdmin) {
+  if (directusAdmin) return true
+  const list = parseRoles(roles)
+  return ['admin', 'superuser', 'vb_admin', 'bb_admin'].some((r) => list.includes(r))
+}
+
+export function registerLivestream(router, { database, logger }, { env = process.env, fetchImpl = fetch } = {}) {
+  const log = logger.child ? logger.child({ extension: 'kscw-endpoints', endpoint: 'livestream' }) : logger
+  const pi = (path, opts) => piCall(path, opts, { env, fetchImpl })
+
+  /** Caller → { member, roles, directusAdmin, leaderTeams:Set<number> } or throws 401/403. */
+  async function caller(req) {
+    const a = req.accountability
+    if (!a?.user) throw httpError(401, 'auth', 'Authentication required')
+    if (a.kscwGuardian) throw httpError(403, 'acting_forbidden', 'Not available while using another account')
+    const member = await database('members').where('user', a.user).first('id', 'role')
+    const leaderTeams = new Set()
+    if (member) {
+      // Coach / TR power follows ACTIVE teams only (as isTeamLeader in scorer-roster.js).
+      for (const junction of ['teams_coaches', 'teams_responsibles']) {
+        const rows = await database(`${junction} as j`)
+          .join('teams as t', 't.id', 'j.teams_id')
+          .where('j.members_id', member.id).andWhere('t.active', true)
+          .select('j.teams_id')
+        for (const r of rows) leaderTeams.add(Number(r.teams_id))
+      }
+    }
+    return { member, roles: member?.role, directusAdmin: a.admin === true, leaderTeams }
+  }
+
+  const canStart = (c, game) => isGameAdmin(c.roles, game.sport, c.directusAdmin)
+    || (game.kscw_team != null && c.leaderTeams.has(Number(game.kscw_team)))
+
+  async function todaysGames() {
+    const rows = await database('games as g')
+      .leftJoin('teams as t', 't.id', 'g.kscw_team')
+      .where('g.date', zurichToday())
+      .select('g.id', 'g.date', 'g.time', 'g.home_team', 'g.away_team', 'g.kscw_team', 'g.type', 'g.league', 'g.status',
+        't.name as team_name', 't.sport as sport')
+    return rows
+      .filter((g) => g.status !== 'cancelled' && g.status !== 'postponed')
+      .sort((x, y) => String(x.time ?? '').localeCompare(String(y.time ?? '')))
+  }
+
+  const mayControl = (c, games) => isAnyAdmin(c.roles, c.directusAdmin) || games.some((g) => canStart(c, g))
+
+  function fail(res, err, route) {
+    const status = err?.status || 500
+    if (status >= 500 && !err?.code) log.error({ msg: `livestream ${route}: ${err?.message}`, stack: err?.stack })
+    else if (status >= 500) log.warn({ msg: `livestream ${route}: ${err.code}`, event: 'livestream_pi_failed' })
+    res.status(status).json({ error: status >= 500 && !err?.code ? 'Internal error' : err.message, code: err?.code, detail: err?.detail })
+  }
+
+  router.get('/livestream', async (req, res) => {
+    try {
+      const c = await caller(req)
+      if (!isAnyAdmin(c.roles, c.directusAdmin) && c.leaderTeams.size === 0) {
+        throw httpError(403, 'forbidden', 'Only admins, coaches and team responsibles can control the livestream')
+      }
+      const games = await todaysGames()
+      let status = null
+      let piError = null
+      try {
+        status = pickStatus(await pi('/status'))
+      } catch (err) {
+        if (err.code === 'not_configured') throw err
+        piError = { code: err.code, error: err.message }
+      }
+      res.json({
+        status,
+        piError,
+        canControl: mayControl(c, games),
+        games: games.map((g) => ({
+          id: g.id,
+          date: ymd(g.date),
+          time: g.time ? String(g.time).slice(0, 5) : null,
+          home_team: g.home_team,
+          away_team: g.away_team,
+          team_name: g.team_name ?? null,
+          sport: g.sport ?? null,
+          league: g.league ?? null,
+          type: g.type ?? null,
+          canStart: canStart(c, g),
+        })),
+      })
+    } catch (err) { fail(res, err, 'GET') }
+  })
+
+  router.post('/livestream/start', async (req, res) => {
+    try {
+      const c = await caller(req)
+      const gameId = Number(req.body?.gameId)
+      if (!Number.isInteger(gameId) || gameId <= 0) throw httpError(400, 'invalid_game', 'Choose a game')
+      const quality = req.body?.quality
+      if (quality != null && !QUALITIES.includes(quality)) throw httpError(400, 'invalid_quality', 'Quality must be 1080p or 720p')
+      const game = (await todaysGames()).find((g) => Number(g.id) === gameId)
+      if (!game) throw httpError(404, 'not_today', 'This game is not played today')
+      if (!canStart(c, game)) throw httpError(403, 'forbidden', 'Only admins and the coaches of this team can start its livestream')
+
+      await pi('/settings', { method: 'POST', body: { game: gameSetting(game), autoTitle: true, ...(quality ? { quality } : {}) } })
+      const started = await pi('/start', { method: 'POST' })
+      if (started?.ok === false) {
+        const already = /already running/i.test(String(started.error ?? ''))
+        throw httpError(409, already ? 'already_running' : 'start_failed',
+          already ? 'The livestream is already running' : 'The Stream Pi could not start the livestream', started.error ?? null)
+      }
+      await writeUserLog(database, log, {
+        accountability: req.accountability, action: 'livestream_start', collection: 'games', recordId: game.id,
+        data: { home: game.home_team, away: game.away_team, quality: quality ?? null },
+      })
+      res.json({ ok: true })
+    } catch (err) { fail(res, err, 'start') }
+  })
+
+  for (const [route, piPath, action] of [['stop', '/stop', 'livestream_stop'], ['score', '/overlay/retry', 'livestream_score']]) {
+    router.post(`/livestream/${route}`, async (req, res) => {
+      try {
+        const c = await caller(req)
+        if (!mayControl(c, await todaysGames())) {
+          throw httpError(403, 'forbidden', 'Only admins and the coaches of a team playing today can control the livestream')
+        }
+        const out = await pi(piPath, { method: 'POST' })
+        if (out?.ok === false) throw httpError(409, `${route}_failed`, 'The Stream Pi could not do this', out.error ?? null)
+        await writeUserLog(database, log, { accountability: req.accountability, action, collection: 'livestream', recordId: null, data: null })
+        res.json({ ok: true })
+      } catch (err) { fail(res, err, route) }
+    })
+  }
+}

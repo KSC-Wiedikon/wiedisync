@@ -9,7 +9,7 @@ import { buildAdminGroups, buildSuperadminItems, type AdminNavEntry } from '../l
 import { buildFinanceGroups, type FinanceNavEntry } from '../lib/financeNav'
 import {
   Home, Calendar, UserX, PenSquare, PartyPopper, Users, Radio,
-  CalendarClock, Newspaper, ScrollText, GraduationCap, Trophy,
+  CalendarClock, Newspaper, ScrollText, GraduationCap, Trophy, Video,
 } from 'lucide-react'
 import WhistleIcon from '../components/WhistleIcon'
 import { useShowTournaments } from '../modules/tournaments/tournamentsApi'
@@ -36,6 +36,7 @@ export function useNavItems(isLoggedIn: boolean, isApproved: boolean) {
   // toggle), like the Spielplaner items below. Members reach forms-to-fill via
   // the Home page card instead. Coaches/TRs/Sport Admins/Vorstand/Admins manage.
   const canManageForms = isAdmin || isVorstand || coachTeamIds.length > 0 || teamResponsibleIds.length > 0
+  const canUseLivestream = isAdmin || coachTeamIds.length > 0 || teamResponsibleIds.length > 0
   // Plural when the member is on more than one team in ANY capacity — a coach
   // who doesn't play (no member_teams row) still has several teams.
   const showTeamsPlural = effectiveIsAdmin || effectiveIsVorstand
@@ -84,6 +85,8 @@ export function useNavItems(isLoggedIn: boolean, isApproved: boolean) {
     ...(canManageForms ? [{ to: '/forms', label: t('forms'), icon: <ScrollText className={iconClass} /> }] : []),
     // J+S export — coaches and above (same audience as Forms authoring).
     ...(canManageForms ? [{ to: '/js-export', label: t('jsExport'), icon: <GraduationCap className={iconClass} /> }] : []),
+    // Stream Pi control — admins (incl. sport admins), coaches and TRs; same gate as LivestreamPage.
+    ...(canUseLivestream ? [{ to: '/livestream', label: t('livestream'), icon: <Video className={iconClass} /> }] : []),
     ...(showTournaments ? [{ to: '/tournaments', label: t('tournaments'), icon: <Trophy className={iconClass} /> }] : []),
     { to: '/news', label: t('news'), icon: <Newspaper className={iconClass} /> },
   ]
