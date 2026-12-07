@@ -96,6 +96,7 @@ export default {
   home: 'Domicile',
   away: 'Exterieur',
   referees: 'Arbitres',
+  livestream: 'Livestream',
   scorerDuties: 'Marqueur(s)',
   scorer: 'Marqueur',
   referee: 'Arbitre',

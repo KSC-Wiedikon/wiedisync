@@ -10,6 +10,8 @@ import { registerLivestream, pickStatus, gameSetting, piCall, zurichToday } from
 const TOKEN = 'test-token-not-real'
 const ENV = { STREAMPI_TOKEN: TOKEN, STREAMPI_URL: 'https://pi.example/' }
 const TODAY = zurichToday()
+const TOMORROW = zurichToday(new Date(Date.now() + 86_400_000))
+const YESTERDAY = zurichToday(new Date(Date.now() - 86_400_000))
 
 const MEMBERS = {
   'u-admin': { id: 1, role: '["admin"]' },
@@ -25,10 +27,13 @@ const GAMES = [
   { id: 100, date: TODAY, time: '19:30:00', home_team: 'KSC Wiedikon H1', away_team: 'VBC Gegner', kscw_team: 10, type: 'home', league: '2L', status: null, team_name: 'H1', sport: 'volleyball' },
   { id: 200, date: TODAY, time: '18:00:00', home_team: 'KSC Wiedikon BB', away_team: 'BC Gegner', kscw_team: 20, type: 'home', league: 'BB', status: null, team_name: 'BB1', sport: 'basketball' },
   { id: 300, date: TODAY, time: '20:00:00', home_team: 'X', away_team: 'Y', kscw_team: 10, status: 'cancelled', sport: 'volleyball' },
+  { id: 400, date: TOMORROW, time: '19:00:00', home_team: 'KSC Wiedikon H1', away_team: 'VBC Morgen', kscw_team: 10, type: 'home', status: null, team_name: 'H1', sport: 'volleyball', livestream_url: null },
+  { id: 401, date: TOMORROW, time: '20:00:00', home_team: 'KSC Wiedikon H1', away_team: 'VBC Linked', kscw_team: 10, type: 'home', status: null, team_name: 'H1', sport: 'volleyball', livestream_url: 'https://youtube.com/live/old' },
+  { id: 402, date: YESTERDAY, time: '19:00:00', home_team: 'KSC Wiedikon H1', away_team: 'VBC Gestern', kscw_team: 10, status: null, sport: 'volleyball', livestream_url: null },
 ]
 
 function makeDb({ games = GAMES } = {}) {
-  const state = { logs: [] }
+  const state = { logs: [], updates: [] }
   const db = (table) => {
     const wheres = {}
     const chain = {
@@ -36,7 +41,13 @@ function makeDb({ games = GAMES } = {}) {
       leftJoin: () => chain,
       where: (k, v) => { if (typeof k === 'string') wheres[k] = v; else Object.assign(wheres, k); return chain },
       andWhere: () => chain,
-      first: async () => (table === 'members' ? MEMBERS[wheres.user] : undefined),
+      whereNull: () => chain,
+      first: async () => {
+        if (table === 'members') return MEMBERS[wheres.user]
+        if (table === 'games as g') { const g = games.find((x) => x.id === wheres['g.id']); return g ? { ...g } : undefined }
+        return undefined
+      },
+      update: async (patch) => { state.updates.push({ table, id: wheres.id, patch }); return 1 },
       select: async () => {
         if (table === 'games as g') return games.map((g) => ({ ...g }))
         const j = table.split(' ')[0]
@@ -241,5 +252,53 @@ describe('POST /livestream/stop and /score', () => {
     const bad = await call('POST', '/livestream/score', { fetchImpl: makeFetch({ '/overlay/retry': { ok: false, error: 'no LedBox' } }) })
     expect(bad.res.statusCode).toBe(409)
     expect(bad.res.body.detail).toBe('no LedBox')
+  })
+})
+
+describe('upcoming games and POST /livestream/schedule', () => {
+  const BROADCAST = { ok: true, broadcast: { id: 'abc123', title: 'KSC Wiedikon H1 – VBC Morgen', start: '2026-12-08T18:00:00Z', url: 'https://youtube.com/live/abc123' } }
+
+  it('GET lists only games the caller may schedule, with canSchedule', async () => {
+    const { res } = await call('GET', '/livestream', { user: 'u-coach' })
+    const up = Object.fromEntries(res.body.upcoming.map((g) => [g.id, g.canSchedule]))
+    expect(up).toMatchObject({ 400: true, 401: false })
+    expect(up).not.toHaveProperty('200')
+    expect(res.body.upcoming.find((g) => g.id === 401).livestream_url).toBe('https://youtube.com/live/old')
+    expect(res.body.games.map((g) => g.id)).not.toContain(400)
+  })
+
+  it('coach schedules a future game: Pi gets date/time/home/away, link stored, logged', async () => {
+    const fetchImpl = makeFetch({ '/youtube/schedule': BROADCAST })
+    const { res, db } = await call('POST', '/livestream/schedule', { user: 'u-coach', body: { gameId: 400 }, fetchImpl })
+    expect(res.statusCode).toBe(200)
+    expect(res.body.livestream_url).toBe('https://youtube.com/live/abc123')
+    expect(fetchImpl.calls[0].url).toBe('https://pi.example/api/youtube/schedule')
+    expect(JSON.parse(fetchImpl.calls[0].init.body)).toEqual({ date: TOMORROW, time: '19:00', home: 'KSC Wiedikon H1', away: 'VBC Morgen' })
+    expect(db.state.updates[0]).toMatchObject({ table: 'games', id: 400, patch: { livestream_url: 'https://youtube.com/live/abc123', livestream_id: 'abc123' } })
+    expect(db.state.logs[0]).toMatchObject({ action: 'livestream_schedule', record_id: '400' })
+  })
+
+  it('refuses a game that already has a link, a past game, another team — without calling the Pi', async () => {
+    for (const [user, gameId, status] of [['u-coach', 401, 409], ['u-coach', 402, 409], ['u-tr', 400, 403], ['u-player', 400, 403]]) {
+      const fetchImpl = makeFetch({ '/youtube/schedule': BROADCAST })
+      const { res, db } = await call('POST', '/livestream/schedule', { user, body: { gameId }, fetchImpl })
+      expect(res.statusCode, `${user} ${gameId}`).toBe(status)
+      expect(fetchImpl).not.toHaveBeenCalled()
+      expect(db.state.updates).toHaveLength(0)
+    }
+  })
+
+  it('already scheduled → code already_scheduled', async () => {
+    const { res } = await call('POST', '/livestream/schedule', { body: { gameId: 401 } })
+    expect(res.body.code).toBe('already_scheduled')
+  })
+
+  it('Pi refuses (YouTube not connected) → 502 with the Pi\'s reason, nothing stored', async () => {
+    const fetchImpl = makeFetch({ '/youtube/schedule': { __status: 400, error: 'YouTube not connected' } })
+    const { res, db } = await call('POST', '/livestream/schedule', { body: { gameId: 400 }, fetchImpl })
+    expect(res.statusCode).toBe(502)
+    expect(res.body.detail).toBe('YouTube not connected')
+    expect(db.state.updates).toHaveLength(0)
+    expect(db.state.logs).toHaveLength(0)
   })
 })
