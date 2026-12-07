@@ -7092,13 +7092,13 @@ export default ({ action, filter, init, schedule }, { services, database, logger
             de: {
               name: 'Name', type: 'Typ', team: 'Team', email: 'E-Mail', ref: 'Referenz',
               intro: 'Die Anmeldung wurde bestätigt. Der ClubDesk-Kontakt wird von Wiedisync beim nächsten „Sync up“ angelegt – bitte nicht von Hand in ClubDesk erfassen.',
-              title: 'Anmeldung bestätigt', cta: 'Im Admin öffnen',
+              title: 'Anmeldung bestätigt', cta: 'Im Admin öffnen', approvedBy: 'Bestätigt von',
               subject: `[KSCW] Anmeldung bestätigt: ${reg.first_name} ${reg.last_name} (${sportLabel})`,
             },
             en: {
               name: 'Name', type: 'Type', team: 'Team', email: 'Email', ref: 'Reference',
               intro: 'The registration has been approved. Wiedisync creates the ClubDesk contact at the next "Sync up", so please do not create it by hand in ClubDesk.',
-              title: 'Registration approved', cta: 'Open in admin',
+              title: 'Registration approved', cta: 'Open in admin', approvedBy: 'Approved by',
               subject: `[KSCW] Registration approved: ${reg.first_name} ${reg.last_name} (${sportLabel})`,
             },
           }
@@ -7131,10 +7131,13 @@ export default ({ action, filter, init, schedule }, { services, database, logger
               sport,
               ctaUrl: 'https://wiedisync.kscw.ch/admin/anmeldungen',
               ctaLabel: c.cta,
+              footerExtra: reg.approved_by_name ? `${c.approvedBy} ${reg.approved_by_name}` : undefined,
             })
+            // Not `ccs`: after the promotion above it equals `tos`.
+            const cc = ccBuckets[loc].filter(e => !tos.includes(e))
             await mail.send({
               to: tos,
-              ...(ccBuckets[loc].length ? { cc: ccBuckets[loc] } : {}),
+              ...(cc.length ? { cc } : {}),
               subject: c.subject,
               html: adminCsvHtml,
             })
