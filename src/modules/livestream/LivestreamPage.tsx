@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { Check, Play, Square, RefreshCw, CalendarPlus, Copy } from 'lucide-react'
 import IconButton from '../../components/IconButton'
 import Modal from '../../components/Modal'
+import OwnCameraSection from './OwnCameraSection'
 import { Switch } from '@/components/ui/switch'
 import { sanitizeUrl } from '../../utils/sanitizeUrl'
 import { useAuth } from '../../hooks/useAuth'
@@ -21,13 +22,16 @@ import {
 
 const POLL_MS = 3000
 
-const STATE_TONE: Record<StreamState, string> = {
-  live: 'border-red-200 bg-red-50 text-red-700 dark:border-red-800/60 dark:bg-red-900/30 dark:text-red-300',
-  starting: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/60 dark:bg-amber-900/30 dark:text-amber-300',
-  waiting: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/60 dark:bg-amber-900/30 dark:text-amber-300',
-  retrying: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/60 dark:bg-amber-900/30 dark:text-amber-300',
-  stopped: 'border-border bg-muted text-muted-foreground',
+// Dot colour of the stream state; the words next to it carry the meaning.
+const STATE_DOT: Record<StreamState, string> = {
+  live: 'bg-red-500',
+  starting: 'bg-amber-500',
+  waiting: 'bg-amber-500',
+  retrying: 'bg-amber-500',
+  stopped: 'bg-stone-400 dark:bg-muted-foreground',
 }
+const PILL_ONLINE = 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-900/30 dark:text-emerald-300'
+const PILL_OFFLINE = 'border-red-200 bg-red-50 text-red-700 dark:border-red-800/60 dark:bg-red-900/30 dark:text-red-300'
 
 /** ms → "m:ss" or "h:mm:ss". */
 function duration(ms: number): string {
@@ -40,9 +44,9 @@ function duration(ms: number): string {
 
 export default function LivestreamPage() {
   const { t } = useTranslation('livestream')
-  const { isAdmin, coachTeamIds, teamResponsibleIds } = useAuth()
+  const { canUseLivestream } = useAuth()
   const confirm = useConfirm()
-  const allowed = isAdmin || coachTeamIds.length > 0 || teamResponsibleIds.length > 0
+  const allowed = canUseLivestream
 
   const [gameId, setGameId] = useState<number | null>(null)
   const [quality, setQuality] = useState<Quality | null>(null)
@@ -56,7 +60,7 @@ export default function LivestreamPage() {
     const e = err as { body?: { code?: string; detail?: string } }
     const code = e?.body?.code
     const known = ['not_configured', 'pi_unreachable', 'pi_auth', 'pi_locked', 'pi_error', 'already_running', 'start_failed', 'stop_failed', 'score_failed', 'forbidden', 'not_today',
-      'already_scheduled', 'in_past', 'not_played', 'schedule_failed', 'too_many_links']
+      'already_scheduled', 'in_past', 'not_played', 'schedule_failed', 'too_many_links', 'not_volleyball', 'rtmp_failed']
     const base = code && known.includes(code) ? t(`error_${code}`) : t('error_generic')
     return e?.body?.detail ? `${base} (${e.body.detail})` : base
   }, [t])
@@ -141,13 +145,20 @@ export default function LivestreamPage() {
       <section className="rounded-2xl border border-hairline bg-card p-4 shadow-card sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-sm font-semibold text-foreground">{t('status')}</h2>
-          {status && (
-            <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium', STATE_TONE[status.state] ?? STATE_TONE.stopped)}>
-              {status.state === 'live' && <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden />}
-              {t(`state_${status.state}`)}
+          {/* Reachability of the Pi — separate from whether it is streaming */}
+          {(status || data?.piError) && (
+            <span className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium', status ? PILL_ONLINE : PILL_OFFLINE)}>
+              <span className={cn('h-1.5 w-1.5 rounded-full', status ? 'bg-emerald-500' : 'bg-red-500')} aria-hidden />
+              {status ? t('piOnline') : t('piUnreachable')}
             </span>
           )}
         </div>
+        {status && (
+          <p className="mt-3 flex items-center gap-2 text-base font-semibold text-foreground">
+            <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full', STATE_DOT[status.state] ?? STATE_DOT.stopped)} aria-hidden />
+            {t(`state_${status.state}`)}
+          </p>
+        )}
         {(loadError || data?.piError) && (
           <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
             {loadError ?? t(`error_${data?.piError?.code}`, { defaultValue: data?.piError?.error })}
@@ -279,6 +290,8 @@ export default function LivestreamPage() {
           </ul>
         )}
       </section>
+
+      <OwnCameraSection errorText={errorText} />
 
       <Modal open={pending != null} onClose={() => setPending(null)} title={t('scheduleTitle')} size="sm">
         {pending && (

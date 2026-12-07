@@ -9,21 +9,26 @@
  *   POST /kscw/livestream/schedule { gameId, showOnWebsite? } → schedule an unlisted YouTube
  *                                   broadcast for an upcoming game and add its link to the game's
  *                                   "Video & livestream" links (game_recordings, title "Livestream")
+ *   GET  /kscw/livestream/rtmp    → RTMP server + stream key, for streaming from your own camera
+ *                                   app on the same YouTube key (an audited read of a secret)
  *
  * The Pi keeps its own software and its own page (stream.kscw.ch, the emergency
  * fallback). This module talks to its HTTP API server-to-server with the
  * STREAMPI_TOKEN credential; the token never leaves this process.
  *
- * WHO. Full admins (Directus admin_access, members.role admin / superuser) and the
- * sport admin (vb_admin / bb_admin) of the game's sport — same rule as
- * canSwitchGameHall. A coach or team responsible of the game's kscw_team (active
- * team) may start that game. Stop / Connect score: any admin or sport admin, or a
- * coach / TR whose team plays today. Schedule: same rule as start. Nobody while acting
- * for a household member.
+ * VOLLEYBALL ONLY (owner 07.12.2026: basketball runs its own streams). Only
+ * volleyball games are listed, started or scheduled.
+ *
+ * WHO. "Volleyball staff": full admins (Directus admin_access, members.role admin /
+ * superuser), the volleyball sport admin (vb_admin), and coaches / team responsibles
+ * of an ACTIVE volleyball team. bb_admin and basketball-only coaches get 403.
+ * Page, status and the RTMP key: any volleyball staff. Start / schedule a game: an
+ * admin or vb_admin, or a coach / TR of that game's team. Stop / Connect score: an
+ * admin or vb_admin, or a coach / TR whose team plays today. Nobody while acting for
+ * a household member.
  */
 
 import { writeUserLog } from './activity-log.js'
-import { canSwitchGameHall } from './game-hall-override.js'
 import { parseRoles } from './sport-scope.js'
 import { gameStartMs } from './scorer-roster.js'
 import { normalizeRecordingUrl, MAX_RECORDINGS } from './game-recordings.js'
@@ -114,14 +119,11 @@ export function gameSetting(game) {
   return JSON.stringify({ date: ymd(game.date), home: game.home_team || '', away: game.away_team || '' })
 }
 
-/** Admin, superuser or the sport admin of this sport (Directus admin_access too). Pure. */
-export const isGameAdmin = (roles, sport, directusAdmin) => canSwitchGameHall(roles, sport, { directusAdmin })
-
-/** Any admin or sport admin, whatever the sport. Pure. */
-export function isAnyAdmin(roles, directusAdmin) {
+/** Admin, superuser, Directus admin or the volleyball sport admin — never bb_admin. Pure. */
+export function isVolleyAdmin(roles, directusAdmin) {
   if (directusAdmin) return true
   const list = parseRoles(roles)
-  return ['admin', 'superuser', 'vb_admin', 'bb_admin'].some((r) => list.includes(r))
+  return ['admin', 'superuser', 'vb_admin'].some((r) => list.includes(r))
 }
 
 export function registerLivestream(router, { database, logger }, { env = process.env, fetchImpl = fetch } = {}) {
@@ -140,7 +142,7 @@ export function registerLivestream(router, { database, logger }, { env = process
       for (const junction of ['teams_coaches', 'teams_responsibles']) {
         const rows = await database(`${junction} as j`)
           .join('teams as t', 't.id', 'j.teams_id')
-          .where('j.members_id', member.id).andWhere('t.active', true)
+          .where('j.members_id', member.id).andWhere('t.active', true).andWhere('t.sport', 'volleyball')
           .select('j.teams_id')
         for (const r of rows) leaderTeams.add(Number(r.teams_id))
       }
@@ -148,8 +150,9 @@ export function registerLivestream(router, { database, logger }, { env = process
     return { member, roles: member?.role, directusAdmin: a.admin === true, leaderTeams }
   }
 
-  const canStart = (c, game) => isGameAdmin(c.roles, game.sport, c.directusAdmin)
-    || (game.kscw_team != null && c.leaderTeams.has(Number(game.kscw_team)))
+  const isStaff = (c) => isVolleyAdmin(c.roles, c.directusAdmin) || c.leaderTeams.size > 0
+  const canStart = (c, game) => game.sport === 'volleyball'
+    && (isVolleyAdmin(c.roles, c.directusAdmin) || (game.kscw_team != null && c.leaderTeams.has(Number(game.kscw_team))))
 
   async function gamesFrom(from, to = from) {
     const rows = await database('games as g')
@@ -158,7 +161,7 @@ export function registerLivestream(router, { database, logger }, { env = process
       .select('g.id', 'g.date', 'g.time', 'g.home_team', 'g.away_team', 'g.kscw_team', 'g.type', 'g.league', 'g.status',
         't.name as team_name', 't.sport as sport')
     return rows
-      .filter((g) => g.status !== 'cancelled' && g.status !== 'postponed')
+      .filter((g) => g.sport === 'volleyball' && g.status !== 'cancelled' && g.status !== 'postponed')
       .sort((x, y) => `${ymd(x.date)} ${x.time ?? ''}`.localeCompare(`${ymd(y.date)} ${y.time ?? ''}`))
   }
   const todaysGames = () => gamesFrom(zurichToday())
@@ -180,7 +183,7 @@ export function registerLivestream(router, { database, logger }, { env = process
   }
   const scheduling = new Set() // gameIds with a schedule call in flight — one broadcast per game
 
-  const mayControl = (c, games) => isAnyAdmin(c.roles, c.directusAdmin) || games.some((g) => canStart(c, g))
+  const mayControl = (c, games) => isVolleyAdmin(c.roles, c.directusAdmin) || games.some((g) => canStart(c, g))
 
   function fail(res, err, route) {
     const status = err?.status || 500
@@ -192,9 +195,7 @@ export function registerLivestream(router, { database, logger }, { env = process
   router.get('/livestream', async (req, res) => {
     try {
       const c = await caller(req)
-      if (!isAnyAdmin(c.roles, c.directusAdmin) && c.leaderTeams.size === 0) {
-        throw httpError(403, 'forbidden', 'Only admins, coaches and team responsibles can control the livestream')
-      }
+      if (!isStaff(c)) throw httpError(403, 'forbidden', 'Only admins and volleyball coaches can use the Stream Pi')
       const upcoming = await upcomingGames()
       const today = zurichToday()
       const games = upcoming.filter((g) => ymd(g.date) === today)
@@ -277,6 +278,7 @@ export function registerLivestream(router, { database, logger }, { env = process
         .where('g.id', gameId)
         .first('g.id', 'g.date', 'g.time', 'g.home_team', 'g.away_team', 'g.kscw_team', 'g.status', 't.sport as sport')
       if (!game) throw httpError(404, 'not_found', 'Game not found')
+      if (game.sport !== 'volleyball') throw httpError(403, 'not_volleyball', 'The Stream Pi is for volleyball games only')
       if (!canStart(c, game)) throw httpError(403, 'forbidden', 'Only admins and the coaches of this team can schedule its livestream')
       const showOnWebsite = req.body?.showOnWebsite === true
       const existing = await database('game_recordings').where('game', gameId).select('url')
@@ -324,6 +326,31 @@ export function registerLivestream(router, { database, logger }, { env = process
       })
       res.json({ ok: true, livestream_url: url, broadcast: { id: b.id, title: b.title ?? null, start: b.start ?? null } })
     } catch (err) { fail(res, err, 'schedule') } finally { if (claimed != null) scheduling.delete(claimed) }
+  })
+
+  // The stream key is a secret: never logged (fail() logs only the error code), never
+  // cached, and every successful read lands in user_logs.
+  router.get('/livestream/rtmp', async (req, res) => {
+    res.set('Cache-Control', 'no-store')
+    try {
+      const c = await caller(req)
+      if (!isStaff(c)) throw httpError(403, 'forbidden', 'Only admins and volleyball coaches can use the Stream Pi')
+      const out = await pi('/rtmp')
+      if (out?.ok === false || !out?.key) throw httpError(502, 'rtmp_failed', 'The Stream Pi has no stream key set', out?.error ?? null)
+      const plain = out.serverPlain || null
+      await writeUserLog(database, log, {
+        accountability: req.accountability, action: 'livestream_key_view', collection: 'livestream', recordId: null,
+        data: { pi_state: out.piState ?? null },
+      })
+      res.json({
+        platform: out.platform ?? null,
+        // Phone apps handle plain rtmp:// better; the rtmps:// one is the alternative.
+        server: plain || out.server || null,
+        serverAlt: plain && out.server && out.server !== plain ? out.server : null,
+        key: String(out.key),
+        piState: out.piState ?? null,
+      })
+    } catch (err) { fail(res, err, 'rtmp') }
   })
 
   for (const [route, piPath, action] of [['stop', '/stop', 'livestream_stop'], ['score', '/overlay/retry', 'livestream_score']]) {

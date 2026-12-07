@@ -794,6 +794,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isRevisor = roles.includes('revisor') && !canAccessFinance
   const canReadFinance = canAccessFinance || roles.includes('revisor')
   const isCoach = coachTeamIds.length > 0 || isGlobalAdmin
+  // Stream Pi = volleyball only (owner 07.12.2026). Same rule as kscw-endpoints/src/livestream.js.
+  const canUseLivestream = isGlobalAdmin || isVbAdmin
+    || [...coachTeamIds, ...teamResponsibleIds].some((id) => teamSportById[id] === 'volleyball')
   const primarySport: 'volleyball' | 'basketball' | 'both' =
     memberSports.size === 1 ? [...memberSports][0] : 'both'
   // Player-only sport; a member who plays nowhere (pure coach/TR) falls back to
@@ -874,7 +877,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     identityMemberId: user?.id ?? null,
     isSuperAdmin, isAdmin, isGlobalAdmin, isVbAdmin, isBbAdmin,
     hasAdminAccessToSport, hasAdminAccessToTeam, isApproved, isProfileComplete,
-    isCoach, isCoachOfOrAdmin, canParticipateIn, isStaffOnly, isStaffOnlyForTeams, coachTeamIds, coachTeamNames,
+    isCoach, canUseLivestream, isCoachOfOrAdmin, canParticipateIn, isStaffOnly, isStaffOnlyForTeams, coachTeamIds, coachTeamNames,
     teamResponsibleIds, captainTeamIds, spielplanerTeamIds, is_spielplaner: isSpielplaner, matchesRole,
     memberTeamIds, memberTeamNames, teamsLoading, memberSports, primarySport, playerSport,
     canViewTeam, isVorstand, isFinance, canAccessFinance, isRevisor, canReadFinance, getGuestLevel, isGuestIn, isLoading, login, loginWithPasskey, logout,
@@ -884,7 +887,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     householdMembers, actingMember, switchTo, resumeCandidate,
     isSuperAdmin, isAdmin, isGlobalAdmin, isVbAdmin, isBbAdmin,
     hasAdminAccessToSport, hasAdminAccessToTeam, isApproved, isProfileComplete,
-    isCoach, isCoachOfOrAdmin, canParticipateIn, isStaffOnly, isStaffOnlyForTeams, coachTeamIds, coachTeamNames,
+    isCoach, canUseLivestream, isCoachOfOrAdmin, canParticipateIn, isStaffOnly, isStaffOnlyForTeams, coachTeamIds, coachTeamNames,
     teamResponsibleIds, captainTeamIds, spielplanerTeamIds, isSpielplaner, matchesRole,
     memberTeamIds, memberTeamNames, teamsLoading, memberSports, primarySport, playerSport,
     canViewTeam, isVorstand, isFinance, canAccessFinance, isRevisor, canReadFinance, getGuestLevel, isGuestIn, isLoading, login, loginWithPasskey, logout,
