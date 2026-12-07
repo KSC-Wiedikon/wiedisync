@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router-dom'
@@ -6,7 +6,8 @@ import { toast } from 'sonner'
 import { Check, Play, Square, RefreshCw, CalendarPlus, Copy } from 'lucide-react'
 import IconButton from '../../components/IconButton'
 import Modal from '../../components/Modal'
-import OwnCameraSection from './OwnCameraSection'
+import OwnCameraPanel from './OwnCameraPanel'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Switch } from '@/components/ui/switch'
 import { sanitizeUrl } from '../../utils/sanitizeUrl'
 import { useAuth } from '../../hooks/useAuth'
@@ -21,6 +22,13 @@ import {
 } from './livestreamApi'
 
 const POLL_MS = 3000
+const TAB_KEY = 'wiedisync-livestream-tab'
+type Tab = 'own' | 'pi'
+
+/** Last tab on this device; "Own camera" by default. */
+function readTab(): Tab {
+  try { return localStorage.getItem(TAB_KEY) === 'pi' ? 'pi' : 'own' } catch { return 'own' }
+}
 
 // Dot colour of the stream state; the words next to it carry the meaning.
 const STATE_DOT: Record<StreamState, string> = {
@@ -50,6 +58,18 @@ export default function LivestreamPage() {
 
   const [gameId, setGameId] = useState<number | null>(null)
   const [quality, setQuality] = useState<Quality | null>(null)
+  const pageTitle = t('title')
+  // Tab title while on this page; restored on leave (the member app has no per-page titles).
+  useEffect(() => {
+    const before = document.title
+    document.title = `${pageTitle} · Wiedisync`
+    return () => { document.title = before }
+  }, [pageTitle])
+  const [tab, setTabState] = useState<Tab>(readTab)
+  const setTab = (v: Tab) => {
+    setTabState(v)
+    try { localStorage.setItem(TAB_KEY, v) } catch { /* private mode: not remembered */ }
+  }
   const [busy, setBusy] = useState<'start' | 'stop' | 'score' | null>(null)
   const [scheduling, setScheduling] = useState<number | null>(null)
   // The game whose "Schedule on YouTube" confirmation is open, and its kscw.ch switch (off each time).
@@ -70,7 +90,8 @@ export default function LivestreamPage() {
     queryKey: ['livestream'],
     queryFn: fetchLivestream,
     enabled: allowed,
-    refetchInterval: POLL_MS,
+    // One read on load (online pill, "Pi is sending" warning); polling only on the Stream Pi tab.
+    refetchInterval: tab === 'pi' ? POLL_MS : false,
     retry: false,
   })
   const data = query.data ?? null
@@ -141,6 +162,21 @@ export default function LivestreamPage() {
     <div className="mx-auto max-w-xl space-y-4">
       <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('title')}</h1>
 
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        value={tab}
+        onValueChange={(v) => { if (v === 'own' || v === 'pi') setTab(v) }}
+        aria-label={t('modeLabel')}
+        className="grid w-full grid-cols-2"
+      >
+        <ToggleGroupItem value="own" className="w-full text-sm">{t('tabOwnCamera')}</ToggleGroupItem>
+        <ToggleGroupItem value="pi" className="w-full text-sm">{t('tabStreamPi')}</ToggleGroupItem>
+      </ToggleGroup>
+
+      {tab === 'own' && <OwnCameraPanel errorText={errorText} piState={status?.state ?? null} />}
+
+      {tab === 'pi' && (<>
       {/* Status */}
       <section className="rounded-2xl border border-hairline bg-card p-4 shadow-card sm:p-5">
         <div className="flex items-center justify-between gap-3">
@@ -256,7 +292,9 @@ export default function LivestreamPage() {
         <p className="pt-1 text-xs text-muted-foreground">{t('fallbackHint')}</p>
       </section>
 
-      {/* Schedule a YouTube broadcast per game (today + 14 days) */}
+      </>)}
+
+      {/* Schedule a YouTube broadcast per game (today + 14 days) — shared by both tabs */}
       <section className="rounded-2xl border border-hairline bg-card p-4 shadow-card sm:p-5">
         <h2 className="text-sm font-semibold text-foreground">{t('upcoming')}</h2>
         <p className="mt-1 text-xs text-muted-foreground">{t('upcomingHint')}</p>
@@ -290,8 +328,6 @@ export default function LivestreamPage() {
           </ul>
         )}
       </section>
-
-      <OwnCameraSection errorText={errorText} />
 
       <Modal open={pending != null} onClose={() => setPending(null)} title={t('scheduleTitle')} size="sm">
         {pending && (
