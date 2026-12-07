@@ -1106,11 +1106,6 @@ const GAME_WRITE_FIELDS = [
   //         for everyone (the Sport Admin policies are fields:* on games). Members
   //         READ them via MEMBER_READ_ALL (a name, no email); the website does not
   //         need them — `hall` is already the effective hall.
-  //   livestream_url, livestream_id  (migration 458)
-  //       → POST /kscw/livestream/schedule (livestream.js) only — it checks admin /
-  //         own-sport admin / coach or TR of the game's team and records the actor.
-  //         Members READ them via MEMBER_READ_ALL; not in PUBLIC_GAME_FIELDS — the
-  //         YouTube broadcast is unlisted on purpose.
   //
   // ⚠ Verify additions against the LIVE database, not SCHEMA.sql — the baseline is
   // regenerated on demand and lags the migration journal (it was missing 202/203/205

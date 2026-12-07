@@ -58,5 +58,5 @@ export const startLivestream = (gameId: number, quality: Quality) =>
   kscwApi<{ ok: true }>('/livestream/start', { method: 'POST', body: { gameId, quality } })
 export const stopLivestream = () => kscwApi<{ ok: true }>('/livestream/stop', { method: 'POST' })
 export const reconnectScore = () => kscwApi<{ ok: true }>('/livestream/score', { method: 'POST' })
-export const scheduleLivestream = (gameId: number) =>
-  kscwApi<{ ok: true; livestream_url: string }>('/livestream/schedule', { method: 'POST', body: { gameId } })
+export const scheduleLivestream = (gameId: number, showOnWebsite: boolean) =>
+  kscwApi<{ ok: true; livestream_url: string }>('/livestream/schedule', { method: 'POST', body: { gameId, showOnWebsite } })

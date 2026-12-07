@@ -63,4 +63,8 @@ export default {
   error_in_past: 'This game has already started',
   error_not_played: 'This game is not being played',
   error_schedule_failed: 'The Stream Pi could not schedule the broadcast',
+  showOnWebsite: 'Show on kscw.ch',
+  showOnWebsiteHint: 'The link is highlighted on the club website until the game is played.',
+  cancel: 'Cancel',
+  error_too_many_links: 'This game already has 10 video links',
 }
