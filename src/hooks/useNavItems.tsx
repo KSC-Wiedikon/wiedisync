@@ -30,13 +30,12 @@ export interface NavItem {
  */
 export function useNavItems(isLoggedIn: boolean, isApproved: boolean) {
   const { t } = useTranslation('nav')
-  const { memberTeamIds, is_spielplaner, spielplanerTeamIds, isAdmin, isGlobalAdmin, isSuperAdmin, isVorstand, canAccessFinance, isVbAdmin, isBbAdmin, coachTeamIds, teamResponsibleIds, captainTeamIds } = useAuth()
+  const { memberTeamIds, is_spielplaner, spielplanerTeamIds, isAdmin, isGlobalAdmin, isSuperAdmin, isVorstand, canAccessFinance, isVbAdmin, isBbAdmin, coachTeamIds, teamResponsibleIds, captainTeamIds, canUseLivestream } = useAuth()
   const { effectiveIsAdmin, effectiveIsVorstand } = useAdminMode()
   // Forms authoring is a leadership tool — gated on ROLE (not the admin-mode
   // toggle), like the Spielplaner items below. Members reach forms-to-fill via
   // the Home page card instead. Coaches/TRs/Sport Admins/Vorstand/Admins manage.
   const canManageForms = isAdmin || isVorstand || coachTeamIds.length > 0 || teamResponsibleIds.length > 0
-  const canUseLivestream = isAdmin || coachTeamIds.length > 0 || teamResponsibleIds.length > 0
   // Plural when the member is on more than one team in ANY capacity — a coach
   // who doesn't play (no member_teams row) still has several teams.
   const showTeamsPlural = effectiveIsAdmin || effectiveIsVorstand
@@ -85,7 +84,7 @@ export function useNavItems(isLoggedIn: boolean, isApproved: boolean) {
     ...(canManageForms ? [{ to: '/forms', label: t('forms'), icon: <ScrollText className={iconClass} /> }] : []),
     // J+S export — coaches and above (same audience as Forms authoring).
     ...(canManageForms ? [{ to: '/js-export', label: t('jsExport'), icon: <GraduationCap className={iconClass} /> }] : []),
-    // Stream Pi control — admins (incl. sport admins), coaches and TRs; same gate as LivestreamPage.
+    // Stream Pi control — volleyball staff only (canUseLivestream); same gate as LivestreamPage.
     ...(canUseLivestream ? [{ to: '/livestream', label: t('livestream'), icon: <Video className={iconClass} /> }] : []),
     ...(showTournaments ? [{ to: '/tournaments', label: t('tournaments'), icon: <Trophy className={iconClass} /> }] : []),
     { to: '/news', label: t('news'), icon: <Newspaper className={iconClass} /> },

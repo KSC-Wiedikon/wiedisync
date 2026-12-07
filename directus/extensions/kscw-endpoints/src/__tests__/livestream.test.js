@@ -20,12 +20,15 @@ const MEMBERS = {
   'u-coach': { id: 4, role: '["user"]' },
   'u-tr': { id: 5, role: '["user"]' },
   'u-player': { id: 6, role: '["user"]' },
+  'u-bbcoach': { id: 7, role: '["user"]' },
 }
-// member id → active teams they lead
-const LEADS = { teams_coaches: { 4: [10] }, teams_responsibles: { 5: [20] } }
+// member id → active teams they lead; the fake applies the route's `t.sport = volleyball` filter.
+const TEAM_SPORT = { 10: 'volleyball', 20: 'basketball', 30: 'volleyball' }
+const LEADS = { teams_coaches: { 4: [10], 7: [20] }, teams_responsibles: { 5: [30] } }
 const GAMES = [
   { id: 100, date: TODAY, time: '19:30:00', home_team: 'KSC Wiedikon H1', away_team: 'VBC Gegner', kscw_team: 10, type: 'home', league: '2L', status: null, team_name: 'H1', sport: 'volleyball' },
   { id: 200, date: TODAY, time: '18:00:00', home_team: 'KSC Wiedikon BB', away_team: 'BC Gegner', kscw_team: 20, type: 'home', league: 'BB', status: null, team_name: 'BB1', sport: 'basketball' },
+  { id: 500, date: TODAY, time: '20:30:00', home_team: 'KSC Wiedikon D2', away_team: 'VBC Andere', kscw_team: 30, type: 'home', league: '3L', status: null, team_name: 'D2', sport: 'volleyball' },
   { id: 300, date: TODAY, time: '20:00:00', home_team: 'X', away_team: 'Y', kscw_team: 10, status: 'cancelled', sport: 'volleyball' },
   { id: 400, date: TOMORROW, time: '19:00:00', home_team: 'KSC Wiedikon H1', away_team: 'VBC Morgen', kscw_team: 10, type: 'home', status: null, team_name: 'H1', sport: 'volleyball' },
   { id: 401, date: TOMORROW, time: '20:00:00', home_team: 'KSC Wiedikon H1', away_team: 'VBC Linked', kscw_team: 10, type: 'home', status: null, team_name: 'H1', sport: 'volleyball' },
@@ -46,7 +49,7 @@ function makeDb({ games = GAMES, recordings = RECORDINGS } = {}) {
       join: () => chain,
       leftJoin: () => chain,
       where: (k, v) => { if (typeof k === 'string') wheres[k] = v; else Object.assign(wheres, k); return chain },
-      andWhere: () => chain,
+      andWhere: (k, v) => { if (typeof k === 'string') wheres[k] = v; return chain },
       whereNull: () => chain,
       whereIn: (k, v) => { wheres[`${k}:in`] = v; return chain },
       orderBy: () => chain,
@@ -62,7 +65,9 @@ function makeDb({ games = GAMES, recordings = RECORDINGS } = {}) {
           return state.recordings.filter((r) => (wheres.game != null ? r.game === wheres.game : (wheres['game:in'] ?? []).includes(r.game)))
         }
         const j = table.split(' ')[0]
-        return (LEADS[j]?.[wheres['j.members_id']] ?? []).map((teams_id) => ({ teams_id }))
+        return (LEADS[j]?.[wheres['j.members_id']] ?? [])
+          .filter((id) => wheres['t.sport'] == null || TEAM_SPORT[id] === wheres['t.sport'])
+          .map((teams_id) => ({ teams_id }))
       },
       insert: async (row) => {
         if (table === 'user_logs') state.logs.push(row)
@@ -164,22 +169,32 @@ describe('GET /livestream', () => {
     const { res } = await call('GET', '/livestream')
     expect(res.statusCode).toBe(200)
     expect(res.body.status.state).toBe('stopped')
-    expect(res.body.games.map((g) => g.id)).toEqual([200, 100])
+    // volleyball only: the basketball game 200 is not listed
+    expect(res.body.games.map((g) => g.id)).toEqual([100, 500])
     expect(res.body.games.every((g) => g.canStart)).toBe(true)
-    expect(res.body.games[0].time).toBe('18:00')
+    expect(res.body.games[0].time).toBe('19:30')
     expect(JSON.stringify(res.body)).not.toContain(TOKEN)
     expect(JSON.stringify(res.body)).not.toContain('rtmp')
   })
 
   it('coach: only their own team\'s game is startable', async () => {
     const { res } = await call('GET', '/livestream', { user: 'u-coach' })
-    expect(Object.fromEntries(res.body.games.map((g) => [g.id, g.canStart]))).toEqual({ 100: true, 200: false })
+    expect(Object.fromEntries(res.body.games.map((g) => [g.id, g.canStart]))).toEqual({ 100: true, 500: false })
     expect(res.body.canControl).toBe(true)
   })
 
-  it('sport admin: only games of their sport', async () => {
-    const { res } = await call('GET', '/livestream', { user: 'u-bb' })
-    expect(Object.fromEntries(res.body.games.map((g) => [g.id, g.canStart]))).toEqual({ 100: false, 200: true })
+  it('vb_admin: every volleyball game', async () => {
+    const { res } = await call('GET', '/livestream', { user: 'u-vb' })
+    expect(Object.fromEntries(res.body.games.map((g) => [g.id, g.canStart]))).toEqual({ 100: true, 500: true })
+  })
+
+  it('basketball: bb_admin and a basketball-only coach get 403, the Pi is never called', async () => {
+    for (const user of ['u-bb', 'u-bbcoach']) {
+      const { res, fetchImpl } = await call('GET', '/livestream', { user })
+      expect(res.statusCode, user).toBe(403)
+      expect(fetchImpl).not.toHaveBeenCalled()
+      expect((await call('POST', '/livestream/stop', { user })).res.statusCode, user).toBe(403)
+    }
   })
 
   it('Pi offline: still lists the games, with piError', async () => {
@@ -208,14 +223,20 @@ describe('POST /livestream/start', () => {
   })
 
   it('coach of another team → 403, the Pi is never called', async () => {
-    const { res, fetchImpl } = await call('POST', '/livestream/start', { user: 'u-coach', body: { gameId: 200 } })
+    const { res, fetchImpl } = await call('POST', '/livestream/start', { user: 'u-coach', body: { gameId: 500 } })
     expect(res.statusCode).toBe(403)
     expect(fetchImpl).not.toHaveBeenCalled()
   })
 
   it('team responsible of the team may start', async () => {
-    const { res } = await call('POST', '/livestream/start', { user: 'u-tr', body: { gameId: 200 } })
+    const { res } = await call('POST', '/livestream/start', { user: 'u-tr', body: { gameId: 500 } })
     expect(res.statusCode).toBe(200)
+  })
+
+  it('a basketball game cannot be started, not even by an admin', async () => {
+    const { res, fetchImpl } = await call('POST', '/livestream/start', { body: { gameId: 200 } })
+    expect(res.statusCode).toBe(404)
+    expect(fetchImpl).not.toHaveBeenCalled()
   })
 
   it('rejects a bad quality, a game not played today, a cancelled game', async () => {
@@ -329,5 +350,63 @@ describe('upcoming games and POST /livestream/schedule', () => {
   it('a non-live video link (highlights) does not block scheduling', async () => {
     const { res } = await call('GET', '/livestream', { user: 'u-coach' })
     expect(res.body.upcoming.find((g) => g.id === 400)).toMatchObject({ livestream_url: null, canSchedule: true })
+  })
+})
+
+describe('basketball schedule', () => {
+  it('admin cannot schedule a basketball game on the Stream Pi', async () => {
+    const games = [...GAMES, { id: 600, date: TOMORROW, time: '18:00:00', home_team: 'KSC BB', away_team: 'BC X', kscw_team: 20, status: null, sport: 'basketball' }]
+    const fetchImpl = makeFetch()
+    const { res } = await call('POST', '/livestream/schedule', { body: { gameId: 600 }, fetchImpl, db: makeDb({ games }) })
+    expect(res.statusCode).toBe(403)
+    expect(res.body.code).toBe('not_volleyball')
+    expect(fetchImpl).not.toHaveBeenCalled()
+  })
+})
+
+describe('GET /livestream/rtmp', () => {
+  const RTMP = { ok: true, platform: 'youtube', server: 'rtmps://a.rtmps.youtube.com/live2', serverPlain: 'rtmp://a.rtmp.youtube.com/live2', key: 'abcd-efgh-ijkl', piState: 'stopped' }
+
+  async function rtmp(opts) {
+    const headers = {}
+    const routes = {}
+    const router = { get: (p, fn) => { routes[`GET ${p}`] = fn }, post: noop }
+    const db = opts.db ?? makeDb()
+    registerLivestream(router, { database: db, logger }, { env: ENV, fetchImpl: opts.fetchImpl })
+    const res = { statusCode: 200 }
+    res.status = (c) => { res.statusCode = c; return res }
+    res.json = (b) => { res.body = b; return res }
+    res.set = (k, v) => { headers[k] = v; return res }
+    await routes['GET /livestream/rtmp']({ accountability: { user: opts.user, admin: false } }, res)
+    return { res, headers, db }
+  }
+
+  it('volleyball coach: plain rtmp server first, rtmps as alternative, key, piState; no-store; audited without the key', async () => {
+    const fetchImpl = makeFetch({ '/rtmp': RTMP })
+    const { res, headers, db } = await rtmp({ user: 'u-coach', fetchImpl })
+    expect(res.statusCode).toBe(200)
+    expect(res.body).toEqual({ platform: 'youtube', server: 'rtmp://a.rtmp.youtube.com/live2', serverAlt: 'rtmps://a.rtmps.youtube.com/live2', key: 'abcd-efgh-ijkl', piState: 'stopped' })
+    expect(headers['Cache-Control']).toBe('no-store')
+    expect(fetchImpl.calls[0].url).toBe('https://pi.example/api/rtmp')
+    expect(db.state.logs).toHaveLength(1)
+    expect(db.state.logs[0].action).toBe('livestream_key_view')
+    expect(db.state.logs[0].data).not.toContain('abcd-efgh-ijkl')
+  })
+
+  it('basketball-only coach and bb_admin → 403, the Pi is never asked, nothing logged', async () => {
+    for (const user of ['u-bbcoach', 'u-bb', 'u-player']) {
+      const fetchImpl = makeFetch({ '/rtmp': RTMP })
+      const { res, headers, db } = await rtmp({ user, fetchImpl })
+      expect(res.statusCode, user).toBe(403)
+      expect(headers['Cache-Control']).toBe('no-store')
+      expect(fetchImpl).not.toHaveBeenCalled()
+      expect(db.state.logs).toHaveLength(0)
+    }
+  })
+
+  it('Pi has no key → 502 rtmp_failed', async () => {
+    const { res } = await rtmp({ user: 'u-admin', fetchImpl: makeFetch({ '/rtmp': { ok: true, key: '' } }) })
+    expect(res.statusCode).toBe(502)
+    expect(res.body.code).toBe('rtmp_failed')
   })
 })

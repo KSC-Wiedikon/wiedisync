@@ -79,6 +79,8 @@ export interface AuthContextValue {
   /** Staff-only across a multi-team activity — see AuthProvider. */
   isStaffOnlyForTeams: (teamIds: string[]) => boolean
   coachTeamIds: string[]
+  /** May use the Livestream page (Stream Pi): admin / superuser, vb_admin, or coach / TR of an active volleyball team. */
+  canUseLivestream: boolean
   coachTeamNames: string[]
   teamResponsibleIds: string[]
   captainTeamIds: string[]
