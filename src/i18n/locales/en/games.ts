@@ -99,6 +99,7 @@ export default {
   home: 'Home',
   away: 'Away',
   referees: 'Referees',
+  livestream: 'Livestream',
   scorerDuties: 'Scorer(s)',
   scorer: 'Scorer',
   referee: 'Referee',
