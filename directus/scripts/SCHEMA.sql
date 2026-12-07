@@ -2,7 +2,7 @@
 -- KSCW SCHEMA baseline — GENERATED, DO NOT EDIT BY HAND
 -- ============================================================================
 --
--- Generated:   2026-11-07T09:10:57.708Z
+-- Generated:   2026-12-07T16:15:59.127Z
 -- Source:      prod (db=postgres)
 -- Generator:   directus/scripts/regenerate-baseline.mjs
 --
@@ -29,10 +29,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict NBLIqLFCLl9hYre7oe6sb7oI7LSMhkPaFcDfzvMgYBFgi45ADQDilsSmyn55RGk
+\restrict zMU9tJQZywn5oiCXg7SicoM1UYij9oJtRjOIdedfHYDeYAoZipkNaqhzFjpcS1r
 
--- Dumped from database version 16.15 (Debian 16.15-1.pgdg13+2)
--- Dumped by pg_dump version 16.15 (Debian 16.15-1.pgdg13+2)
+-- Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)
+-- Dumped by pg_dump version 16.16 (Debian 16.16-1.pgdg13+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -1117,6 +1117,11 @@ CREATE TABLE public.games (
     vm_opponent_report json,
     vm_result_checked_at timestamp with time zone,
     vm_nomination_sheet_changed_at timestamp with time zone,
+    hall_override boolean DEFAULT false NOT NULL,
+    synced_hall integer,
+    synced_additional_halls json,
+    hall_override_by_name character varying(255),
+    hall_override_at timestamp with time zone,
     CONSTRAINT games_carpool_teams_array CHECK (((carpool_teams IS NULL) OR (jsonb_typeof(carpool_teams) = 'array'::text))),
     CONSTRAINT games_meeting_offset_range CHECK (((meeting_offset_minutes IS NULL) OR ((meeting_offset_minutes >= 0) AND (meeting_offset_minutes <= 1440)))),
     CONSTRAINT games_provisional_source_check CHECK (((provisional_source)::text = ANY ((ARRAY['own'::character varying, 'opponent'::character varying, 'confirmed'::character varying, 'vm_official'::character varying, 'live'::character varying])::text[]))),
@@ -1301,6 +1306,41 @@ COMMENT ON COLUMN public.games.vm_result_checked_at IS 'Last Volleymanager read 
 
 
 --
+-- Name: COLUMN games.hall_override; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.games.hall_override IS 'Hall source switch: false = Sync (hall comes from VolleyManager / Basketplan), true = Overwrite (hall + additional_halls set in the app; synced_* hold the official ones). Flipped only by POST /kscw/games/:id/hall-source (trigger trg_games_0_hall_override, migration 455).';
+
+
+--
+-- Name: COLUMN games.synced_hall; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.games.synced_hall IS 'The hall the official source (sv-sync, bp-sync, the Terminplanung booking mirror) gives this game. Equals hall while hall_override is false; restored into hall when the switch goes back to Sync.';
+
+
+--
+-- Name: COLUMN games.synced_additional_halls; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.games.synced_additional_halls IS 'The official additional_halls (court set) — same rules as synced_hall.';
+
+
+--
+-- Name: COLUMN games.hall_override_by_name; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.games.hall_override_by_name IS 'Who set the active hall override (NULL while hall_override is false). The acting user is also in user_logs.';
+
+
+--
+-- Name: COLUMN games.hall_override_at; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.games.hall_override_at IS 'When the active hall override was set (NULL while hall_override is false).';
+
+
+--
 -- Name: kscw_duty_recheck_notify_seats(public.games, public.games, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -1414,6 +1454,72 @@ CREATE FUNCTION public.kscw_game_hall_ids(p_hall integer, p_additional json) RET
     SELECT e::integer FROM json_array_elements_text(
       CASE WHEN json_typeof(p_additional) = 'array' THEN p_additional ELSE '[]'::json END) e
   ) s
+$$;
+
+
+--
+-- Name: kscw_games_hall_override(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.kscw_games_hall_override() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public'
+    AS $$
+DECLARE
+  v_override_path boolean := COALESCE(current_setting('kscw.hall_override_write', true), '') = 'on';
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NOT COALESCE(NEW.hall_override, false) THEN
+      NEW.synced_hall := NEW.hall;
+      NEW.synced_additional_halls := NEW.additional_halls;
+      NEW.hall_override_by_name := NULL;
+      NEW.hall_override_at := NULL;
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  -- Only the override path flips the switch or writes who did it.
+  IF NOT v_override_path THEN
+    NEW.hall_override := OLD.hall_override;
+    NEW.hall_override_by_name := OLD.hall_override_by_name;
+    NEW.hall_override_at := OLD.hall_override_at;
+  END IF;
+
+  IF NEW.hall_override AND NOT OLD.hall_override THEN
+    -- Sync → Overwrite: while the switch was off, hall WAS the official value.
+    NEW.synced_hall := OLD.hall;
+    NEW.synced_additional_halls := OLD.additional_halls;
+  ELSIF OLD.hall_override AND NOT NEW.hall_override THEN
+    -- Overwrite → Sync: the official court set applies again, now.
+    NEW.hall := NEW.synced_hall;
+    NEW.additional_halls := NEW.synced_additional_halls;
+    NEW.hall_override_by_name := NULL;
+    NEW.hall_override_at := NULL;
+  ELSIF NEW.hall_override THEN
+    IF NOT v_override_path THEN
+      -- A hall deleted from `halls` (FK ON DELETE SET NULL) must not be pinned back.
+      IF NEW.hall IS NULL AND OLD.hall IS NOT NULL
+         AND NOT EXISTS (SELECT 1 FROM halls h WHERE h.id = OLD.hall) THEN
+        RETURN NEW;
+      END IF;
+      -- Someone else wrote the court set: that is the source's word, not the app's.
+      IF NEW.synced_hall IS NOT DISTINCT FROM OLD.synced_hall
+         AND NEW.hall IS DISTINCT FROM OLD.hall THEN
+        NEW.synced_hall := NEW.hall;
+      END IF;
+      IF NEW.synced_additional_halls::jsonb IS NOT DISTINCT FROM OLD.synced_additional_halls::jsonb
+         AND NEW.additional_halls::jsonb IS DISTINCT FROM OLD.additional_halls::jsonb THEN
+        NEW.synced_additional_halls := NEW.additional_halls;
+      END IF;
+      NEW.hall := OLD.hall;
+      NEW.additional_halls := OLD.additional_halls;
+    END IF;
+  ELSE
+    NEW.synced_hall := NEW.hall;
+    NEW.synced_additional_halls := NEW.additional_halls;
+  END IF;
+  RETURN NEW;
+END;
 $$;
 
 
@@ -3150,6 +3256,46 @@ END $$;
 
 
 --
+-- Name: trg_member_teams_purge_future_rsvps(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.trg_member_teams_purge_future_rsvps() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  IF OLD.member IS NULL OR OLD.team IS NULL THEN
+    RETURN NULL;
+  END IF;
+  -- Still on the team (re-added in the same transaction, or a duplicate row)?
+  IF EXISTS (SELECT 1 FROM member_teams mt WHERE mt.member = OLD.member AND mt.team = OLD.team) THEN
+    RETURN NULL;
+  END IF;
+
+  DELETE FROM participations p
+   USING trainings t
+   WHERE p.activity_type = 'training'
+     AND p.training = t.id
+     AND t.team = OLD.team
+     AND t.date >= CURRENT_DATE
+     AND p.member = OLD.member
+     AND p.is_staff = false;
+
+  DELETE FROM participations p
+   USING games g
+   WHERE p.activity_type = 'game'
+     AND p.activity_id = g.id::text
+     AND g.kscw_team = OLD.team
+     AND g.date >= CURRENT_DATE
+     AND p.member = OLD.member
+     AND p.is_staff = false
+     AND NOT EXISTS (SELECT 1 FROM game_guests gg WHERE gg.game = g.id AND gg.member = OLD.member);
+
+  RETURN NULL;
+END;
+$$;
+
+
+--
 -- Name: trg_members_coach_approval_guard(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -3432,6 +3578,24 @@ BEGIN
     NEW.event := NEW.activity_id::int;
   ELSE
     NEW.event := NULL;
+  END IF;
+  RETURN NEW;
+END;
+$_$;
+
+
+--
+-- Name: trg_participations_sync_training(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.trg_participations_sync_training() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+BEGIN
+  IF NEW.activity_type = 'training' AND NEW.activity_id ~ '^[0-9]+$' THEN
+    NEW.training := NEW.activity_id::int;
+  ELSE
+    NEW.training := NULL;
   END IF;
   RETURN NEW;
 END;
@@ -11492,6 +11656,7 @@ CREATE TABLE public.participations (
     claimed_at timestamp with time zone,
     requested_status character varying(16),
     promoted_at timestamp with time zone,
+    training integer,
     CONSTRAINT participations_activity_type_chk CHECK (((activity_type)::text = ANY ((ARRAY['training'::character varying, 'game'::character varying, 'event'::character varying])::text[]))),
     CONSTRAINT participations_status_chk CHECK (((status)::text = ANY ((ARRAY['confirmed'::character varying, 'declined'::character varying, 'tentative'::character varying, 'waitlisted'::character varying])::text[])))
 );
@@ -11558,6 +11723,13 @@ COMMENT ON COLUMN public.participations.requested_status IS 'System-set (trg_par
 --
 
 COMMENT ON COLUMN public.participations.promoted_at IS 'System-set: when the capacity rebalance moved this RSVP from the waiting list to a seat. Cleared when it leaves the seat. The app lets a member moved up after the deadline still say No.';
+
+
+--
+-- Name: COLUMN participations.training; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.participations.training IS 'Derived mirror of activity_id when activity_type = ''training'' (NULL otherwise). Maintained by trg_participations_sync_training — never write it by hand. Exists so policy filters can join an RSVP to its training; (activity_type, activity_id) remain the source of truth.';
 
 
 --
@@ -17432,6 +17604,13 @@ CREATE INDEX games_hall_index ON public.games USING btree (hall);
 
 
 --
+-- Name: games_hall_override_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX games_hall_override_idx ON public.games USING btree (id) WHERE hall_override;
+
+
+--
 -- Name: games_kscw_team_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -18094,6 +18273,13 @@ CREATE INDEX participations_event_idx ON public.participations USING btree (even
 --
 
 CREATE INDEX participations_member_index ON public.participations USING btree (member);
+
+
+--
+-- Name: participations_training_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX participations_training_idx ON public.participations USING btree (training) WHERE (training IS NOT NULL);
 
 
 --
@@ -18776,6 +18962,13 @@ CREATE TRIGGER trg_games_0_bb_floor_claims AFTER INSERT OR UPDATE OF type, date,
 
 
 --
+-- Name: games trg_games_0_hall_override; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_games_0_hall_override BEFORE INSERT OR UPDATE ON public.games FOR EACH ROW EXECUTE FUNCTION public.kscw_games_hall_override();
+
+
+--
 -- Name: games trg_games_0_purge_polymorphic; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -18850,6 +19043,13 @@ CREATE TRIGGER trg_household_members_rebuild AFTER INSERT OR DELETE OR UPDATE ON
 --
 
 CREATE CONSTRAINT TRIGGER trg_member_guardians_unbind_push AFTER DELETE ON public.member_guardians DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.trg_member_guardians_unbind_push();
+
+
+--
+-- Name: member_teams trg_member_teams_purge_future_rsvps; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE CONSTRAINT TRIGGER trg_member_teams_purge_future_rsvps AFTER DELETE ON public.member_teams DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.trg_member_teams_purge_future_rsvps();
 
 
 --
@@ -18976,6 +19176,13 @@ CREATE TRIGGER trg_participations_guest_block BEFORE INSERT OR UPDATE ON public.
 --
 
 CREATE TRIGGER trg_participations_sync_event BEFORE INSERT OR UPDATE ON public.participations FOR EACH ROW EXECUTE FUNCTION public.trg_participations_sync_event();
+
+
+--
+-- Name: participations trg_participations_sync_training; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_participations_sync_training BEFORE INSERT OR UPDATE ON public.participations FOR EACH ROW EXECUTE FUNCTION public.trg_participations_sync_training();
 
 
 --
@@ -20673,6 +20880,14 @@ ALTER TABLE ONLY public.games
 
 
 --
+-- Name: games games_synced_hall_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.games
+    ADD CONSTRAINT games_synced_hall_foreign FOREIGN KEY (synced_hall) REFERENCES public.halls(id) ON DELETE SET NULL;
+
+
+--
 -- Name: hall_closures hall_closures_hall_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -20958,6 +21173,14 @@ ALTER TABLE ONLY public.participations
 
 ALTER TABLE ONLY public.participations
     ADD CONSTRAINT participations_member_foreign FOREIGN KEY (member) REFERENCES public.members(id) ON DELETE CASCADE;
+
+
+--
+-- Name: participations participations_training_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.participations
+    ADD CONSTRAINT participations_training_foreign FOREIGN KEY (training) REFERENCES public.trainings(id) ON DELETE CASCADE;
 
 
 --
@@ -21594,7 +21817,7 @@ ALTER TABLE public.volley_feedback ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict NBLIqLFCLl9hYre7oe6sb7oI7LSMhkPaFcDfzvMgYBFgi45ADQDilsSmyn55RGk
+\unrestrict zMU9tJQZywn5oiCXg7SicoM1UYij9oJtRjOIdedfHYDeYAoZipkNaqhzFjpcS1r
 
 
 
@@ -21612,7 +21835,7 @@ CREATE TRIGGER trg_directus_users_revoke_managed AFTER UPDATE OF email, status, 
 
 
 -- ============================================================================
--- Migration tracker seed — 456 migration(s) already in the schema above.
+-- Migration tracker seed — 463 migration(s) already in the schema above.
 -- GENERATED with the snapshot; do not hand-edit.
 -- ============================================================================
 -- Schema-qualified: pg_dump's header emptied search_path for this session.
@@ -22081,6 +22304,13 @@ FROM (VALUES
   ('449-stats-missing-scorer-hu20-referee-and-taefeler.sql'),
   ('450-hu20-taefeler-not-scorer.sql'),
   ('451-duty-rechecks.sql'),
-  ('452-referee-expenses-one-row-per-payer.sql')
+  ('452-referee-expenses-one-row-per-payer.sql'),
+  ('453-participation-training-fk.sql'),
+  ('454-off-roster-rsvp-purge.sql'),
+  ('455-game-hall-override.sql'),
+  ('456-training-auto-confirm-core-only.sql'),
+  ('457-games-guest-teams-alias.sql'),
+  ('458-games-livestream.sql'),
+  ('459-drop-games-livestream.sql')
 ) AS v(fname)
 ON CONFLICT (filename) DO NOTHING;
