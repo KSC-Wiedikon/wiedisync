@@ -116,6 +116,7 @@ describe('pure helpers', () => {
     await expect(piCall('/status', {}, { env: ENV, fetchImpl: makeFetch({ '/status': new TypeError('fetch failed') }) })).rejects.toMatchObject({ status: 502, code: 'pi_unreachable' })
     await expect(piCall('/status', {}, { env: ENV, fetchImpl: makeFetch({ '/status': { __status: 401 } }) })).rejects.toMatchObject({ status: 502, code: 'pi_auth' })
     await expect(piCall('/status', {}, { env: ENV, fetchImpl: makeFetch({ '/status': { __status: 429 } }) })).rejects.toMatchObject({ status: 503, code: 'pi_locked' })
+    await expect(piCall('/status', {}, { env: ENV, fetchImpl: makeFetch({ '/status': { __status: 530 } }) })).rejects.toMatchObject({ status: 502, code: 'pi_unreachable' })
   })
 
   it('piCall sends the token only as the x-api-token header, with a timeout', async () => {
