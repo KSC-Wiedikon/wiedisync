@@ -378,7 +378,8 @@ export function memberLangToEmailCode(lang) {
  *   1. `directus_users.email` → `members.user` FK → `members.language`
  *   2. `members.email` directly (covers staff/owner addresses that aren't a
  *      Directus user, e.g. external admins, the OWNER_EMAIL constant)
- *   3. fallback to `de`
+ *   3. the owner alias (OWNER_EMAIL) has no member row: English, the owner's language
+ *   4. fallback to `de`
  *
  * @param {object} database - knex instance
  * @param {string[]} emails - recipient addresses (any case)
@@ -412,6 +413,9 @@ export async function bucketEmailsByLocale(database, emails) {
       if (!langMap.has(r.email) && r.language != null) langMap.set(r.email, r.language)
     }
   }
+
+  const ownerAlias = String(process.env.OWNER_EMAIL || 'admin@wiedisync.kscw.ch').toLowerCase()
+  if (!langMap.has(ownerAlias)) langMap.set(ownerAlias, 'english')
 
   for (const email of lower) {
     const code = memberLangToEmailCode(langMap.get(email))
