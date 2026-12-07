@@ -27,13 +27,19 @@ const GAMES = [
   { id: 100, date: TODAY, time: '19:30:00', home_team: 'KSC Wiedikon H1', away_team: 'VBC Gegner', kscw_team: 10, type: 'home', league: '2L', status: null, team_name: 'H1', sport: 'volleyball' },
   { id: 200, date: TODAY, time: '18:00:00', home_team: 'KSC Wiedikon BB', away_team: 'BC Gegner', kscw_team: 20, type: 'home', league: 'BB', status: null, team_name: 'BB1', sport: 'basketball' },
   { id: 300, date: TODAY, time: '20:00:00', home_team: 'X', away_team: 'Y', kscw_team: 10, status: 'cancelled', sport: 'volleyball' },
-  { id: 400, date: TOMORROW, time: '19:00:00', home_team: 'KSC Wiedikon H1', away_team: 'VBC Morgen', kscw_team: 10, type: 'home', status: null, team_name: 'H1', sport: 'volleyball', livestream_url: null },
-  { id: 401, date: TOMORROW, time: '20:00:00', home_team: 'KSC Wiedikon H1', away_team: 'VBC Linked', kscw_team: 10, type: 'home', status: null, team_name: 'H1', sport: 'volleyball', livestream_url: 'https://youtube.com/live/old' },
-  { id: 402, date: YESTERDAY, time: '19:00:00', home_team: 'KSC Wiedikon H1', away_team: 'VBC Gestern', kscw_team: 10, status: null, sport: 'volleyball', livestream_url: null },
+  { id: 400, date: TOMORROW, time: '19:00:00', home_team: 'KSC Wiedikon H1', away_team: 'VBC Morgen', kscw_team: 10, type: 'home', status: null, team_name: 'H1', sport: 'volleyball' },
+  { id: 401, date: TOMORROW, time: '20:00:00', home_team: 'KSC Wiedikon H1', away_team: 'VBC Linked', kscw_team: 10, type: 'home', status: null, team_name: 'H1', sport: 'volleyball' },
+  { id: 402, date: YESTERDAY, time: '19:00:00', home_team: 'KSC Wiedikon H1', away_team: 'VBC Gestern', kscw_team: 10, status: null, sport: 'volleyball' },
 ]
 
-function makeDb({ games = GAMES } = {}) {
-  const state = { logs: [], updates: [] }
+// "Video & livestream" links (game_recordings): 401 already has a scheduled live link.
+const RECORDINGS = [
+  { id: 1, game: 401, url: 'https://youtube.com/live/old', sort: 0 },
+  { id: 2, game: 400, url: 'https://www.youtube.com/watch?v=highlights', sort: 0 },
+]
+
+function makeDb({ games = GAMES, recordings = RECORDINGS } = {}) {
+  const state = { logs: [], updates: [], recordings: recordings.map((r) => ({ ...r })) }
   const db = (table) => {
     const wheres = {}
     const chain = {
@@ -42,6 +48,8 @@ function makeDb({ games = GAMES } = {}) {
       where: (k, v) => { if (typeof k === 'string') wheres[k] = v; else Object.assign(wheres, k); return chain },
       andWhere: () => chain,
       whereNull: () => chain,
+      whereIn: (k, v) => { wheres[`${k}:in`] = v; return chain },
+      orderBy: () => chain,
       first: async () => {
         if (table === 'members') return MEMBERS[wheres.user]
         if (table === 'games as g') { const g = games.find((x) => x.id === wheres['g.id']); return g ? { ...g } : undefined }
@@ -50,13 +58,20 @@ function makeDb({ games = GAMES } = {}) {
       update: async (patch) => { state.updates.push({ table, id: wheres.id, patch }); return 1 },
       select: async () => {
         if (table === 'games as g') return games.map((g) => ({ ...g }))
+        if (table === 'game_recordings') {
+          return state.recordings.filter((r) => (wheres.game != null ? r.game === wheres.game : (wheres['game:in'] ?? []).includes(r.game)))
+        }
         const j = table.split(' ')[0]
         return (LEADS[j]?.[wheres['j.members_id']] ?? []).map((teams_id) => ({ teams_id }))
       },
-      insert: async (row) => { if (table === 'user_logs') state.logs.push(row) },
+      insert: async (row) => {
+        if (table === 'user_logs') state.logs.push(row)
+        if (table === 'game_recordings') state.recordings.push({ id: state.recordings.length + 100, ...row })
+      },
     }
     return chain
   }
+  db.transaction = async (fn) => fn(db)
   db.state = state
   return db
 }
@@ -275,8 +290,10 @@ describe('upcoming games and POST /livestream/schedule', () => {
     expect(res.body.livestream_url).toBe('https://youtube.com/live/abc123')
     expect(fetchImpl.calls[0].url).toBe('https://pi.example/api/youtube/schedule')
     expect(JSON.parse(fetchImpl.calls[0].init.body)).toEqual({ date: TOMORROW, time: '19:00', home: 'KSC Wiedikon H1', away: 'VBC Morgen' })
-    expect(db.state.updates[0]).toMatchObject({ table: 'games', id: 400, patch: { livestream_url: 'https://youtube.com/live/abc123', livestream_id: 'abc123' } })
-    expect(db.state.logs[0]).toMatchObject({ action: 'livestream_schedule', record_id: '400' })
+    const added = db.state.recordings.find((r) => r.url === 'https://youtube.com/live/abc123')
+    expect(added).toMatchObject({ game: 400, title: 'Livestream', show_on_website: false, sort: 1 })
+    expect(db.state.updates).toHaveLength(0)
+    expect(db.state.logs[0]).toMatchObject({ action: 'livestream_schedule', collection_name: 'game_recordings', record_id: '400' })
   })
 
   it('refuses a game that already has a link, a past game, another team — without calling the Pi', async () => {
@@ -285,7 +302,7 @@ describe('upcoming games and POST /livestream/schedule', () => {
       const { res, db } = await call('POST', '/livestream/schedule', { user, body: { gameId }, fetchImpl })
       expect(res.statusCode, `${user} ${gameId}`).toBe(status)
       expect(fetchImpl).not.toHaveBeenCalled()
-      expect(db.state.updates).toHaveLength(0)
+      expect(db.state.recordings).toHaveLength(RECORDINGS.length)
     }
   })
 
@@ -299,7 +316,18 @@ describe('upcoming games and POST /livestream/schedule', () => {
     const { res, db } = await call('POST', '/livestream/schedule', { body: { gameId: 400 }, fetchImpl })
     expect(res.statusCode).toBe(502)
     expect(res.body.detail).toBe('YouTube not connected')
-    expect(db.state.updates).toHaveLength(0)
+    expect(db.state.recordings).toHaveLength(RECORDINGS.length)
     expect(db.state.logs).toHaveLength(0)
+  })
+
+  it('showOnWebsite: true puts the link on kscw.ch', async () => {
+    const fetchImpl = makeFetch({ '/youtube/schedule': BROADCAST })
+    const { db } = await call('POST', '/livestream/schedule', { body: { gameId: 400, showOnWebsite: true }, fetchImpl })
+    expect(db.state.recordings.find((r) => r.url === 'https://youtube.com/live/abc123').show_on_website).toBe(true)
+  })
+
+  it('a non-live video link (highlights) does not block scheduling', async () => {
+    const { res } = await call('GET', '/livestream', { user: 'u-coach' })
+    expect(res.body.upcoming.find((g) => g.id === 400)).toMatchObject({ livestream_url: null, canSchedule: true })
   })
 })

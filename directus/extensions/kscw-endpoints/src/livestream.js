@@ -6,8 +6,9 @@
  *   POST /kscw/livestream/start   { gameId, quality? } → set the game title, then start
  *   POST /kscw/livestream/stop
  *   POST /kscw/livestream/score   → "Connect score": reconnect the LedBox scorebug
- *   POST /kscw/livestream/schedule { gameId } → schedule an unlisted YouTube broadcast for an
- *                                   upcoming game and store its link on the game (migration 458)
+ *   POST /kscw/livestream/schedule { gameId, showOnWebsite? } → schedule an unlisted YouTube
+ *                                   broadcast for an upcoming game and add its link to the game's
+ *                                   "Video & livestream" links (game_recordings, title "Livestream")
  *
  * The Pi keeps its own software and its own page (stream.kscw.ch, the emergency
  * fallback). This module talks to its HTTP API server-to-server with the
@@ -25,11 +26,14 @@ import { writeUserLog } from './activity-log.js'
 import { canSwitchGameHall } from './game-hall-override.js'
 import { parseRoles } from './sport-scope.js'
 import { gameStartMs } from './scorer-roster.js'
+import { normalizeRecordingUrl, MAX_RECORDINGS } from './game-recordings.js'
 
 export const DEFAULT_STREAMPI_URL = 'https://stream.kscw.ch'
 const TIMEOUT_MS = 10_000
 const QUALITIES = ['1080p', '720p']
 const UPCOMING_DAYS = 14
+/** A link the Pi scheduled: https://youtube.com/live/<id> (also www. / m.). */
+export const isYoutubeLiveUrl = (url) => /^https:\/\/(www\.|m\.)?youtube\.com\/live\//i.test(String(url ?? ''))
 
 const httpError = (status, code, error, detail) => Object.assign(new Error(error), { status, code, detail })
 
@@ -152,7 +156,7 @@ export function registerLivestream(router, { database, logger }, { env = process
       .leftJoin('teams as t', 't.id', 'g.kscw_team')
       .where('g.date', '>=', from).andWhere('g.date', '<=', to)
       .select('g.id', 'g.date', 'g.time', 'g.home_team', 'g.away_team', 'g.kscw_team', 'g.type', 'g.league', 'g.status',
-        'g.livestream_url', 't.name as team_name', 't.sport as sport')
+        't.name as team_name', 't.sport as sport')
     return rows
       .filter((g) => g.status !== 'cancelled' && g.status !== 'postponed')
       .sort((x, y) => `${ymd(x.date)} ${x.time ?? ''}`.localeCompare(`${ymd(y.date)} ${y.time ?? ''}`))
@@ -164,6 +168,15 @@ export function registerLivestream(router, { database, logger }, { env = process
   const isAhead = (g, now) => {
     const start = gameStartMs(g)
     return start != null ? start > now : ymd(g.date) >= zurichToday(new Date(now))
+  }
+  /** gameIds → Map(gameId → first YouTube live link among its "Video & livestream" links). */
+  async function liveLinksFor(gameIds) {
+    const out = new Map()
+    if (!gameIds.length) return out
+    const rows = await database('game_recordings').whereIn('game', gameIds)
+      .orderBy([{ column: 'sort' }, { column: 'id' }]).select('game', 'url')
+    for (const r of rows) if (isYoutubeLiveUrl(r.url) && !out.has(Number(r.game))) out.set(Number(r.game), r.url)
+    return out
   }
   const scheduling = new Set() // gameIds with a schedule call in flight — one broadcast per game
 
@@ -186,6 +199,7 @@ export function registerLivestream(router, { database, logger }, { env = process
       const today = zurichToday()
       const games = upcoming.filter((g) => ymd(g.date) === today)
       const now = Date.now()
+      const liveLinks = await liveLinksFor(upcoming.filter((g) => canStart(c, g)).map((g) => g.id))
       let status = null
       let piError = null
       try {
@@ -219,8 +233,8 @@ export function registerLivestream(router, { database, logger }, { env = process
           away_team: g.away_team,
           team_name: g.team_name ?? null,
           sport: g.sport ?? null,
-          livestream_url: g.livestream_url ?? null,
-          canSchedule: !g.livestream_url && isAhead(g, now),
+          livestream_url: liveLinks.get(Number(g.id)) ?? null,
+          canSchedule: !liveLinks.has(Number(g.id)) && isAhead(g, now),
         })),
       })
     } catch (err) { fail(res, err, 'GET') }
@@ -261,10 +275,13 @@ export function registerLivestream(router, { database, logger }, { env = process
       const game = await database('games as g')
         .leftJoin('teams as t', 't.id', 'g.kscw_team')
         .where('g.id', gameId)
-        .first('g.id', 'g.date', 'g.time', 'g.home_team', 'g.away_team', 'g.kscw_team', 'g.status', 'g.livestream_url', 't.sport as sport')
+        .first('g.id', 'g.date', 'g.time', 'g.home_team', 'g.away_team', 'g.kscw_team', 'g.status', 't.sport as sport')
       if (!game) throw httpError(404, 'not_found', 'Game not found')
       if (!canStart(c, game)) throw httpError(403, 'forbidden', 'Only admins and the coaches of this team can schedule its livestream')
-      if (game.livestream_url) throw httpError(409, 'already_scheduled', 'This game already has a livestream link')
+      const showOnWebsite = req.body?.showOnWebsite === true
+      const existing = await database('game_recordings').where('game', gameId).select('url')
+      if (existing.some((r) => isYoutubeLiveUrl(r.url))) throw httpError(409, 'already_scheduled', 'This game already has a livestream link')
+      if (existing.length >= MAX_RECORDINGS) throw httpError(409, 'too_many_links', `At most ${MAX_RECORDINGS} video links per game`)
       if (game.status === 'cancelled' || game.status === 'postponed') throw httpError(409, 'not_played', 'This game is not being played')
       if (!isAhead(game, Date.now())) throw httpError(409, 'in_past', 'This game has already started')
       if (scheduling.has(gameId)) throw httpError(409, 'already_scheduled', 'This game is being scheduled right now')
@@ -279,15 +296,33 @@ export function registerLivestream(router, { database, logger }, { env = process
       if (out?.ok === false || !b?.id || !/^https:\/\//.test(String(b.url ?? ''))) {
         throw httpError(502, 'schedule_failed', 'The Stream Pi could not schedule the broadcast', out?.error ?? null)
       }
-      // Only if still empty: a link set meanwhile is never overwritten.
-      const updated = await database('games').where('id', gameId).whereNull('livestream_url')
-        .update({ livestream_url: String(b.url).slice(0, 255), livestream_id: String(b.id).slice(0, 64), date_updated: new Date() })
-      if (!updated) log.warn({ msg: `livestream schedule: game ${gameId} got a link meanwhile; broadcast ${b.id} not stored`, event: 'livestream_schedule_race' })
-      await writeUserLog(database, log, {
-        accountability: req.accountability, action: 'livestream_schedule', collection: 'games', recordId: gameId,
-        data: { broadcast: b.id, url: b.url, start: b.start ?? null },
+      const url = normalizeRecordingUrl(b.url) // same https rule as the "Video & livestream" editor
+      if (!url) throw httpError(502, 'schedule_failed', 'The Stream Pi sent an invalid link')
+      const actor = await database('members').where('user', req.accountability.user).first('first_name', 'last_name', 'email')
+      await database.transaction(async (trx) => {
+        const rows = await trx('game_recordings').where('game', gameId).select('url', 'sort')
+        // A live link added meanwhile (editor or another tab) wins; this broadcast is then left unlinked.
+        if (rows.some((r) => isYoutubeLiveUrl(r.url))) {
+          log.warn({ msg: `livestream schedule: game ${gameId} got a live link meanwhile; broadcast ${b.id} not linked`, event: 'livestream_schedule_race' })
+          return
+        }
+        await trx('game_recordings').insert({
+          game: gameId,
+          url,
+          title: 'Livestream',
+          show_on_website: showOnWebsite,
+          sort: rows.reduce((m, r) => Math.max(m, Number(r.sort) || 0), -1) + 1,
+          created_by_name: actor ? `${actor.first_name ?? ''} ${actor.last_name ?? ''}`.trim() || null : null,
+          created_by_email: actor?.email ?? null,
+          date_created: new Date(),
+          date_updated: new Date(),
+        })
       })
-      res.json({ ok: true, livestream_url: b.url, broadcast: { id: b.id, title: b.title ?? null, start: b.start ?? null } })
+      await writeUserLog(database, log, {
+        accountability: req.accountability, action: 'livestream_schedule', collection: 'game_recordings', recordId: gameId,
+        data: { broadcast: b.id, url, start: b.start ?? null, show_on_website: showOnWebsite },
+      })
+      res.json({ ok: true, livestream_url: url, broadcast: { id: b.id, title: b.title ?? null, start: b.start ?? null } })
     } catch (err) { fail(res, err, 'schedule') } finally { if (claimed != null) scheduling.delete(claimed) }
   })
 

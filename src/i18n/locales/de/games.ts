@@ -99,7 +99,6 @@ export default {
   home: 'Heim',
   away: 'Gast',
   referees: 'Schiedsrichter',
-  livestream: 'Livestream',
   scorerDuties: 'Schreiberdienst',
   scorer: 'Schreiber',
   referee: 'Schiri',

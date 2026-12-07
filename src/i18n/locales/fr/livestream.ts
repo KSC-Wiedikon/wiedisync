@@ -63,4 +63,8 @@ export default {
   error_in_past: 'Ce match a déjà commencé',
   error_not_played: "Ce match n'a pas lieu",
   error_schedule_failed: "Le Stream Pi n'a pas pu planifier la diffusion",
+  showOnWebsite: 'Afficher sur kscw.ch',
+  showOnWebsiteHint: "Le lien est mis en avant sur le site du club jusqu'au match.",
+  cancel: 'Annuler',
+  error_too_many_links: 'Ce match a déjà 10 liens vidéo',
 }

@@ -920,23 +920,6 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
           </div>
         )}
 
-        {/* Scheduled YouTube livestream (Livestream page) — read-only here */}
-        {game.livestream_url && sanitizeUrl(game.livestream_url) && (
-          <div className="space-y-2 border-t border-hairline px-6 py-4">
-            <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-              {t('livestream')}
-            </h4>
-            <a
-              href={sanitizeUrl(game.livestream_url)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block break-all text-sm text-primary hover:underline dark:text-brand-300"
-            >
-              {game.livestream_url} ↗
-            </a>
-          </div>
-        )}
-
         {/* Video recordings / livestream — every member sees them; coach/TR/admin edit */}
         <GameRecordingsSection gameId={game.id} canManage={!readOnly && canEditAsCoach} upcoming={game.status === 'scheduled' || game.status === 'live'} />
 

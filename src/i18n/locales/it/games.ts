@@ -96,7 +96,6 @@ export default {
   home: 'Casa',
   away: 'Trasferta',
   referees: 'Arbitri',
-  livestream: 'Livestream',
   scorerDuties: 'Segnapunti',
   scorer: 'Segnapunti',
   referee: 'Arbitro',

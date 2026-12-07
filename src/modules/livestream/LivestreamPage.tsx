@@ -5,6 +5,8 @@ import { Navigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Check, Play, Square, RefreshCw, CalendarPlus, Copy } from 'lucide-react'
 import IconButton from '../../components/IconButton'
+import Modal from '../../components/Modal'
+import { Switch } from '@/components/ui/switch'
 import { sanitizeUrl } from '../../utils/sanitizeUrl'
 import { useAuth } from '../../hooks/useAuth'
 import { useConfirm } from '../../components/ConfirmProvider'
@@ -14,7 +16,7 @@ import { cn } from '@/lib/utils'
 import { formatDateZurich } from '../../utils/dateHelpers'
 import {
   fetchLivestream, startLivestream, stopLivestream, reconnectScore, scheduleLivestream,
-  type Quality, type StreamState,
+  type Quality, type StreamState, type UpcomingGame,
 } from './livestreamApi'
 
 const POLL_MS = 3000
@@ -46,12 +48,15 @@ export default function LivestreamPage() {
   const [quality, setQuality] = useState<Quality | null>(null)
   const [busy, setBusy] = useState<'start' | 'stop' | 'score' | null>(null)
   const [scheduling, setScheduling] = useState<number | null>(null)
+  // The game whose "Schedule on YouTube" confirmation is open, and its kscw.ch switch (off each time).
+  const [pending, setPending] = useState<UpcomingGame | null>(null)
+  const [showOnWebsite, setShowOnWebsite] = useState(false)
 
   const errorText = useCallback((err: unknown) => {
     const e = err as { body?: { code?: string; detail?: string } }
     const code = e?.body?.code
     const known = ['not_configured', 'pi_unreachable', 'pi_auth', 'pi_locked', 'pi_error', 'already_running', 'start_failed', 'stop_failed', 'score_failed', 'forbidden', 'not_today',
-      'already_scheduled', 'in_past', 'not_played', 'schedule_failed']
+      'already_scheduled', 'in_past', 'not_played', 'schedule_failed', 'too_many_links']
     const base = code && known.includes(code) ? t(`error_${code}`) : t('error_generic')
     return e?.body?.detail ? `${base} (${e.body.detail})` : base
   }, [t])
@@ -97,12 +102,14 @@ export default function LivestreamPage() {
     await run('stop', stopLivestream, t('stopped'))
   }
   const onScore = () => run('score', reconnectScore, t('scoreRequested'))
-  const onSchedule = async (g: { id: number; home_team: string; away_team: string; date: string; time: string | null }) => {
-    const when = `${formatDateZurich(g.date)}${g.time ? ` ${g.time}` : ''}`
-    if (!(await confirm({ title: t('scheduleTitle'), message: t('scheduleConfirm', { home: g.home_team, away: g.away_team, when }), confirmLabel: t('schedule') }))) return
+  const askSchedule = (g: UpcomingGame) => { setShowOnWebsite(false); setPending(g) }
+  const onSchedule = async () => {
+    const g = pending
+    if (!g) return
+    setPending(null)
     setScheduling(g.id)
     try {
-      await scheduleLivestream(g.id)
+      await scheduleLivestream(g.id, showOnWebsite)
       toast.success(t('scheduled'))
       await load()
     } catch (err) {
@@ -261,7 +268,7 @@ export default function LivestreamPage() {
                   </div>
                 ) : g.canSchedule ? (
                   <Button className="mt-2 w-full" variant="outline" icon={<CalendarPlus />}
-                    loading={scheduling === g.id} disabled={scheduling != null} onClick={() => onSchedule(g)}>
+                    loading={scheduling === g.id} disabled={scheduling != null} onClick={() => askSchedule(g)}>
                     {t('schedule')}
                   </Button>
                 ) : (
@@ -272,6 +279,31 @@ export default function LivestreamPage() {
           </ul>
         )}
       </section>
+
+      <Modal open={pending != null} onClose={() => setPending(null)} title={t('scheduleTitle')} size="sm">
+        {pending && (
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              {t('scheduleConfirm', {
+                home: pending.home_team,
+                away: pending.away_team,
+                when: `${formatDateZurich(pending.date)}${pending.time ? ` ${pending.time}` : ''}`,
+              })}
+            </p>
+            <label className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-hairline bg-surface-sunken px-3 py-2">
+              <span className="min-w-0">
+                <span className="block text-sm font-medium text-foreground">{t('showOnWebsite')}</span>
+                <span className="block text-xs text-muted-foreground">{t('showOnWebsiteHint')}</span>
+              </span>
+              <Switch checked={showOnWebsite} onCheckedChange={setShowOnWebsite} aria-label={t('showOnWebsite')} />
+            </label>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button variant="outline" onClick={() => setPending(null)}>{t('cancel')}</Button>
+              <Button icon={<CalendarPlus />} onClick={onSchedule}>{t('schedule')}</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   )
 }
