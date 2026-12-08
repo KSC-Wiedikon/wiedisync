@@ -11,7 +11,7 @@
  *     basketball: the BB admins only,
  *   - records the press on games.duty_leader_alert_json (migration 203).
  * POST may carry { status: 'late' | 'absent', note }: the official says they
- * will be late or cannot come. Each new status/note re-sends the email and
+ * will be late or cannot come; the note is mandatory with a status. Each new status/note re-sends the email and
  * notifies the team leaders + sport admins in the app (bell + push).
  *
  * GET returns the revealed leaders (only once the official has alerted) +
@@ -260,6 +260,8 @@ export function registerDutyLeaderContact(router, ctx) {
       const rawStatus = req.body?.status
       if (rawStatus != null && !STATUSES.includes(rawStatus)) return res.status(400).json({ error: 'Invalid status' })
       const rawNote = typeof req.body?.note === 'string' ? req.body.note.trim().slice(0, NOTE_MAX) : ''
+      // "I'll be late" / "I can't come" must say why (owner, 08.12.2026).
+      if (rawStatus && !rawNote) return res.status(400).json({ error: 'Note required' })
 
       const leaders = await leadersFor(database, game.kscw_team)
       const alerts = parseAlert(game.duty_leader_alert_json)

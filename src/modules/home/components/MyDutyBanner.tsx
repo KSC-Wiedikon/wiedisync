@@ -100,12 +100,16 @@ function DutyBannerCard({ duty, now }: { duty: MyDuty; now: number }) {
 
           {showEmergency && (
             <div className="mt-3 space-y-2">
+              <label htmlFor={`duty-note-${game.id}-${role}`} className="block text-xs font-medium text-amber-900 dark:text-amber-100">
+                {t('dutyEmergencyNoteLabel')}
+              </label>
               <Textarea
+                id={`duty-note-${game.id}-${role}`}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 maxLength={500}
                 rows={2}
-                aria-label={t('dutyEmergencyNoteLabel')}
+                required
                 placeholder={t('dutyEmergencyNotePlaceholder')}
               />
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -114,7 +118,7 @@ function DutyBannerCard({ duty, now }: { duty: MyDuty; now: number }) {
                     key={s}
                     variant="outline"
                     onClick={() => onEmergency(s)}
-                    disabled={busy}
+                    disabled={busy || !note.trim()}
                     aria-pressed={sentStatus === s}
                     className={cn('w-full', sentStatus === s && 'bg-selected text-selected-foreground hover:bg-selected/90 hover:text-selected-foreground')}
                   >
