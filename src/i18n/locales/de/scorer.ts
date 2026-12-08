@@ -102,6 +102,7 @@ export default {
   confirmSelfAssignArrival_scorer_scoreboard: 'Du musst spätestens <strong>30 Minuten</strong> vor Spielbeginn in der Halle sein.',
   confirmSelfAssignArrival_referee: 'Du musst spätestens <strong>30 Minuten</strong> vor Spielbeginn in der Halle sein.',
   confirmSelfAssignArrival_bb: 'Du musst spätestens <strong>20 Minuten</strong> vor Spielbeginn in der Halle sein.',
+  confirmSelfAssignGuide_bb: 'Lies vor dem Einsatz die Anleitung zum digitalen Matchblatt (PDF).',
   confirmSelfAssignWarning: 'Diese Wahl ist <strong>endgültig</strong>. Sobald du eine Aufgabe übernimmst, kannst du sie nicht mehr abgeben; der einzige Weg ist, sie <strong>an ein anderes Mitglied zu delegieren</strong>.',
   confirmSelfAssignAbsence: 'Du hast an diesem Datum eine Absenz eingetragen. Du kannst den Dienst trotzdem übernehmen, prüfe aber zuerst deine Verfügbarkeit.',
   cancelAction: 'Abbrechen',

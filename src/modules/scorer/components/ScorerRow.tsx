@@ -11,7 +11,7 @@ import DelegationModal from './DelegationModal'
 import { downloadICal } from '../../../utils/icalGenerator'
 import type { CalendarEntry } from '../../../types/calendar'
 import { currentLocale, formatTime, formatDayMonthZurich, formatWeekdayZurich, toUtcIsoFromDatetimeLocal, isWithinGameContactWindow, DUTY_ARRIVAL_MIN } from '../../../utils/dateHelpers'
-import { Calendar, MapPin, Clock, AlertTriangle, Users, Check, Plus } from 'lucide-react'
+import { Calendar, MapPin, Clock, AlertTriangle, FileText, Users, Check, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ActivityRow, DateRail, RowChip, TeamPair } from '@/components/ActivityRow'
 import { hasApiErrorCode } from '@/lib/apiErrorCode'
@@ -55,6 +55,9 @@ interface ScorerRowProps {
 
 import { asObj } from '../../../utils/relations'
 import { hasAnyAssignment, isFullyAssigned, isVbCombinedMode, isVbRefereeMode } from './assignmentStatus'
+
+// Stable URL on kscw.ch (kscw-website public/docs/basketball); file is replaced in place on new ProBasket versions.
+const BB_SCORESHEET_GUIDE_URL = 'https://kscw.ch/docs/basketball/anleitung-digitales-matchblatt-probasket.pdf'
 
 export type ExpandedGame = Game
 
@@ -704,6 +707,13 @@ export default function ScorerRow({
                     }}
                   />
                 </div>
+
+                {sport === 'basketball' && (
+                  <a href={BB_SCORESHEET_GUIDE_URL} target="_blank" rel="noopener noreferrer" className="flex gap-3 rounded-lg px-1 py-2.5 text-sm leading-relaxed text-brand-600 underline-offset-2 hover:underline dark:text-brand-400">
+                    <FileText className="mt-0.5 h-4 w-4 shrink-0" />
+                    {t('confirmSelfAssignGuide_bb')}
+                  </a>
+                )}
 
                 {/* Absence alert — the user is marked absent on this date. Does
                     NOT block the claim, just warns. */}

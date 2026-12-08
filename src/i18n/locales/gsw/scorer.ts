@@ -102,6 +102,7 @@ export default {
   confirmSelfAssignArrival_scorer_scoreboard: 'Du muesch spötischtens <strong>30 Minute</strong> vor Spielbeginn i de Halle sii.',
   confirmSelfAssignArrival_referee: 'Du muesch spötischtens <strong>30 Minute</strong> vor Spielbeginn i de Halle sii.',
   confirmSelfAssignArrival_bb: 'Du muesch spötischtens <strong>20 Minute</strong> vor Spielbeginn i de Halle sii.',
+  confirmSelfAssignGuide_bb: 'Lies vor em Iisatz d Aaleitig zum digitale Matchblatt (PDF).',
   confirmSelfAssignWarning: 'Die Wahl isch <strong>endgültig</strong>. Sobald du en Iisatz übernimmsch, chasch en nüme abgäh — du chasch en nur no <strong>amene andere Mitglied wiitergäh</strong>.',
   confirmSelfAssignAbsence: 'Du häsch a däm Datum e Absänz iiträit. Du chasch de Dienst trotzdäm übernäh, aber prüef zerscht dini Verfüegbarkeit.',
   cancelAction: 'Abbräche',
