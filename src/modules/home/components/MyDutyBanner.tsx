@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { AlertTriangle, Phone, ClipboardList } from 'lucide-react'
+import { AlertTriangle, Phone, ClipboardList, Send } from 'lucide-react'
 import { kscwApi } from '../../../lib/api'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -60,7 +60,9 @@ function DutyBannerCard({ duty, now }: { duty: MyDuty; now: number }) {
   const [revealed, setRevealed] = useState<Leader[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
-  const [sentStatus, setSentStatus] = useState<DutyStatus | null>(null)
+  // Emergency flow: the button opens the choice, then the (mandatory) note, then Send.
+  const [open, setOpen] = useState(false)
+  const [choice, setChoice] = useState<DutyStatus | null>(null)
   const { game, role, startMs } = duty
 
   const showEmergency =
@@ -69,17 +71,16 @@ function DutyBannerCard({ duty, now }: { duty: MyDuty; now: number }) {
   const matchup = `${game.home_team} – ${game.away_team}`
   const when = `${game.date ? formatDate(game.date) : ''}${game.time ? ` · ${formatTime(game.time)}` : ''}`
 
-  // status = null is the plain "contact team leaders" press; the note goes along either way.
-  async function onEmergency(status: DutyStatus | null = null) {
+  async function onSend() {
+    if (!choice || !note.trim()) return
     setBusy(true)
     try {
       const res = await kscwApi<{ leaders: Leader[] }>(`/games/${game.id}/duty-leader-contact`, {
         method: 'POST',
-        body: { ...(status ? { status } : {}), note: note.trim() },
+        body: { status: choice, note: note.trim() },
       })
       setRevealed(res.leaders ?? [])
-      if (status) setSentStatus(status)
-      toast.success(t(status ? 'dutyStatusSent' : 'dutyEmergencySent'))
+      toast.success(t('dutyStatusSent'))
     } catch {
       toast.error(t('dutyEmergencyError'))
     } finally {
@@ -98,45 +99,59 @@ function DutyBannerCard({ duty, now }: { duty: MyDuty; now: number }) {
           <p className="mt-1 break-words text-sm text-amber-800 dark:text-amber-200/90">{matchup}</p>
           <p className="text-xs text-amber-700/90 dark:text-amber-300/80">{when}</p>
 
-          {showEmergency && (
+          {showEmergency && revealed === null && !open && (
+            <Button
+              variant="destructive"
+              size="lg"
+              onClick={() => setOpen(true)}
+              icon={<AlertTriangle />}
+              className="mt-3 w-full font-semibold"
+            >
+              {t('dutyEmergencyButton')}
+            </Button>
+          )}
+
+          {showEmergency && revealed === null && open && (
             <div className="mt-3 space-y-2">
-              <label htmlFor={`duty-note-${game.id}-${role}`} className="block text-xs font-medium text-amber-900 dark:text-amber-100">
-                {t('dutyEmergencyNoteLabel')}
-              </label>
-              <Textarea
-                id={`duty-note-${game.id}-${role}`}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                maxLength={500}
-                rows={2}
-                required
-                placeholder={t('dutyEmergencyNotePlaceholder')}
-              />
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {(['late', 'absent'] as const).map((s) => (
                   <Button
                     key={s}
                     variant="outline"
-                    onClick={() => onEmergency(s)}
-                    disabled={busy || !note.trim()}
-                    aria-pressed={sentStatus === s}
-                    className={cn('w-full', sentStatus === s && 'bg-selected text-selected-foreground hover:bg-selected/90 hover:text-selected-foreground')}
+                    onClick={() => setChoice(s)}
+                    aria-pressed={choice === s}
+                    className={cn('w-full', choice === s && 'bg-selected text-selected-foreground hover:bg-selected/90 hover:text-selected-foreground')}
                   >
                     {t(s === 'late' ? 'dutyLateButton' : 'dutyAbsentButton')}
                   </Button>
                 ))}
               </div>
-              {revealed === null && (
-                <Button
-                  variant="destructive"
-                  size="lg"
-                  onClick={() => onEmergency()}
-                  disabled={busy}
-                  icon={<AlertTriangle />}
-                  className="w-full font-semibold"
-                >
-                  {t('dutyEmergencyButton')}
-                </Button>
+              {choice && (
+                <>
+                  <label htmlFor={`duty-note-${game.id}-${role}`} className="block text-xs font-medium text-amber-900 dark:text-amber-100">
+                    {t('dutyEmergencyNoteLabel')}
+                  </label>
+                  <Textarea
+                    id={`duty-note-${game.id}-${role}`}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    maxLength={500}
+                    rows={2}
+                    required
+                    autoFocus
+                    placeholder={t('dutyEmergencyNotePlaceholder')}
+                  />
+                  <Button
+                    variant="destructive"
+                    size="lg"
+                    onClick={onSend}
+                    disabled={busy || !note.trim()}
+                    icon={<Send />}
+                    className="w-full font-semibold"
+                  >
+                    {t('dutySendButton')}
+                  </Button>
+                </>
               )}
             </div>
           )}
