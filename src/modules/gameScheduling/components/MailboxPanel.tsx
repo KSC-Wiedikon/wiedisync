@@ -201,6 +201,10 @@ interface ComposeState {
   mode: ComposeMode
 }
 
+const blankCompose = (mode: 'new' | 'group'): ComposeState => mode === 'group'
+  ? { to: '', cc: '', bcc: '', subject: '', html: '', attachments: [], clauses: [], draft: [], mode: 'group' }
+  : { to: '', cc: '', subject: '', html: '', attachments: [], mode: 'new' }
+
 interface Props {
   mailbox: UseMailboxReturn
   /** Which mailbox account this panel is showing — passed through to attachment
@@ -243,7 +247,12 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
   const searchSeq = useRef(0)
   const [detail, setDetail] = useState<MailboxMessageFull | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
-  const [compose, setCompose] = useState<ComposeState | null>(null)
+  // The New email / Email a group tab is in the URL (?tab=new|group) so it
+  // survives a refresh and can be linked; the mailbox itself keeps the URL clean.
+  const [compose, setCompose] = useState<ComposeState | null>(() => {
+    const tab = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('tab')
+    return tab === 'new' || (tab === 'group' && sport === 'admin') ? blankCompose(tab) : null
+  })
   const confirm = useConfirm()
 
   // ── Group send (club mailbox only) ────────────────────────────────────
@@ -910,9 +919,12 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
   type PanelTab = 'inbox' | 'new' | 'group'
   const [parked, setParked] = useState<Partial<Record<'new' | 'group', ComposeState>>>({})
   const activeTab: PanelTab = composeFullScreen && compose ? (compose.mode as 'new' | 'group') : 'inbox'
-  const blankCompose = (mode: 'new' | 'group'): ComposeState => mode === 'group'
-    ? { to: '', cc: '', bcc: '', subject: '', html: '', attachments: [], clauses: [], draft: [], mode: 'group' }
-    : { to: '', cc: '', subject: '', html: '', attachments: [], mode: 'new' }
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (activeTab === 'inbox') url.searchParams.delete('tab')
+    else url.searchParams.set('tab', activeTab)
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+  }, [activeTab])
   const switchTab = (next: PanelTab) => {
     if (next === activeTab) return
     const nextParked = { ...parked }
