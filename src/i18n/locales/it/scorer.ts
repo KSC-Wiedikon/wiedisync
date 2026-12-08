@@ -102,6 +102,7 @@ export default {
   confirmSelfAssignArrival_scorer_scoreboard: 'Devi essere in palestra almeno <strong>30 minuti</strong> prima dell\'inizio del gioco.',
   confirmSelfAssignArrival_referee: 'Devi essere in palestra almeno <strong>30 minuti</strong> prima dell\'inizio del gioco.',
   confirmSelfAssignArrival_bb: 'Devi essere in palestra almeno <strong>20 minuti</strong> prima dell\'inizio del gioco.',
+  confirmSelfAssignGuide_bb: 'Leggi la guida al referto digitale prima del servizio (PDF, in tedesco).',
   confirmSelfAssignWarning: 'Questa scelta è <strong>definitiva</strong>. Una volta presa una mansione non puoi più lasciarla — l\'unico modo per cederla è <strong>delegarla a un altro membro</strong>.',
   confirmSelfAssignAbsence: 'Hai un\'assenza registrata in questa data. Puoi comunque assumere il servizio, ma controlla prima la tua disponibilità.',
   cancelAction: 'Annulla',
