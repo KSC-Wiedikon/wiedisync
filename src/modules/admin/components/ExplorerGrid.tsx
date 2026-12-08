@@ -46,7 +46,7 @@ import {
 } from '../../../utils/countries'
 import { LANGUAGES } from '../../../i18n/languageConfig'
 import { coercePositions, getPositionI18nKey } from '../../../utils/memberPositions'
-import { MEMBER_MULTI_FIELDS, optionLabel } from './memberFieldOptions'
+import { MEMBER_MULTI_FIELDS, MEMBER_SELECT_FIELDS, optionLabel } from './memberFieldOptions'
 import { useConfirm } from '../../../components/ConfirmProvider'
 import CountryMultiSelect from '../../../components/CountryMultiSelect'
 import { FilePreviewDialog } from '../../../components/FilePreview'
@@ -67,7 +67,7 @@ import { memberFieldLabel } from './memberFieldSearch'
 import ExplorerBulkEditModal from './ExplorerBulkEditModal'
 import ExplorerBulkDepartModal from './ExplorerBulkDepartModal'
 import type { CacheShape, MemberTeamRow, StaffRow, ClubdeskSyncStatus, RegFileInfo } from './explorerHelpers'
-import { buildMemberTeamsMap, buildStaffMap, formatShortDate, formatShortDateTime, teamLabel } from './explorerHelpers'
+import { buildMemberTeamsMap, buildStaffMap, displayValue, formatShortDate, formatShortDateTime, teamLabel } from './explorerHelpers'
 import { rosterAddErrorKey } from '../../teams/rosterAddError'
 
 interface Props {
@@ -892,8 +892,10 @@ export default function ExplorerGrid({
         default: {
           const raw = rawField(m, key)
           if (raw == null || raw === '') return ''
-          if (Array.isArray(raw)) return raw.map(String).join(', ')
-          return String(raw)
+          if (Array.isArray(raw)) return raw.map(displayValue).join(', ')
+          const select = MEMBER_SELECT_FIELDS[key]
+          if (select && !select.boolean) return optionLabel(select.options, String(raw))
+          return displayValue(raw)
         }
       }
     }
@@ -926,7 +928,7 @@ export default function ExplorerGrid({
             .join(', ')
         default: {
           const raw = rawField(tm, key)
-          return raw == null ? '' : String(raw)
+          return raw == null ? '' : displayValue(raw)
         }
       }
     }
@@ -1605,7 +1607,8 @@ export default function ExplorerGrid({
             )
           }
           if (c.kind === 'bool') {
-            const on = !!cellText(m, c.key)
+            const text = cellText(m, c.key)
+            const on = text !== '' && text !== 'False'
             const label = colLabel(c, tCol)
             // Writable flag → click-to-toggle; derived flags → read-only.
             // Either way, false shows no mark (only ✓ for true) for easy scanning.

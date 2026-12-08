@@ -198,3 +198,12 @@ export function formatShortDateTime(iso: string | null | undefined): string {
   const mi = String(d.getMinutes()).padStart(2, '0')
   return `${dd}.${mm}.${yy} ${hh}:${mi}`
 }
+
+/** Screen / export text for a raw value: booleans as True / False and bare
+ *  lowercase codes (`active`, `staff_only`) capitalised. Anything with an @,
+ *  a dot or a capital (emails, names, URLs) is left exactly as stored. */
+export function displayValue(raw: unknown): string {
+  if (typeof raw === 'boolean') return raw ? 'True' : 'False'
+  const s = String(raw)
+  return /^[a-z][a-z0-9_]*$/.test(s) ? (s[0].toUpperCase() + s.slice(1)).replace(/_/g, ' ') : s
+}
