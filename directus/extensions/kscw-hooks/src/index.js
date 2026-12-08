@@ -39,6 +39,7 @@ import { currentSeasonShort, seasonStartYear } from '../../kscw-endpoints/src/se
 import { resolveMemberSports, sportAdminScope, sportScopeAllows } from '../../kscw-endpoints/src/member-sport.js'
 import { createActingMemberMiddleware } from './acting-member.js'
 import { createEmailReminders, isWeeklyDigestTime } from './email-reminders.js'
+import { sendReminders as sendScorerReminders } from '../../kscw-endpoints/src/scorer-reminders.js'
 import { isLicenceStatus, notifyLicenceStatusChange, runLicenceStatusSweep } from '../../kscw-endpoints/src/licence-status.js'
 import { parseJsonArray, resolveMemberAudience } from '../../kscw-endpoints/src/audience.js'
 import { loadSuppressed } from '../../kscw-endpoints/src/email-suppression.js'
@@ -5137,6 +5138,18 @@ export default ({ action, filter, init, schedule }, { services, database, logger
       }
     } finally {
       emailRemindersRunning = false
+    }
+  })
+
+  // Scorer duty reminder for tomorrow's home games. Does nothing while the
+  // ScorerPage toggle (app_settings.scorer_reminders_enabled) is off.
+  schedule('0 9 * * *', async () => {
+    try {
+      const r = await sendScorerReminders(database, getSchema, services.MailService, log)
+      if (r.sent || r.errors) log.info(`Scorer reminders: sent=${r.sent}, errors=${r.errors || 0}`)
+    } catch (err) {
+      log.error({ msg: `Scorer reminders: ${err.message}`, event: 'cron.scorer_reminders', stack: err.stack })
+      logCronError('scorer_reminders', err)
     }
   })
 
