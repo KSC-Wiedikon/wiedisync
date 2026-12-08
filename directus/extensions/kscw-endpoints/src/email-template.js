@@ -64,10 +64,10 @@ export function buildInfoCard(rows) {
     const next = i + 1 < rows.length ? rows[i + 1] : null
 
     if (row.halfWidth && next?.halfWidth) {
-      html += `<tr><td style="width:50%;vertical-align:top;padding:0 8px 10px 0"><div style="font-size:11px;text-transform:uppercase;color:#64748b;letter-spacing:0.5px;margin-bottom:2px">${escHtml(row.label)}</div><div style="font-size:14px;font-weight:600;color:#e2e8f0">${escHtml(row.value)}</div></td><td style="width:50%;vertical-align:top;padding:0 0 10px 8px"><div style="font-size:11px;text-transform:uppercase;color:#64748b;letter-spacing:0.5px;margin-bottom:2px">${escHtml(next.label)}</div><div style="font-size:14px;font-weight:600;color:#e2e8f0">${escHtml(next.value)}</div></td></tr>`
+      html += `<tr><td style="width:50%;vertical-align:top;padding:0 8px 10px 0"><div style="font-size:11px;text-transform:uppercase;color:#64748b;letter-spacing:0.5px;margin-bottom:2px">${escHtml(row.label)}</div><div style="font-size:14px;font-weight:600;color:#e2e8f0;white-space:pre-line">${escHtml(row.value)}</div></td><td style="width:50%;vertical-align:top;padding:0 0 10px 8px"><div style="font-size:11px;text-transform:uppercase;color:#64748b;letter-spacing:0.5px;margin-bottom:2px">${escHtml(next.label)}</div><div style="font-size:14px;font-weight:600;color:#e2e8f0;white-space:pre-line">${escHtml(next.value)}</div></td></tr>`
       i += 2
     } else {
-      html += `<tr><td colspan="2" style="padding:0 0 10px"><div style="font-size:11px;text-transform:uppercase;color:#64748b;letter-spacing:0.5px;margin-bottom:2px">${escHtml(row.label)}</div><div style="font-size:14px;font-weight:600;color:#e2e8f0">${escHtml(row.value)}</div></td></tr>`
+      html += `<tr><td colspan="2" style="padding:0 0 10px"><div style="font-size:11px;text-transform:uppercase;color:#64748b;letter-spacing:0.5px;margin-bottom:2px">${escHtml(row.label)}</div><div style="font-size:14px;font-weight:600;color:#e2e8f0;white-space:pre-line">${escHtml(row.value)}</div></td></tr>`
       i++
     }
   }

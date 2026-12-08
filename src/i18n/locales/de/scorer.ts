@@ -204,6 +204,11 @@ export default {
   dutyEmergencyError: 'Alarm konnte nicht gesendet werden. Bitte einen Team-Leiter direkt anrufen.',
   dutyEmergencyRevealed: 'Team-Leiter – jetzt kontaktieren:',
   dutyEmergencyNoLeaders: 'Keine Team-Leiter hinterlegt. Luca oder Thamy kontaktieren.',
+  dutyEmergencyNoteLabel: 'Notiz (Pflicht für Ich komme später / Ich kann nicht)',
+  dutyEmergencyNotePlaceholder: 'Warum, und wann du da bist',
+  dutyLateButton: 'Ich komme später',
+  dutyAbsentButton: 'Ich kann nicht',
+  dutyStatusSent: 'Gesendet. Die Team-Leiter und der Verein wurden benachrichtigt.',
   roleCoach: 'Trainer/in',
   roleResponsible: 'Teamverantwortliche/r',
   // Moved home games (migration 451)

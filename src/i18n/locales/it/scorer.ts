@@ -204,6 +204,11 @@ export default {
   dutyEmergencyError: 'Impossibile inviare l\'avviso. Chiama direttamente un responsabile.',
   dutyEmergencyRevealed: 'Responsabili della squadra — contattali ora:',
   dutyEmergencyNoLeaders: 'Nessun responsabile registrato. Contatta Luca o Thamy.',
+  dutyEmergencyNoteLabel: 'Nota (obbligatoria per Arrivo in ritardo / Non posso venire)',
+  dutyEmergencyNotePlaceholder: 'Perché, e quando arrivi',
+  dutyLateButton: 'Arrivo in ritardo',
+  dutyAbsentButton: 'Non posso venire',
+  dutyStatusSent: 'Inviato. I responsabili della squadra e il club sono stati avvisati.',
   roleCoach: 'Allenatore',
   roleResponsible: 'Responsabile squadra',
   // Moved home games (migration 451)

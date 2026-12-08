@@ -202,6 +202,11 @@ export default {
   dutyEmergencyError: 'Alarm hät nöd chöne gschickt werde. Bitte en Team-Leiter direkt aalüüte.',
   dutyEmergencyRevealed: 'Team-Leiter — jetz kontaktiere:',
   dutyEmergencyNoLeaders: 'Kei Team-Leiter hinterleit. Luca oder Thamy kontaktiere.',
+  dutyEmergencyNoteLabel: 'Notiz (Pflicht für Ich chume spöter / Ich cha nöd)',
+  dutyEmergencyNotePlaceholder: 'Wieso, und wänn du da bisch',
+  dutyLateButton: 'Ich chume spöter',
+  dutyAbsentButton: 'Ich cha nöd',
+  dutyStatusSent: 'Gschickt. D Team-Leiter und de Verein sind informiert.',
   roleCoach: 'Coach',
   roleResponsible: 'Teamverantwortliche/r',
   // Moved home games (migration 451)
