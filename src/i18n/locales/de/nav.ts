@@ -31,7 +31,7 @@ export default {
   adminGroupData: 'Daten & Auswertungen',
   memberTools: 'Mitglieder-Tools',
   jsExport: 'J+S-Export',
-  livestream: 'Livestream',
+  livestream: 'Über YouTube streamen',
   tournaments: 'Turniere',
   finance: 'Finanzen',
   uploadInvoice: 'Rechnung hochladen',

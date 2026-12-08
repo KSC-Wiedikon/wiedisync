@@ -1,5 +1,5 @@
 export default {
-  title: 'Livestream',
+  title: 'Stream via YouTube',
   status: 'Stream Pi',
   state_stopped: 'Not streaming',
   state_starting: 'Starting…',
@@ -81,7 +81,9 @@ export default {
   copyServer: 'Copy server',
   copied: 'Copied',
   loading: 'Loading…',
-  hideSection: 'Hide',
   error_not_volleyball: 'The Stream Pi is for volleyball games only',
   error_rtmp_failed: 'The Stream Pi has no stream key set',
+  tabOwnCamera: 'Own camera',
+  tabStreamPi: 'Stream Pi',
+  modeLabel: 'How to stream',
 }
