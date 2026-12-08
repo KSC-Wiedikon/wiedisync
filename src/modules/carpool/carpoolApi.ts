@@ -157,15 +157,21 @@ export function useCarpoolActions(type: CarpoolActivityType, id: string | number
   const qc = useQueryClient()
   const key = carpoolBoardKey(type, id, user?.id)
 
-  const apply = useCallback((board: CarpoolBoard) => {
+  const apply = useCallback(async (board: CarpoolBoard) => {
+    // A board load started before this action (modal open, tab refocus) would
+    // land after it and paint the old board over the fresh one. Awaited: the
+    // cancel rolls the cache back, which must happen before the write below.
+    await qc.cancelQueries({ queryKey: key, exact: true })
     qc.setQueryData<CarpoolBoardResponse>(key, (prev) => (prev ? { ...prev, data: board } : prev))
+    // The cancelled load was the first one: no header to keep, so load again.
+    if (!qc.getQueryData(key)) void qc.invalidateQueries({ queryKey: key, exact: true })
     void qc.invalidateQueries({ queryKey: ['carpool', 'upcoming'] })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [qc, type, id, user?.id])
 
   const run = useCallback(async (path: string, method: string, body?: unknown) => {
     const res = await kscwApi<{ data: CarpoolBoard }>(path, { method, body })
-    apply(res.data)
+    await apply(res.data)
     return res.data
   }, [apply])
 
