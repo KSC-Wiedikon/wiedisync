@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import DOMPurify from 'dompurify'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { ArrowLeft, ChevronDown, ClipboardList, Paperclip, Users, X } from 'lucide-react'
+import { ChevronDown, ClipboardList, Paperclip, Users, X } from 'lucide-react'
 import { useConfirm } from '../../../components/ConfirmProvider'
 import { Badge } from '../../../components/ui/badge'
 import { Button } from '../../../components/ui/button'
@@ -16,6 +16,7 @@ import { findMergeTokens, unknownMergeTokens } from '../../../utils/mergeTokens'
 import RichTextEditor from '../../../components/RichTextEditor'
 import { FilePreviewDialog } from '../../../components/FilePreview'
 import InlineSpinner from '../../../components/InlineSpinner'
+import TabBar from '../../../components/TabBar'
 import TruncatedText from '../../../components/TruncatedText'
 import { formatDateTimeCompact } from '../../../utils/dateHelpers'
 import {
@@ -904,6 +905,38 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
   // are reading, carry no picker, and stay short.
   const composeFullScreen = !!compose && (compose.mode === 'new' || compose.mode === 'group')
 
+  // New email and Email a group are tabs next to the mailbox. A draft is parked
+  // when you switch away and comes back when you return to its tab.
+  type PanelTab = 'inbox' | 'new' | 'group'
+  const [parked, setParked] = useState<Partial<Record<'new' | 'group', ComposeState>>>({})
+  const activeTab: PanelTab = composeFullScreen && compose ? (compose.mode as 'new' | 'group') : 'inbox'
+  const blankCompose = (mode: 'new' | 'group'): ComposeState => mode === 'group'
+    ? { to: '', cc: '', bcc: '', subject: '', html: '', attachments: [], clauses: [], draft: [], mode: 'group' }
+    : { to: '', cc: '', subject: '', html: '', attachments: [], mode: 'new' }
+  const switchTab = (next: PanelTab) => {
+    if (next === activeTab) return
+    const nextParked = { ...parked }
+    if (composeFullScreen && compose) nextParked[compose.mode as 'new' | 'group'] = compose
+    if (next === 'inbox') {
+      setCompose(null)
+    } else {
+      setCompose(nextParked[next] ?? blankCompose(next))
+      delete nextParked[next]
+    }
+    setParked(nextParked)
+  }
+  const panelTabs = configured ? (
+    <TabBar<PanelTab>
+      tabs={[
+        { key: 'inbox', label: t('mailboxTitle') },
+        { key: 'new', label: t('mailboxNew') },
+        ...(isClubMailbox ? [{ key: 'group' as const, label: t('mailboxGroupSend') }] : []),
+      ]}
+      active={activeTab}
+      onChange={switchTab}
+    />
+  ) : null
+
   const composeTitle = (c: ComposeState) =>
     c.mode === 'reply' ? t('mailboxReply')
       : c.mode === 'replyAll' ? t('mailboxReplyAll')
@@ -1478,17 +1511,10 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
   // cramped dialog in the first place.
   if (composeFullScreen && compose) {
     return (
+      <div className="space-y-4">
+      {panelTabs}
       <Card>
         <CardHeader className="flex flex-row items-center gap-2 space-y-0">
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setCompose(null)}
-            aria-label={t('mailboxBackToInbox')}
-            title={t('mailboxBackToInbox')}
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
           <CardTitle>{composeTitle(compose)}</CardTitle>
         </CardHeader>
         <CardContent>
@@ -1510,11 +1536,13 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
         </CardContent>
         {mergeSampleDialog()}
       </Card>
+      </div>
     )
   }
 
   return (
     <>
+      {panelTabs && <div className="mb-4">{panelTabs}</div>}
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center gap-2 space-y-0">
           <CardTitle className="flex items-center gap-2">
@@ -1527,19 +1555,6 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
                 <span className="hidden text-xs text-muted-foreground/80 sm:inline">
                   {t('mailboxLastSync', { time: formatDateTimeCompact(lastSync) })}
                 </span>
-              )}
-              <Button size="sm" onClick={() => setCompose({ to: '', cc: '', subject: '', html: '', attachments: [], mode: 'new' })}>
-                {t('mailboxNew')}
-              </Button>
-              {isClubMailbox && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setCompose({ to: '', cc: '', bcc: '', subject: '', html: '', attachments: [], clauses: [], draft: [], mode: 'group' })}
-                >
-                  <Users className="mr-1.5 h-4 w-4" />
-                  {t('mailboxGroupSend')}
-                </Button>
               )}
               <Button size="sm" variant="outline" onClick={() => void handleSync()} disabled={syncing}>
                 {syncing ? (
