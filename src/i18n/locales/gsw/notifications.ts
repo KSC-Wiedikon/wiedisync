@@ -110,6 +110,12 @@ export default {
   licence_status_changed: 'Din Lizänzstatus für {{season}} isch jetz: {{status}}',
 
   // Buesse (Migration 069 / Teambuesse Migration 350)
+  // Duty official's emergency banner (duty-leader-contact.js): title = key,
+  // body = {name, role, game, date, note}; note is " · <text>" or empty.
+  dutyEmergencyLabel: 'Iisatz-Notfall',
+  duty_emergency_help: 'Notfall: {{name}} ({{role}}) bruucht Hilf bi {{game}}, {{date}}{{note}}',
+  duty_emergency_late: '{{name}} ({{role}}) chunnt spöter zu {{game}}, {{date}}{{note}}',
+  duty_emergency_absent: '{{name}} ({{role}}) cha de Iisatz bi {{game}} nöd mache, {{date}}{{note}}',
   fineLabel: 'Buess',
   fine_issued: 'Neui Buess vo {{team}}: {{amount}}',
   fine_paid: 'Dini Buess über {{amount}} ({{team}}) isch als zahlt markiert',

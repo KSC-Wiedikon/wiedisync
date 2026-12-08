@@ -118,6 +118,12 @@ export default {
   // its title and a {team, amount, reason} bag as its body, so the bell renders
   // in the READER's language. Untranslated until 2026-09-02 — the bell showed
   // the raw key.
+  // Duty official's emergency banner (duty-leader-contact.js): title = key,
+  // body = {name, role, game, date, note}; note is " · <text>" or empty.
+  dutyEmergencyLabel: 'Duty emergency',
+  duty_emergency_help: 'Emergency: {{name}} ({{role}}) needs help for {{game}}, {{date}}{{note}}',
+  duty_emergency_late: '{{name}} ({{role}}) will be late for {{game}}, {{date}}{{note}}',
+  duty_emergency_absent: "{{name}} ({{role}}) can't do the duty for {{game}}, {{date}}{{note}}",
   fineLabel: 'Fine',
   fine_issued: 'New fine from {{team}}: {{amount}}',
   fine_paid: 'Your fine of {{amount}} ({{team}}) is marked as paid',

@@ -4,6 +4,8 @@ import { toast } from 'sonner'
 import { AlertTriangle, Phone, ClipboardList } from 'lucide-react'
 import { kscwApi } from '../../../lib/api'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
 import { formatDate, formatTime } from '../../../utils/dateHelpers'
 import {
   useMyDuties,
@@ -15,6 +17,7 @@ import {
   DUTY_EMERGENCY_GRACE_MS,
 } from '../../../hooks/useMyDuties'
 
+type DutyStatus = 'late' | 'absent'
 type Leader = { id: number; name: string; role: 'coach' | 'responsible'; phone: string | null; email: string | null }
 
 // Passed as a lazy useState initializer (a reference, not an inline call) so the
@@ -56,6 +59,8 @@ function DutyBannerCard({ duty, now }: { duty: MyDuty; now: number }) {
   const { t } = useTranslation('scorer')
   const [revealed, setRevealed] = useState<Leader[] | null>(null)
   const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState('')
+  const [sentStatus, setSentStatus] = useState<DutyStatus | null>(null)
   const { game, role, startMs } = duty
 
   const showEmergency =
@@ -64,12 +69,17 @@ function DutyBannerCard({ duty, now }: { duty: MyDuty; now: number }) {
   const matchup = `${game.home_team} – ${game.away_team}`
   const when = `${game.date ? formatDate(game.date) : ''}${game.time ? ` · ${formatTime(game.time)}` : ''}`
 
-  async function onEmergency() {
+  // status = null is the plain "contact team leaders" press; the note goes along either way.
+  async function onEmergency(status: DutyStatus | null = null) {
     setBusy(true)
     try {
-      const res = await kscwApi<{ leaders: Leader[] }>(`/games/${game.id}/duty-leader-contact`, { method: 'POST' })
+      const res = await kscwApi<{ leaders: Leader[] }>(`/games/${game.id}/duty-leader-contact`, {
+        method: 'POST',
+        body: { ...(status ? { status } : {}), note: note.trim() },
+      })
       setRevealed(res.leaders ?? [])
-      toast.success(t('dutyEmergencySent'))
+      if (status) setSentStatus(status)
+      toast.success(t(status ? 'dutyStatusSent' : 'dutyEmergencySent'))
     } catch {
       toast.error(t('dutyEmergencyError'))
     } finally {
@@ -88,17 +98,43 @@ function DutyBannerCard({ duty, now }: { duty: MyDuty; now: number }) {
           <p className="mt-1 break-words text-sm text-amber-800 dark:text-amber-200/90">{matchup}</p>
           <p className="text-xs text-amber-700/90 dark:text-amber-300/80">{when}</p>
 
-          {showEmergency && revealed === null && (
-            <Button
-              variant="destructive"
-              size="lg"
-              onClick={onEmergency}
-              disabled={busy}
-              icon={<AlertTriangle />}
-              className="mt-3 w-full font-semibold"
-            >
-              {t('dutyEmergencyButton')}
-            </Button>
+          {showEmergency && (
+            <div className="mt-3 space-y-2">
+              <Textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                maxLength={500}
+                rows={2}
+                aria-label={t('dutyEmergencyNoteLabel')}
+                placeholder={t('dutyEmergencyNotePlaceholder')}
+              />
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {(['late', 'absent'] as const).map((s) => (
+                  <Button
+                    key={s}
+                    variant="outline"
+                    onClick={() => onEmergency(s)}
+                    disabled={busy}
+                    aria-pressed={sentStatus === s}
+                    className={cn('w-full', sentStatus === s && 'bg-selected text-selected-foreground hover:bg-selected/90 hover:text-selected-foreground')}
+                  >
+                    {t(s === 'late' ? 'dutyLateButton' : 'dutyAbsentButton')}
+                  </Button>
+                ))}
+              </div>
+              {revealed === null && (
+                <Button
+                  variant="destructive"
+                  size="lg"
+                  onClick={() => onEmergency()}
+                  disabled={busy}
+                  icon={<AlertTriangle />}
+                  className="w-full font-semibold"
+                >
+                  {t('dutyEmergencyButton')}
+                </Button>
+              )}
+            </div>
           )}
 
           {revealed !== null && (

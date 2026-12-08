@@ -110,6 +110,12 @@ export default {
   licence_status_changed: 'Ton statut de licence pour {{season}} est maintenant : {{status}}',
 
   // Amendes (migration 069 / amendes d'équipe migration 350)
+  // Duty official's emergency banner (duty-leader-contact.js): title = key,
+  // body = {name, role, game, date, note}; note is " · <text>" or empty.
+  dutyEmergencyLabel: 'Urgence de service',
+  duty_emergency_help: 'Urgence : {{name}} ({{role}}) a besoin d\'aide pour {{game}}, {{date}}{{note}}',
+  duty_emergency_late: '{{name}} ({{role}}) sera en retard pour {{game}}, {{date}}{{note}}',
+  duty_emergency_absent: '{{name}} ({{role}}) ne peut pas assurer son service pour {{game}}, {{date}}{{note}}',
   fineLabel: 'Amende',
   fine_issued: 'Nouvelle amende de {{team}} : {{amount}}',
   fine_paid: 'Ton amende de {{amount}} ({{team}}) est marquée comme payée',
