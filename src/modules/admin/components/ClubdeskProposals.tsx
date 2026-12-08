@@ -37,7 +37,7 @@
  * says so and the bulk confirm counts them separately — a select-all must not be
  * able to move somebody's login silently.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { AlertTriangle, Loader2 } from 'lucide-react'
@@ -303,12 +303,14 @@ export default function ClubdeskProposals({ onDone, onCountChange, reloadKey = 0
               <TableHead className="hidden sm:table-cell">{t('dhProposalColOurs')}</TableHead>
               <TableHead>{t('dhProposalColClubdesk')}</TableHead>
               <TableHead className="hidden md:table-cell">{t('dhProposalColWhy')}</TableHead>
-              <TableHead className="w-32 text-right">{t('dhProposalColAction')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.map((p) => (
-              <TableRow key={p.id} className="min-h-11">
+              // Info and the decision on separate rows: as a 7th column the buttons
+              // pushed the table (and the wizard dialog) wider than the screen.
+              <Fragment key={p.id}>
+              <TableRow className="border-b-0">
                 <TableCell>
                   <Checkbox
                     checked={selected.has(p.id)}
@@ -334,15 +336,17 @@ export default function ClubdeskProposals({ onDone, onCountChange, reloadKey = 0
                     </span>
                   )}
                 </TableCell>
-                <TableCell className="hidden whitespace-normal break-words text-muted-foreground sm:table-cell">
+                <TableCell className="hidden whitespace-normal text-muted-foreground [overflow-wrap:anywhere] sm:table-cell">
                   {display(p.current_value, t)}
                 </TableCell>
-                <TableCell className="whitespace-normal break-words">{display(p.proposed_value, t)}</TableCell>
+                <TableCell className="whitespace-normal [overflow-wrap:anywhere]">{display(p.proposed_value, t)}</TableCell>
                 <TableCell className="hidden text-xs text-muted-foreground md:table-cell">
                   {ruleLabel[p.rule]}
                 </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex flex-col justify-end gap-1 sm:flex-row">
+              </TableRow>
+              <TableRow>
+                <TableCell colSpan={6} className="pt-0">
+                  <div className="flex flex-wrap justify-end gap-2">
                     <Button
                       type="button" size="sm" variant="outline"
                       disabled={busy !== null} aria-busy={busy === p.id}
@@ -362,6 +366,7 @@ export default function ClubdeskProposals({ onDone, onCountChange, reloadKey = 0
                   </div>
                 </TableCell>
               </TableRow>
+              </Fragment>
             ))}
           </TableBody>
         </Table>
