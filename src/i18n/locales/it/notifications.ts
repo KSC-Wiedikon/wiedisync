@@ -110,6 +110,12 @@ export default {
   licence_status_changed: 'Il tuo stato della licenza per {{season}} ora è: {{status}}',
 
   // Multe (migrazione 069 / multe di squadra migrazione 350)
+  // Duty official's emergency banner (duty-leader-contact.js): title = key,
+  // body = {name, role, game, date, note}; note is " · <text>" or empty.
+  dutyEmergencyLabel: 'Emergenza servizio',
+  duty_emergency_help: 'Emergenza: {{name}} ({{role}}) ha bisogno di aiuto per {{game}}, {{date}}{{note}}',
+  duty_emergency_late: '{{name}} ({{role}}) arriverà in ritardo per {{game}}, {{date}}{{note}}',
+  duty_emergency_absent: '{{name}} ({{role}}) non può fare il servizio per {{game}}, {{date}}{{note}}',
   fineLabel: 'Multa',
   fine_issued: 'Nuova multa da {{team}}: {{amount}}',
   fine_paid: 'La tua multa di {{amount}} ({{team}}) è segnata come pagata',

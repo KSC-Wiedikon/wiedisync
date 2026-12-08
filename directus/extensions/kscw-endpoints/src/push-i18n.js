@@ -188,6 +188,36 @@ const T = {
     fr: '{by} t\'a retiré·e : {game} le {date}',
     it: '{by} ti ha tolto: {game} il {date}',
   },
+  // Duty official's emergency banner (duty-leader-contact.js). {note} is
+  // pre-formatted as " · <text>" or empty.
+  'dutyEmergency.help.title': {
+    de: 'Notfall: {name} braucht Hilfe',
+    gsw: 'Notfall: {name} bruucht Hilf',
+    en: 'Emergency: {name} needs help',
+    fr: 'Urgence : {name} a besoin d\'aide',
+    it: 'Emergenza: {name} ha bisogno di aiuto',
+  },
+  'dutyEmergency.late.title': {
+    de: '{name} kommt später zum Einsatz',
+    gsw: '{name} chunnt spöter zum Iisatz',
+    en: '{name} will be late for duty',
+    fr: '{name} sera en retard pour son service',
+    it: '{name} arriverà in ritardo al servizio',
+  },
+  'dutyEmergency.absent.title': {
+    de: '{name} kann den Einsatz nicht machen',
+    gsw: '{name} cha de Iisatz nöd mache',
+    en: '{name} can\'t do the duty',
+    fr: '{name} ne peut pas assurer son service',
+    it: '{name} non può fare il servizio',
+  },
+  'dutyEmergency.body': {
+    de: '{role}: {game}, {date}{note}',
+    gsw: '{role}: {game}, {date}{note}',
+    en: '{role}: {game}, {date}{note}',
+    fr: '{role} : {game}, {date}{note}',
+    it: '{role}: {game}, {date}{note}',
+  },
   'dutyRecheck.ask.title': {
     de: 'Dein Einsatz wurde verschoben',
     gsw: 'Din Iisatz isch verschobe worde',

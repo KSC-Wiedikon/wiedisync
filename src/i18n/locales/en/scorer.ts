@@ -204,6 +204,11 @@ export default {
   dutyEmergencyError: 'Could not send the alert. Please call a team leader directly.',
   dutyEmergencyRevealed: 'Contact these team leaders now:',
   dutyEmergencyNoLeaders: 'No team leaders on file. Contact Luca or Thamy.',
+  dutyEmergencyNoteLabel: 'Note (optional)',
+  dutyEmergencyNotePlaceholder: 'For example: train delayed, there at 19:40',
+  dutyLateButton: "I'll be late",
+  dutyAbsentButton: "I can't come",
+  dutyStatusSent: 'Sent. The team leaders and the club have been notified.',
   roleCoach: 'Coach',
   roleResponsible: 'Team responsible',
   // Moved home games (migration 451)

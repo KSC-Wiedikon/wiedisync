@@ -40,6 +40,7 @@ const typeIcons: Record<string, React.ReactNode> = {
   auto_declined_deadline: <CalendarX className="h-4 w-4" />,
   carpool_update: <Car className="h-4 w-4" />,
   team_added: <UserPlus className="h-4 w-4" />,
+  duty_emergency: <AlertTriangle className="h-4 w-4" />,
 }
 
 const typeLabels: Record<string, string> = {
@@ -65,6 +66,7 @@ const typeLabels: Record<string, string> = {
   auto_declined_deadline: 'deadlineMissed',
   carpool_update: 'carpoolLabel',
   team_added: 'teamAdded',
+  duty_emergency: 'dutyEmergencyLabel',
 }
 
 function timeAgo(dateStr: string, t: (key: string, opts?: Record<string, unknown>) => string): string {
