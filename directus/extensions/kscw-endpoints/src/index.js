@@ -74,6 +74,7 @@ import { writeUserLog } from './activity-log.js'
 import { clientIp } from './client-ip.js'
 import { registerSvLicence } from './sv-licence.js'
 import { registerLicenceStatus } from './licence-status.js'
+import { registerBpOfficials } from './bp-officials.js'
 import { registerMigrationsStatus } from './migrations-status.js'
 import { registerSyncStatus } from './sync-status.js'
 import { registerAudit } from './audit.js'
@@ -2800,6 +2801,7 @@ export default {
     registerActivitiesWithParticipations(router, ctx)
     registerSvLicence(router, ctx)
     registerLicenceStatus(router, ctx)
+    registerBpOfficials(router, ctx)
     registerMigrationsStatus(router, ctx)
     registerSyncStatus(router, ctx)
     registerSeasonHealth(router, ctx)
