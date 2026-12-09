@@ -111,6 +111,12 @@ export default {
   licence_status_changed: 'Dein Lizenzstatus für {{season}} ist jetzt: {{status}}',
 
   // Bussen (Migration 069 / Teambussen Migration 350)
+  // Duty official's emergency banner (duty-leader-contact.js): title = key,
+  // body = {name, role, game, date, note}; note is " · <text>" or empty.
+  dutyEmergencyLabel: 'Einsatz-Notfall',
+  duty_emergency_help: 'Notfall: {{name}} ({{role}}) braucht Hilfe bei {{game}}, {{date}}{{note}}',
+  duty_emergency_late: '{{name}} ({{role}}) kommt später zu {{game}}, {{date}}{{note}}',
+  duty_emergency_absent: '{{name}} ({{role}}) kann den Einsatz bei {{game}} nicht machen, {{date}}{{note}}',
   fineLabel: 'Busse',
   fine_issued: 'Neue Busse von {{team}}: {{amount}}',
   fine_paid: 'Deine Busse über {{amount}} ({{team}}) ist als bezahlt markiert',
