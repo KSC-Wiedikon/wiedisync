@@ -2,7 +2,7 @@
 -- KSCW SCHEMA baseline — GENERATED, DO NOT EDIT BY HAND
 -- ============================================================================
 --
--- Generated:   2026-11-23T18:54:36.636Z
+-- Generated:   2026-12-09T10:47:50.080Z
 -- Source:      prod (db=postgres)
 -- Generator:   directus/scripts/regenerate-baseline.mjs
 --
@@ -29,7 +29,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict jh6qkTD3u9cQEUNUvqdwPsFtMwG570S4rFHOH6ciMlq2dsA0FYffCbXu91luH0A
+\restrict f6jyWwP87ZJbz2psiJ2rZjeqUav0AvsR1BlkJjP6gEWqp5l6AFnQSwa8xS0CAsY
 
 -- Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)
 -- Dumped by pg_dump version 16.16 (Debian 16.16-1.pgdg13+1)
@@ -4324,6 +4324,7 @@ CREATE TABLE public.members (
     email_notify_activity_reminders boolean DEFAULT true NOT NULL,
     activity_reminder_lead_minutes integer DEFAULT 1440 NOT NULL,
     email_notify_weekly_digest boolean DEFAULT true NOT NULL,
+    basketplan_person_id integer,
     CONSTRAINT members_activity_reminder_lead_minutes_range CHECK (((activity_reminder_lead_minutes >= 15) AND (activity_reminder_lead_minutes <= 10080))),
     CONSTRAINT members_cantonal_school_no_legacy CHECK (((cantonal_school IS NULL) OR ((lower(btrim((cantonal_school)::text)) <> 'nein'::text) AND (btrim((cantonal_school)::text) <> ALL (ARRAY[''::text, 'Andere Kantonsschule'::text]))))),
     CONSTRAINT members_club_section_values CHECK (((club_section IS NULL) OR ((club_section)::text = ANY ((ARRAY['volleyball'::character varying, 'basketball'::character varying, 'club'::character varying])::text[])))),
@@ -5918,6 +5919,46 @@ CREATE TABLE public.basketplan_nations (
 --
 
 COMMENT ON TABLE public.basketplan_nations IS 'Basketplan nationality picklist: internal numeric id -> ISO 3166-1 alpha-2. Labels are FRENCH and hardcoded regardless of UI locale. ambiguous = legacy abbreviation or an unsupported territory; those must never be auto-applied.';
+
+
+--
+-- Name: basketplan_official_proposals; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.basketplan_official_proposals (
+    id bigint NOT NULL,
+    member_id integer NOT NULL,
+    field character varying(16) NOT NULL,
+    proposed_value boolean NOT NULL,
+    since date,
+    last_scored_at date,
+    status character varying(16) DEFAULT 'pending'::character varying NOT NULL,
+    detected_at timestamp with time zone DEFAULT now() NOT NULL,
+    decided_at timestamp with time zone,
+    decided_by_name character varying(255),
+    decided_by_email character varying(255),
+    CONSTRAINT basketplan_official_proposals_field_check CHECK (((field)::text = ANY ((ARRAY['otr1_bb'::character varying, 'otr2_bb'::character varying, 'otn1_bb'::character varying, 'otn2_bb'::character varying])::text[]))),
+    CONSTRAINT basketplan_official_proposals_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'accepted'::character varying, 'refused'::character varying])::text[])))
+);
+
+
+--
+-- Name: basketplan_official_proposals_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.basketplan_official_proposals_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: basketplan_official_proposals_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.basketplan_official_proposals_id_seq OWNED BY public.basketplan_official_proposals.id;
 
 
 --
@@ -14075,6 +14116,13 @@ ALTER TABLE ONLY public.basketplan_clubs ALTER COLUMN id SET DEFAULT nextval('pu
 
 
 --
+-- Name: basketplan_official_proposals id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.basketplan_official_proposals ALTER COLUMN id SET DEFAULT nextval('public.basketplan_official_proposals_id_seq'::regclass);
+
+
+--
 -- Name: bb_tournament_picks id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -15071,6 +15119,14 @@ ALTER TABLE ONLY public.basketplan_clubs
 
 ALTER TABLE ONLY public.basketplan_nations
     ADD CONSTRAINT basketplan_nations_pkey PRIMARY KEY (bp_id);
+
+
+--
+-- Name: basketplan_official_proposals basketplan_official_proposals_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.basketplan_official_proposals
+    ADD CONSTRAINT basketplan_official_proposals_pkey PRIMARY KEY (id);
 
 
 --
@@ -16670,6 +16726,20 @@ CREATE UNIQUE INDEX basketplan_clubs_bp_club_id_unique ON public.basketplan_club
 --
 
 CREATE UNIQUE INDEX basketplan_clubs_name_unique ON public.basketplan_clubs USING btree (lower(btrim(name)));
+
+
+--
+-- Name: basketplan_official_proposals_pending_uq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX basketplan_official_proposals_pending_uq ON public.basketplan_official_proposals USING btree (member_id, field) WHERE ((status)::text = 'pending'::text);
+
+
+--
+-- Name: basketplan_official_proposals_status_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX basketplan_official_proposals_status_idx ON public.basketplan_official_proposals USING btree (status, member_id);
 
 
 --
@@ -19760,6 +19830,14 @@ ALTER TABLE ONLY public.basketball_team_rules
 
 
 --
+-- Name: basketplan_official_proposals basketplan_official_proposals_member_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.basketplan_official_proposals
+    ADD CONSTRAINT basketplan_official_proposals_member_id_fkey FOREIGN KEY (member_id) REFERENCES public.members(id) ON DELETE CASCADE;
+
+
+--
 -- Name: bb_tournament_picks bb_tournament_picks_picked_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -21817,7 +21895,7 @@ ALTER TABLE public.volley_feedback ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict jh6qkTD3u9cQEUNUvqdwPsFtMwG570S4rFHOH6ciMlq2dsA0FYffCbXu91luH0A
+\unrestrict f6jyWwP87ZJbz2psiJ2rZjeqUav0AvsR1BlkJjP6gEWqp5l6AFnQSwa8xS0CAsY
 
 
 
@@ -21835,7 +21913,7 @@ CREATE TRIGGER trg_directus_users_revoke_managed AFTER UPDATE OF email, status, 
 
 
 -- ============================================================================
--- Migration tracker seed — 459 migration(s) already in the schema above.
+-- Migration tracker seed — 464 migration(s) already in the schema above.
 -- GENERATED with the snapshot; do not hand-edit.
 -- ============================================================================
 -- Schema-qualified: pg_dump's header emptied search_path for this session.
@@ -22307,6 +22385,11 @@ FROM (VALUES
   ('452-referee-expenses-one-row-per-payer.sql'),
   ('453-participation-training-fk.sql'),
   ('454-off-roster-rsvp-purge.sql'),
-  ('455-game-hall-override.sql')
+  ('455-game-hall-override.sql'),
+  ('456-training-auto-confirm-core-only.sql'),
+  ('457-games-guest-teams-alias.sql'),
+  ('458-games-livestream.sql'),
+  ('459-drop-games-livestream.sql'),
+  ('460-basketplan-official-proposals.sql')
 ) AS v(fname)
 ON CONFLICT (filename) DO NOTHING;
