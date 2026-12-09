@@ -5343,6 +5343,26 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     }
   })
 
+  // ── 10. Cron: officials' licences vs Basketplan (Mondays 06:40 UTC) ──
+  // bp-officials.js reads every basketball member's OTR/OTN dates and stages the
+  // differences for Data health. The endpoint answers 202 and writes its own
+  // sync_runs row (bp_officials). Prod only: it logs in to Basketplan.
+  schedule('40 6 * * 1', async () => {
+    if (skipExternalJob('bp_officials', log)) return
+    try {
+      const token = await getCronAccessToken(log, 'BP officials')
+      if (!token) return
+      const res = await fetch('http://localhost:8055/kscw/admin/bp-officials/sync', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (!res.ok) throw new Error(`${res.status} ${await res.text()}`)
+    } catch (err) {
+      log.error({ msg: `BP officials cron: ${err.message}`, event: 'cron.bp_officials', stack: err.stack })
+      logCronError('bp_officials', err)
+    }
+  })
+
   // ── 10a. Cron: Basketplan tournament registration worker (every minute) ──
   // The worker lives in kscw-endpoints (bb-tournament-worker.js, migration
   // 399). This only decides whether a tick is due — mode not 'off', and either
