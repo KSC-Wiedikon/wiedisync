@@ -147,3 +147,15 @@ test('nationality is proposed as a code, and only when it is not in the list (41
   assert.match(sql, /'nationality_codes', nationality_codes, cd_nat_code, 'overwrite'/);
   assert.match(sql, /NOT \(cd_nat_code = ANY \(string_to_array\(replace\(nationality_codes,' ',''\), ','\)\)\)/);
 });
+
+// 09.12.2026: a push-pending member whose birthdate or sex is empty here was
+// skipped by every push (blank risk) and never got the fill that clears it.
+// Only those two fills read mem_any; muted members stay out of it.
+test('birthdate and sex fills reach push-pending members, nothing else does', () => {
+  const block = sql.slice(sql.indexOf('mem_any AS ('), sql.indexOf('prop AS ('));
+  assert.match(block, /clubdesk_sync_exclude IS DISTINCT FROM true/);
+  assert.ok(!block.includes('clubdesk_push_pending'), 'mem_any must not drop push-pending members');
+  assert.equal(sql.split('FROM mem_any').length - 1, 2);
+  assert.match(sql, /'birthdate' AS field[^\n]*\n\s*FROM mem_any WHERE birthdate IS NULL/);
+  assert.match(sql, /'sex', NULL, cd_sex, 'fill'\n\s*FROM mem_any WHERE/);
+});

@@ -548,9 +548,9 @@ describe('buildPushCsv (update set — Offiziellen Lizenz, fill-only, 2026-08-14
     expect(cellsOf({ scorer_vb: true, offiziellen_lizenz_cd: 'OTR2' })[23]).toBe('OTR2')
   })
 
-  it('is NOT gated on clubdesk_push_changes — naming the field changes nothing either way', () => {
+  it('a named scorer change cannot rewrite a BB cell, and an unnamed fill still fills', () => {
     const named = [{ field: 'scorer_vb', old_value: null, new_value: 'true' }]
-    // Named + register set → still echoes. Naming is not a licence to overwrite.
+    // Named + register set on another sport → still echoes.
     expect(cellsOf({ scorer_vb: true, offiziellen_lizenz_cd: 'OTR2', clubdesk_push_changes: named })[23]).toBe('OTR2')
     // Unnamed + register empty → still fills. The flag only had to queue a push.
     expect(cellsOf({ scorer_vb: true, clubdesk_push_changes: [{ field: 'iban', old_value: null, new_value: 'CH…' }] })[23])
@@ -563,6 +563,31 @@ describe('buildPushCsv (update set — Offiziellen Lizenz, fill-only, 2026-08-14
 
   it('cannot blank the register when wiedisync has nothing', () => {
     expect(cellsOf({ scorer_vb: false, offiziellen_lizenz_cd: 'VB SC' })[23]).toBe('VB SC')
+  })
+
+  // 09.12.2026: an accepted Basketplan upgrade (OTR1 → OTR2) could never land,
+  // while the dispatcher still cleared its flag. A named, higher rung on the
+  // cell's own ladder now replaces the cell; nothing else does.
+  it('moves up its own ladder only when the change names the highest rung held', () => {
+    const named = (...fields) => ({ clubdesk_push_changes: fields.map((field) => ({ field, old_value: null, new_value: 'true' })) })
+    const cell = (m) => cellsOf(m)[23]
+    expect(cell({ otr1_bb: true, otr2_bb: true, offiziellen_lizenz_cd: 'OTR1', ...named('otr2_bb') })).toBe('OTR2')
+    expect(cell({ otr1_bb: true, otr2_bb: true, offiziellen_lizenz_cd: 'OTR1', ...named('otr1_bb') })).toBe('OTR1')
+    expect(cell({ otr1_bb: true, otr2_bb: true, offiziellen_lizenz_cd: 'OTR1', ...named('iban') })).toBe('OTR1')
+    // never down
+    expect(cell({ otr1_bb: true, offiziellen_lizenz_cd: 'OTR2', ...named('otr1_bb') })).toBe('OTR2')
+    // level-less legacy OTN
+    expect(cell({ otr2_bb: true, otn2_bb: true, offiziellen_lizenz_cd: 'OTN', ...named('otn2_bb') })).toBe('OTN2')
+    expect(cell({ otr2_bb: true, otn2_bb: true, offiziellen_lizenz_cd: 'OTN', ...named('otr2_bb') })).toBe('OTN') // never across ladders
+    expect(cell({ otn1_bb: true, otn2_bb: true, offiziellen_lizenz_cd: 'OTN', ...named('otn1_bb') })).toBe('OTN') // a named lower rung never wins
+    expect(cell({ otn2_bb: true, offiziellen_lizenz_cd: 'OTN 1', ...named('otn2_bb') })).toBe('OTN2')
+    // a VB scorer who is also a BB official: the BB ladder still moves
+    expect(cell({ scorer_vb: true, otr2_bb: true, offiziellen_lizenz_cd: 'OTR1', ...named('otr2_bb') })).toBe('OTR2')
+    // never across sports, never a non-ladder value
+    expect(cell({ otr2_bb: true, offiziellen_lizenz_cd: 'VB SC', ...named('otr2_bb') })).toBe('VB SC')
+    expect(cell({ otr1_bb: true, offiziellen_lizenz_cd: 'Keine', ...named('otr1_bb') })).toBe('Keine')
+    // named but not held
+    expect(cell({ otr1_bb: true, otr2_bb: false, offiziellen_lizenz_cd: 'OTR1', ...named('otr2_bb') })).toBe('OTR1')
   })
 
   it('sits under the Offiziellen Lizenz header — column order matches the header row', () => {

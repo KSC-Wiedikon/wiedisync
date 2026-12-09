@@ -15,7 +15,7 @@
  * branches reach.
  */
 import { describe, it, expect, vi } from 'vitest'
-import { autoSyncRegistrationToClubdesk, enqueueClubdeskUp, linkBackAutoSyncedMembers } from '../clubdesk-update.js'
+import { autoSyncRegistrationToClubdesk, computeLostCreates, enqueueClubdeskUp, linkBackAutoSyncedMembers } from '../clubdesk-update.js'
 
 /** Knex stand-in keyed by table, each a first()-only builder over a fixed row. */
 function fakeDb(tables) {
@@ -114,7 +114,9 @@ const T0 = '2026-09-24T06:00:00Z'
 const PUSHED = '2026-09-24T06:05:00Z'
 const LATER = '2026-09-24T06:10:00Z'
 const DONE_LATER = '2026-09-24T06:20:00Z'
-const idle = { up_state: 'done', up_finished_at: PUSHED, up_message: null, down_state: 'done', down_requested_at: T0, down_finished_at: T0, grp_state: 'idle' }
+// What the dispatcher really leaves behind: down_requested_at is NULL after
+// every run (its claim protocol), so the link-back must never read it.
+const idle = { up_state: 'done', up_finished_at: PUSHED, up_message: null, down_state: 'done', down_requested_at: null, down_finished_at: T0, down_last_success_at: T0, grp_state: 'idle' }
 
 describe('linkBackAutoSyncedMembers', () => {
   it('marks a linked member done', async () => {
@@ -150,7 +152,7 @@ describe('linkBackAutoSyncedMembers', () => {
   it('waits for a sync-down already started after the push', async () => {
     const { db, writes } = linkBackDb({
       rows: [{ id: 1, dispatched_at: T0, clubdesk_id: null, clubdesk_pushed_at: PUSHED }],
-      sync: { ...idle, down_state: 'running', down_requested_at: LATER, down_finished_at: null },
+      sync: { ...idle, down_state: 'running', down_requested_at: LATER },
     })
     await linkBackAutoSyncedMembers(db, log)
     expect(writes).toHaveLength(0)
@@ -159,11 +161,45 @@ describe('linkBackAutoSyncedMembers', () => {
   it('fails (never re-queues) a member still unlinked after the post-push sync-down', async () => {
     const { db, writes } = linkBackDb({
       rows: [{ id: 1, dispatched_at: T0, clubdesk_id: null, clubdesk_pushed_at: PUSHED }],
-      sync: { ...idle, down_requested_at: LATER, down_finished_at: DONE_LATER },
+      sync: { ...idle, down_finished_at: DONE_LATER, down_last_success_at: DONE_LATER },
     })
     await linkBackAutoSyncedMembers(db, log)
     expect(writes).toHaveLength(1)
     expect(writes[0]).toMatchObject({ ids: [1], patch: { status: 'failed' } })
+  })
+
+  // Regression (23.11 → 09.12.2026): the old test keyed on down_requested_at,
+  // which the dispatcher nulls at the end of every run, so this exact row
+  // queued a full ClubDesk scrape every 2 minutes on dev and prod.
+  it('does NOT queue another down once one succeeded after the push (the 2-minute loop)', async () => {
+    const { db, writes } = linkBackDb({
+      rows: [{ id: 24, dispatched_at: T0, clubdesk_id: null, clubdesk_pushed_at: PUSHED }],
+      sync: { ...idle, down_requested_at: null, down_finished_at: DONE_LATER, down_last_success_at: DONE_LATER },
+    })
+    await linkBackAutoSyncedMembers(db, log)
+    expect(writes).toHaveLength(1)
+    expect(writes[0]).toMatchObject({ table: 'clubdesk_auto_sync_queue', ids: [24], patch: { status: 'failed' } })
+    expect(writes.some((w) => w.table === 'clubdesk_member_sync')).toBe(false)
+  })
+
+  it('fails without queueing when a down that started after the push already succeeded and another is running', async () => {
+    const { db, writes } = linkBackDb({
+      rows: [{ id: 1, dispatched_at: T0, clubdesk_id: null, clubdesk_pushed_at: PUSHED }],
+      sync: { ...idle, down_state: 'running', down_last_success_at: DONE_LATER },
+    })
+    await linkBackAutoSyncedMembers(db, log)
+    expect(writes).toHaveLength(1)
+    expect(writes[0].patch.status).toBe('failed')
+    expect(writes.some((w) => w.patch?.down_state === 'queued')).toBe(false)
+  })
+
+  it('waits (no re-queue, no verdict) after a down that FAILED since the push', async () => {
+    const { db, writes } = linkBackDb({
+      rows: [{ id: 1, dispatched_at: T0, clubdesk_id: null, clubdesk_pushed_at: PUSHED }],
+      sync: { ...idle, down_state: 'failed', down_finished_at: DONE_LATER, down_last_success_at: T0 },
+    })
+    await linkBackAutoSyncedMembers(db, log)
+    expect(writes).toHaveLength(0)
   })
 
   it('fails a member the finished up run never pushed', async () => {
@@ -184,5 +220,54 @@ describe('linkBackAutoSyncedMembers', () => {
     })
     await linkBackAutoSyncedMembers(db, log)
     expect(writes).toHaveLength(0)
+  })
+})
+
+// ── computeLostCreates ──────────────────────────────────────────────────────
+// "Push again" is offered only for a lost create, and pushing a contact that
+// exists duplicates it in the register — so a contact carrying the member's
+// own Wiedisync ID (every CREATE row writes it) must count as a match.
+function lostDb({ downAt, members, hit }) {
+  const raws = []
+  const db = (table) => {
+    const q = {
+      where: (a) => {
+        if (typeof a === 'function') {
+          const rec = { orWhereRaw: (sql, params) => { raws.push({ sql, params }); return rec } }
+          a.call(rec)
+        }
+        return q
+      },
+      whereNull: () => q, whereNotNull: () => q, whereRaw: () => q,
+      select: async () => members,
+      first: async () => (table === 'clubdesk_member_sync' ? { down_last_success_at: downAt } : hit),
+    }
+    return q
+  }
+  db.raw = (x) => x
+  return { db, raws }
+}
+
+describe('computeLostCreates', () => {
+  const member = { id: 7, uuid: 'AAAA-BBBB', first_name: 'A', last_name: 'B', email: 'a@b.ch', clubdesk_pushed_at: PUSHED }
+  it('asks for the member\'s Wiedisync ID (uuid or id) first', async () => {
+    const { db, raws } = lostDb({ downAt: DONE_LATER, members: [member], hit: undefined })
+    await computeLostCreates(db)
+    expect(raws[0].sql).toContain('wiedisync_id')
+    expect(raws[0].params).toEqual([['aaaa-bbbb', '7']])
+  })
+  it('a hit is a match, never lost', async () => {
+    const { db } = lostDb({ downAt: DONE_LATER, members: [member], hit: { cdid: '1009', first_name: 'A', last_name: 'B', email: null } })
+    const v = (await computeLostCreates(db)).get('7')
+    expect(v.lost).toBe(false)
+    expect(v.match.clubdesk_id).toBe('1009')
+  })
+  it('no hit → lost', async () => {
+    const { db } = lostDb({ downAt: DONE_LATER, members: [member], hit: undefined })
+    expect((await computeLostCreates(db)).get('7').lost).toBe(true)
+  })
+  it('no successful down yet → no verdict', async () => {
+    const { db } = lostDb({ downAt: null, members: [member], hit: undefined })
+    expect((await computeLostCreates(db)).size).toBe(0)
   })
 })
