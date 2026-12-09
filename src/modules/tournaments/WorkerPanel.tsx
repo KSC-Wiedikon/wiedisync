@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import DateTimePicker from '@/components/ui/DateTimePicker'
+import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table'
 import { formatDateCompact, formatDateTimeCompactZurich, formatTimeZurich } from '../../utils/dateHelpers'
 import { ATTENTION, useSaveWorker, useWorker, type WorkerMode } from './tournamentsApi'
@@ -22,6 +23,8 @@ export default function WorkerPanel() {
   const save = useSaveWorker()
   const [start, setStart] = useState('')
   const [length, setLength] = useState(60)
+  const [reportTo, setReportTo] = useState<string | null>(null)
+  const [reportAt, setReportAt] = useState('')
   // "Active now" needs a clock; ticking keeps render pure.
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
@@ -113,6 +116,46 @@ export default function WorkerPanel() {
             </select>
           </label>
           <Button type="button" disabled={!start || save.isPending} onClick={setWindow}>{t('windowSet')}</Button>
+        </div>
+      </div>
+
+      <div className="space-y-2 border-t border-hairline pt-4">
+        <h3 className="text-sm font-semibold text-foreground">{t('reportTitle')}</h3>
+        <p className="max-w-prose text-xs text-muted-foreground">{t('reportHint')}</p>
+        {data.report_to && data.report_at ? (
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <span className="text-sm text-foreground">
+              {t(data.report_sent_at && new Date(data.report_sent_at) >= new Date(data.report_at) ? 'reportSent' : 'reportPlanned', {
+                at: formatDateTimeCompactZurich(data.report_sent_at && new Date(data.report_sent_at) >= new Date(data.report_at) ? data.report_sent_at : data.report_at),
+                to: data.report_to,
+              })}
+            </span>
+            <Button type="button" variant="outline" size="sm" disabled={save.isPending} onClick={() => persist({ report_at: null })}>
+              {t('windowClear')}
+            </Button>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">{t('reportNone')}</p>
+        )}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground sm:w-72">
+            {t('reportTo')}
+            <Input
+              type="text"
+              inputMode="email"
+              value={reportTo ?? data.report_to ?? ''}
+              onChange={(e) => setReportTo(e.target.value)}
+              placeholder="name@example.com"
+            />
+          </label>
+          <DateTimePicker value={reportAt} onChange={setReportAt} label={t('reportAt')} className="sm:w-72" />
+          <Button
+            type="button"
+            disabled={!reportAt || !(reportTo ?? data.report_to) || save.isPending}
+            onClick={() => persist({ report_to: reportTo ?? data.report_to, report_at: new Date(reportAt).toISOString() })}
+          >
+            {t('reportSet')}
+          </Button>
         </div>
       </div>
 

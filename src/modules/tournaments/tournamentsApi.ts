@@ -49,6 +49,10 @@ export interface WorkerSettings {
   rush_from: string | null
   rush_until: string | null
   poll_seconds: number
+  /** E-mail report (migration 461): recipients, when, and when it went out. */
+  report_to: string | null
+  report_at: string | null
+  report_sent_at: string | null
   updated_by_name: string | null
   date_updated: string | null
   journal: WorkerJournalRow[]
@@ -187,7 +191,7 @@ export function useWorker(enabled: boolean) {
 export function useSaveWorker() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (patch: Partial<Pick<WorkerSettings, 'mode' | 'rush_from' | 'rush_until' | 'poll_seconds'>>) =>
+    mutationFn: (patch: Partial<Pick<WorkerSettings, 'mode' | 'rush_from' | 'rush_until' | 'poll_seconds' | 'report_to' | 'report_at'>>) =>
       kscwApi('/bb-tournaments/worker', { method: 'POST', body: patch }),
     onSettled: () => qc.invalidateQueries({ queryKey: ['bb-tournaments'] }),
   })
