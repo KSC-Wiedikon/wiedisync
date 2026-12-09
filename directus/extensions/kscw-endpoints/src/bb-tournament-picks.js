@@ -36,6 +36,7 @@
 
 import { writeUserLog } from './activity-log.js'
 import { createBbTournamentWorker, MODES } from './bb-tournament-worker.js'
+import { maybeSendReport, parseRecipients } from './bb-tournament-report.js'
 import { addDays, latestAttempts, leagueKey, teamFits, weekStart, wishState, ymd, zurichToday } from './bb-tournament-wishes.js'
 
 export { leagueKey, teamFits, zurichToday }
@@ -146,7 +147,7 @@ export function cleanAvoid(raw) {
   return out.slice(0, MAX_AVOID)
 }
 
-export function registerBbTournamentPicks(router, { database, logger }) {
+export function registerBbTournamentPicks(router, { database, logger, services, getSchema }) {
   const log = logger.child({ endpoint: 'bb-tournaments' })
   const worker = createBbTournamentWorker({ database, log })
   /** After a pick: try it now rather than at the next 10-minute mark. Best effort, throttled (worker.kick). */
@@ -424,6 +425,9 @@ export function registerBbTournamentPicks(router, { database, logger }) {
         rush_from: s?.rush_from ?? null,
         rush_until: s?.rush_until ?? null,
         poll_seconds: s?.poll_seconds ?? 30,
+        report_to: s?.report_to ?? null,
+        report_at: s?.report_at ?? null,
+        report_sent_at: s?.report_sent_at ?? null,
         updated_by_name: s?.updated_by_name ?? null,
         date_updated: s?.date_updated ?? null,
         journal: journal.map((j) => ({ ...j, tournament_date: j.tournament_date instanceof Date ? zurichToday(j.tournament_date) : j.tournament_date })),
@@ -459,6 +463,17 @@ export function registerBbTournamentPicks(router, { database, logger }) {
         if (!Number.isInteger(n) || n < 20 || n > 300) throw httpError(400, 'Poll every 20–300 seconds')
         patch.poll_seconds = n
       }
+      if (b.report_to !== undefined) {
+        const list = parseRecipients(b.report_to)
+        if (b.report_to && !list.length) throw httpError(400, 'No valid e-mail address', 'report_to_invalid')
+        patch.report_to = list.length ? list.join(', ') : null
+      }
+      if (b.report_at !== undefined) {
+        const at = b.report_at == null ? null : new Date(b.report_at)
+        if (at && Number.isNaN(at.getTime())) throw httpError(400, 'Invalid report time')
+        patch.report_at = at
+        patch.report_sent_at = null // a new time arms the report again
+      }
       if (!Object.keys(patch).length) throw httpError(400, 'Nothing to change')
       await database('bb_tournament_worker').where('id', 1)
         .update({ ...patch, updated_by_name: me.name, date_updated: new Date() })
@@ -473,7 +488,11 @@ export function registerBbTournamentPicks(router, { database, logger }) {
   router.post('/admin/bb-register-tick', async (req, res) => {
     try {
       if (req.accountability?.admin !== true) throw httpError(403, 'Admin only')
-      res.json(await worker.run())
+      const result = await worker.run()
+      // After the run, so the report shows what this tick registered.
+      const report = await maybeSendReport({ database, services, getSchema, log })
+        .catch((e) => { log.error({ msg: `[BB report] ${e.message}`, stack: e.stack }); return { error: e.message } })
+      res.json(report ? { ...result, report, quiet: false } : result)
     } catch (e) { fail(res, e, 'POST /admin/bb-register-tick') }
   })
 }

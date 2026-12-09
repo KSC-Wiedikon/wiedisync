@@ -32,6 +32,7 @@ import { normalizeSchedulingPayload } from '../../kscw-endpoints/src/scheduling-
 import { normalizeInvoiceStatus, normalizePaymentMethod, normalizeEntryType } from '../../kscw-endpoints/src/finance-values.js'
 import { TEMPLATE_FIELDS, validateTemplate, sanitizeTemplateHtml } from '../../kscw-endpoints/src/email-templates.js'
 import { skipExternalJob } from '../../kscw-endpoints/src/external-accounts.js'
+import { reportDue } from '../../kscw-endpoints/src/bb-tournament-report.js'
 import { financeSyncProblem, financeSyncAlertMail } from '../../kscw-endpoints/src/clubdesk-finance-watchdog.js'
 import { teamPeopleSql, notGuestAnywhereSql } from '../../kscw-endpoints/src/activity-roster-sql.js'
 import { sweepTrainingAutoConfirm } from '../../kscw-endpoints/src/training-auto-confirm-sweep.js'
@@ -5377,11 +5378,13 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     if (skipExternalJob('bb_register', log)) return
     const startedAt = Date.now()
     try {
-      const s = await database('bb_tournament_worker').where('id', 1).first('mode', 'rush_from', 'rush_until')
-      if (!s || s.mode === 'off') return
+      const s = await database('bb_tournament_worker').where('id', 1).first()
+      // A report due (migration 461) ticks too, whatever the mode or the hour.
+      const reportPending = reportDue(s)
+      if (!s || (s.mode === 'off' && !reportPending)) return
       const now = Date.now()
       const inWindow = s.rush_from && s.rush_until && now >= new Date(s.rush_from).getTime() && now < new Date(s.rush_until).getTime()
-      if (!inWindow && new Date().getUTCMinutes() % 10 !== 0) {
+      if (!inWindow && !reportPending && new Date().getUTCMinutes() % 10 !== 0) {
         const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hour: '2-digit', hourCycle: 'h23' }).format(new Date()))
         if (hour < 7 || hour >= 22) return
         const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zurich' }).format(new Date())
