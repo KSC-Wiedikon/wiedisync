@@ -287,6 +287,8 @@ export default {
   dhPathOpenGroups_one: '1 Gruppezueteilig isch nöd uf ClubDesk gschribe worde',
   dhPathOpenGroups_other: '{{count}} Gruppezueteilige sind nöd uf ClubDesk gschribe worde',
   dhPathOpenGroupsAction: 'Gruppe korrigiere',
+  dhPathOpenManual_one: '1 Mitglied muesch i de Liste unte vo Hand korrigiere. Kein Sync-Schritt chan das',
+  dhPathOpenManual_other: '{{count}} Mitglieder muesch i de Liste unte vo Hand korrigiere. Kein Sync-Schritt chan das',
   dhPathReadbackCapped: 'De Kontroll-Sync hät {{count}}-mal hinterenand neui Arbet gfunde (Entscheid oder Pushes), drum dreht de Ablauf kei wiiteri Rundi. Öppis änderet ClubDesk oder wiedisync, während er lauft. Erledig, was offe isch, und synchronisier dänn nomal.',
   dhPathStep2AfterPush: '2. Entscheide ({{count}}) — neu nach em Push',
   dhPathFailed: 'De Schritt isch fählgschlage — lueg im Sync-Log.',

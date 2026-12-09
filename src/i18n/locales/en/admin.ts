@@ -748,6 +748,8 @@ export default {
   dhPathOpenGroups_one: '1 group allocation was not written to ClubDesk',
   dhPathOpenGroups_other: '{{count}} group allocations were not written to ClubDesk',
   dhPathOpenGroupsAction: 'Fix groups',
+  dhPathOpenManual_one: '1 member needs a fix by hand on the board below. No sync step can do it',
+  dhPathOpenManual_other: '{{count}} members need a fix by hand on the board below. No sync step can do it',
   dhPathReadbackCapped: 'The check-again sync found new work (decisions or pushes) {{count}} times in a row, so the path stopped going round. Something is changing ClubDesk or wiedisync while it runs. Finish what is open, then sync again.',
   dhPathStep2AfterPush: '2. Decide ({{count}}): new after the push',
   dhPathFailed: 'That step failed. Check the sync log.',

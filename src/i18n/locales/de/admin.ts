@@ -748,6 +748,8 @@ export default {
   dhPathOpenGroups_one: '1 Gruppenzuteilung wurde nicht nach ClubDesk geschrieben',
   dhPathOpenGroups_other: '{{count}} Gruppenzuteilungen wurden nicht nach ClubDesk geschrieben',
   dhPathOpenGroupsAction: 'Gruppen korrigieren',
+  dhPathOpenManual_one: '1 Mitglied musst du in der Liste unten von Hand korrigieren. Kein Sync-Schritt kann das',
+  dhPathOpenManual_other: '{{count}} Mitglieder musst du in der Liste unten von Hand korrigieren. Kein Sync-Schritt kann das',
   dhPathReadbackCapped: 'Der zweite Sync down hat {{count}}-mal hintereinander neue Arbeit gefunden (Entscheidungen oder Pushes), deshalb dreht der Pfad keine weitere Runde. Etwas ändert ClubDesk oder wiedisync, während er läuft. Erledige, was offen ist, und synchronisiere dann erneut.',
   dhPathStep2AfterPush: '2. Entscheiden ({{count}}) – neu nach dem Push',
   dhPathFailed: 'Dieser Schritt ist fehlgeschlagen – siehe Sync-Log.',

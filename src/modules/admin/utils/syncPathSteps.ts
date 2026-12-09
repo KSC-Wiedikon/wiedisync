@@ -211,7 +211,7 @@ export function groupRowsNotWritten(s: GroupFixOutcome | null | undefined): numb
   return o.notWritten
 }
 
-/** What is still open at the end of a run — the "Done" card's three lines. */
+/** What is still open at the end of a run — the "Done" card's four lines. */
 export interface OutstandingWork {
   /** Proposals nobody has accepted or refused yet. */
   decisions: number
@@ -219,6 +219,12 @@ export interface OutstandingWork {
   push: number
   /** Group rows the last commit did not write; 0 when unknown or not committed. */
   groups: number
+  /**
+   * Board rows no step clears (`manual_fix`): a create that may match a contact,
+   * a push /up holds back, a would-duplicate or likely non-member create.
+   * ⚠ Left out, the card read "Nothing left to do" over them (09.12.2026).
+   */
+  manual: number
 }
 
 /**
@@ -232,16 +238,18 @@ export interface OutstandingWork {
 export function outstandingWork(
   g: Pick<PathGates, 'pendingProposals' | 'pendingPush'>,
   groupsUnwritten: number | null,
+  manualFix = 0,
 ): OutstandingWork {
   return {
     decisions: Math.max(0, g.pendingProposals || 0),
     push: Math.max(0, g.pendingPush || 0),
     groups: Math.max(0, groupsUnwritten ?? 0),
+    manual: Math.max(0, manualFix || 0),
   }
 }
 
 export function nothingLeft(o: OutstandingWork): boolean {
-  return o.decisions === 0 && o.push === 0 && o.groups === 0
+  return o.decisions === 0 && o.push === 0 && o.groups === 0 && o.manual === 0
 }
 
 /**
