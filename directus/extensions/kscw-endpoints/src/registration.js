@@ -2368,7 +2368,8 @@ export function registerRegistration(router, { database, logger, services, getSc
         await database('members').where('id', memberId).update(patch)
         // A merged member has gained contact fields ClubDesk should see.
         try {
-          await database('members').where('id', memberId).update({ clubdesk_push_pending: true })
+          // date_updated: see flagClubdeskPush (survives an in-flight push's clear).
+          await database('members').where('id', memberId).update({ clubdesk_push_pending: true, date_updated: new Date() })
         } catch (flagErr) {
           log.warn({ msg: `clubdesk push-flag (merge) failed: ${flagErr.message}`, memberId })
         }

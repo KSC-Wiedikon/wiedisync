@@ -83,8 +83,20 @@ function ChangeChip({ change }: { change: FieldChange }) {
  * "this takes a few minutes". It now carries the same header, the same live bar and
  * the same log tail as every other step, fed by the push's own dispatcher.
  */
+/**
+ * Rows the review ticks by default: changed members whose contact still exists,
+ * creates that are neither a likely non-member nor a would-be duplicate. The
+ * server's `pending_push` counts the same set, so "left out" is measured in it.
+ */
+function tickedByDefault(p: Preview): number[] {
+  return [
+    ...p.changed.filter((m) => !m.stale).map((m) => m.id),
+    ...p.unlinked.filter((m) => !m.likely_non_member && !m.would_duplicate).map((m) => m.id),
+  ]
+}
+
 export default function ClubdeskSyncUpModal({
-  open, onOpenChange, onDone, step, total, title, description, onNext, onPushed,
+  open, onOpenChange, onDone, step, total, title, description, onNext, onPushed, keepUnticked, onSkip,
 }: {
   open: boolean
   onOpenChange: (v: boolean) => void
@@ -110,7 +122,18 @@ export default function ClubdeskSyncUpModal({
    * a landed push empties that queue, so it reads the same as a run with nothing
    * to push, which is the run step 4 should be skipped for.
    */
-  onPushed?: () => void
+  onPushed?: (leftOut: number[]) => void
+  /**
+   * Rows the operator left out of this run's earlier push: they open unticked
+   * again, so a second lap never re-ticks what a person deliberately held back.
+   */
+  keepUnticked?: readonly number[]
+  /**
+   * Leave every offered row out and move on (nothing ticked). Without it a
+   * step whose rows are all ones to hold back could only be closed, and the
+   * path stayed on step 3.
+   */
+  onSkip?: (leftOut: number[]) => void
 }) {
   const { t } = useTranslation('admin')
   const [phase, setPhase] = useState<Phase>('loading')
@@ -167,6 +190,11 @@ export default function ClubdeskSyncUpModal({
   // liveness check, and owns the phase → 'loading' transition: setting it in
   // here would be a synchronous setState in the effect body below (the rule the
   // effect's own comment already called out, now enforced by eslint).
+  // ⚠ A ref, not a dep of loadPreview: the path updates it from onPushed while
+  // this dialog still shows the receipt, and a new loadPreview would re-run the
+  // open effect and swap the receipt for a fresh review.
+  const keepRef = useRef(keepUnticked)
+  useEffect(() => { keepRef.current = keepUnticked })
   const loadPreview = useCallback((isAlive: () => boolean) => {
     kscwApi<Preview>('/clubdesk-member-sync/up-preview')
       .then((p) => {
@@ -175,14 +203,12 @@ export default function ClubdeskSyncUpModal({
         // the push would be refused, so show why instead of "nothing to push".
         if (p.blocked_by_down) { setPreview({ changed: [], unlinked: [] }); setPhase('blocked'); return }
         setPreview(p)
-        const sel = new Set<number>()
-        p.changed.forEach((m) => { if (!m.stale) sel.add(m.id) })
         // would_duplicate: a CREATE would duplicate an existing ClubDesk contact
         // (same name, divergent email). Off by default like likely_non_member —
         // the admin opts in only after relinking or confirming it's a real second
         // person; /up refuses it server-side regardless.
-        p.unlinked.forEach((m) => { if (!m.likely_non_member && !m.would_duplicate) sel.add(m.id) })
-        setSelected(sel)
+        const keep = new Set(keepRef.current ?? [])
+        setSelected(new Set(tickedByDefault(p).filter((id) => !keep.has(id))))
         setPhase('review')
       })
       .catch((e) => { if (isAlive()) { setError((e as { body?: { error?: string } })?.body?.error || (e as Error).message); setPhase('error') } })
@@ -226,9 +252,13 @@ export default function ClubdeskSyncUpModal({
     }
   }, [t])
 
+  const leftOut = useCallback(
+    () => tickedByDefault(preview).filter((id) => !selected.has(id)), [preview, selected])
+
   const push = useCallback(async () => {
     const ids = [...selected]
     if (!ids.length) return
+    const heldBack = leftOut()
     setPhase('pushing'); setError(''); setPushStartedAt(Date.now())
     /** ClubDesk's own verdict for this push — read out of the poll that ended it. */
     let landed: UpResult | null | undefined
@@ -272,8 +302,10 @@ export default function ClubdeskSyncUpModal({
       // operator with no record of what was written to the register.
       toast.success(t('clubdeskUpResult', { neu: landed?.neu ?? 0, veraendert: landed?.veraendert ?? 0 }))
       // Before the refresh: step 4 is owed from this moment, whichever way the
-      // operator leaves this dialog.
-      onPushed?.()
+      // operator leaves this dialog. Only for a real commit: dev's dispatcher is
+      // always a dry run (flags stay set), and counting it sent step 4 back to
+      // step 3 until the lap cap.
+      if (landed?.committed === true) onPushed?.(heldBack)
       // ⚠ Caught here rather than falling into the catch below: the push HAS
       // landed, and a stale board is not a failed write. Reporting it as one
       // would send the operator to push again — into ClubDesk, a second time.
@@ -303,7 +335,7 @@ export default function ClubdeskSyncUpModal({
       setError(body?.error || (e as Error).message || t('clubdeskUpFailed'))
       setPhase('error')
     }
-  }, [selected, t, onDone, onNext, onPushed, onOpenChange, resetState])
+  }, [selected, leftOut, t, onDone, onNext, onPushed, onOpenChange, resetState])
 
   const selChanged = preview.changed.filter((m) => selected.has(m.id)).length
   const selUnlinked = preview.unlinked.filter((m) => selected.has(m.id)).length
@@ -494,9 +526,15 @@ export default function ClubdeskSyncUpModal({
                 <p className="text-sm text-muted-foreground">
                   {t('clubdeskUpSelected', { update: selChanged, create: selUnlinked })}
                 </p>
-                <Button onClick={push} disabled={selected.size === 0} className="gap-2">
-                  <ArrowUpFromLine className="h-4 w-4" />{t('clubdeskUpPush', { count: selected.size })}
-                </Button>
+                {onSkip && selected.size === 0 ? (
+                  <Button variant="outline" onClick={() => { const ids = leftOut(); handleOpenChange(false); onSkip(ids) }}>
+                    {t('clubdeskUpLeaveOut')}
+                  </Button>
+                ) : (
+                  <Button onClick={push} disabled={selected.size === 0} className="gap-2">
+                    <ArrowUpFromLine className="h-4 w-4" />{t('clubdeskUpPush', { count: selected.size })}
+                  </Button>
+                )}
               </div>
             )}
           </div>

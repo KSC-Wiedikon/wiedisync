@@ -170,7 +170,9 @@ export default function ClubdeskFixGroups({
         // skipped every row changed nothing in ClubDesk or in our mirror of it.
         if (summarizeGroupFixResult(s.result).ok === 0) return
         onCommitted?.()
-        void onDone?.()
+        // Refresh only; the page's refresh throws when a gate read failed, and
+        // the path's own hand-over reads again, so a failure here is not news.
+        void Promise.resolve(onDone?.()).catch(() => {})
       }
     }
     void tick()

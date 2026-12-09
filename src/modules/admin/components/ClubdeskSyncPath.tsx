@@ -72,7 +72,7 @@
  * were on. This component owns all five and mounts the two that carry their own
  * review UI, rather than the page mounting them beside it.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import {
@@ -160,16 +160,18 @@ function apiMessage(e: unknown): string {
 }
 
 export default function ClubdeskSyncPath({
-  pendingProposals, fixAvailable, pendingPush, proposalsReload,
-  onProposalCountChange, onDone, onRefresh,
+  pendingProposals, fixAvailable, pendingPush, manualFix = 0, proposalsReload,
+  onProposalCountChange, onDone, onRefresh, decisions,
 }: {
-  /** Open proposals — step 2 cannot pass while this is non-zero. */
+  /** Open proposals plus board decisions — step 2 cannot pass while this is non-zero. */
   pendingProposals: number
   /** Group findings the fix can act on, per class — step 5 is skipped when all zero. */
   fixAvailable: Record<FixClass, number>
   /**
-   * Members the sync-up would actually carry: flagged for push, plus unlinked
-   * ones the CREATE set would build. Zero means step 3 has nothing to do.
+   * Members the sync-up would actually carry and step 3 offers ticked: flagged
+   * for push, plus unlinked ones the CREATE set would build — minus what /up
+   * holds back (stale link, blank risk, would-duplicate). Zero means step 3 has
+   * nothing to do.
    *
    * ⚠ Without this the path DEAD-ENDS. Steps 3 and 5 open a review body, and a
    * step that opens on "Nothing to push — everything is in sync" gives the runner
@@ -186,6 +188,11 @@ export default function ClubdeskSyncPath({
    * that state, was the unreachable step behind it (25.08.2026, three members).
    */
   pendingPush: number
+  /**
+   * Board rows no step clears (`manual_fix` off /clubdesk-needs-sync). Not a
+   * gate: only keeps the Done card from reading "Nothing left to do" over them.
+   */
+  manualFix?: number
   /** Bumped by the page when a job may have rewritten the proposal queue. */
   proposalsReload: number
   /** The proposals table owns the count; the decision gate reads it. */
@@ -207,6 +214,8 @@ export default function ClubdeskSyncPath({
    * inside its own callback makes the two refetch each other.
    */
   onRefresh?: () => void | Promise<void>
+  /** Board rows step 2 must answer, shown above the proposals; already counted in pendingProposals by the page. */
+  decisions?: ReactNode
 }) {
   const { t } = useTranslation('admin')
   const [step, setStep] = useState<PathStep>('down1')
@@ -237,8 +246,10 @@ export default function ClubdeskSyncPath({
    * already loaded). Same number, opposite answers.
    */
   const [pushed, setPushed] = useState(false)
+  /** Rows the operator left out of this run's last push (see PathGates.pushLeftOut). */
+  const [leftOut, setLeftOut] = useState<number[]>([])
   /**
-   * How many times this run went back from the read-back down to 'decide'.
+   * How many times this run went back from the read-back down (to 'decide' or 'up').
    *
    * ⚠ A ref, because only `advanceFrom` reads it and it must count the lap it is
    * deciding on, not one render later. The render reads `readbackCapped` and
@@ -413,8 +424,8 @@ export default function ClubdeskSyncPath({
   const fixableCount = useMemo(
     () => Object.values(fixAvailable).reduce((a, b) => a + b, 0), [fixAvailable])
   const gates = useMemo<PathGates>(
-    () => ({ pendingProposals, pendingPush, fixable: fixableCount, groupsCommitted, pushed }),
-    [pendingProposals, pendingPush, fixableCount, groupsCommitted, pushed])
+    () => ({ pendingProposals, pendingPush, fixable: fixableCount, groupsCommitted, pushed, pushLeftOut: leftOut.length }),
+    [pendingProposals, pendingPush, fixableCount, groupsCommitted, pushed, leftOut])
   const current = resolveStep(step, gates)
 
   /**
@@ -485,9 +496,9 @@ export default function ClubdeskSyncPath({
     if (from === 'up') setPushed(true)
     const g: PathGates = { ...gates, ...fresh, pushed: justPushed }
     let nx = stepAfter(from, g)
-    // The read-back down staged new decisions, so the path goes round again:
-    // decide → (push, if a refusal queued one) → read-back → groups.
-    if (from === 'down2' && nx === 'decide') {
+    // The read-back down staged new decisions, or left a push it can carry, so
+    // the path goes round again: decide → push → read-back → groups.
+    if (from === 'down2' && (nx === 'decide' || nx === 'up')) {
       if (readbackLoops.current >= MAX_READBACK_LOOPS) {
         // Stop instead of a fourth lap — something is editing one side while the
         // path runs, and going round again will not out-run it. The open
@@ -500,13 +511,25 @@ export default function ClubdeskSyncPath({
         // decide that only ACCEPTS would still earn a second scrape of an export
         // that has not changed; a refusal re-earns it through step 3.
         setPushed(false)
-        setDecideAfterPush(true)
+        if (nx === 'decide') setDecideAfterPush(true)
       }
     }
     setStep(nx)
     if (nx === 'done') { setOpenStep(null); return }
     openAt(nx)
   }, [gates, openAt, pushed])
+
+  /**
+   * Step 3 with every offered row left out: no push, so no read-back is owed
+   * by it — the path moves on as if the push were empty.
+   */
+  const skipPush = useCallback((ids: number[]) => {
+    setLeftOut(ids)
+    const nx = resolveStep('down2', { ...gates, pushLeftOut: ids.length })
+    setStep(nx)
+    if (nx === 'done') { setOpenStep(null); return }
+    openAt(nx)
+  }, [gates, openAt])
 
   /**
    * Re-read what the last group-fix commit actually wrote.
@@ -600,12 +623,18 @@ export default function ClubdeskSyncPath({
    * ⚠ Only counts that come back LIVE: pendingProposals from the server on every
    * refresh (not only while the decide dialog is mounted), pendingPush off the
    * push's own predicate, and the group rows off the last commit's result.
-   * ⓘ The push count includes members the push holds back on purpose (a
-   * would-duplicate create); the step's own preview names them, which is why the
-   * line points there rather than calling them errors.
+   * ⓘ The push count is only what /up carries; held-back rows (a would-be
+   * duplicate, a blank risk, a deleted contact) stay in step 3's preview with
+   * their reason. What the operator unticked is said as such.
    */
   const openWork = outstandingWork(
-    { pendingProposals, pendingPush }, groupsCommitted ? groupsUnwritten : null)
+    { pendingProposals, pendingPush }, groupsCommitted ? groupsUnwritten : null, manualFix)
+  // Both backward edges ran (stepAfter), so at Done anything open arrived after
+  // the last hand-over, or was left out on purpose — unless the lap cap or the
+  // group commit stopped short. Only those keep the old "still open" heading.
+  // Rows no step clears are not "changed since", so they keep the "still open" heading.
+  const doneSince = openWork.groups === 0 && openWork.manual === 0 && !readbackCapped
+  const pushIsLeftOut = openWork.push > 0 && openWork.push <= leftOut.length
   const allClear = nothingLeft(openWork)
   // A commit landed but its rows could not be read back (yet, or at all): not
   // claimed as clear, not listed as open either — the plain "Done" it used to say.
@@ -709,7 +738,7 @@ export default function ClubdeskSyncPath({
             type="button" size="sm" variant="outline"
             onClick={() => {
               setStep('down1'); setActive(false); setDownDone(false)
-              setGroupsCommitted(false); setPushed(false)
+              setGroupsCommitted(false); setPushed(false); setLeftOut([])
               readbackLoops.current = 0
               setReadbackCapped(false); setDecideAfterPush(false); setGroupsUnwritten(null)
             }}
@@ -828,7 +857,7 @@ export default function ClubdeskSyncPath({
                   </p>
                 ) : (
                   <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 dark:border-amber-900 dark:bg-amber-950/40">
-                    <p className="font-medium text-amber-900 dark:text-amber-200">{t('dhPathDoneOpen')}</p>
+                    <p className="font-medium text-amber-900 dark:text-amber-200">{t(doneSince ? 'dhPathDoneSince' : 'dhPathDoneOpen')}</p>
                     <ul className="mt-1.5 flex flex-col gap-2">
                       {openWork.decisions > 0 && (
                         <li className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
@@ -847,7 +876,7 @@ export default function ClubdeskSyncPath({
                       {openWork.push > 0 && (
                         <li className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
                           <span className="min-w-0 flex-1 text-amber-900 dark:text-amber-200">
-                            {t('dhPathOpenPush', { count: openWork.push })}
+                            {t(pushIsLeftOut ? 'dhPathOpenPushLeftOut' : 'dhPathOpenPush', { count: openWork.push })}
                           </span>
                           <Button
                             type="button" size="sm" variant="outline" className="shrink-0 self-start gap-1.5 sm:self-auto"
@@ -856,6 +885,11 @@ export default function ClubdeskSyncPath({
                             <ArrowUpFromLine className="h-3.5 w-3.5" aria-hidden="true" />
                             {t('dhPathOpenUp')}
                           </Button>
+                        </li>
+                      )}
+                      {openWork.manual > 0 && (
+                        <li className="text-amber-900 dark:text-amber-200">
+                          {t('dhPathOpenManual', { count: openWork.manual })}
                         </li>
                       )}
                       {openWork.groups > 0 && (
@@ -943,6 +977,7 @@ export default function ClubdeskSyncPath({
         description={stepHint.decide}
         icon={ListChecks}
       >
+        {decisions}
         <ClubdeskProposals
           embedded
           onDone={onRefresh}
@@ -992,7 +1027,9 @@ export default function ClubdeskSyncPath({
         onNext={(fresh) => advanceFrom('up', fresh)}
         // ⚠ Fires on the push itself, not on the hand-over: closing the receipt
         // instead of continuing must still leave step 4 owed.
-        onPushed={() => setPushed(true)}
+        onPushed={(ids) => { setPushed(true); setLeftOut(ids) }}
+        keepUnticked={leftOut}
+        onSkip={skipPush}
         onDone={onDone}
       />
       <ClubdeskFixGroups
