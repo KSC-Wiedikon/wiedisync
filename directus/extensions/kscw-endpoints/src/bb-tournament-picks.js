@@ -388,17 +388,6 @@ export function registerBbTournamentPicks(router, { database, logger, services, 
         if (!me.admin) throw httpError(403, 'Basketball admins only', 'not_admin')
         patch.hidden = b.hidden === true
       }
-      if (b.report_to !== undefined) {
-        const list = parseRecipients(b.report_to)
-        if (b.report_to && !list.length) throw httpError(400, 'No valid e-mail address', 'report_to_invalid')
-        patch.report_to = list.length ? list.join(', ') : null
-      }
-      if (b.report_at !== undefined) {
-        const at = b.report_at == null ? null : new Date(b.report_at)
-        if (at && Number.isNaN(at.getTime())) throw httpError(400, 'Invalid report time')
-        patch.report_at = at
-        patch.report_sent_at = null // a new time arms the report again
-      }
       if (!Object.keys(patch).length) throw httpError(400, 'Nothing to change')
       const now = new Date()
       await database('bb_tournament_team_prefs')
@@ -473,6 +462,17 @@ export function registerBbTournamentPicks(router, { database, logger, services, 
         const n = Number(b.poll_seconds)
         if (!Number.isInteger(n) || n < 20 || n > 300) throw httpError(400, 'Poll every 20–300 seconds')
         patch.poll_seconds = n
+      }
+      if (b.report_to !== undefined) {
+        const list = parseRecipients(b.report_to)
+        if (b.report_to && !list.length) throw httpError(400, 'No valid e-mail address', 'report_to_invalid')
+        patch.report_to = list.length ? list.join(', ') : null
+      }
+      if (b.report_at !== undefined) {
+        const at = b.report_at == null ? null : new Date(b.report_at)
+        if (at && Number.isNaN(at.getTime())) throw httpError(400, 'Invalid report time')
+        patch.report_at = at
+        patch.report_sent_at = null // a new time arms the report again
       }
       if (!Object.keys(patch).length) throw httpError(400, 'Nothing to change')
       await database('bb_tournament_worker').where('id', 1)
