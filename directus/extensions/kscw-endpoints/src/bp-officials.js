@@ -46,8 +46,13 @@ const isoDate = (s) => {
   return m ? `${m[3]}-${m[2]}-${m[1]}` : null
 }
 
-/** Basketplan person page → { since: { otr1_bb: iso|null, … }, lastScored, familyName, firstName }. */
+/**
+ * Basketplan person page → { since: { otr1_bb: iso|null, … }, lastScored, familyName, firstName },
+ * or null for the short read-only view Basketplan shows for some people (no form, no
+ * licence fields): their licences cannot be read, so they are skipped, never "no licence".
+ */
 export function parsePerson(html) {
+  if (formValue(html, 'familyName') === null) return null
   const since = {}
   for (const [col, name] of Object.entries(FIELDS)) {
     const v = formValue(html, name)
@@ -144,6 +149,7 @@ export async function syncBpOfficials(db, log, {
     for (const m of members) {
       let personId = m.basketplan_person_id
       let page = personId ? await readPerson(personId) : null
+      if (personId && !page) { notFound++; continue }
       if (!page) {
         const tries = [
           m.license_nr && String(m.license_nr).trim() ? { licenceNumber: String(m.license_nr).trim() } : null,
@@ -154,7 +160,7 @@ export async function syncBpOfficials(db, log, {
           if (!id) continue
           const p = await readPerson(id)
           // A volleyball licence number can belong to somebody else in Basketplan.
-          if (sameName(m, p)) { personId = id; page = p; break }
+          if (p && sameName(m, p)) { personId = id; page = p; break }
         }
         if (!page) { notFound++; continue }
         await db('members').where('id', m.id).update({ basketplan_person_id: personId })

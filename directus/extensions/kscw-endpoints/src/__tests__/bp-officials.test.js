@@ -21,8 +21,11 @@ describe('parsePerson', () => {
       firstName: 'Roger Paul',
     })
   })
-  it('refuses a page without the licence fields instead of reading "no licence"', () => {
-    expect(() => parsePerson('<html>Logout</html>')).toThrow(/regionalTableReferee1/)
+  it('refuses a form without the licence fields instead of reading "no licence"', () => {
+    expect(() => parsePerson('<input name="familyName" value="X">')).toThrow(/regionalTableReferee1/)
+  })
+  it('returns null for the short read-only view (no form at all)', () => {
+    expect(parsePerson('<html>Cognome Raskaj Nome Bruno … Logout</html>')).toBeNull()
   })
 })
 
