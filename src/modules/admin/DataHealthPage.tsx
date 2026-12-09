@@ -654,8 +654,8 @@ export default function DataHealthPage() {
   const [syncMeta, setSyncMeta] = useState<
     // pendingPush is null while the backend predates /clubdesk-needs-sync's
     // `pending_push` — see the fallback at the ClubdeskSyncPath call site.
-    { inSync: number; pendingPush: number | null; lastDown: string | null; lastUp: string | null }
-  >({ inSync: 0, pendingPush: null, lastDown: null, lastUp: null })
+    { inSync: number; pendingPush: number | null; manualFix: number; lastDown: string | null; lastUp: string | null }
+  >({ inSync: 0, pendingPush: null, manualFix: 0, lastDown: null, lastUp: null })
   const [facets, setFacets] = useState<MemberFacets>(EMPTY_FACETS)
   /**
    * The gate counts as the SERVER last answered them, kept out of state on
@@ -683,7 +683,7 @@ export default function DataHealthPage() {
       runAllChecks(),
       kscwApi<GroupCheckResp>('/clubdesk-group-sync'),
       kscwApi<{
-        rows: NeedsSyncRow[]; in_sync: number; pending_push?: number
+        rows: NeedsSyncRow[]; in_sync: number; pending_push?: number; manual_fix?: number
         last_down: string | null; last_up: string | null
       }>('/clubdesk-needs-sync'),
       kscwApi<MemberFacets>('/clubdesk-member-facets'),
@@ -725,6 +725,7 @@ export default function DataHealthPage() {
       setSyncMeta({
         inSync: needs.value.in_sync || 0,
         pendingPush: needs.value.pending_push == null ? null : Number(needs.value.pending_push) || 0,
+        manualFix: Number(needs.value.manual_fix) || 0,
         lastDown: needs.value.last_down,
         lastUp: needs.value.last_up,
       })
@@ -987,6 +988,7 @@ export default function DataHealthPage() {
                 pendingPush={syncMeta.pendingPush ?? needsSync.filter(
                   (r) => r.status === 'pending' || r.status === 'not_linked',
                 ).length}
+                manualFix={syncMeta.manualFix}
                 onDone={afterSyncJob}
               />
 

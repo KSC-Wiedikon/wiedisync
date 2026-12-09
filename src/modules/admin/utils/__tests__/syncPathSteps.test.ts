@@ -209,7 +209,7 @@ describe('groupRowsNotWritten', () => {
 })
 
 describe('outstandingWork', () => {
-  it('is clear only when all three are zero', () => {
+  it('is clear only when every count is zero', () => {
     expect(nothingLeft(outstandingWork({ pendingProposals: 0, pendingPush: 0 }, 0))).toBe(true)
     expect(nothingLeft(outstandingWork({ pendingProposals: 0, pendingPush: 0 }, null))).toBe(true)
     expect(nothingLeft(outstandingWork({ pendingProposals: 7, pendingPush: 0 }, 0))).toBe(false)
@@ -218,8 +218,15 @@ describe('outstandingWork', () => {
   })
 
   it('lists each count as given', () => {
-    expect(outstandingWork({ pendingProposals: 7, pendingPush: 1 }, 17))
-      .toEqual({ decisions: 7, push: 1, groups: 17 })
+    expect(outstandingWork({ pendingProposals: 7, pendingPush: 1 }, 17, 2))
+      .toEqual({ decisions: 7, push: 1, groups: 17, manual: 2 })
+  })
+
+  // 09.12.2026: the card read "Nothing left to do" over a held-back push and a
+  // create that may match a contact, both still on the board.
+  it('board rows no step clears keep it from being clear', () => {
+    expect(nothingLeft(outstandingWork({ pendingProposals: 0, pendingPush: 0 }, 0, 1))).toBe(false)
+    expect(nothingLeft(outstandingWork({ pendingProposals: 0, pendingPush: 0 }, 0))).toBe(true)
   })
 })
 

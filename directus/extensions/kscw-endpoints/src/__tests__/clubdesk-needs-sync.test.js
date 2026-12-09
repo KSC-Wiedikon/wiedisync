@@ -6,7 +6,7 @@
  * Hermetic — pure functions plus a tiny knex stand-in.
  */
 import { describe, it, expect, vi } from 'vitest'
-import { updateCarried, wouldDuplicateIds, officialsPushDiff, likelyNonMember } from '../clubdesk-update.js'
+import { updateCarried, wouldDuplicateIds, officialsPushDiff, likelyNonMember, needsManualFix } from '../clubdesk-update.js'
 
 describe('updateCarried (/up stale-link + blank-risk guards)', () => {
   const present = new Set(['1001'])
@@ -61,6 +61,26 @@ describe('likelyNonMember', () => {
     expect(likelyNonMember('x@kscw.clubdesk.com')).toBe(true)
     expect(likelyNonMember('a@example.com')).toBe(false)
     expect(likelyNonMember(null)).toBe(false)
+  })
+})
+
+describe('needsManualFix (board rows no sync step clears)', () => {
+  it('awaiting link: only a create that may match a contact', () => {
+    expect(needsManualFix('awaiting_link', { lost: { lost: false } })).toBe(true)
+    expect(needsManualFix('awaiting_link', { lost: { lost: true } })).toBe(false) // step 2 "Push again"
+    expect(needsManualFix('awaiting_link', {})).toBe(false) // no down since the push: the next down settles it
+  })
+  it('pending: only what /up holds back', () => {
+    expect(needsManualFix('pending', { held: true })).toBe(true)
+    expect(needsManualFix('pending', { held: false })).toBe(false)
+  })
+  it('not linked: would-duplicate or likely non-member', () => {
+    expect(needsManualFix('not_linked', { dup: true })).toBe(true)
+    expect(needsManualFix('not_linked', { nonMember: true })).toBe(true)
+    expect(needsManualFix('not_linked', {})).toBe(false)
+  })
+  it('departed is new from ClubDesk, not a manual fix', () => {
+    expect(needsManualFix('departed', { held: true, dup: true })).toBe(false)
   })
 })
 

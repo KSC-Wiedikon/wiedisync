@@ -160,7 +160,7 @@ function apiMessage(e: unknown): string {
 }
 
 export default function ClubdeskSyncPath({
-  pendingProposals, fixAvailable, pendingPush, proposalsReload,
+  pendingProposals, fixAvailable, pendingPush, manualFix = 0, proposalsReload,
   onProposalCountChange, onDone, onRefresh, decisions,
 }: {
   /** Open proposals plus board decisions — step 2 cannot pass while this is non-zero. */
@@ -188,6 +188,11 @@ export default function ClubdeskSyncPath({
    * that state, was the unreachable step behind it (25.08.2026, three members).
    */
   pendingPush: number
+  /**
+   * Board rows no step clears (`manual_fix` off /clubdesk-needs-sync). Not a
+   * gate: only keeps the Done card from reading "Nothing left to do" over them.
+   */
+  manualFix?: number
   /** Bumped by the page when a job may have rewritten the proposal queue. */
   proposalsReload: number
   /** The proposals table owns the count; the decision gate reads it. */
@@ -623,11 +628,12 @@ export default function ClubdeskSyncPath({
    * their reason. What the operator unticked is said as such.
    */
   const openWork = outstandingWork(
-    { pendingProposals, pendingPush }, groupsCommitted ? groupsUnwritten : null)
+    { pendingProposals, pendingPush }, groupsCommitted ? groupsUnwritten : null, manualFix)
   // Both backward edges ran (stepAfter), so at Done anything open arrived after
   // the last hand-over, or was left out on purpose — unless the lap cap or the
   // group commit stopped short. Only those keep the old "still open" heading.
-  const doneSince = openWork.groups === 0 && !readbackCapped
+  // Rows no step clears are not "changed since", so they keep the "still open" heading.
+  const doneSince = openWork.groups === 0 && openWork.manual === 0 && !readbackCapped
   const pushIsLeftOut = openWork.push > 0 && openWork.push <= leftOut.length
   const allClear = nothingLeft(openWork)
   // A commit landed but its rows could not be read back (yet, or at all): not
@@ -879,6 +885,11 @@ export default function ClubdeskSyncPath({
                             <ArrowUpFromLine className="h-3.5 w-3.5" aria-hidden="true" />
                             {t('dhPathOpenUp')}
                           </Button>
+                        </li>
+                      )}
+                      {openWork.manual > 0 && (
+                        <li className="text-amber-900 dark:text-amber-200">
+                          {t('dhPathOpenManual', { count: openWork.manual })}
                         </li>
                       )}
                       {openWork.groups > 0 && (

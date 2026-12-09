@@ -2577,6 +2577,19 @@ export function updateCarried(m, present, drift) {
   return !(drift?.blank_risk?.length && (drift.conflicts?.length || drift.fills?.length))
 }
 
+/**
+ * A board row no step of the sync path clears, so the Done card cannot be green
+ * over it: an awaiting-link create that may match a contact (a link, not a
+ * push), a pending update /up holds back, and a not-linked create /up refuses
+ * (would-duplicate) or step 3 leaves unticked (likely non-member).
+ */
+export function needsManualFix(status, { lost, held, dup, nonMember } = {}) {
+  if (status === 'awaiting_link') return lost?.lost === false
+  if (status === 'pending') return !!held
+  if (status === 'not_linked') return !!(dup || nonMember)
+  return false
+}
+
 // Core of POST /clubdesk-member-sync/up, extracted so the ClubDesk auto-sync
 // orchestrator (kscw-hooks, on registration approval) can enqueue a push the
 // exact same way the manual button does — same guards (blank-risk, stale-link,
@@ -5161,6 +5174,12 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
         .filter((m) => !updateCarried(m, present, driftById.get(String(m.id)))).map((m) => m.id))
       const pendingPush = updRows.length - heldBack.size
         + creRows.filter((m) => !dup.has(m.id) && !likelyNonMember(m.email)).length
+      const nonMember = new Set(creRows.filter((m) => likelyNonMember(m.email)).map((m) => m.id))
+      // ⚠ 09.12.2026: rows left out of pending_push still sat on the board while
+      // the Done card read "Nothing left to do". Counted so the card says so.
+      const manualFix = rows.filter((m) => needsManualFix(statuses[String(m.id)], {
+        lost: lost.get(String(m.id)), held: heldBack.has(m.id), dup: dup.has(m.id), nonMember: nonMember.has(m.id),
+      })).length
 
       return res.json({
         rows: rows.map((m) => {
@@ -5205,6 +5224,8 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
         // ⚠ The sync-path runner gates step 3 on this. It counts what the push
         // CARRIES, which is not the same as the rows listed above.
         pending_push: pendingPush,
+        // Board rows no step clears (needsManualFix): the Done card lists them.
+        manual_fix: manualFix,
         in_sync: Object.values(statuses).filter((s) => s === 'in_sync').length,
         excluded: Object.values(statuses).filter((s) => s === 'excluded').length,
         // ⚠ The last SUCCESSFUL down, never merely the last finished one.
