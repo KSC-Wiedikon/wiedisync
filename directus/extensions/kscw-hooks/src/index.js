@@ -1167,8 +1167,9 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     // as much as the licence. buildPushCsv drags the Mitgliederbeitrag cell along
     // with it, so the register can never end up 'Gratis' next to CHF 440.
     // ⚠ The officials booleans joined on 2026-08-14 (Offiziellen Lizenz). They
-    // are here for the FLAG, not for the gate: that cell is fill-only and
-    // ignores clubdesk_push_changes entirely, so without an entry in this loop
+    // are here for the FLAG, and since 09.12.2026 also for the gate: a named
+    // higher rung on the cell's own ladder may replace it (officialLicenceCell),
+    // otherwise it stays fill-only. Without an entry in this loop
     // a scorer/OTR edit would set the column and then never queue a push at
     // all — the AHV problem above, one field over. The non-empty rule reads
     // them exactly right: `true` flags, `false` skips, and a downgrade is
@@ -6602,7 +6603,8 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     // creating in ClubDesk; a re-linked member may have gained contact fields
     // above). Best-effort — never fail the registration over the push flag.
     try {
-      await db('members').where('id', memberId).update({ clubdesk_push_pending: true })
+      // date_updated: see flagClubdeskPush (survives an in-flight push's clear).
+      await db('members').where('id', memberId).update({ clubdesk_push_pending: true, date_updated: new Date() })
     } catch (flagErr) {
       log.warn({ msg: `clubdesk push-flag (registration) failed: ${flagErr.message}`, memberId })
     }

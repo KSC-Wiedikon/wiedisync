@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  groupBacklogToShow, groupRowsNotWritten, nothingLeft, outstandingWork, resolveStep, stepAfter,
-  type PathGates,
+  groupBacklogToShow, groupRowsNotWritten, handOverGates, isPathDecision, nothingLeft, outstandingWork,
+  resolveStep, stepAfter, type PathGates,
 } from '../syncPathSteps'
 
 /** Nothing pending anywhere — the shape every case starts from. */
@@ -101,7 +101,25 @@ describe('stepAfter', () => {
   it('only the second down turns back', () => {
     expect(stepAfter('down1', gates({ pendingProposals: 2 }))).toBe('decide')
     expect(stepAfter('up', gates({ pushed: true, pendingProposals: 2 }))).toBe('down2')
+    expect(stepAfter('up', gates({ pushed: true, pendingPush: 2 }))).toBe('down2')
     expect(stepAfter('groups', gates({ pendingProposals: 2 }))).toBe('done')
+  })
+
+  // ⚠ 09.12.2026 regression: the path said "Done" while 26 members were still
+  // flagged for a push it could carry. Never Done with a carriable push left.
+  it('goes back to the push when the read-back leaves a push it can carry', () => {
+    expect(stepAfter('down2', gates({ pushed: true, pendingPush: 3, fixable: 9 }))).toBe('up')
+    expect(stepAfter('down2', gates({ pushed: true, pendingPush: 3 }))).not.toBe('done')
+  })
+
+  it('decides before it pushes again', () => {
+    expect(stepAfter('down2', gates({ pushed: true, pendingPush: 3, pendingProposals: 1 }))).toBe('decide')
+  })
+
+  it('does not turn back over rows the operator left out of the push', () => {
+    expect(stepAfter('down2', gates({ pushed: true, pendingPush: 2, pushLeftOut: 2 }))).toBe('done')
+    expect(stepAfter('down2', gates({ pushed: true, pendingPush: 2, pushLeftOut: 2, fixable: 4 }))).toBe('groups')
+    expect(stepAfter('down2', gates({ pushed: true, pendingPush: 3, pushLeftOut: 2 }))).toBe('up')
   })
 
   // After the loop: the runner clears `pushed`, so a decide that only ACCEPTS
@@ -191,7 +209,7 @@ describe('groupRowsNotWritten', () => {
 })
 
 describe('outstandingWork', () => {
-  it('is clear only when all three are zero', () => {
+  it('is clear only when every count is zero', () => {
     expect(nothingLeft(outstandingWork({ pendingProposals: 0, pendingPush: 0 }, 0))).toBe(true)
     expect(nothingLeft(outstandingWork({ pendingProposals: 0, pendingPush: 0 }, null))).toBe(true)
     expect(nothingLeft(outstandingWork({ pendingProposals: 7, pendingPush: 0 }, 0))).toBe(false)
@@ -200,8 +218,15 @@ describe('outstandingWork', () => {
   })
 
   it('lists each count as given', () => {
-    expect(outstandingWork({ pendingProposals: 7, pendingPush: 1 }, 17))
-      .toEqual({ decisions: 7, push: 1, groups: 17 })
+    expect(outstandingWork({ pendingProposals: 7, pendingPush: 1 }, 17, 2))
+      .toEqual({ decisions: 7, push: 1, groups: 17, manual: 2 })
+  })
+
+  // 09.12.2026: the card read "Nothing left to do" over a held-back push and a
+  // create that may match a contact, both still on the board.
+  it('board rows no step clears keep it from being clear', () => {
+    expect(nothingLeft(outstandingWork({ pendingProposals: 0, pendingPush: 0 }, 0, 1))).toBe(false)
+    expect(nothingLeft(outstandingWork({ pendingProposals: 0, pendingPush: 0 }, 0))).toBe(true)
   })
 })
 
@@ -228,5 +253,27 @@ describe('groupBacklogToShow', () => {
 
   it('has nothing to say about an empty backlog', () => {
     expect(groupBacklogToShow({ ...idle, groupMissing: 0 })).toBe(0)
+  })
+})
+
+describe('isPathDecision', () => {
+  it('asks step 2 only about a create proven lost', () => {
+    expect(isPathDecision({ status: 'awaiting_link', push_lost: true })).toBe(true)
+    // a possible match needs a person's check, not a one-click link
+    expect(isPathDecision({ status: 'awaiting_link', push_lost: false })).toBe(false)
+    expect(isPathDecision({ status: 'awaiting_link' })).toBe(false)
+    expect(isPathDecision({ status: 'departed' })).toBe(false)
+    expect(isPathDecision({ status: 'pending' })).toBe(false)
+    expect(isPathDecision({ status: 'not_linked' })).toBe(false)
+  })
+})
+
+describe('handOverGates', () => {
+  it('folds the board decisions into the decide gate', () => {
+    expect(handOverGates({ pendingProposals: 1, pendingPush: 2, fixable: 3 }, 2, true))
+      .toEqual({ pendingProposals: 3, pendingPush: 2, fixable: 3 })
+  })
+  it('hands over nothing when a read failed', () => {
+    expect(handOverGates({ pendingProposals: 0, pendingPush: 0, fixable: 0 }, 0, false)).toBeNull()
   })
 })

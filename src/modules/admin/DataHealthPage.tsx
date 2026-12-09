@@ -40,7 +40,7 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import BasketplanOfficials from './components/BasketplanOfficials'
 import ClubdeskSyncPath from './components/ClubdeskSyncPath'
-import type { GateCounts } from './utils/syncPathSteps'
+import { handOverGates, isPathDecision, type GateCounts } from './utils/syncPathSteps'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 /** Top-level page section. Functional, unlike the sport axis it replaced. */
@@ -654,8 +654,8 @@ export default function DataHealthPage() {
   const [syncMeta, setSyncMeta] = useState<
     // pendingPush is null while the backend predates /clubdesk-needs-sync's
     // `pending_push` — see the fallback at the ClubdeskSyncPath call site.
-    { inSync: number; pendingPush: number | null; lastDown: string | null; lastUp: string | null }
-  >({ inSync: 0, pendingPush: null, lastDown: null, lastUp: null })
+    { inSync: number; pendingPush: number | null; manualFix: number; lastDown: string | null; lastUp: string | null }
+  >({ inSync: 0, pendingPush: null, manualFix: 0, lastDown: null, lastUp: null })
   const [facets, setFacets] = useState<MemberFacets>(EMPTY_FACETS)
   /**
    * The gate counts as the SERVER last answered them, kept out of state on
@@ -667,6 +667,10 @@ export default function DataHealthPage() {
    * known answer is the safer one to carry.
    */
   const gateRef = useRef<GateCounts>({ pendingProposals: 0, pendingPush: 0, fixable: 0 })
+  /** Board rows step 2 asks about (isPathDecision), as of the last good read. */
+  const decisionsRef = useRef(0)
+  /** Every gate read of the last refresh succeeded — else the hand-over refuses. */
+  const gateReadOk = useRef(false)
 
   const runChecks = useCallback(async () => {
     setLoading(true)
@@ -679,7 +683,7 @@ export default function DataHealthPage() {
       runAllChecks(),
       kscwApi<GroupCheckResp>('/clubdesk-group-sync'),
       kscwApi<{
-        rows: NeedsSyncRow[]; in_sync: number; pending_push?: number
+        rows: NeedsSyncRow[]; in_sync: number; pending_push?: number; manual_fix?: number
         last_down: string | null; last_up: string | null
       }>('/clubdesk-needs-sync'),
       kscwApi<MemberFacets>('/clubdesk-member-facets'),
@@ -693,6 +697,7 @@ export default function DataHealthPage() {
     // read-back sync-down had just staged 7, and the path finished green over
     // them. Only a SUCCESSFUL read overwrites it; a failed one keeps the last
     // known count rather than reporting "nothing to decide".
+    gateReadOk.current = [proposals, group, needs].every((r) => r.status === 'fulfilled')
     if (proposals.status === 'fulfilled') {
       const n = Number(proposals.value?.total) || 0
       setPendingProposals(n)
@@ -710,6 +715,7 @@ export default function DataHealthPage() {
 
     if (needs.status === 'fulfilled') {
       setNeedsSync(needs.value.rows || [])
+      decisionsRef.current = (needs.value.rows || []).filter(isPathDecision).length
       // Same fallback as the ClubdeskSyncPath call site — a backend that predates
       // `pending_push` must not read as "nothing to push".
       gateRef.current.pendingPush = needs.value.pending_push == null
@@ -719,6 +725,7 @@ export default function DataHealthPage() {
       setSyncMeta({
         inSync: needs.value.in_sync || 0,
         pendingPush: needs.value.pending_push == null ? null : Number(needs.value.pending_push) || 0,
+        manualFix: Number(needs.value.manual_fix) || 0,
         lastDown: needs.value.last_down,
         lastUp: needs.value.last_up,
       })
@@ -795,8 +802,10 @@ export default function DataHealthPage() {
     // decide dialog's own gate), so the loop back to decide opens on the count
     // that sent it there.
     await runChecks()
-    return { ...gateRef.current }
-  }, [runChecks])
+    const g = handOverGates(gateRef.current, decisionsRef.current, gateReadOk.current)
+    if (!g) throw new Error(t('dhPathGateStale'))
+    return g
+  }, [runChecks, t])
 
   // Auto-run once on mount — checks are read-only, mirroring InfraHealthPage.
   // runChecks flips `loading` synchronously (intentional one-shot mount fetch),
@@ -812,6 +821,10 @@ export default function DataHealthPage() {
   // These rows already carry the server's verdict, so they bucket directly rather
   // than going through the facets fallback: `sport_source === 'unknown'` IS the
   // Unassigned tab, and collapsing it into `sport` would read as 'both'.
+  // Club-wide, never the sport-filtered rows: a filter must not hide something
+  // the path waits on.
+  const pathDecisions = useMemo(() => needsSync.filter(isPathDecision), [needsSync])
+
   const needsSyncForTab = useMemo(
     () => needsSync.filter((r) => inTab(r.sport_source === 'unknown' ? 'unassigned' : r.sport, tab)),
     [needsSync, tab])
@@ -940,7 +953,18 @@ export default function DataHealthPage() {
                   The order is forced by how the jobs read each other — the path
                   runs what can be run and stops where a person is required. */}
               <ClubdeskSyncPath
-                pendingProposals={pendingProposals}
+                pendingProposals={pendingProposals + pathDecisions.length}
+                decisions={pathDecisions.length ? (
+                  <ClubdeskNeedsSync
+                    rows={pathDecisions}
+                    inSync={syncMeta.inSync}
+                    lastDown={syncMeta.lastDown}
+                    lastUp={syncMeta.lastUp}
+                    loading={loading}
+                    onReoffer={handleReoffer}
+                    reoffering={reoffering}
+                  />
+                ) : null}
                 fixAvailable={fixAvailable}
                 proposalsReload={proposalsReload}
                 onProposalCountChange={setPendingProposals}
@@ -964,6 +988,7 @@ export default function DataHealthPage() {
                 pendingPush={syncMeta.pendingPush ?? needsSync.filter(
                   (r) => r.status === 'pending' || r.status === 'not_linked',
                 ).length}
+                manualFix={syncMeta.manualFix}
                 onDone={afterSyncJob}
               />
 
