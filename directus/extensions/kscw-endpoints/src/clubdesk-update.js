@@ -333,6 +333,8 @@ const CD_PUSH_CONTACT_HEADERS = [
 // a value corrected in wiedisync was being discarded on every push AND reverted
 // by the next sync-down. Nothing iterates this list in code — it is the written
 // contract for which cells an UPDATE row may overwrite, and reviewers diff it.
+// The one other overwrite: Offiziellen Lizenz may move UP its own OTR/OTN ladder
+// when the push names that rung (officialLicenceCell).
 export const CD_REGISTER_FIELDS = ['register_status', 'joined_on', 'left_on', 'fee_category']
 
 /**
@@ -513,8 +515,11 @@ export function kantonsschuleCell(v) {
 // otr1_bb AND otr2_bb. Echoing a non-empty register cell verbatim means it
 // never has to choose: on prod at introduction, 298 members with an
 // officials flag already had a register value (untouched) and 32 had an
-// empty one (filled). Promote this to registerCell only with a dual-holder
-// guard — see the ⚠ HIGHEST RUNG FIRST note.
+// empty one (filled). Since 09.12.2026 it has exactly that dual-holder guard
+// and no more: officialLicenceCell lets a named, higher rung on the cell's own
+// ladder replace it (an accepted Basketplan OTR1 → OTR2 could never land
+// before, while the dispatcher still cleared its flag). Never down, never
+// blank, never across ladders or sports.
 // ⚠ Gruppen maps in the import wizard as free TEXT and a commit does NOT
 // create the group membership (PROVEN 2026-07-06: Månsson/Clüver creates
 // carried Gruppen, landed with empty groups). The column stays as harmless
@@ -974,6 +979,25 @@ export function deriveStatus(reg, member) {
       ? 'passive' : 'active'
   }
   return member?.wiedisync_active === true ? 'active' : ''
+}
+
+// The Offiziellen Lizenz cell an UPDATE row sends: ClubDesk's own value (fill-
+// only), except that it moves to the HIGHEST rung wiedisync holds on the cell's
+// own ladder when that rung is above the cell's and the member's pending change
+// names its field. So a named lower rung never rewrites a level-less "OTN" whose
+// holder also has OTN 2, and nothing moves down, blanks, or crosses OTR ↔ OTN
+// or sports. `changed` = changedPushFields(clubdesk_push_changes).
+const OFFICIAL_RUNGS = { otr1_bb: ['OTR', 1], otr2_bb: ['OTR', 2], otn1_bb: ['OTN', 1], otn2_bb: ['OTN', 2] }
+export function officialLicenceCell(m, changed) {
+  const cd = String(m?.offiziellen_lizenz_cd ?? '').trim()
+  if (!cd) return deriveOffiziellenLizenz(m)
+  const at = cd.toUpperCase().replace(/\s+/g, '').match(/^(OTR|OTN)([12]?)$/)
+  if (!at) return cd
+  let top = null
+  for (const [field, [ladder, rung]] of Object.entries(OFFICIAL_RUNGS)) {
+    if (ladder === at[1] && m?.[field] === true && (!top || rung > top.rung)) top = { field, rung }
+  }
+  return top && top.rung > Number(at[2] || 0) && changed?.has(top.field) ? `${at[1]}${top.rung}` : cd
 }
 
 // Derive the ClubDesk "Offiziellen Lizenz" cell from the member's licence
@@ -1869,11 +1893,10 @@ export function buildPushCsv(members, { create = false, countryNames = null } = 
         // what kept these two off the update set until now.
         statusOut,
         austrittOut,
-        // Offiziellen Lizenz (2026-08-14) — fill-only, ClubDesk unconditionally
-        // wins. NOT registerCell: see the ⚠ in CD_PUSH_HEADERS. The value is the
-        // same derivation the CREATE path uses, so a member's scorer/officials
-        // standing reaches the register by exactly one route.
-        String(m.offiziellen_lizenz_cd || '').trim() || deriveOffiziellenLizenz(m),
+        // Offiziellen Lizenz (2026-08-14) — fill-only, plus a named upgrade on
+        // the cell's own ladder (09.12.2026). NOT registerCell: see the ⚠ in
+        // CD_PUSH_HEADERS. A fill uses the same derivation as the CREATE path.
+        officialLicenceCell(m, changed),
         // Telefon Mobil / Land / Mittelschule ZH (2026-09-13) — the same
         // fill-only regime, mirrors stashed by /up. Mobil fills with the SAME
         // canonical number this row writes to Telefon Privat (phoneOut), never
@@ -2029,6 +2052,8 @@ export async function computeClubdeskDrift(database, memberIds = null, { include
            m.license_nr, m.licence_category, m.club_section, m.cantonal_school,
            TO_CHAR(${LIZENZ_BESTELLT_SQL}, 'DD.MM.YYYY') AS lizenz_bestellt,
            m.clubdesk_id, m.clubdesk_push_pending,
+           m.scorer_vb, m.referee_vb, m.otr1_bb, m.otr2_bb, m.otn1_bb, m.otn2_bb,
+           cd.official_licence AS cd_official_licence,
            cd.first_name AS cd_vorname, cd.last_name AS cd_nachname, cd.email AS cd_email,
            cd.email_alternative AS cd_email_alt, cd.phone_private AS cd_tel_priv,
            cd.phone_mobile AS cd_tel_mob, cd.address AS cd_adresse, cd.postal_code AS cd_plz,
@@ -2049,7 +2074,7 @@ export async function computeClubdeskDrift(database, memberIds = null, { include
              birthdate, sex, iban, salutation, nationality, ahv_number,
              federation_of_origin, trainer_licence, status, joined_on, left_on, guest,
              fee_category, licence_no, licence_type, section, licence_ordered,
-             cantonal_school
+             cantonal_school, official_licence
       FROM clubdesk_export
       WHERE NULLIF(BTRIM(clubdesk_id), '') IS NOT NULL
       ORDER BY BTRIM(clubdesk_id), row_id
@@ -2309,9 +2334,40 @@ export async function computeClubdeskDrift(database, memberIds = null, { include
       fills,
       blank_risk: blankRisk,
       agreed,
+      // Offiziellen Lizenz is not compared above (fill-only, single-valued vs
+      // six booleans): carried raw so the board can say what an officials
+      // push change does to the cell (officialsPushDiff).
+      officials: {
+        scorer_vb: r.scorer_vb, referee_vb: r.referee_vb, otr1_bb: r.otr1_bb,
+        otr2_bb: r.otr2_bb, otn1_bb: r.otn1_bb, otn2_bb: r.otn2_bb,
+        cell: driftNorm(r.cd_official_licence),
+      },
     })
   }
   return candidates
+}
+
+export const OFFICIALS_FIELDS = ['scorer_vb', 'referee_vb', 'otr1_bb', 'otr2_bb', 'otn1_bb', 'otn2_bb']
+const OFFICIALS_FIELD_CELL = { scorer_vb: 'VB SC', referee_vb: 'VB SC', otr1_bb: 'OTR1', otr2_bb: 'OTR2', otn1_bb: 'OTN1', otn2_bb: 'OTN2' }
+const rungKey = (v) => String(v ?? '').toUpperCase().replace(/\s+/g, '')
+/**
+ * What a recorded officials push change does to ClubDesk's single Offiziellen
+ * Lizenz cell, for the needs-sync board. The cell the push will send, against
+ * the cell ClubDesk holds; when the push leaves it as it is, `landed` if the
+ * cell already covers the named field (same sport/ladder, at least that rung),
+ * else `unpushable` — the push clears the flag without that change landing.
+ */
+export function officialsPushDiff(field, officials, changed) {
+  const cd = String(officials?.cell ?? '').trim()
+  const sent = officialLicenceCell({ ...officials, offiziellen_lizenz_cd: cd }, changed)
+  if (sent !== cd) return { field, wiedisync: sent, clubdesk: cd }
+  const own = officials?.[field] === true ? OFFICIALS_FIELD_CELL[field] : ''
+  const c = rungKey(cd).match(/^(OTR|OTN)([12]?)$/)
+  const o = rungKey(own).match(/^(OTR|OTN)([12])$/)
+  const covers = own === 'VB SC'
+    ? ['VBSC', 'VBSR'].includes(rungKey(cd))
+    : !!(c && o && c[1] === o[1] && Number(c[2] || 0) >= Number(o[2]))
+  return { field, wiedisync: own, clubdesk: cd, ...(covers ? { landed: true } : { unpushable: true }) }
 }
 
 // ── Per-registration ClubDesk status (Anmeldungen "ClubDesk sync" zone) ─────
@@ -2487,6 +2543,40 @@ export async function cdStatusForRegistration(database, reg) {
     return { ...base, status: 'not_in_clubdesk' }
 }
 
+/**
+ * Members whose exact first + last name (trimmed, lowercased) a ClubDesk
+ * contact already carries — the would-duplicate CREATE guard. ONE copy for
+ * /up (refuses them), the up-preview (warns) and the needs-sync push count
+ * (does not count them), so the three can never disagree on who it is.
+ */
+export async function wouldDuplicateIds(database, members) {
+  const cdKey = (f, l) => `${(f || '').trim().toLowerCase()} ${(l || '').trim().toLowerCase()}`.trim()
+  const wantNames = [...new Set(members.map((m) => cdKey(m.first_name, m.last_name)).filter(Boolean))]
+  if (!wantNames.length) return new Set()
+  const rows = await database('clubdesk_export')
+    .whereRaw("LOWER(BTRIM(first_name)) || ' ' || LOWER(BTRIM(last_name)) = ANY(?)", [wantNames])
+    .distinct(database.raw("LOWER(BTRIM(first_name)) || ' ' || LOWER(BTRIM(last_name)) AS nm"))
+  const cdNames = new Set(rows.map((r) => r.nm))
+  return new Set(members.filter((m) => cdNames.has(cdKey(m.first_name, m.last_name))).map((m) => m.id))
+}
+
+/** A technical / non-member address the up-preview leaves unticked by default. */
+export function likelyNonMember(email) {
+  const e = String(email || '').toLowerCase()
+  return e.includes('@kscw.clubdesk.com') || e.startsWith('system@') || e.endsWith('@kscw.ch')
+}
+
+/**
+ * Would /up carry this flagged, linked member? Its stale-link guard (contact
+ * gone from the export) and its blank-risk guard. /up's own drift call drops
+ * members with nothing to report, so a blank risk only holds a member back
+ * beside a conflict or a fill.
+ */
+export function updateCarried(m, present, drift) {
+  if (!present.has(String(m.clubdesk_id ?? '').trim())) return false
+  return !(drift?.blank_risk?.length && (drift.conflicts?.length || drift.fills?.length))
+}
+
 // Core of POST /clubdesk-member-sync/up, extracted so the ClubDesk auto-sync
 // orchestrator (kscw-hooks, on registration approval) can enqueue a push the
 // exact same way the manual button does — same guards (blank-risk, stale-link,
@@ -2538,23 +2628,9 @@ export async function enqueueClubdeskUp(database, ids, { accountability = null, 
   // on commit). Re-run the SAME name match server-side and skip collisions —
   // the operator relinks the member to the existing contact instead. Mirrors
   // the stale-link / blank-risk guards: refuse rather than write a dup.
-  let wouldDuplicateSkipped = []
-  let creates = creates0
-  if (creates0.length) {
-    const cdKey = (f, l) => `${(f || '').trim().toLowerCase()} ${(l || '').trim().toLowerCase()}`.trim()
-    const wantNames = [...new Set(creates0.map((m) => cdKey(m.first_name, m.last_name)).filter(Boolean))]
-    if (wantNames.length) {
-      const rows = await database('clubdesk_export')
-        .whereRaw("LOWER(BTRIM(first_name)) || ' ' || LOWER(BTRIM(last_name)) = ANY(?)", [wantNames])
-        .distinct(database.raw("LOWER(BTRIM(first_name)) || ' ' || LOWER(BTRIM(last_name)) AS nm"))
-      const cdNames = new Set(rows.map((r) => r.nm))
-      wouldDuplicateSkipped = creates0.filter((m) => cdNames.has(cdKey(m.first_name, m.last_name))).map((m) => m.id)
-      if (wouldDuplicateSkipped.length) {
-        const skip = new Set(wouldDuplicateSkipped)
-        creates = creates0.filter((m) => !skip.has(m.id))
-      }
-    }
-  }
+  const dupIds = await wouldDuplicateIds(database, creates0)
+  const wouldDuplicateSkipped = creates0.filter((m) => dupIds.has(m.id)).map((m) => m.id)
+  const creates = creates0.filter((m) => !dupIds.has(m.id))
   // Blank-risk guard (2026-07-05 audit #5). An UPDATE row carries the FULL
   // contact scope, so a linked member whose wiedisync side is EMPTY where
   // ClubDesk still holds a value would blank the authoritative register on
@@ -3023,6 +3099,8 @@ export async function flagClubdeskFillOnlyGaps(database, log) {
     await database('members').where('id', c.member_id).update({
       clubdesk_push_pending: true,
       clubdesk_push_changes: JSON.stringify(changes),
+      // See flagClubdeskPush: survives the clear of a push already in flight.
+      date_updated: new Date(),
     })
     await writeUserLog(database, log, {
       accountability: null, action: 'update', collection: 'members', recordId: c.member_id,
@@ -3032,6 +3110,84 @@ export async function flagClubdeskFillOnlyGaps(database, log) {
   }
   if (flagged) log.info({ msg: `flagClubdeskFillOnlyGaps: flagged ${flagged} member(s) for a ClubDesk fill push` })
   return flagged
+}
+
+/**
+ * "Awaiting link" rows whose CREATE demonstrably never landed (2026-09-15).
+ *
+ * `awaiting_link` = pushed as new (clubdesk_pushed_at) and not yet linked
+ * back. The stamp is the duplicate guard: the CREATE set skips the member
+ * until a sync-down reads the new contact's [Id]. That guard has no way out
+ * when the push did not write anything — twice on 15.09.2026 the import
+ * scraper's "Ja" landed on the modal glass (a Gast = Ja cell of the mapping
+ * grid behind it), the run still said committed, the two members were
+ * stamped, and the register never gained them: "Awaiting link" forever, and
+ * "nothing to push" on every sync path run. The scraper now refuses to report
+ * a commit while the wizard is still open, but a refused write after a real
+ * "Ja" (an error dialog) leaves the same state, so the board needs an honest
+ * verdict and a deliberate way back.
+ *
+ * A row is `lost` when ALL of these hold — each one is evidence, together they
+ * are proof enough for a human to decide, never for the server to act alone:
+ *   · a sync-down SUCCEEDED after the push (down_last_success_at > pushed_at):
+ *     the snapshot is newer than the write, so a created contact would be in
+ *     it and the linker would have had its chance;
+ *   · the member is still unlinked (clubdesk_id IS NULL);
+ *   · NO contact in the snapshot could be this person — neither cell holds
+ *     the member's e-mail, and no contact carries the same first + last name
+ *     (accent-insensitive, the linker's own normalisation). A contact that
+ *     matches but did not link (an ambiguity, a name the linker's first-name
+ *     rule rejects) is reported as `match` instead: the answer there is to
+ *     LINK it, and re-offering the member would duplicate it. No contact
+ *     carries the member's Wiedisync ID either: every CREATE row writes it,
+ *     and the linker skips such a contact when another member holds it or it
+ *     is ambiguous — pushing again would duplicate it.
+ * Muted members (clubdesk_sync_exclude) and inactive ones are out of scope —
+ * neither is ever offered as a create.
+ *
+ * Returns Map<memberId(string), { lost, pushed_at, down_at, match }>.
+ */
+export async function computeLostCreates(database) {
+  const out = new Map()
+  const sync = await database('clubdesk_member_sync').where('id', 1).first('down_last_success_at')
+  if (!sync?.down_last_success_at) return out
+  const downAt = new Date(sync.down_last_success_at)
+  const rows = await database('members')
+    .whereNull('clubdesk_id').whereNotNull('clubdesk_pushed_at')
+    .where('clubdesk_sync_exclude', false)
+    .where('kscw_membership_active', true)
+    .where('clubdesk_pushed_at', '<', downAt)
+    .select('id', 'uuid', 'first_name', 'last_name', 'email', 'clubdesk_pushed_at')
+  for (const m of rows) {
+    const email = String(m.email || '').trim().toLowerCase()
+    const first = String(m.first_name || '').trim()
+    const last = String(m.last_name || '').trim()
+    const hit = await database('clubdesk_export')
+      .whereRaw("NULLIF(BTRIM(clubdesk_id), '') IS NOT NULL")
+      .where(function () {
+        const wid = [String(m.uuid || '').toLowerCase(), String(m.id)].filter(Boolean)
+        this.orWhereRaw('LOWER(BTRIM(wiedisync_id)) = ANY(?)', [wid])
+        if (email) {
+          this.orWhereRaw('LOWER(BTRIM(email)) = ?', [email])
+            .orWhereRaw('LOWER(BTRIM(email_alternative)) = ?', [email])
+        }
+        if (first && last) {
+          this.orWhereRaw(
+            'unaccent(LOWER(BTRIM(last_name))) = unaccent(LOWER(?)) AND unaccent(LOWER(BTRIM(first_name))) = unaccent(LOWER(?))',
+            [last, first])
+        }
+      })
+      .first(database.raw('BTRIM(clubdesk_id) AS cdid'), 'first_name', 'last_name', 'email')
+    out.set(String(m.id), {
+      lost: !hit,
+      pushed_at: m.clubdesk_pushed_at,
+      down_at: sync.down_last_success_at,
+      match: hit
+        ? { clubdesk_id: hit.cdid, name: `${hit.first_name || ''} ${hit.last_name || ''}`.trim(), email: hit.email || null }
+        : null,
+    })
+  }
+  return out
 }
 
 // The link-back half of the auto-sync (2026-09-24). A CREATE push leaves the
@@ -3044,11 +3200,19 @@ export async function flagClubdeskFillOnlyGaps(database, log) {
 //   • push never landed (the up run for it finished without stamping
 //     clubdesk_pushed_at — skipped as blank_risk / would_duplicate, or the
 //     dispatcher failed)                 → failed, with the up run's message
-//   • pushed, unlinked, and no sync-down has STARTED since the push
+//   • pushed, unlinked, and a sync-down SUCCEEDED after the push
+//                                        → failed (never re-queue: a contact
+//     the linker cannot match needs a human, not a down run every 2 minutes).
+//     Up and down never hold the lock together and both stamps are DB now(),
+//     so that down read ClubDesk after the commit.
+//   • pushed, unlinked, a down queued or running, or one that FAILED after the
+//     push                               → wait (the next success decides)
+//   • pushed, unlinked, no down finished since the push
 //                                        → queue ONE sync-down for all of them
-//   • pushed, unlinked, and a sync-down that started after the push has
-//     finished                           → failed (never re-queue: a contact
-//     the linker cannot match needs a human, not a down run every 2 minutes)
+// ⚠ Never read down_requested_at here: the dispatcher sets it to NULL when every
+// run ends, so the old test never saw a finished down and queued a full scrape
+// every 2 minutes on dev and prod (23.11 to 09.12.2026, one create that never
+// landed). Same `down_last_success_at > pushed_at` test computeLostCreates uses.
 // A busy lock just means "next tick" — enqueueClubdeskDown refuses, we wait.
 export async function linkBackAutoSyncedMembers(database, log) {
   const rows = await database('clubdesk_auto_sync_queue as q')
@@ -3057,11 +3221,12 @@ export async function linkBackAutoSyncedMembers(database, log) {
     .select('q.id', 'q.dispatched_at', 'm.clubdesk_id', 'm.clubdesk_pushed_at')
   if (!rows.length) return
   const s = await database('clubdesk_member_sync').where('id', 1)
-    .first('up_state', 'up_finished_at', 'up_message', 'down_state', 'down_requested_at', 'down_finished_at')
+    .first('up_state', 'up_finished_at', 'up_message', 'down_state', 'down_finished_at', 'down_last_success_at')
   const t = (d) => (d ? new Date(d).getTime() : null)
   const upSettled = !DOWN_BUSY.includes(s?.up_state)
-  const downStarted = t(s?.down_requested_at)
-  const downDone = !DOWN_BUSY.includes(s?.down_state) && t(s?.down_finished_at) != null
+  const downBusy = DOWN_BUSY.includes(s?.down_state)
+  const lastOk = t(s?.down_last_success_at)
+  const lastEnd = t(s?.down_finished_at)
   const done = []
   const neverPushed = []
   const unlinkedAfterDown = []
@@ -3075,10 +3240,8 @@ export async function linkBackAutoSyncedMembers(database, log) {
       if (upSettled && t(s?.up_finished_at) != null && t(s.up_finished_at) > t(r.dispatched_at)) neverPushed.push(r.id)
       continue
     }
-    if (downStarted != null && downStarted > pushedAt) {
-      if (downDone && t(s.down_finished_at) > downStarted) unlinkedAfterDown.push(r.id)
-      continue
-    }
+    if (lastOk != null && lastOk > pushedAt) { unlinkedAfterDown.push(r.id); continue }
+    if (downBusy || (lastEnd != null && lastEnd > pushedAt)) continue
     needDown = true
   }
   const now = new Date()
@@ -3567,29 +3730,19 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
       // push duplicates the contact in the legal register (2026-07-05 audit #11).
       // Name-only is a heuristic — the superadmin still decides per-member — but
       // the server no longer stays silent about a likely duplicate.
-      const cdKey = (f, l) => `${(f || '').trim().toLowerCase()} ${(l || '').trim().toLowerCase()}`.trim()
-      const wantNames = [...new Set(unlinkedRows.map((m) => cdKey(m.first_name, m.last_name)).filter(Boolean))]
-      const cdNames = new Set()
-      if (wantNames.length) {
-        const rows = await database('clubdesk_export')
-          .whereRaw("LOWER(BTRIM(first_name)) || ' ' || LOWER(BTRIM(last_name)) = ANY(?)", [wantNames])
-          .distinct(database.raw("LOWER(BTRIM(first_name)) || ' ' || LOWER(BTRIM(last_name)) AS nm"))
-        for (const r of rows) cdNames.add(r.nm)
-      }
+      const dup = await wouldDuplicateIds(database, unlinkedRows)
       // Guest CREATE contacts preview the reduced Mitgliederbeitrag too — same
       // roster-based resolution as the commit path so the number the superadmin
       // approves is exactly what gets pushed.
       const unlinkedGuests = await guestMemberIdSet(database, unlinkedRows.map((m) => m.id), getCurrentSeason())
       const unlinkedDutyFree = await dutyFreeMemberIdSet(database, unlinkedRows.map((m) => m.id), getCurrentSeason())
       const unlinked = unlinkedRows.map((m) => {
-        const e = (m.email || '').toLowerCase()
-        const likelyNonMember = e.includes('@kscw.clubdesk.com') || e.startsWith('system@') || e.endsWith('@kscw.ch')
         return {
           id: m.id, first_name: m.first_name, last_name: m.last_name, email: m.email,
-          likely_non_member: likelyNonMember,
+          likely_non_member: likelyNonMember(m.email),
           // A ClubDesk contact with this exact name already exists (divergent
           // email) → pushing CREATE would duplicate it. Warn in the modal.
-          would_duplicate: cdNames.has(cdKey(m.first_name, m.last_name)),
+          would_duplicate: dup.has(m.id),
           // What the CREATE push will send as Beitragskategorie (post-mapping),
           // Offiziellen Lizenz and Mitgliederbeitrag — shown in the modal so
           // the superadmin sees them before approving.
@@ -3976,6 +4129,7 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
         await database('members').where('id', c.member_id).update({
           clubdesk_push_pending: true,
           clubdesk_push_changes: JSON.stringify(changes),
+          date_updated: new Date(), // see flagClubdeskPush
         })
         await writeUserLog(database, log, {
           accountability: req.accountability, action: 'update',
@@ -4277,6 +4431,9 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
             await database('members').where('id', p.member_id).update({
               clubdesk_push_pending: true,
               clubdesk_push_changes: JSON.stringify(changes),
+              // See flagClubdeskPush: a refusal during a running push must
+              // outlive that push's commit-time clear.
+              date_updated: new Date(),
             })
             flagged++
           }
@@ -4842,9 +4999,10 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
     //     changed or not, so a re-saved profile queues a push that is a no-op.
     //     Without the marker the board would have shown "IBAN: CH36… → CH36…"
     //     and left the operator wondering what was pending.
-    //   · unpushable — a name. An UPDATE row is [Id]-keyed and name-less, so a
-    //     recorded name change (the profile path records it for the admin
-    //     e-mail) will never reach the register through a push.
+    //   · unpushable — a name (an UPDATE row is [Id]-keyed and name-less, so a
+    //     recorded name change never reaches the register through a push), or
+    //     an officials change the single Offiziellen Lizenz cell cannot take
+    //     (officialsPushDiff). The push clears the flag either way.
     // Only built for `pending` rows: every other status is either not a push at
     // all or (not_linked) a CREATE, whose row carries the whole member.
     const pushChangesById = new Map()
@@ -4859,7 +5017,9 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
       // is appended, so a stray duplicate resolves to the latest edit.
       const recorded = new Map()
       for (const c of pushChangeList(m.clubdesk_push_changes)) if (c.field) recorded.set(c.field, c)
+      const changedFields = changedPushFields(m.clubdesk_push_changes)
       pushChangesById.set(String(m.id), [...recorded.values()].map((c) => {
+        if (OFFICIALS_FIELDS.includes(c.field)) return officialsPushDiff(c.field, d?.officials, changedFields)
         const cur = current.get(c.field)
         return {
           field: c.field,
@@ -4870,80 +5030,7 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
         }
       }))
     }
-    return { statuses, members, conflictsById, blankRiskById, pushChangesById }
-  }
-
-  /**
-   * "Awaiting link" rows whose CREATE demonstrably never landed (2026-09-15).
-   *
-   * `awaiting_link` = pushed as new (clubdesk_pushed_at) and not yet linked
-   * back. The stamp is the duplicate guard: the CREATE set skips the member
-   * until a sync-down reads the new contact's [Id]. That guard has no way out
-   * when the push did not write anything — twice on 15.09.2026 the import
-   * scraper's "Ja" landed on the modal glass (a Gast = Ja cell of the mapping
-   * grid behind it), the run still said committed, the two members were
-   * stamped, and the register never gained them: "Awaiting link" forever, and
-   * "nothing to push" on every sync path run. The scraper now refuses to report
-   * a commit while the wizard is still open, but a refused write after a real
-   * "Ja" (an error dialog) leaves the same state, so the board needs an honest
-   * verdict and a deliberate way back.
-   *
-   * A row is `lost` when ALL of these hold — each one is evidence, together they
-   * are proof enough for a human to decide, never for the server to act alone:
-   *   · a sync-down SUCCEEDED after the push (down_last_success_at > pushed_at):
-   *     the snapshot is newer than the write, so a created contact would be in
-   *     it and the linker would have had its chance;
-   *   · the member is still unlinked (clubdesk_id IS NULL);
-   *   · NO contact in the snapshot could be this person — neither cell holds
-   *     the member's e-mail, and no contact carries the same first + last name
-   *     (accent-insensitive, the linker's own normalisation). A contact that
-   *     matches but did not link (an ambiguity, a name the linker's first-name
-   *     rule rejects) is reported as `match` instead: the answer there is to
-   *     LINK it, and re-offering the member would duplicate it.
-   * Muted members (clubdesk_sync_exclude) and inactive ones are out of scope —
-   * neither is ever offered as a create.
-   *
-   * Returns Map<memberId(string), { lost, pushed_at, down_at, match }>.
-   */
-  async function computeLostCreates() {
-    const out = new Map()
-    const sync = await database('clubdesk_member_sync').where('id', 1).first('down_last_success_at')
-    if (!sync?.down_last_success_at) return out
-    const downAt = new Date(sync.down_last_success_at)
-    const rows = await database('members')
-      .whereNull('clubdesk_id').whereNotNull('clubdesk_pushed_at')
-      .where('clubdesk_sync_exclude', false)
-      .where('kscw_membership_active', true)
-      .where('clubdesk_pushed_at', '<', downAt)
-      .select('id', 'first_name', 'last_name', 'email', 'clubdesk_pushed_at')
-    for (const m of rows) {
-      const email = String(m.email || '').trim().toLowerCase()
-      const first = String(m.first_name || '').trim()
-      const last = String(m.last_name || '').trim()
-      const hit = await database('clubdesk_export')
-        .whereRaw("NULLIF(BTRIM(clubdesk_id), '') IS NOT NULL")
-        .where(function () {
-          if (email) {
-            this.orWhereRaw('LOWER(BTRIM(email)) = ?', [email])
-              .orWhereRaw('LOWER(BTRIM(email_alternative)) = ?', [email])
-          }
-          if (first && last) {
-            this.orWhereRaw(
-              'unaccent(LOWER(BTRIM(last_name))) = unaccent(LOWER(?)) AND unaccent(LOWER(BTRIM(first_name))) = unaccent(LOWER(?))',
-              [last, first])
-          }
-        })
-        .first(database.raw('BTRIM(clubdesk_id) AS cdid'), 'first_name', 'last_name', 'email')
-      out.set(String(m.id), {
-        lost: !hit,
-        pushed_at: m.clubdesk_pushed_at,
-        down_at: sync.down_last_success_at,
-        match: hit
-          ? { clubdesk_id: hit.cdid, name: `${hit.first_name || ''} ${hit.last_name || ''}`.trim(), email: hit.email || null }
-          : null,
-      })
-    }
-    return out
+    return { statuses, members, conflictsById, blankRiskById, pushChangesById, present, driftById }
   }
 
   // Offer a lost create to the next sync-up again: clear the stamp so the
@@ -4968,7 +5055,7 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
       if (isBusy(busy?.down_state)) {
         return res.status(409).json({ error: 'A sync down is running. Wait for it: it may link the contact', code: 'down_busy' })
       }
-      const verdict = (await computeLostCreates()).get(String(memberId))
+      const verdict = (await computeLostCreates(database)).get(String(memberId))
       if (!verdict) {
         return res.status(409).json({
           error: 'No sync down has run since this member was pushed. Run "Sync down" first; it links the contact if it exists',
@@ -5018,30 +5105,31 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
   // `in_sync` and `excluded` are omitted: this is a worklist, not a census. The
   // counts of both are returned so "0 rows" reads as "everyone is in step"
   // rather than "the check stopped looking".
-  // `name_drift` is listed so the finding stays VISIBLE (it is how a mis-link
-  // surfaces) — the frontend labels it honestly as "cannot be synced" instead of
-  // offering an action that does not exist.
+  // ⚠ Since 09.12.2026 the board lists only what the sync path carries (pending,
+  // not linked, awaiting link) or what is new from ClubDesk (departed). `stale`
+  // and `name_drift` left it: no sync clears either, so they sat there after
+  // every run. Club-wide owns their actions ("ClubDesk contact deleted" with
+  // Unlink/Deactivate, and the name-drift finding — still how a mis-link
+  // surfaces), and /clubdesk-sync-status still reports both for the Data
+  // Explorer column.
   // ⚠ `drift` is deliberately ABSENT (migration 338). A value disagreement is a
   // decision, and decisions live in clubdesk_sync_proposals as `conflict` rows —
   // where refusing is durable. Listing it here too gave one disagreement two
   // homes and two verbs ("Refuse" and "Keep ours" both flag for push), and the
   // board's copy was the one that could not remember the answer.
-  // ⚠ `name_drift` STAYS: no sync in either direction can reconcile a name, so
-  // it is a standing state rather than a pending decision — and it is the only
-  // place a mis-linked contact surfaces.
   // ⓘ computeMemberSyncStatuses still RETURNS `drift`; the Data Explorer's
   // per-member column reads it and would otherwise report a member with an open
   // conflict as "In sync".
-  const NEEDS_SYNC_STATUSES = ['not_linked', 'awaiting_link', 'stale', 'departed', 'pending', 'name_drift']
+  const NEEDS_SYNC_STATUSES = ['not_linked', 'awaiting_link', 'departed', 'pending']
   router.get('/clubdesk-needs-sync', async (req, res) => {
     try {
       if (!(await superGate(req))) return res.status(403).json({ error: 'Forbidden' })
-      const { statuses, members, conflictsById, blankRiskById, pushChangesById } = await computeMemberSyncStatuses()
+      const { statuses, members, conflictsById, blankRiskById, pushChangesById, present, driftById } = await computeMemberSyncStatuses()
       const rows = members.filter((m) => NEEDS_SYNC_STATUSES.includes(statuses[String(m.id)]))
       // Only when the board has an `awaiting_link` row to say it about: the
       // verdict costs one snapshot query per pushed-and-unlinked member.
       const lost = rows.some((m) => statuses[String(m.id)] === 'awaiting_link')
-        ? await computeLostCreates()
+        ? await computeLostCreates(database)
         : new Map()
 
       // Section per member, from the ONE server-side resolver. The detailed form
@@ -5059,10 +5147,20 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
       // worklist and the push set answer different questions and disagree on
       // exactly the rows that matter: `awaiting_link` is listed here (the
       // operator should see it) and is deliberately unpushable.
-      const [upd, cre] = await Promise.all([
-        pushableUpdates().count({ n: '*' }).first(),
-        pushableCreates().count({ n: '*' }).first(),
+      // ⚠ Narrowed (09.12.2026) by /up's own three guards — stale link, blank
+      // risk, would-duplicate — and the preview's likely-non-member default, so
+      // every counted row is one step 3 offers ticked and /up carries. Counting
+      // the others kept the Done card amber for ever, and the path now goes
+      // back to step 3 while this is above what the operator left out.
+      const [updRows, creRows] = await Promise.all([
+        pushableUpdates().select('id', 'clubdesk_id'),
+        pushableCreates().select('id', 'first_name', 'last_name', 'email'),
       ])
+      const dup = await wouldDuplicateIds(database, creRows)
+      const heldBack = new Set(updRows
+        .filter((m) => !updateCarried(m, present, driftById.get(String(m.id)))).map((m) => m.id))
+      const pendingPush = updRows.length - heldBack.size
+        + creRows.filter((m) => !dup.has(m.id) && !likelyNonMember(m.email)).length
 
       return res.json({
         rows: rows.map((m) => {
@@ -5091,6 +5189,12 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
             // again"; a `push_match` names the snapshot contact that may already
             // be this person, so the fix is a link, not a second push. Absent
             // while no sync-down has run since the push.
+            // `pending` rows /up holds back (blank risk beside a change): the
+            // board says why instead of listing them as a push owed.
+            ...(heldBack.has(m.id) ? { push_held: true } : {}),
+            // `not_linked` rows /up refuses to create: a contact of that exact
+            // name exists, so the fix is a link.
+            ...(dup.has(m.id) ? { would_duplicate: true } : {}),
             ...(lost.has(String(m.id)) ? {
               push_lost: lost.get(String(m.id)).lost,
               push_match: lost.get(String(m.id)).match,
@@ -5100,7 +5204,7 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
         }),
         // ⚠ The sync-path runner gates step 3 on this. It counts what the push
         // CARRIES, which is not the same as the rows listed above.
-        pending_push: Number(upd?.n || 0) + Number(cre?.n || 0),
+        pending_push: pendingPush,
         in_sync: Object.values(statuses).filter((s) => s === 'in_sync').length,
         excluded: Object.values(statuses).filter((s) => s === 'excluded').length,
         // ⚠ The last SUCCESSFUL down, never merely the last finished one.
@@ -6269,6 +6373,7 @@ ${buildChangesTable(locChanges, loc)}
         await database('members').where('id', member_id).update({
           clubdesk_push_pending: true,
           clubdesk_push_changes: JSON.stringify(merged),
+          date_updated: new Date(), // see flagClubdeskPush
         })
         // Audit: this raw-knex write bypasses Directus's activity/revision trail,
         // so record WHO flagged the member for the next ClubDesk sync-up push.

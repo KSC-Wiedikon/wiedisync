@@ -25,10 +25,12 @@ import { lastBillExport, type LastBill } from '../utils/clubdeskFindings'
 import { cdFieldLabel } from '../utils/clubdeskFieldLabels'
 
 // ⚠ No `drift` (migration 338). A value disagreement is a DECISION and lives in
-// the proposals queue as a `conflict` row, where refusing is durable. This board
-// is now only what no decision can resolve — states you wait out or repair, not
-// questions you answer. `name_drift` stays for exactly that reason: no sync in
-// either direction can reconcile a name.
+// the proposals queue as a `conflict` row, where refusing is durable.
+// Since 09.12.2026 the board lists what the sync path carries (pending, not
+// linked, awaiting link) and departures from ClubDesk; a create the read-back
+// proved lost is asked in step 2. `stale` and `name_drift` moved to Club-wide
+// (no sync clears them); they stay in the type so an older backend's rows still
+// render during a deploy window.
 export type SyncStatus = 'not_linked' | 'awaiting_link' | 'stale' | 'departed' | 'pending' | 'name_drift'
 
 export interface NeedsSyncRow {
@@ -59,10 +61,15 @@ export interface NeedsSyncRow {
    * `landed`: ClubDesk already holds this value, so the push carries nothing new
    * for the field and only clears the flag — the members hook re-flags on any
    * non-empty IBAN/AHV save, changed or not, so this is common and worth saying.
-   * `unpushable`: a name. An UPDATE row is name-less, so a recorded name change
-   * never reaches the register through a push.
+   * `unpushable`: a name (an UPDATE row is name-less), or an officials change
+   * the single Offiziellen Lizenz cell cannot take — the push clears the flag
+   * without it reaching the register.
    */
   push_changes?: { field: string; wiedisync: string; clubdesk: string; landed?: boolean; unpushable?: boolean }[]
+  /** `pending` only: /up holds this member back (blank risk beside a change). */
+  push_held?: boolean
+  /** `not_linked` only: a ClubDesk contact of this exact name exists, so /up will not create it. */
+  would_duplicate?: boolean
   /**
    * Fields the push would BLANK — wiedisync's side is empty while ClubDesk still
    * holds a value. Still sent by the server (the sync-up's own guard reads it)
@@ -177,11 +184,6 @@ export default function ClubdeskNeedsSync({
   // Every departed row in view — the sport filter has already been applied by the
   // page, so the button acts on exactly what the reader can see.
   const departedRows = byStatus.departed ?? []
-  // Name differences are the one class no sync step can clear (UPDATE pushes
-  // are name-less, the sync-down never proposes names), so the Sync path walks
-  // past them to "Done" while they stay here. Said up front, or the board reads
-  // as "the sync is stuck" (24.09.2026).
-  const manualCount = byStatus.name_drift?.length ?? 0
   // A tab can disappear between scans (the last push landed), so fall
   // back rather than render an empty table under a tab that no longer exists.
   const activeTab: string = statusTab !== 'all' && !presentStatuses.includes(statusTab as SyncStatus)
@@ -274,13 +276,6 @@ export default function ClubdeskNeedsSync({
                 one thing the row exists to offer. As tabs it groups like with
                 like, states the explanation once, and gives the table its width
                 back. */}
-            {manualCount > 0 && (
-              <p className="mb-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
-                {manualCount === rows.length
-                  ? t('cdNeedsSyncManualOnly', { count: manualCount })
-                  : t('cdNeedsSyncManualSome', { count: manualCount })}
-              </p>
-            )}
             <Tabs value={activeTab} onValueChange={setStatusTab}>
               <TabsList className="mb-2 w-full flex-wrap justify-start group-data-[orientation=horizontal]/tabs:h-auto">
                 <TabsTrigger value="all" className="min-h-11 sm:min-h-0">
@@ -423,6 +418,16 @@ export default function ClubdeskNeedsSync({
                                 )}
                               </div>
                             ))}
+                            {/* Rows no push carries say why, rather than reading
+                                as a push the path forgot. */}
+                            {r.push_held && (
+                              <div className="py-0.5 font-normal text-amber-700 dark:text-amber-300">
+                                {t('cdSyncPushHeldBlank', { fields: (r.blank_risk ?? []).map((f) => cdFieldLabel(t, f)).join(', ') || '—' })}
+                              </div>
+                            )}
+                            {r.would_duplicate && (
+                              <div className="py-0.5 font-normal text-amber-700 dark:text-amber-300">{t('clubdeskUpDuplicate')}</div>
+                            )}
                           </TableCell>
                           <TableCell className="whitespace-normal break-words align-top text-xs">
                             {contactOnly && <div className="py-0.5">—</div>}

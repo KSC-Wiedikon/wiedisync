@@ -31,7 +31,7 @@ export const STEPS: PathStep[] = ['down1', 'decide', 'up', 'down2', 'groups']
 
 /** Live counts that decide whether a step has anything to do. */
 export interface PathGates {
-  /** Open proposals — step 2 cannot pass while this is non-zero. */
+  /** Open proposals plus the board rows step 2 asks about — it cannot pass while non-zero. */
   pendingProposals: number
   /**
    * What the push would actually CARRY (`pending_push` off /clubdesk-needs-sync),
@@ -57,6 +57,11 @@ export interface PathGates {
    * twice for the same answer.
    */
   pushed: boolean
+  /**
+   * Rows step 3 offered ticked that the operator unticked in this run's last
+   * push — still counted in `pendingPush`, and theirs to leave. Runner history.
+   */
+  pushLeftOut?: number
 }
 
 /**
@@ -81,18 +86,15 @@ export type GateCounts = Pick<PathGates, 'pendingProposals' | 'pendingPush' | 'f
  * falls through to the second down, a second down with no push behind it falls
  * through to the group fix, and no group findings means done.
  *
- * ⚠ Deliberately NOT symmetrical: there is no rule sending 'done' back to 'up'
- * when a push is outstanding. Some rows are pending forever by design (/up
- * refuses a would-duplicate create), and a path that cannot be finished is the
- * bug step 5 already had.
+ * ⚠ Deliberately forward-only: 'done' never slides back.
  *
- * ⓘ The ONE backwards edge lives in `stepAfter`, not here: a finished second
- * sync-down that staged new decisions goes back to 'decide' (20.10.2026). That
- * is safe where 'done' → 'up' is not, because a pending proposal can ALWAYS be
- * cleared — accepted or refused, one click each — so that loop ends; a push row
- * can stay pending for reasons no click in the path removes. Kept out of
- * `resolveStep` on purpose: sliding over empty steps must stay forward-only, or
- * the marker could jump backwards on a mere count refresh.
+ * ⓘ The two backwards edges live in `stepAfter`, not here: a finished second
+ * sync-down goes back to 'decide' when it staged new decisions (20.10.2026), and
+ * to 'up' when a push the operator did not leave out is still owed (09.12.2026).
+ * Both end: a proposal is one click (accept or refuse), and `pendingPush` counts
+ * only rows /up carries and step 3 offers ticked, so each is a push or an
+ * untick. Kept out of `resolveStep` on purpose: sliding over empty steps must
+ * stay forward-only, or the marker could jump backwards on a mere count refresh.
  */
 export function resolveStep(step: PathStep, g: PathGates): PathStep {
   let c = step
@@ -119,14 +121,40 @@ export function stepAfter(from: PathStep, g: PathGates): PathStep {
   // proposals #502–508) — the operator got a toast, then "Done", and had to
   // start the whole path again, ClubDesk scrape included, to reach them.
   if (from === 'down2' && g.pendingProposals > 0) return 'decide'
+  // ⚠ 09.12.2026: nothing after the read-back looked at the push again, so a run
+  // ended "Done" over 26 members it could still carry. Rows flagged while the
+  // push ran (or a create that came back) go round once more; rows the operator
+  // unticked are theirs to leave, so only MORE than those turns back.
+  if (from === 'down2' && g.pendingPush > (g.pushLeftOut ?? 0)) return 'up'
   const i = STEPS.indexOf(from)
   const next: PathStep = i < 0 || i + 1 >= STEPS.length ? 'done' : STEPS[i + 1]
   return resolveStep(next, g)
 }
 
 /**
- * How many times one run may go back from the read-back down to 'decide' before
- * the runner stops looping and hands the rest to the operator.
+ * Board rows step 2 asks about besides the proposals: a create the read-back
+ * proved never landed. Its one-click answer, "Push again", is re-verified
+ * server-side. A create that MAY match a contact is not counted: linking it is
+ * a person's check, and the wrong link sends an UPDATE onto someone else.
+ */
+export function isPathDecision(r: { status: string; push_lost?: boolean | null }): boolean {
+  return r.status === 'awaiting_link' && r.push_lost === true
+}
+
+/**
+ * The counts a step hands over: board decisions folded into the decide gate,
+ * or null when any read of this refresh failed — the counts kept are then an
+ * older answer (all zeros on a freshly loaded page), and advancing on them is
+ * how a path finishes green over work it never did.
+ */
+export function handOverGates(g: GateCounts, decisions: number, allRead: boolean): GateCounts | null {
+  return allRead ? { ...g, pendingProposals: g.pendingProposals + decisions } : null
+}
+
+/**
+ * How many times one run may go back from the read-back down (to 'decide' or
+ * 'up', one shared count) before the runner stops looping and hands the rest to
+ * the operator.
  *
  * ⓘ Should never be reached: a refusal queues a push, the push is read back, and
  * the read-back only stages something new when ClubDesk or wiedisync changed in
@@ -187,7 +215,7 @@ export function groupRowsNotWritten(s: GroupFixOutcome | null | undefined): numb
 export interface OutstandingWork {
   /** Proposals nobody has accepted or refused yet. */
   decisions: number
-  /** Members the push would still carry (`pending_push`). */
+  /** Members the push would carry (`pending_push`). */
   push: number
   /** Group rows the last commit did not write; 0 when unknown or not committed. */
   groups: number

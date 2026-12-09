@@ -615,16 +615,25 @@ const psqlInput =
   '           ) t) AS cd_trainer\n' +
   '  FROM cd1 LEFT JOIN country_name_aliases a ON a.alias = cd1.cd_fed_name),\n' +
   // The eligible population. Everything downstream reads `mem`, so the three
-  // exclusions are stated exactly once.
+  // exclusions are stated exactly once — except the birthdate and sex fills,
+  // which read `mem_any` (push-pending members too, 09.12.2026). Those two are
+  // the only blank-risk cells with a fill rule: a flagged member whose birthdate
+  // or sex is empty here was skipped by every push (blank risk) AND never got
+  // the fill that clears it. A push never records an empty value, so the fill
+  // cannot undo a queued change.
   'mem AS (\n' +
   '  SELECT m.*, cd.*\n' +
   '  FROM members m JOIN cd ON cd.cdid = btrim(m.clubdesk_id)\n' +
   '  WHERE m.clubdesk_push_pending IS DISTINCT FROM true\n' +
   '    AND m.clubdesk_sync_exclude IS DISTINCT FROM true),\n' +
+  'mem_any AS (\n' +
+  '  SELECT m.*, cd.*\n' +
+  '  FROM members m JOIN cd ON cd.cdid = btrim(m.clubdesk_id)\n' +
+  '  WHERE m.clubdesk_sync_exclude IS DISTINCT FROM true),\n' +
   'prop AS (\n' +
   // ── fill: our cell is empty, the register has something ──
   "  SELECT id AS member_id, cdid, 'birthdate' AS field, NULL::text AS current_value, cd_dob::text AS proposed_value, 'fill' AS rule\n" +
-  '    FROM mem WHERE birthdate IS NULL AND cd_dob IS NOT NULL\n' +
+  '    FROM mem_any WHERE birthdate IS NULL AND cd_dob IS NOT NULL\n' +
   "  UNION ALL SELECT id, cdid, 'address', NULL, cd_adresse, 'fill'\n" +
   "    FROM mem WHERE NULLIF(btrim(address),'') IS NULL AND cd_adresse IS NOT NULL\n" +
   "  UNION ALL SELECT id, cdid, 'postal_code', NULL, cd_plz, 'fill'\n" +
@@ -636,7 +645,7 @@ const psqlInput =
   "  UNION ALL SELECT id, cdid, 'js_id', NULL, cd_js_id, 'fill'\n" +
   "    FROM mem WHERE NULLIF(btrim(js_id),'') IS NULL AND cd_js_id IS NOT NULL\n" +
   "  UNION ALL SELECT id, cdid, 'sex', NULL, cd_sex, 'fill'\n" +
-  "    FROM mem WHERE (sex IS NULL OR btrim(sex) = '') AND cd_sex IS NOT NULL\n" +
+  "    FROM mem_any WHERE (sex IS NULL OR btrim(sex) = '') AND cd_sex IS NOT NULL\n" +
   "  UNION ALL SELECT id, cdid, 'salutation', NULL, cd_anrede, 'fill'\n" +
   "    FROM mem WHERE NULLIF(btrim(salutation),'') IS NULL AND cd_anrede IS NOT NULL\n" +
   "  UNION ALL SELECT id, cdid, 'nationality_codes', NULL, cd_nat_code, 'fill'\n" +
