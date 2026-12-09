@@ -151,8 +151,11 @@ export async function syncBpOfficials(db, log, {
       let page = personId ? await readPerson(personId) : null
       if (personId && !page) { notFound++; continue }
       if (!page) {
+        const nr = String(m.license_nr ?? '').trim()
         const tries = [
-          m.license_nr && String(m.license_nr).trim() ? { licenceNumber: String(m.license_nr).trim() } : null,
+          nr ? { licenceNumber: nr } : null,
+          // Basketplan prints six zero-padded digits ('038121'), ClubDesk does not ('38121').
+          /^\d{1,5}$/.test(nr) ? { licenceNumber: nr.padStart(6, '0') } : null,
           { familyName: m.last_name || '', firstName: m.first_name || '' },
         ].filter(Boolean)
         for (const q of tries) {
