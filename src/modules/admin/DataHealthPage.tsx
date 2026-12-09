@@ -38,12 +38,13 @@ import { Checkbox } from '../../components/ui/checkbox'
 import { useConfirm } from '../../components/ConfirmProvider'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import BasketplanOfficials from './components/BasketplanOfficials'
 import ClubdeskSyncPath from './components/ClubdeskSyncPath'
 import type { GateCounts } from './utils/syncPathSteps'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 /** Top-level page section. Functional, unlike the sport axis it replaced. */
-type Section = 'clubdesk' | 'club'
+type Section = 'clubdesk' | 'club' | 'basketplan'
 import ClubdeskGroupCheck from './components/ClubdeskGroupCheck'
 import {
   EMPTY_GROUP_CHECK, countFixAvailable, type FixClass, type GroupCheckResp,
@@ -918,6 +919,9 @@ export default function DataHealthPage() {
               <TabsTrigger value="club" className="min-h-11 sm:min-h-0">
                 {t('dhTab_club')}
               </TabsTrigger>
+              <TabsTrigger value="basketplan" className="min-h-11 sm:min-h-0">
+                {t('dhTab_basketplan')}
+              </TabsTrigger>
             </TabsList>
 
             {/* Everything ClubDesk in one place: what wants to come DOWN (awaiting
@@ -1025,6 +1029,10 @@ export default function DataHealthPage() {
                   <CollectionCard key={health.collection} health={health} onFixed={runChecks} />
                 ))}
               </div>
+            </TabsContent>
+
+            <TabsContent value="basketplan" className="space-y-4">
+              <BasketplanOfficials />
             </TabsContent>
           </Tabs>
         </>
