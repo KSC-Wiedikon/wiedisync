@@ -6603,7 +6603,8 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     // creating in ClubDesk; a re-linked member may have gained contact fields
     // above). Best-effort — never fail the registration over the push flag.
     try {
-      await db('members').where('id', memberId).update({ clubdesk_push_pending: true })
+      // date_updated: see flagClubdeskPush (survives an in-flight push's clear).
+      await db('members').where('id', memberId).update({ clubdesk_push_pending: true, date_updated: new Date() })
     } catch (flagErr) {
       log.warn({ msg: `clubdesk push-flag (registration) failed: ${flagErr.message}`, memberId })
     }

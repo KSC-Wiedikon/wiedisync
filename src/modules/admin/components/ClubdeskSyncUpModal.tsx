@@ -302,8 +302,10 @@ export default function ClubdeskSyncUpModal({
       // operator with no record of what was written to the register.
       toast.success(t('clubdeskUpResult', { neu: landed?.neu ?? 0, veraendert: landed?.veraendert ?? 0 }))
       // Before the refresh: step 4 is owed from this moment, whichever way the
-      // operator leaves this dialog.
-      onPushed?.(heldBack)
+      // operator leaves this dialog. Only for a real commit: dev's dispatcher is
+      // always a dry run (flags stay set), and counting it sent step 4 back to
+      // step 3 until the lap cap.
+      if (landed?.committed === true) onPushed?.(heldBack)
       // ⚠ Caught here rather than falling into the catch below: the push HAS
       // landed, and a stale board is not a failed write. Reporting it as one
       // would send the operator to push again — into ClubDesk, a second time.
