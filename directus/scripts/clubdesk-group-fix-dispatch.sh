@@ -21,8 +21,8 @@
 #   * * * * * CLUBDESK_ENV=dev  DB=directus_kscw_dev     /opt/clubdesk-sync/clubdesk-group-fix-dispatch.sh >> /opt/clubdesk-sync/group-fix-dev.log 2>&1
 #
 # ⚠ COMMIT WRITES TO THE CLUB'S LEGAL MEMBER REGISTER. Three independent gates:
-#     1. the endpoint refuses mode=commit unless a preview of the same job succeeded,
-#        and commits only the rows that preview reported as writable (20.10.2026);
+#     1. the endpoint builds the worklist from the current findings (never from the
+#        client), within its class rules and cap — no preview needed since 10.12.2026;
 #     2. CLUBDESK_GRPFIX_COMMIT=1 must be set on the cron (default = force preview);
 #     3. CLUBDESK_ENV must be prod — there is NO dev ClubDesk instance (one shared
 #        account), so any other env is forced to preview even with the flag set.
@@ -116,8 +116,8 @@ fail() {
 [ -n "$GRP_OUTCOME_OK" ] || fail "clubdesk-group-fix-outcome.sh is missing on the host — run npm run clubdesk:deploy"
 
 # ── Commit gating ───────────────────────────────────────────────────────────────
-# (2) explicit flag, (3) hard env guard. Gate (1) — "a preview succeeded first" —
-# lives in the endpoint, which is the only place that knows what the operator saw.
+# (2) explicit flag, (3) hard env guard. Gate (1) — what the worklist may hold —
+# lives in the endpoint.
 #
 # ⚠ A downgrade is PERSISTED back to grp_mode, not just logged. The UI labels the
 # result off grp_mode, so leaving it on 'commit' after forcing preview would show
@@ -153,11 +153,9 @@ psqlc "SELECT COALESCE(grp_worklist->>'remove','[]') FROM clubdesk_member_sync W
 N_ADD=$(psqlc "SELECT COALESCE(jsonb_array_length(grp_worklist->'add'),0) FROM clubdesk_member_sync WHERE id=1" 2>/dev/null || echo 0)
 N_REM=$(psqlc "SELECT COALESCE(jsonb_array_length(grp_worklist->'remove'),0) FROM clubdesk_member_sync WHERE id=1" 2>/dev/null || echo 0)
 TOTAL=$(( N_ADD + N_REM ))
-# Rows the endpoint cut out of a COMMIT because its preview skipped them
-# (planGroupFixCommit). They are not in this worklist, so nothing below would ever
-# count them — and a commit of only the writable rows then read "12 of 12 written"
-# in green with 5 allocations never made (20.10.2026). Carried into RESULT and the
-# message so every layer counts them as not written.
+# Rows the endpoint cut out of a COMMIT because its preview skipped them (the
+# preview gate, retired 10.12.2026 — a new job carries none, so this reads 0).
+# Carried into RESULT and the message so every layer counts them as not written.
 HELD=$(psqlc "SELECT COALESCE((grp_worklist->>'held_back')::int,0) FROM clubdesk_member_sync WHERE id=1" 2>/dev/null || echo 0)
 case "$HELD" in ''|*[!0-9]*) HELD=0 ;; esac
 echo "Worklist: $N_ADD add, $N_REM remove, $HELD held back (mode=$MODE)"

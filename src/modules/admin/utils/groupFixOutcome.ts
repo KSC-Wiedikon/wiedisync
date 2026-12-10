@@ -46,10 +46,9 @@ export interface ScrapeSummary {
 export interface GroupFixResult {
   mode?: string
   /**
-   * Rows the endpoint cut out of a COMMIT because its preview skipped them
-   * (planGroupFixCommit), copied in by the dispatcher. They were never in either
-   * tool's worklist, so nothing else in the result mentions them (20.10.2026:
-   * "12 of 12 written" in green with 5 allocations never made).
+   * Rows the endpoint cut out of a COMMIT because its preview skipped them,
+   * copied in by the dispatcher. Only results from before 10.12.2026 carry any:
+   * the preview gate that held rows back is gone.
    */
   held_back?: number
   add: ScrapeSummary | null
