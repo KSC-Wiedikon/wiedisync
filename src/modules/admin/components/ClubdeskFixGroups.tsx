@@ -21,19 +21,19 @@
 // contact only carries after the push and the read-back), so a button offering it
 // out of order could only ever be a way to run it too early. The path opens it now.
 //
-// ⚠ TWO-STEP BY DESIGN. Preview drives every UI step and then cancels (no write);
-// only after a preview succeeds does the server accept a commit, and the operator
-// has to click again with the per-row outcome in front of them. The 2026-07-16
-// incident — 29 DU20 girls stripped out of ClubDesk by a bad departure test — is
-// why nothing here is one-click.
+// ⚠ ONE STEP SINCE 10.12.2026 (owner: "skip the preview: go directly to write").
+// It used to run a preview (every UI step, then cancel) before it offered the
+// commit. The 2026-07-16 incident — 29 DU20 girls stripped out of ClubDesk by a
+// bad departure test — was a worklist fault, and the guards against that stay on
+// the server: it builds every row from the findings (strays only in the
+// auto-remove envelope), caps the run, and the tools check each row.
 //
 // ⚠⚠ JUDGED BY ROWS WRITTEN, NOT BY THE RUN FINISHING (20.10.2026). A run whose
 // every row was skipped used to read as a success at every layer: the dispatcher
-// stored it as done, this dialog offered the commit, and after the commit it said
-// "Done … Nothing else to do here." in green. The dispatcher now stores a run with
-// no OK row as 'failed' (keeping its per-row result), the server refuses a commit
-// on such a preview and commits only the preview's OK rows, and this dialog reads
-// the outcome through summarizeGroupFixResult (utils/groupFixOutcome.ts).
+// stored it as done and this dialog said "Done … Nothing else to do here." in
+// green. The dispatcher now stores a run with no OK row as 'failed' (keeping its
+// per-row result), and this dialog reads the outcome through
+// summarizeGroupFixResult (utils/groupFixOutcome.ts).
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -114,12 +114,6 @@ export default function ClubdeskFixGroups({
   const [status, setStatus] = useState<FixStatus | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [classes, setClasses] = useState<Set<FixClass>>(new Set(FIX_CLASSES))
-  // ⚠ Which classes the preview on screen actually covered. The commit posts the
-  // CURRENT selection and the server recomputes the worklist from it, so ticking
-  // another class after a preview used to commit rows nobody had reviewed — with
-  // the confirm dialog still counting the old preview's rows. The server refuses
-  // that now (`preview_stale`); this is so the operator sees it before clicking.
-  const [previewedClasses, setPreviewedClasses] = useState<Set<FixClass> | null>(null)
   // Held in a ref so the poller can fire onDone exactly once per finished commit
   // without re-subscribing the interval on every status change.
   const lastFinished = useRef<string | null>(null)
@@ -155,7 +149,7 @@ export default function ClubdeskFixGroups({
       const s = await poll()
       if (!alive || !s) return
       // Refresh the page's findings when a COMMIT lands: the rows it fixed should
-      // disappear. A preview changes nothing, so it must not trigger a rescan.
+      // disappear. A preview (an older client's) changes nothing, so no rescan.
       if (!primed.current) { primed.current = true; lastFinished.current = s.finished_at; return }
       // ⚠ 'failed' counts as finished too. A run with no OK row is stored as failed
       // WITH its per-row result (20.10.2026), and the table of why is the whole
@@ -187,12 +181,6 @@ export default function ClubdeskFixGroups({
     ? 'down'
     : BUSY.includes(status?.up_state as JobState) ? 'up' : null
   const totalAvailable = FIX_CLASSES.reduce((n, c) => n + (available[c] || 0), 0)
-  // The selection moved since the preview, so the preview no longer describes what
-  // a commit would write. Null = we did not run the preview in this page load, and
-  // the server's own row-level check is the backstop.
-  const selectionChanged = !!previewedClasses && (
-    previewedClasses.size !== classes.size || [...classes].some((c) => !previewedClasses.has(c))
-  )
   /** Did THIS dialog watch the run whose result is on the row right now? */
   const ownRun = !!status?.finished_at && status.finished_at === sessionRunAt
   /** A run this dialog watched end, with a per-row result to show. */
@@ -204,41 +192,16 @@ export default function ClubdeskFixGroups({
   // Skipped + never reached + held back from the commit by the server — the same
   // number the sync path's Done card reads (groupRowsNotWritten), by construction.
   const notWritten = outcome.notWritten
-  /** A preview we watched that found NOTHING writable — the 20.10.2026 run. */
-  const previewNothingWritable = finishedOwn && status?.mode === 'preview' && outcome.ok === 0
-  // A commit is only offered once a preview of the *current* job succeeded — the
-  // server enforces this too ('preview_required', 'preview_nothing_writable', and
-  // row-by-row 'preview_stale'); this just makes it visible. ⚠ `ownRun` is part of
-  // that: a preview from an earlier session enabled the commit button off results
-  // the operator had not watched being produced, and the server would then refuse
-  // the write as stale — a button that is offered and then bounces is worse than
-  // one that is not there. ⚠⚠ And the preview must have found at least one row it
-  // COULD write: on 20.10.2026 a 17/17 skip_filter_failed preview offered the
-  // commit, which ran for eight minutes and skipped the same 17 rows.
-  const canCommit = status?.state === 'done' && status.mode === 'preview' && !!status.result
-    && ownRun && !selectionChanged && outcome.ok > 0
   /** A commit this dialog watched end, whatever it managed to write. */
   const commitFinished = finishedOwn && status?.mode === 'commit'
-  // ⚠ A finished commit had NO terminal state: the result table rendered, the
-  // commit button greyed out (canCommit needs a FRESH preview), and the footer
-  // still offered only "Run preview" / "Commit to ClubDesk" — so the operator
-  // was left asking "why doesn't it say complete, what do I click?" (2026-08-30)
-  // with the work already done. A commit that wrote something says so and offers
-  // the way out. ⚠ One that wrote NOTHING is not "done" (20.10.2026): it stays on
-  // the preview stage, under a red notice, so the next thing on offer is another
-  // preview once the cause is fixed — not a Close button over a green banner.
+  // ⚠ A commit that wrote something says so and offers the way out (2026-08-30:
+  // "why doesn't it say complete, what do I click?"). ⚠ One that wrote NOTHING is
+  // not "done" (20.10.2026): it stays on the write stage under a red notice, so
+  // the next thing on offer is another write once the cause is fixed — not a
+  // Close button over a green banner.
   const committed = commitFinished && outcome.ok > 0
-
-  // ⚠ THE DIALOG HAS THREE STAGES, and used to render as one flat panel that never
-  // moved: after a preview succeeded it still read "Preview first, then commit",
-  // still said "Review the preview before you commit", and still offered "Run
-  // preview" as a peer of the commit button — so the step you had just completed
-  // was still the instruction on screen (08.09.2026). Now exactly one action is
-  // the obvious next one at any moment.
-  //   choose  — pick the classes, run the preview. No commit offered.
-  //   review  — the preview is on screen and wrote nothing; commit or preview again.
-  //   done    — it is written; the only thing left is to close.
-  const stage: 'choose' | 'review' | 'done' = committed ? 'done' : canCommit ? 'review' : 'choose'
+  //   choose — pick the classes, write. done — it is written; close.
+  const stage: 'choose' | 'done' = committed ? 'done' : 'choose'
 
   const toggleClass = (c: FixClass) => {
     setClasses((prev) => {
@@ -255,40 +218,23 @@ export default function ClubdeskFixGroups({
     return key ? t(key) : ''
   }
 
-  async function run(mode: 'preview' | 'commit') {
-    if (mode === 'commit') {
-      // ⚠ Counted from the preview's OK rows, because that is exactly what the
-      // server will write: it cuts the commit down to the rows the preview could
-      // write and holds back the ones it skipped (20.10.2026). This used to fall
-      // back to EVERY previewed row — skips included — so the dialog asked "Write 17
-      // group changes?" over a preview that could write none. (`counts` is no help
-      // here: the dispatcher nulls grp_worklist on write-back, it carries names +
-      // uuids.) Still an upper bound: the server recomputes the worklist from the
-      // current findings at queue time and never trusts a client-supplied one.
-      const n = outcome.ok
-      const ok = await confirm({
-        message: t('cdFixConfirmCommit', { count: n }),
-        danger: true,
-      })
-      if (!ok) return
-    }
+  async function run() {
+    // The server builds the rows from the current findings at queue time, so the
+    // confirm names the register, not a count it cannot vouch for.
+    if (!(await confirm({ message: t('cdFixConfirmCommit'), danger: true }))) return
     setSubmitting(true)
     try {
       await kscwApi('/clubdesk-group-fix', {
         method: 'POST',
-        body: { mode, classes: [...classes] },
+        body: { mode: 'commit', classes: [...classes] },
       })
-      toast.success(mode === 'preview' ? t('cdFixQueuedPreview') : t('cdFixQueuedCommit'))
-      if (mode === 'preview') setPreviewedClasses(new Set(classes))
+      toast.success(t('cdFixQueuedCommit'))
       await poll()
     } catch (e) {
       const body = (e as { body?: { error?: string; code?: string } })?.body
       const code = body?.code
       if (code === 'empty_worklist') toast.info(t('cdFixNothingToDo'))
       else if (code === 'cap_exceeded') toast.error(body?.error || t('cdFixCapExceeded'))
-      else if (code === 'preview_required') toast.warning(t('cdFixPreviewRequired'))
-      else if (code === 'preview_stale') toast.warning(t('cdFixPreviewStale'))
-      else if (code === 'preview_nothing_writable') toast.warning(t('cdFixPreviewNothingWritable'))
       else if (code === 'down_in_progress' || code === 'up_in_progress') toast.info(t('cdFixBlockedBySync'))
       else if (code === 'grp_in_progress') toast.info(t('cdFixAlreadyRunning'))
       else toast.error(body?.error || (e as Error)?.message || t('cdFixFailed'))
@@ -321,19 +267,6 @@ export default function ClubdeskFixGroups({
       dismissible={!busy}
     >
 
-          {/* Which of the three stages this is, said in words. The eyebrow says
-              "Step 5 of 5" — that is where you are in the PATH, not where you are
-              inside this job, and the two were being confused. */}
-          {stage !== 'done' && (
-            <p className="rounded-xl border border-hairline bg-surface-sunken px-3 py-2 text-xs text-muted-foreground">
-              <span className="font-medium text-foreground">
-                {stage === 'review' ? t('cdFixStage2Title') : t('cdFixStage1Title')}
-              </span>
-              {' — '}
-              {stage === 'review' ? t('cdFixStage2Hint') : t('cdFixStage1Hint')}
-            </p>
-          )}
-
           {/* What to act on. Counts come from the findings already on screen; the
               server recomputes the actual rows, so these are an estimate, not the
               payload. */}
@@ -362,24 +295,15 @@ export default function ClubdeskFixGroups({
               legal member register. */}
           <p className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            {stage === 'review' ? t('cdFixRegisterWarningReview') : t('cdFixRegisterWarning')}
+            {t('cdFixRegisterWarning')}
           </p>
 
           {blockedBy && (
             <p className="text-xs text-amber-700 dark:text-amber-300">{t('cdFixBlockedBySync')}</p>
           )}
 
-          {/* The preview on screen no longer matches what a commit would write. */}
-          {selectionChanged && status?.state === 'done' && status.mode === 'preview' && (
-            <p className="text-xs text-amber-700 dark:text-amber-300">{t('cdFixSelectionChanged')}</p>
-          )}
-
-          {/* The bar above carries the phase and the log; this says which of the
-              two runs it is, which the phase alone does not make obvious. */}
-          {busy && (
-            <p className="text-xs text-muted-foreground">
-              {status?.mode === 'commit' ? t('cdFixRunningCommit') : t('cdFixRunningPreview')}
-            </p>
+          {busy && status?.mode === 'commit' && (
+            <p className="text-xs text-muted-foreground">{t('cdFixRunningCommit')}</p>
           )}
 
           {/* ⚠⚠ THE OUTCOME, IN ONE OF THREE COLOURS (20.10.2026). Green only when
@@ -402,15 +326,12 @@ export default function ClubdeskFixGroups({
               <span>{t('cdFixCommittedPartial', { written: outcome.ok, notWritten })}</span>
             </p>
           )}
-          {/* Nothing written / nothing writable: red, the cause in words, and no
-              commit button (canCommit needs an OK row). */}
-          {(previewNothingWritable || (commitFinished && outcome.ok === 0)) && (
+          {/* Nothing written: red, the cause in words. */}
+          {commitFinished && outcome.ok === 0 && (
             <div className="flex items-start gap-2 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">
               <XCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <div className="min-w-0 space-y-1">
-                <p className="font-medium">
-                  {previewNothingWritable ? t('cdFixPreviewNothingWritable') : t('cdFixCommitNothingWritten')}
-                </p>
+                <p className="font-medium">{t('cdFixCommitNothingWritten')}</p>
                 {outcome.dominant && (
                   <p className="text-xs">
                     {t(outcome.dominant === 'skip_filter_failed' || outcome.dominant === NOT_ATTEMPTED
@@ -427,11 +348,11 @@ export default function ClubdeskFixGroups({
             </div>
           )}
 
-          {/* Per-row outcome — this IS what the operator approves before committing. */}
-          {finishedOwn && (resultRows.length > 0 || outcome.notWritten > 0) && (
+          {/* Per-row outcome of the write this dialog watched. */}
+          {commitFinished && (resultRows.length > 0 || outcome.notWritten > 0) && (
             <div className="space-y-2">
               <p className="text-sm font-medium text-foreground">
-                {status?.mode === 'commit' ? t('cdFixResultCommit') : t('cdFixResultPreview')}
+                {t('cdFixResultCommit')}
                 {failedRows.length > 0 && (
                   <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                     {t('cdFixSkippedCount', { count: failedRows.length })}
@@ -443,9 +364,7 @@ export default function ClubdeskFixGroups({
                   says in one line what seventeen identical rows only imply. */}
               <ul className="space-y-0.5 rounded-xl border border-hairline bg-surface-sunken px-3 py-2 text-xs">
                 <li className={outcome.ok > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}>
-                  {status?.mode === 'commit'
-                    ? t('cdFixSummaryWritten', { count: outcome.ok })
-                    : t('cdFixSummaryWritable', { count: outcome.ok })}
+                  {t('cdFixSummaryWritten', { count: outcome.ok })}
                 </li>
                 {outcome.byStatus.map(({ status: s, count }) => (
                   <li key={s} className="text-amber-700 dark:text-amber-300">
@@ -496,38 +415,22 @@ export default function ClubdeskFixGroups({
             </div>
           )}
 
-          {/* ⚠ ONE primary action per stage. The commit button is not rendered at
-              all before a preview — a permanently-disabled "Commit to ClubDesk"
-              next to an enabled "Run preview" reads as a choice, and the choice it
-              offers is the one that writes to the register. */}
+          {/* ONE primary action per stage. */}
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
             {stage === 'done' ? (
               <Button type="button" onClick={() => setOpen(false)} className="gap-1.5">
                 {t('cdFixCloseButton')}
               </Button>
             ) : (
-              <>
-                <Button
-                  type="button"
-                  variant={stage === 'review' ? 'outline' : 'default'}
-                  onClick={() => { void run('preview') }}
-                  disabled={submitting || busy || !!blockedBy || totalAvailable === 0 || classes.size === 0}
-                  className="gap-1.5"
-                >
-                  {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                  {stage === 'review' ? t('cdFixPreviewAgainButton') : t('cdFixPreviewButton')}
-                </Button>
-                {stage === 'review' && (
-                  <Button
-                    type="button"
-                    onClick={() => { void run('commit') }}
-                    disabled={submitting || busy || !!blockedBy}
-                    className="gap-1.5"
-                  >
-                    {t('cdFixCommitButton')}
-                  </Button>
-                )}
-              </>
+              <Button
+                type="button"
+                onClick={() => { void run() }}
+                disabled={submitting || busy || !!blockedBy || totalAvailable === 0 || classes.size === 0}
+                className="gap-1.5"
+              >
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                {t('cdFixCommitButton')}
+              </Button>
             )}
           </div>
   </ClubdeskStepDialog>
