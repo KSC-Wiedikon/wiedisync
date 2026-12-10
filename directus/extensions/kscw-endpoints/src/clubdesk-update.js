@@ -3402,7 +3402,7 @@ export function syncStatusAccess(roles, { directusAdmin = false } = {}) {
   return { sportScope: callerSportScope(list) }
 }
 
-// ── "Fix groups" commit gate (pure; exported for the test) ─────────────────────
+// ── "Fix groups" row outcome (exported for the test) ─────────────────────
 
 /**
  * ⚠⚠ The per-row statuses that mean a group tool DID what was asked:
@@ -3417,78 +3417,6 @@ export function syncStatusAccess(roles, { directusAdmin = false } = {}) {
  * (__tests__/clubdesk-group-fix.test.js fails when they drift.)
  */
 export const GROUP_FIX_OK_STATUSES = Object.freeze(['assigned', 'previewed', 'removed'])
-const GROUP_FIX_OK = new Set(GROUP_FIX_OK_STATUSES)
-
-/**
- * Identity of one worklist row, in the ONE shape both sides can produce.
- *
- * The scrapers echo back a subset of the worklist row (the add tool keeps
- * `group`/`funktion`/`clubdesk_id`, the remove tool keeps `uuid`/`group_label`),
- * so the key is built from exactly the fields that survive the round trip.
- */
-export const groupFixAddRowKey = (r) => `add|${String(r.clubdesk_id || '').trim()}|${r.group || ''}|${r.funktion || ''}`
-export const groupFixRemoveRowKey = (r) => `remove|${String(r.uuid || '').trim()}|${r.group_label || ''}`
-
-/** Every row a preview reported — INCLUDING its skips, which were on screen too. */
-export function previewedRowKeys(result, { okOnly = false } = {}) {
-  const keys = new Set()
-  const take = (r) => !okOnly || GROUP_FIX_OK.has(r?.status)
-  for (const r of result?.add?.results || []) if (take(r)) keys.add(groupFixAddRowKey(r))
-  for (const r of result?.remove?.results || []) if (take(r)) keys.add(groupFixRemoveRowKey(r))
-  return keys
-}
-
-/** Only the rows the preview reported as WRITABLE — the commit's allow-list. */
-export function previewedOkRowKeys(result) {
-  return previewedRowKeys(result, { okOnly: true })
-}
-
-/**
- * Decide what a commit may write, from the preview the operator approved and the
- * worklist recomputed from the current findings. → `{ error }` (a 409 body) or
- * `{ add, remove, heldBack }`.
- *
- *  • `preview_nothing_writable` — the preview has no OK row. On 20.10.2026 a
- *    preview in which all 17 rows came back skip_filter_failed authorised a
- *    commit: the gate only asked "was there a preview", and an 8-minute commit then
- *    skipped the same 17 rows and was reported as done.
- *  • `preview_stale` — the recomputed worklist holds a row the preview never
- *    showed (another class ticked, a roster edit in between). Unchanged.
- *  • Otherwise the commit is the recomputed worklist CUT DOWN to the preview's OK
- *    rows. A row that was skipped in the preview is held back (`heldBack`), never
- *    committed on the strength of a preview that could not do it — it needs a fresh
- *    preview once whatever skipped it is fixed. A row that dropped out of the
- *    worklist since (fixed elsewhere) simply is not written.
- */
-export function planGroupFixCommit(previewResult, { add = [], remove = [] } = {}) {
-  const seen = previewedRowKeys(previewResult)
-  const ok = previewedOkRowKeys(previewResult)
-  if (!ok.size) {
-    return {
-      error: {
-        error: 'The preview found nothing that can be written. Fix what skipped it, then run the preview again',
-        code: 'preview_nothing_writable',
-      },
-    }
-  }
-  const unseen = [...add.map(groupFixAddRowKey), ...remove.map(groupFixRemoveRowKey)]
-    .filter((k) => !seen.has(k))
-  if (unseen.length) {
-    return {
-      error: {
-        error: `${unseen.length} of these changes were not in the preview. Run the preview again`,
-        code: 'preview_stale', unseen: unseen.length,
-      },
-    }
-  }
-  const keepAdd = add.filter((r) => ok.has(groupFixAddRowKey(r)))
-  const keepRemove = remove.filter((r) => ok.has(groupFixRemoveRowKey(r)))
-  return {
-    add: keepAdd,
-    remove: keepRemove,
-    heldBack: add.length + remove.length - keepAdd.length - keepRemove.length,
-  }
-}
 
 export function registerClubdeskUpdate(router, { database, logger, services, getSchema }) {
   const log = logger.child({ endpoint: 'clubdesk-update' })
@@ -5902,10 +5830,6 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
     return { add, remove, skipped_no_uuid }
   }
 
-  // Row identity + the preview→commit allow-list live at module scope
-  // (groupFixAddRowKey / previewedOkRowKeys / planGroupFixCommit) so the test can
-  // reach them.
-
   router.get('/clubdesk-group-fix', async (req, res) => {
     try {
       if (!(await superGate(req))) return res.status(403).json({ error: 'Forbidden' })
@@ -5954,7 +5878,7 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
       if (!classes.length) return res.status(400).json({ error: 'No valid fix classes requested' })
 
       const s = await database('clubdesk_member_sync').where('id', 1)
-        .first('grp_state', 'grp_mode', 'grp_result', 'down_state', 'up_state')
+        .first('grp_state', 'down_state', 'up_state')
       if (isBusy(s?.grp_state)) {
         return res.status(409).json({ error: 'A group fix is already in progress', state: s.grp_state, code: 'grp_in_progress' })
       }
@@ -5969,57 +5893,15 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
         return res.status(409).json({ error: 'A sync-up is in progress. Wait for it to finish', state: s.up_state, code: 'up_in_progress' })
       }
 
-      // ⚠ A commit must be preceded by a SUCCESSFUL preview of the same shape. The
-      // preview is what the operator approved; without this gate a caller could
-      // POST mode=commit as its very first request and write straight to the legal
-      // register with nothing reviewed. Mirrors the sync-up's dry-run-then-commit
-      // gate (clubdesk-member-up-dispatch.sh).
-      let prev = null
-      if (mode === 'commit') {
-        prev = typeof s?.grp_result === 'string'
-          ? (() => { try { return JSON.parse(s.grp_result) } catch { return null } })()
-          : s?.grp_result
-        if (s?.grp_mode !== 'preview' || !prev) {
-          return res.status(409).json({
-            error: 'Run a preview first: a commit writes to the club register',
-            code: 'preview_required',
-          })
-        }
-        // ⚠⚠ "There was a preview" is not "the preview could write anything"
-        // (20.10.2026: a 17/17 skip_filter_failed preview unlocked an 8-minute
-        // commit that skipped the same 17 rows). Refused before the findings are
-        // even recomputed — nothing that follows could change the answer.
-        if (!previewedOkRowKeys(prev).size) {
-          const { error } = planGroupFixCommit(prev)
-          return res.status(409).json(error)
-        }
-      }
-
+      // ⚠ No preview gate since 10.12.2026 (owner: "skip the preview: go directly
+      // to write"). A commit writes the worklist recomputed below from the current
+      // findings, never a client-supplied one. What still stands between a click
+      // and the register: the class rules in buildGroupFixWorklist (strays only in
+      // the auto-remove envelope, a wrong Funktion only beside the correct one),
+      // the uuid requirement, the cap, the tools' own per-row checks, and the
+      // dispatcher's commit flag + prod-only guard.
       const checks = await computeGroupChecks()
-      const worklist = buildGroupFixWorklist(checks, classes)
-      const { skipped_no_uuid } = worklist
-      let { add, remove } = worklist
-      let heldBack = 0
-
-      // ⚠ A commit may only write rows the operator ACTUALLY SAW — and that the
-      // preview showed it COULD write. The gate above asks "was the last run a
-      // preview", which is not the same question: the worklist is recomputed here
-      // from the CURRENT request, so ticking another class after a preview — or a
-      // roster edit landing in between — produced a commit of rows nobody had
-      // reviewed, with the confirm dialog still counting the old preview's rows.
-      // Comparing the recomputed worklist against the preview's own per-row result
-      // closes both (`preview_stale`), and is stricter than comparing the requested
-      // classes would be. A SHRUNK worklist is fine (those rows were fixed
-      // elsewhere); anything NEW means the preview no longer describes this run.
-      // Since 20.10.2026 the commit is also cut down to the preview's OK rows: a row
-      // the preview skipped is held back, not retried blind (see planGroupFixCommit).
-      if (mode === 'commit') {
-        const plan = planGroupFixCommit(prev, { add, remove })
-        if (plan.error) return res.status(409).json(plan.error)
-        add = plan.add
-        remove = plan.remove
-        heldBack = plan.heldBack
-      }
+      const { add, remove, skipped_no_uuid } = buildGroupFixWorklist(checks, classes)
       const total = add.length + remove.length
       if (!total) {
         return res.status(409).json({ error: 'Nothing to fix', code: 'empty_worklist', skipped_no_uuid })
@@ -6041,14 +5923,9 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
         grp_mode: mode,
         grp_message: null,
         grp_finished_at: null,
-        // ⚠ `held_back` travels with the job (20.10.2026): those rows are cut out of
-        // the worklist above, so the dispatcher could never count them, and a commit
-        // of only the preview's writable rows ended "12 of 12 written" in green with
-        // 5 allocations never made. The dispatcher copies it into grp_result.
-        grp_worklist: JSON.stringify({ add, remove, classes, skipped_no_uuid, held_back: heldBack }),
+        grp_worklist: JSON.stringify({ add, remove, classes, skipped_no_uuid }),
         // Cleared on queue so the UI can never show a previous run's outcome next
-        // to a new run's state — and so the commit gate above cannot be satisfied
-        // twice by one preview.
+        // to a new run's state.
         grp_result: null,
         // ⚠ The progress trio is cleared HERE, not only by the dispatcher's
         // cdp_reset. The dispatchers run on a one-minute cron, so between the
@@ -6067,9 +5944,9 @@ export function registerClubdeskUpdate(router, { database, logger, services, get
       await writeUserLog(database, log, {
         accountability: req.accountability, action: 'update',
         collection: 'clubdesk_member_sync', recordId: 1,
-        data: { kind: 'clubdesk_group_fix_request', mode, classes, add: add.length, remove: remove.length, held_back: heldBack },
+        data: { kind: 'clubdesk_group_fix_request', mode, classes, add: add.length, remove: remove.length },
       })
-      return res.json({ state: 'queued', mode, counts: { add: add.length, remove: remove.length }, held_back: heldBack, skipped_no_uuid })
+      return res.json({ state: 'queued', mode, counts: { add: add.length, remove: remove.length }, skipped_no_uuid })
     } catch (err) {
       log.error({ msg: `clubdesk-group-fix trigger: ${err.message}`, endpoint: 'clubdesk-group-fix', stack: err.stack })
       return res.status(500).json({ error: 'Internal error' })
