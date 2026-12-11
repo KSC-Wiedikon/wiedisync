@@ -79,7 +79,7 @@ export default function CarpoolPanel({ type, id, standalone = false, suggestedTi
     setBusy(true)
     try {
       await fn()
-      if (okKey) toast.success(t(okKey, vars))
+      if (okKey) toast.success(t(okKey, vars ?? {}))
     } catch (err) {
       const code = (err as { code?: string })?.code
       toast.error(t(code && CARPOOL_ERROR_KEYS[code] ? CARPOOL_ERROR_KEYS[code] : 'errorGeneric'))

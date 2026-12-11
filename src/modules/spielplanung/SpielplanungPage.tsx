@@ -257,7 +257,7 @@ export default function SpielplanungPage() {
     )
 
     if (errors.length > 0) {
-      const msg = t(`manualGame.conflict.${errors[0].messageKey}`, errors[0].context)
+      const msg = t(`manualGame.conflict.${errors[0].messageKey}`, errors[0].context ?? {})
       toast.error(msg)
       return
     }
@@ -265,7 +265,7 @@ export default function SpielplanungPage() {
     try {
       await updateGame(game.id, { date: move.newDate, time: move.newTime })
       if (warnings.length > 0) {
-        const msg = t(`manualGame.conflict.${warnings[0].messageKey}`, warnings[0].context)
+        const msg = t(`manualGame.conflict.${warnings[0].messageKey}`, warnings[0].context ?? {})
         toast.warning(msg)
       } else {
         toast.success(t('weekMoveSuccess'))

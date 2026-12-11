@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { HallSlot, Training } from '../types'
+import type { TFunction } from 'i18next'
 import { describeExtraHalls, expandExtraHalls, extraHallWindow, parseExtraHalls } from './extraHalls'
 
 const base = {
@@ -53,7 +54,7 @@ describe('expandExtraHalls', () => {
 })
 
 describe('describeExtraHalls', () => {
-  const t = (k: string, o?: Record<string, string>) => `${k}|${Object.values(o ?? {}).join(',')}`
+  const t = ((k: string, o?: Record<string, string>) => `${k}|${Object.values(o ?? {}).join(',')}`) as unknown as TFunction
   it('names the hall and its window', () => {
     const halls = [{ id: '1', name: 'KWI A' }, { id: '8', name: 'Borrweg 2' }]
     expect(describeExtraHalls([{ hall: 1, start_time: '18:30' }, { hall: 8 }], halls, t))

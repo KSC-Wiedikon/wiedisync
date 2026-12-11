@@ -20,6 +20,7 @@ import { useReportPageLoading } from '../../hooks/usePageReady'
 import { formatDate, toUtcIsoFromDatetimeLocal, toDatetimeLocalFromUtcIso } from '../../utils/dateHelpers'
 import type { Announcement, AnnouncementLocale, AnnouncementTranslation, AnnouncementAudienceType } from '../../types'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table'
+import type { TFunction } from 'i18next'
 
 const LOCALES: AnnouncementLocale[] = ['de', 'en', 'fr', 'gsw', 'it']
 const LOCALE_LABEL: Record<AnnouncementLocale, string> = {
@@ -832,7 +833,7 @@ export default function AnnouncementsPage() {
   )
 }
 
-function audienceLabel(a: Announcement, t: (k: string, o?: Record<string, unknown>) => string): string {
+function audienceLabel(a: Announcement, t: TFunction): string {
   if (a.audience_type === 'all') return t('audienceAll')
   if (a.audience_type === 'sport') {
     return a.audience_sport === 'volleyball'

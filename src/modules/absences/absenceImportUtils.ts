@@ -1,5 +1,6 @@
 import type { Absence } from '../../types'
 import { toXlsx, downloadBlob } from '../admin/utils/exportResults'
+import type { TFunction } from 'i18next'
 
 export interface RawAbsenceRow {
   start_date: string
@@ -108,7 +109,7 @@ export async function parseAbsenceFile(file: File): Promise<RawAbsenceRow[]> {
   })
 }
 
-export function validateRow(row: RawAbsenceRow, t: (key: string, opts?: Record<string, string>) => string): ValidatedRow {
+export function validateRow(row: RawAbsenceRow, t: TFunction): ValidatedRow {
   const errors: string[] = []
 
   if (!row.start_date) {
