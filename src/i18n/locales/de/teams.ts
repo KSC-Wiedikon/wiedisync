@@ -173,8 +173,6 @@ export default {
   featurePollsHint: 'Team-Abstimmungen & Entscheidungen',
   featureShowRsvpTime: 'Antwortzeit anzeigen (wann Mitglieder geantwortet haben)',
   featureShowRsvpTimeHint: 'Anzeigen wann jedes Mitglied geantwortet hat',
-  featureAutoDeclineTentative: '"Vielleicht" automatisch ablehnen',
-  featureAutoDeclineTentativeHint: 'Wandelt "Vielleicht"-Antworten nach der Anmeldefrist in "Nein" um',
   featureAutoConfirmTraining: 'Trainings automatisch bestätigen',
   featureAutoConfirmTrainingHint: 'Neue Trainings starten mit allen als bestätigt; Mitglieder müssen sich abmelden, falls sie nicht kommen können',
   featureAutoConfirmGame: 'Spiele automatisch bestätigen',

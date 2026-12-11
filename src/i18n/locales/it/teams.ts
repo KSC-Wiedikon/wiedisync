@@ -155,8 +155,6 @@ export default {
   featurePollsHint: 'Votazioni e decisioni di squadra',
   featureShowRsvpTime: 'Mostra orario di risposta (quando i membri hanno risposto)',
   featureShowRsvpTimeHint: 'Mostra quando ogni membro ha risposto',
-  featureAutoDeclineTentative: 'Rifiuta automaticamente i "Forse"',
-  featureAutoDeclineTentativeHint: 'Converte le risposte "Forse" in "No" dopo la scadenza',
   featureAutoConfirmTraining: 'Conferma automaticamente gli allenamenti',
   featureAutoConfirmTrainingHint: 'I nuovi allenamenti partono con tutti confermati — i membri devono annullare se non possono venire',
   featureAutoConfirmGame: 'Conferma automaticamente le partite',
