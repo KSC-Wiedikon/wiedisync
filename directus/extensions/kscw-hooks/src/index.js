@@ -44,6 +44,7 @@ import { sendReminders as sendScorerReminders } from '../../kscw-endpoints/src/s
 import { isLicenceStatus, notifyLicenceStatusChange, runLicenceStatusSweep } from '../../kscw-endpoints/src/licence-status.js'
 import { parseJsonArray, resolveMemberAudience } from '../../kscw-endpoints/src/audience.js'
 import { loadSuppressed } from '../../kscw-endpoints/src/email-suppression.js'
+import { deadlineQuery, lateRsvpRefused } from './rsvp-deadline.js'
 import { getCronAccessToken } from './cron-token.js'
 import { sendFineIssuedEmail } from '../../kscw-endpoints/src/fine-email.js'
 import { deriveStatus, deriveSektion, autoSyncRegistrationToClubdesk, drainClubdeskAutoSyncQueue, linkBackAutoSyncedMembers, flagClubdeskFillOnlyGaps, flagClubdeskPush, contactValueChanged, CD_PUSH_FLAG_FIELDS, CD_PUSH_FLAG_CONTACT_FIELDS } from '../../kscw-endpoints/src/clubdesk-update.js'
@@ -7627,6 +7628,69 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     eventIdsOfParticipations(db, meta?.keys ?? meta?.key)))
   filter('participations.items.delete', formOnlyGate('delete', (db, payload) =>
     eventIdsOfParticipations(db, payload)))
+
+  // ── RSVP deadline lock (11.12.2026) ──────────────────────────────────────
+  // A member's own answer is locked once respond_by has passed, as in the app
+  // (RsvpAnswerButtons). Rule + exceptions: rsvp-deadline.js. Coaches / admins
+  // editing someone else's row and system writes are not affected; a guardian
+  // acting for a child IS the child here (acting swap), so the lock applies.
+  async function rsvpDeadline(db, activityType, activityId) {
+    const sql = deadlineQuery(effectiveDeadlineSql, activityType)
+    if (!sql || activityId == null) return null
+    const res = await db.raw(sql, [activityId])
+    const d = res?.rows?.[0]?.d
+    return d ? new Date(d) : null
+  }
+  async function ownMemberId(db, accountability) {
+    if (!accountability?.user || accountability.admin) return null
+    const me = await db('members').where('user', accountability.user).first('id')
+    return me ? Number(me.id) : null
+  }
+  const RSVP_DEADLINE_ERR = () => kscwScopeError('The deadline to answer has passed', 403, 'RSVP_DEADLINE_PASSED')
+  const rethrowDeadline = (label) => (err) => {
+    if (err?.extensions?.code === 'RSVP_DEADLINE_PASSED') throw err
+    log.error({ msg: `[rsvp-deadline/${label}] ${err.message}`, event: 'rsvp_deadline_gate', stack: err.stack })
+  }
+  filter('participations.items.create', async (payload, _meta, { database: db, accountability }) => {
+    await (async () => {
+      const me = await ownMemberId(db, accountability)
+      if (me == null || Number(payload?.member) !== me) return
+      const deadline = await rsvpDeadline(db, payload.activity_type, payload.activity_id)
+      if (lateRsvpRefused(null, payload.status, deadline)) throw RSVP_DEADLINE_ERR()
+    })().catch(rethrowDeadline('create'))
+    return payload
+  })
+  filter('participations.items.update', async (payload, meta, { database: db, accountability }) => {
+    await (async () => {
+      if (!payload || !Object.prototype.hasOwnProperty.call(payload, 'status')) return
+      const me = await ownMemberId(db, accountability)
+      if (me == null) return
+      const ids = Array.isArray(meta?.keys) ? meta.keys : (meta?.key != null ? [meta.key] : [])
+      if (!ids.length) return
+      const rows = await db('participations').whereIn('id', ids).andWhere('member', me)
+        .select('activity_type', 'activity_id', 'status', 'promoted_at')
+      for (const row of rows) {
+        const deadline = await rsvpDeadline(db, row.activity_type, row.activity_id)
+        if (lateRsvpRefused(row, payload.status, deadline)) throw RSVP_DEADLINE_ERR()
+      }
+    })().catch(rethrowDeadline('update'))
+    return payload
+  })
+  // Deleting your own answer after the deadline would leave it unanswered: same lock.
+  filter('participations.items.delete', async (keys, _meta, { database: db, accountability }) => {
+    await (async () => {
+      const me = await ownMemberId(db, accountability)
+      const ids = (Array.isArray(keys) ? keys : [keys]).filter((k) => k != null)
+      if (me == null || !ids.length) return
+      const rows = await db('participations').whereIn('id', ids).andWhere('member', me)
+        .select('activity_type', 'activity_id')
+      for (const row of rows) {
+        const deadline = await rsvpDeadline(db, row.activity_type, row.activity_id)
+        if (lateRsvpRefused(null, null, deadline)) throw RSVP_DEADLINE_ERR()
+      }
+    })().catch(rethrowDeadline('delete'))
+    return keys
+  })
 
   // ── Waiting list (migration 437) ─────────────────────────────────────────
   // max_participants / max_players are enforced in Postgres (kscw_rebalance_capacity):
