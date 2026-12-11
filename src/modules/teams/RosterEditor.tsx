@@ -967,9 +967,6 @@ function TeamSettingsSection({ team, staff, onUpdate }: {
           <SettingRow label={t('featureShowRsvpTime')} hint={t('featureShowRsvpTimeHint')}>
             <SwitchToggle checked={settings.show_rsvp_time === true} onChange={() => toggleBool('show_rsvp_time')} />
           </SettingRow>
-          <SettingRow label={t('featureAutoDeclineTentative')} hint={t('featureAutoDeclineTentativeHint')}>
-            <SwitchToggle checked={settings.auto_decline_tentative === true} onChange={() => toggleBool('auto_decline_tentative')} />
-          </SettingRow>
         </SettingsGroup>
 
         {/* Game Defaults */}

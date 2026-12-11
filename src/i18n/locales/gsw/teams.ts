@@ -175,8 +175,6 @@ export default {
   featurePollsHint: 'Team-Abstimmige & Entscheidige',
   featureShowRsvpTime: 'Antwortziit aazeige (wänn Mitglieder gantwortet händ)',
   featureShowRsvpTimeHint: 'Aazeige, wänn jedes Mitglied gantwortet hät',
-  featureAutoDeclineTentative: '"Villicht" automatisch ablehne',
-  featureAutoDeclineTentativeHint: 'Wandlet "Villicht"-Antworte nach de Aamäldefrischt in "Nei" um',
   featureAutoConfirmTraining: 'Trainings automatisch bestätige',
   featureAutoConfirmTrainingHint: 'Neui Trainings started mit allne als bestätigt — Mitglieder müend sich abmälde, wänn si nöd chönd cho',
   featureAutoConfirmGame: 'Spiel automatisch bestätige',

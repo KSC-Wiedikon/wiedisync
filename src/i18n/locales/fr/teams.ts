@@ -155,8 +155,6 @@ export default {
   featurePollsHint: 'Votes et décisions d\'équipe',
   featureShowRsvpTime: 'Afficher l\'heure de réponse (quand les membres ont répondu)',
   featureShowRsvpTimeHint: 'Afficher quand chaque membre a répondu',
-  featureAutoDeclineTentative: 'Refuser automatiquement les « Peut-être »',
-  featureAutoDeclineTentativeHint: 'Convertit les réponses « Peut-être » en « Non » après la date limite',
   featureAutoConfirmTraining: 'Confirmer automatiquement les entraînements',
   featureAutoConfirmTrainingHint: 'Les nouveaux entraînements démarrent avec tout le monde confirmé — les membres doivent se désinscrire s\'ils ne peuvent pas venir',
   featureAutoConfirmGame: 'Confirmer automatiquement les matchs',

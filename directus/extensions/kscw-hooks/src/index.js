@@ -4460,11 +4460,10 @@ export default ({ action, filter, init, schedule }, { services, database, logger
   // Once the deadline has passed this writes the decline they never sent and
   // auto-issues the late_signin fine for it.
   //
-  // ⚠ Opt-in is ONE switch: the team must hold an ENABLED `fine_rules` row for
+  // ⚠ Every team is swept (owner 11.12.2026: no answer by the deadline = No).
+  // Only the FINE is opt-in: the team must hold an ENABLED `fine_rules` row for
   // `late_signin` that covers this activity type — the general rule, or the
-  // per-type override (migration 361). No rule → not swept, not declined, not
-  // fined. A team that has never opened the Fines panel is untouched by all of
-  // this; a team with only a Games override is swept for games alone.
+  // per-type override (migration 361). No rule → declined and told, not fined.
   //
   // ⚠ Bounded at BOTH ends. Upper: the deadline has actually passed. Lower:
   // no longer ago than DEADLINE_SWEEP_LOOKBACK_DAYS. Without a lower bound the
@@ -4589,18 +4588,18 @@ export default ({ action, filter, init, schedule }, { services, database, logger
                to_char(a.date, 'YYYY-MM-DD')        AS adate_iso,
                to_char(a.date, 'DD.MM.YYYY')        AS adate_label,
                COALESCE(tm.name, '')                AS team_name,
-               mt.member                            AS member
+               mt.member                            AS member,
+               EXISTS (
+                 SELECT 1 FROM fine_rules fr
+                 WHERE fr.team = ${teamCol}
+                   AND fr.category = 'late_signin'
+                   AND fr.enabled = true
+                   AND (fr.activity_type IS NULL OR fr.activity_type = '${kind}')
+               )                                    AS fine
         FROM ${table} a
         JOIN LATERAL ${teamPeopleSql(teamCol)} mt ON true
         LEFT JOIN teams tm ON tm.id = ${teamCol}
         WHERE ${teamCol} IS NOT NULL
-          AND EXISTS (
-            SELECT 1 FROM fine_rules fr
-            WHERE fr.team = ${teamCol}
-              AND fr.category = 'late_signin'
-              AND fr.enabled = true
-              AND (fr.activity_type IS NULL OR fr.activity_type = '${kind}')
-          )
           AND ${liveClause}
           AND a.respond_by IS NOT NULL
           AND a.date IS NOT NULL
@@ -4621,7 +4620,7 @@ export default ({ action, filter, init, schedule }, { services, database, logger
         SELECT member, atype, aid, 'declined', '', 0, false, true FROM cand
         RETURNING member, activity_type, activity_id
       )
-      SELECT c.atype, c.aid, c.team_id, c.adate_iso, c.adate_label, c.team_name, c.member
+      SELECT c.atype, c.aid, c.team_id, c.adate_iso, c.adate_label, c.team_name, c.member, c.fine
       FROM cand c
       JOIN ins i
         ON i.member = c.member
@@ -4660,7 +4659,7 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     let fined = 0
     for (const row of declined) {
       let amountStr = null
-      try {
+      if (row.fine) try {
         const fineId = await finesService.createOne({
           member: Number(row.member),
           team: Number(row.team_id),
@@ -4749,8 +4748,8 @@ export default ({ action, filter, init, schedule }, { services, database, logger
   })
 
   /**
-   * Team setting `auto_decline_tentative`: a Maybe still open after the RSVP
-   * deadline becomes No. Runs every minute (owner 31.10.2026: "at the
+   * A Maybe still open after the RSVP deadline becomes No — every team since
+   * 11.12.2026 (owner; was the team setting `auto_decline_tentative`). Runs every minute (owner 31.10.2026: "at the
    * deadline" — it used to wait for the 07:00 UTC run, so a Sunday 20:00
    * deadline flipped on Monday morning, and a deadline at the activity's own
    * start time was never acted on at all because by the next run the date
@@ -4807,12 +4806,10 @@ export default ({ action, filter, init, schedule }, { services, database, logger
             SELECT 'game' AS atype, id::text AS aid, respond_by, "time" AS astart, date AS adate, kscw_team AS team_id
               FROM games WHERE respond_by IS NOT NULL
           ) a
-          JOIN teams t ON t.id = a.team_id
           WHERE a.atype = participations.activity_type
             AND a.aid = participations.activity_id
             AND ${effectiveDeadlineSql('a.respond_by', 'a.astart')} < now()
             AND a.adate >= CURRENT_DATE
-            AND (t.features_enabled->>'auto_decline_tentative')::boolean = true
         )
     `)
   }
