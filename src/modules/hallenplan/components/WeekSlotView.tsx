@@ -375,7 +375,7 @@ export default function WeekSlotView({
                     hi === dayHalls.length - 1 ? 'border-r-2 border-input' : 'border-border/60'
                   }`}
                 >
-                  <span className="max-w-full break-words">{hall.name}</span>
+                  <span lang="de" className="min-w-0 max-w-full hyphens-auto [overflow-wrap:anywhere]">{hall.name}</span>
                   {overlapGroupsByKey.has(`${dayIndex}:${hall.id}`) && (
                     <IconButton
                       size="sm"
