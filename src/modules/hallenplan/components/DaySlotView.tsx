@@ -172,9 +172,12 @@ export default function DaySlotView({
             visibleHalls.map((hall) => (
               <div
                 key={hall.id}
-                className="flex min-w-0 flex-col items-center justify-center gap-1 border-r border-border/60 px-1 py-1.5 text-center sm:flex-row text-xs font-medium text-muted-foreground last:border-r-0"
+                className={`flex min-w-0 flex-col items-center justify-center gap-1 border-r border-border/60 px-0.5 py-1.5 text-center sm:flex-row sm:px-1 font-medium text-muted-foreground last:border-r-0 ${
+                  visibleHalls.length >= 5 ? 'text-[10px] leading-tight sm:text-xs' : 'text-xs'
+                }`}
               >
-                <span className="min-w-0 break-words">{hall.name}</span>
+                {/* Hall names are German: lang="de" lets the browser hyphenate them; anywhere = never spill into the next column */}
+                <span lang="de" className="min-w-0 max-w-full hyphens-auto [overflow-wrap:anywhere]">{hall.name}</span>
                 {overlapGroupsByHall.has(hall.id) && (
                   <IconButton
                     size="sm"
