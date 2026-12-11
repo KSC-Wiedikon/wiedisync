@@ -37,12 +37,19 @@ export interface QrBillOptions {
 
 const MM = 2.834645669 // mm → pt (pdfkit unit)
 
-export async function downloadQrBillPdf(o: QrBillOptions): Promise<void> {
-  const [pdfkitMod, swissMod] = await Promise.all([
-    import('pdfkit/js/pdfkit.standalone.js'),
-    import('swissqrbill/pdf'),
+/** pdfkit ≥0.20 browser build: the standard fonts are separate modules. swissqrbill draws in Helvetica + Helvetica-Bold. */
+async function loadPdfKit(): Promise<new (opts: unknown) => PdfDoc> {
+  const [pdfkit, helvetica, helveticaBold] = await Promise.all([
+    import('pdfkit'),
+    import('pdfkit/standard-fonts/Helvetica'),
+    import('pdfkit/standard-fonts/HelveticaBold'),
   ])
-  const PDFDocument = ((pdfkitMod as { default?: unknown }).default ?? pdfkitMod) as new (opts: unknown) => PdfDoc
+  pdfkit.registerStdFonts(helvetica.default, helveticaBold.default)
+  return pdfkit.PDFDocument
+}
+
+export async function downloadQrBillPdf(o: QrBillOptions): Promise<void> {
+  const [PDFDocument, swissMod] = await Promise.all([loadPdfKit(), import('swissqrbill/pdf')])
   const SwissQRBill = (swissMod as { SwissQRBill: new (data: unknown, opts?: unknown) => { attachTo: (doc: unknown) => void } }).SwissQRBill
 
   const doc = new PDFDocument({ size: 'A4', margin: 0 })
@@ -81,11 +88,7 @@ export interface InvoiceBill {
 export async function downloadInvoiceBillsPdf(bills: InvoiceBill[], filename: string, title: string): Promise<void> {
   const payable = bills.filter((b) => b.amount >= 0.01)
   if (!payable.length) return
-  const [pdfkitMod, swissMod] = await Promise.all([
-    import('pdfkit/js/pdfkit.standalone.js'),
-    import('swissqrbill/pdf'),
-  ])
-  const PDFDocument = ((pdfkitMod as { default?: unknown }).default ?? pdfkitMod) as new (opts: unknown) => PdfDoc
+  const [PDFDocument, swissMod] = await Promise.all([loadPdfKit(), import('swissqrbill/pdf')])
   const SwissQRBill = (swissMod as { SwissQRBill: new (data: unknown, opts?: unknown) => { attachTo: (doc: unknown) => void } }).SwissQRBill
 
   const doc = new PDFDocument({ size: 'A4', margin: 0 })
