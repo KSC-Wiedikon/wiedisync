@@ -25,8 +25,9 @@ import { fetchItem, kscwApi } from '../../../lib/api'
 import { invalidateForCollection, queryClient, useCollection } from '../../../lib/query'
 import { useConfirm } from '../../../components/ConfirmProvider'
 import { sanitizeUrl } from '../../../utils/sanitizeUrl'
+import { mayDeclineAfterDeadline } from '../../../utils/lateDecline'
 import DatePicker from '@/components/ui/DatePicker'
-import { currentLocale, formatDate, formatTime, parseRespondByTime, toUtcIsoFromDatetimeLocal, isWithinDutyLateWindow, gameKickoffMs, meetingTimeFromOffset } from '../../../utils/dateHelpers'
+import { currentLocale, formatDate, formatTime, getDeadlineDate, parseRespondByTime, toUtcIsoFromDatetimeLocal, isWithinDutyLateWindow, gameKickoffMs, meetingTimeFromOffset } from '../../../utils/dateHelpers'
 import RefereeExpenseSection from './RefereeExpenseSection'
 import { countReferees } from '../utils/refereeFee'
 import GameGuestSection from './GameGuestSection'
@@ -215,7 +216,7 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
   const canParticipate = !!user && !!game?.kscw_team && (canParticipateIn(relId(game.kscw_team)) || isCalledUp)
   const isStaffParticipant = (!!game?.kscw_team && isStaffOnly(relId(game.kscw_team))) || calledUpAsStaff
   const { answeringFor } = useRsvpLabels()
-  const { effectiveStatus, hasAbsence, note: savedNote, setStatus, saveConfirmed, dismissConfirmed, isLoading: rsvpLoading } = useParticipation(
+  const { participation, effectiveStatus, hasAbsence, note: savedNote, setStatus, saveConfirmed, dismissConfirmed, isLoading: rsvpLoading } = useParticipation(
     'game',
     game?.id ?? '',
     game?.date,
@@ -223,6 +224,11 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
     isStaffParticipant,
     participations,
   )
+  // Same lock as the game card (ActivityParticipation): answers close at respond_by,
+  // except a No from somebody the waiting list holds (migration 438).
+  const deadline = respondBy ? getDeadlineDate(respondBy, game?.time) : null
+  const deadlinePassed = !!deadline && deadline < new Date()
+  const lateDecline = deadlinePassed && mayDeclineAfterDeadline(participation, deadline)
   const { absence } = useMyCoveringAbsence('game', game?.date)
   const absenceLabel = absence?.type === 'weekly' ? 'participation:declinedUnavailable' : 'participation:absent'
   const absenceNoteText = useAbsenceNoteText(absence)
@@ -736,8 +742,7 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
               <p className="text-xs italic text-muted-foreground">{t(absenceLabel)}</p>
             )}
             {/* Answer buttons carry the team totals (RsvpAnswerButtons) — no
-                separate counters row. No `locked`: this modal has never gated
-                the game RSVP on respond_by, and a layout pass must not add it. */}
+                separate counters row. */}
             <RsvpAnswerButtons
               activityType="game"
               activityId={game.id}
@@ -746,6 +751,8 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
               value={effectiveStatus}
               loading={rsvpLoading}
               saved={saveConfirmed}
+              locked={deadlinePassed}
+              lateDecline={lateDecline}
               label={answeringFor || t('participation:attending')}
               // No roster icon here: the full-width roster button right below
               // opens the same list (one entry point, not two).
