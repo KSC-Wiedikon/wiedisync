@@ -653,9 +653,62 @@
         "foreign_key_table": null,
         "foreign_key_column": null
       }
+    },
+    {
+      "collection": "absences",
+      "field": "visible_to",
+      "type": "alias",
+      "meta": {
+        "collection": "absences",
+        "conditions": null,
+        "display": null,
+        "display_options": null,
+        "field": "visible_to",
+        "group": null,
+        "hidden": true,
+        "interface": "list-o2m",
+        "note": "Who may read this absence beyond its team roster (non-playing coaches / TRs). Derived by trigger — do not edit.",
+        "options": null,
+        "readonly": true,
+        "required": false,
+        "searchable": true,
+        "sort": 90,
+        "special": [
+          "o2m"
+        ],
+        "translations": null,
+        "validation": null,
+        "validation_message": null,
+        "width": "full"
+      }
     }
   ],
   "relations": [
+    {
+      "collection": "absence_visibility",
+      "field": "absence",
+      "related_collection": "absences",
+      "meta": {
+        "junction_field": null,
+        "many_collection": "absence_visibility",
+        "many_field": "absence",
+        "one_allowed_collections": null,
+        "one_collection": "absences",
+        "one_collection_field": null,
+        "one_deselect_action": "delete",
+        "one_field": "visible_to",
+        "sort_field": null
+      },
+      "schema": {
+        "table": "absence_visibility",
+        "column": "absence",
+        "foreign_key_table": "absences",
+        "foreign_key_column": "id",
+        "constraint_name": "absence_visibility_absence_fkey",
+        "on_update": "NO ACTION",
+        "on_delete": "CASCADE"
+      }
+    },
     {
       "collection": "absences",
       "field": "member",
