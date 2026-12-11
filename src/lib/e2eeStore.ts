@@ -52,8 +52,18 @@ function tx<T>(store: string, mode: IDBTransactionMode, run: (s: IDBObjectStore)
   }).finally(() => db.close()))
 }
 
+/**
+ * Best effort, like loadDeviceKey: iOS 18.7 WebKit refuses to store the CryptoKey
+ * ("Cannot inject key into script value", 55× from 13 members, Nov–Dec 2026). Throwing
+ * here broke login and Unlock; now the key just lives for this session and the member
+ * unlocks again after a reload.
+ */
 export async function saveDeviceKey(key: DeviceKey): Promise<void> {
-  await tx(STORE, 'readwrite', (s) => s.put(key))
+  try {
+    await tx(STORE, 'readwrite', (s) => s.put(key))
+  } catch {
+    // This device cannot remember the key — not an error worth surfacing.
+  }
 }
 
 /**
