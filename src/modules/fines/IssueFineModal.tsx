@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/button'
 import { createRecord } from '../../lib/api'
 import { useFineQuote, formatFineAmount } from '../../hooks/useFines'
 import type { Fine, FineActivityType, FineCategory } from '../../types'
+import type { TFunction } from 'i18next'
 
 interface IssueFineModalProps {
   open: boolean
@@ -27,7 +28,7 @@ interface IssueFineModalProps {
 
 const CATEGORIES: FineCategory[] = ['late_signin', 'no_show', 'late_payment', 'custom']
 
-function ordinalLabel(n: number, t: (k: string, opts?: Record<string, unknown>) => string): string {
+function ordinalLabel(n: number, t: TFunction): string {
   if (n === 1) return t('fines:ordinal1st')
   if (n === 2) return t('fines:ordinal2nd')
   if (n === 3) return t('fines:ordinal3rd')

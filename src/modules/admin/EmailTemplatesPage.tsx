@@ -9,6 +9,7 @@ import { useReportPageLoading } from '../../hooks/usePageReady'
 import { useConfirm } from '../../components/ConfirmProvider'
 import { formatDateTimeCompact } from '../../utils/dateHelpers'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table'
+import type { TFunction } from 'i18next'
 
 // ── Types ────────────────────────────────────────────────────────
 
@@ -303,7 +304,7 @@ function SentTab({
 }: {
   sends: EmailSend[]
   isLoading: boolean
-  t: (key: string, opts?: Record<string, unknown>) => string
+  t: TFunction
 }) {
   const [open, setOpen] = useState<EmailSend | null>(null)
 
