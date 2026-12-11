@@ -175,8 +175,6 @@ export default {
   featurePollsHint: 'Team voting & decisions',
   featureShowRsvpTime: 'Show response time (when members responded)',
   featureShowRsvpTimeHint: 'Display when each member responded',
-  featureAutoDeclineTentative: 'Auto-decline "Maybe"',
-  featureAutoDeclineTentativeHint: 'Convert tentative replies to "No" after the RSVP deadline',
   featureAutoConfirmTraining: 'Auto-confirm trainings',
   featureAutoConfirmTrainingHint: 'New trainings start with everyone confirmed; members must opt out if they cannot attend',
   featureAutoConfirmGame: 'Auto-confirm games',
