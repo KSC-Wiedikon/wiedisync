@@ -1,6 +1,7 @@
 import type { ExtraHall, Hall, HallSlot, Training } from '../types'
 import { relId } from './relations'
 import { timeToMinutes } from './dateHelpers'
+import type { TFunction } from 'i18next'
 
 /**
  * `hall_slots.extra_halls` / `trainings.extra_halls` (migration 370): the
@@ -82,7 +83,7 @@ export function expandExtraHalls(slots: HallSlot[], selectedHallIds: string[] = 
 export function describeExtraHalls(
   extras: unknown,
   halls: Pick<Hall, 'id' | 'name'>[],
-  t: (key: string, opts?: Record<string, string>) => string,
+  t: TFunction,
 ): string[] {
   return parseExtraHalls(extras).map((e) => {
     const name = halls.find((h) => relId(h.id) === relId(e.hall))?.name ?? `#${relId(e.hall)}`

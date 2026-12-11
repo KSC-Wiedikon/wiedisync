@@ -33,6 +33,7 @@ import { sanitizeUrl } from '../../utils/sanitizeUrl'
 import { Table, TableBody, TableCell, TableRow } from '../../components/ui/table'
 import LoadingSpinner from '../../components/LoadingSpinner'
 import { useReportPageLoading } from '../../hooks/usePageReady'
+import type { TFunction } from 'i18next'
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
@@ -137,7 +138,7 @@ function FixingStatusPoller({ hash, startedAt }: { hash: string; startedAt: stri
 
 // ── Issue row ────────────────────────────────────────────────────────
 
-function IssueRow({ issue, t, lang }: { issue: BugfixIssue; t: (k: string, opts?: Record<string, unknown>) => string; lang: string }) {
+function IssueRow({ issue, t, lang }: { issue: BugfixIssue; t: TFunction; lang: string }) {
   const [expanded, setExpanded] = useState(false)
   const [confirmAction, setConfirmAction] = useState<{ message: string; onConfirm: () => void } | null>(null)
   const triggerFix = useTriggerFix()
