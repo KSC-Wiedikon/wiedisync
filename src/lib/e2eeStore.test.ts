@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import {
   CACHE_FALLBACK_TTL_MS, cacheDocument, cacheExpiry, cacheSheet, clearAllCachedDocuments,
-  isStaleCacheEntry, loadCachedDocuments, loadCachedSheet, sweepCachedDocuments,
+  isStaleCacheEntry, loadCachedDocuments, loadCachedSheet, saveDeviceKey, sweepCachedDocuments,
 } from './e2eeStore'
 
 describe('cacheExpiry', () => {
@@ -142,5 +142,35 @@ describe('sweepCachedDocuments', () => {
   it('never throws without IndexedDB (private mode, node)', async () => {
     vi.unstubAllGlobals()
     await expect(sweepCachedDocuments(1)).resolves.toBeUndefined()
+  })
+})
+
+describe('saveDeviceKey', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('does not throw when the browser refuses the key (iOS 18.7 WebKit)', async () => {
+    const idb = fakeIndexedDB()
+    const open = idb.open.bind(idb)
+    vi.stubGlobal('indexedDB', {
+      open(name: string) {
+        const r = open(name) as { result?: { transaction: (n: string) => { objectStore: () => Record<string, unknown> } } }
+        queueMicrotask(() => {
+          const db = r.result!
+          const real = db.transaction
+          db.transaction = (n: string) => ({
+            objectStore: () => ({
+              ...real(n).objectStore(),
+              put: () => {
+                const req: { error?: unknown; onerror?: () => void } = {}
+                queueMicrotask(() => { req.error = new Error('Cannot inject key into script value'); req.onerror?.() })
+                return req
+              },
+            }),
+          })
+        })
+        return r
+      },
+    })
+    await expect(saveDeviceKey({ memberId: 1, privateKey: {} as CryptoKey, keyCreated: 'x' })).resolves.toBeUndefined()
   })
 })
