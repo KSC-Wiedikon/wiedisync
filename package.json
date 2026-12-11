@@ -152,7 +152,7 @@
     "mini-svg-data-uri": "^1.4.4",
     "motion": "^15.0.2",
     "pdfjs-dist": "^6.5.438",
-    "pdfkit": "^0.19.1",
+    "pdfkit": "^0.21.0",
     "pptxgenjs": "^4.0.1",
     "qrcode.react": "^4.2.0",
     "radix-ui": "^1.8.4",
