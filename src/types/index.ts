@@ -113,7 +113,6 @@ export interface FeatureToggles {
 }
 
 export interface TeamSettings extends FeatureToggles {
-  auto_decline_tentative?: boolean
   game_min_participants?: number
   game_respond_by_days?: number
   game_require_note_if_absent?: boolean
