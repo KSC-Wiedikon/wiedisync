@@ -22,7 +22,8 @@ import { kscwApi } from '../../lib/api'
 import { sanitizeUrl } from '../../utils/sanitizeUrl'
 import { useMutation } from '../../hooks/useMutation'
 import { useConfirm } from '../../components/ConfirmProvider'
-import { formatDate, formatTime } from '../../utils/dateHelpers'
+import { formatDate, formatTime, getDeadlineDate } from '../../utils/dateHelpers'
+import { mayDeclineAfterDeadline } from '../../utils/lateDecline'
 import BroadcastButton from '../broadcast/BroadcastButton'
 import ShareActivityButton from '../../components/ShareActivityButton'
 import { isFeatureEnabled } from '../../utils/featureToggles'
@@ -47,6 +48,13 @@ interface EventDetailModalProps {
    * open and settling a round-trip later.
    */
   participations?: Participation[]
+}
+
+/** The event's respond-by moment (same rule as EventCard), or null without one. */
+function eventDeadline(event: Event): Date | null {
+  return event.respond_by
+    ? getDeadlineDate(event.respond_by, event.start_date ? formatTime(event.start_date) : undefined)
+    : null
 }
 
 export default function EventDetailModal({ event, onClose, participations }: EventDetailModalProps) {
@@ -129,6 +137,8 @@ export default function EventDetailModal({ event, onClose, participations }: Eve
 
   if (!event) return null
 
+  const sessionDeadline = eventDeadline(event)
+  const sessionsLocked = !!sessionDeadline && sessionDeadline < new Date()
   const teams = asTeams(event.teams)
   const coachIds = teams.flatMap((tm) => teamCoachIds(tm))
 
@@ -419,14 +429,15 @@ export default function EventDetailModal({ event, onClose, participations }: Eve
               // SessionParticipationSheet — untouched; this is only its entry
               // point, plus the event-wide counters + roster.
               <>
-                <Button
+                {/* Hidden after the deadline, like EventCard's sheet button. */}
+                {!sessionsLocked && <Button
                   type="button"
                   variant="secondary"
                   onClick={() => setSessionSheetOpen(true)}
                   className="bg-brand-100 text-brand-700 hover:bg-brand-200 dark:bg-brand-900/30 dark:text-brand-400 dark:hover:bg-brand-900/50"
                 >
                   {t('sessionParticipation')}
-                </Button>
+                </Button>}
                 {sessionSheetOpen && (
                   <SessionParticipationSheet
                     activityId={event.id}
@@ -513,6 +524,11 @@ function EventParticipation({ event, isStaff, isStaffParticipant, participations
   const [noteRequiredError, setNoteRequiredError] = useState(false)
   const [positionsRequiredError, setPositionsRequiredError] = useState(false)
   const requireNote = !!event.require_note_if_absent
+  // Same lock as EventCard: answers close at respond_by, except a No from
+  // somebody the waiting list holds (migration 438).
+  const deadline = eventDeadline(event)
+  const deadlinePassed = !!deadline && deadline < new Date()
+  const lateDecline = deadlinePassed && mayDeclineAfterDeadline(participation, deadline)
   const allowMaybe = event.allow_maybe !== false
   const showPositions = isFeatureEnabled(event.features_enabled, 'position_preferences')
   const serverPos1: VolleyPosition | '' = participation?.position_1 || ''
@@ -624,6 +640,8 @@ function EventParticipation({ event, isStaff, isStaffParticipant, participations
         value={effectiveStatus}
         loading={rsvpLoading}
         saved={saveConfirmed}
+        locked={deadlinePassed}
+        lateDecline={lateDecline}
         options={allowMaybe ? ['confirmed', 'tentative', 'declined'] : ['confirmed', 'declined']}
         trailing={rosterTools}
         onSelect={(status) => {
