@@ -33,7 +33,7 @@ export default defineConfig({
       // and a future author may write sensitive commentary into client code
       // believing that assurance. An .assetsignore is NOT sufficient on a CF
       // Pages Functions project; the files have to be removed.
-      sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] },
+      sourcemaps: { delete: true },
     }),
   ],
   build: {
