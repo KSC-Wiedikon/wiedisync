@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "directus": "12.5.0",
+  "directus": "12.7.0",
   "vendor": "postgres",
   "collections": [
     {
