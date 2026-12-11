@@ -15,7 +15,7 @@
  * the session with the grace period and stamps last_access — and signs the JWT. So a verified
  * passkey writes a seed row that lives 60 s and lets refresh(seed, { session: true }) turn it
  * into the real session; the cookie is set exactly like controllers/auth.js does. No JWT is
- * signed here and no session logic is copied. Read against @directus/api 12.5.0
+ * signed here and no session logic is copied. Read against @directus/api 12.7.0
  * (dist/services/authentication.js, dist/constants.js SESSION_COOKIE_OPTIONS) — re-check both
  * after a Directus upgrade; the ext smoke probes login-options.
  *
