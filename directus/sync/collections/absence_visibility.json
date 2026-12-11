@@ -1,0 +1,218 @@
+{
+  "collection": {
+    "collection": "absence_visibility",
+    "meta": {
+      "accountability": "all",
+      "archive_app_filter": true,
+      "archive_field": null,
+      "archive_value": null,
+      "autosave_revision_interval": null,
+      "collapse": "open",
+      "collection": "absence_visibility",
+      "color": null,
+      "display_template": null,
+      "group": null,
+      "hidden": true,
+      "icon": "visibility",
+      "item_duplication_fields": null,
+      "note": "Who may read this absence beyond its team roster (non-playing coaches / TRs). Derived by trigger — do not edit. Verify with verify_absence_visibility().",
+      "preview_url": null,
+      "singleton": false,
+      "sort": null,
+      "sort_field": null,
+      "status": "active",
+      "translations": null,
+      "unarchive_value": null,
+      "versioning": false
+    },
+    "schema": {
+      "name": "absence_visibility"
+    }
+  },
+  "fields": [
+    {
+      "collection": "absence_visibility",
+      "field": "id",
+      "type": "integer",
+      "meta": {
+        "collection": "absence_visibility",
+        "conditions": null,
+        "display": null,
+        "display_options": null,
+        "field": "id",
+        "group": null,
+        "hidden": true,
+        "interface": "input",
+        "note": "Surrogate key — Directus needs a single-column PK (see 343).",
+        "options": null,
+        "readonly": true,
+        "required": false,
+        "searchable": true,
+        "sort": 0,
+        "special": null,
+        "translations": null,
+        "validation": null,
+        "validation_message": null,
+        "width": "half"
+      },
+      "schema": {
+        "name": "id",
+        "table": "absence_visibility",
+        "data_type": "integer",
+        "default_value": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_nullable": false,
+        "is_unique": true,
+        "is_indexed": false,
+        "is_primary_key": true,
+        "is_generated": false,
+        "generation_expression": null,
+        "has_auto_increment": true,
+        "foreign_key_table": null,
+        "foreign_key_column": null
+      }
+    },
+    {
+      "collection": "absence_visibility",
+      "field": "absence",
+      "type": "integer",
+      "meta": {
+        "collection": "absence_visibility",
+        "conditions": null,
+        "display": null,
+        "display_options": null,
+        "field": "absence",
+        "group": null,
+        "hidden": false,
+        "interface": "select-dropdown-m2o",
+        "note": "Derived — do not edit.",
+        "options": null,
+        "readonly": true,
+        "required": false,
+        "searchable": true,
+        "sort": 1,
+        "special": null,
+        "translations": null,
+        "validation": null,
+        "validation_message": null,
+        "width": "half"
+      },
+      "schema": {
+        "name": "absence",
+        "table": "absence_visibility",
+        "data_type": "integer",
+        "default_value": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "is_generated": false,
+        "generation_expression": null,
+        "has_auto_increment": false,
+        "foreign_key_table": "absences",
+        "foreign_key_column": "id"
+      }
+    },
+    {
+      "collection": "absence_visibility",
+      "field": "viewer_user",
+      "type": "uuid",
+      "meta": {
+        "collection": "absence_visibility",
+        "conditions": null,
+        "display": null,
+        "display_options": null,
+        "field": "viewer_user",
+        "group": null,
+        "hidden": false,
+        "interface": "select-dropdown-m2o",
+        "note": "Derived — do not edit.",
+        "options": null,
+        "readonly": true,
+        "required": false,
+        "searchable": true,
+        "sort": 2,
+        "special": null,
+        "translations": null,
+        "validation": null,
+        "validation_message": null,
+        "width": "half"
+      },
+      "schema": {
+        "name": "viewer_user",
+        "table": "absence_visibility",
+        "data_type": "uuid",
+        "default_value": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": true,
+        "is_primary_key": false,
+        "is_generated": false,
+        "generation_expression": null,
+        "has_auto_increment": false,
+        "foreign_key_table": "directus_users",
+        "foreign_key_column": "id"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "collection": "absence_visibility",
+      "field": "absence",
+      "related_collection": "absences",
+      "meta": {
+        "junction_field": null,
+        "many_collection": "absence_visibility",
+        "many_field": "absence",
+        "one_allowed_collections": null,
+        "one_collection": "absences",
+        "one_collection_field": null,
+        "one_deselect_action": "delete",
+        "one_field": "visible_to",
+        "sort_field": null
+      },
+      "schema": {
+        "table": "absence_visibility",
+        "column": "absence",
+        "foreign_key_table": "absences",
+        "foreign_key_column": "id",
+        "constraint_name": "absence_visibility_absence_fkey",
+        "on_update": "NO ACTION",
+        "on_delete": "CASCADE"
+      }
+    },
+    {
+      "collection": "absence_visibility",
+      "field": "viewer_user",
+      "related_collection": "directus_users",
+      "meta": {
+        "junction_field": null,
+        "many_collection": "absence_visibility",
+        "many_field": "viewer_user",
+        "one_allowed_collections": null,
+        "one_collection": "directus_users",
+        "one_collection_field": null,
+        "one_deselect_action": "delete",
+        "one_field": null,
+        "sort_field": null
+      },
+      "schema": {
+        "table": "absence_visibility",
+        "column": "viewer_user",
+        "foreign_key_table": "directus_users",
+        "foreign_key_column": "id",
+        "constraint_name": "absence_visibility_viewer_user_fkey",
+        "on_update": "NO ACTION",
+        "on_delete": "CASCADE"
+      }
+    }
+  ]
+}
