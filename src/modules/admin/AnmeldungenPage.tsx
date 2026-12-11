@@ -47,6 +47,7 @@ import { MEMBER_SELECT_FIELDS } from './components/memberFieldOptions'
 import RegistrationFeePanel from './components/RegistrationFeePanel'
 import { Button } from '../../components/ui/button'
 import IconButton from '../../components/IconButton'
+import type { TFunction } from 'i18next'
 
 interface Registration extends BaseRecord {
   status: 'pending' | 'approved' | 'rejected'
@@ -1057,7 +1058,7 @@ function ExpandedDetails({
   missingDocCount,
 }: {
   reg: Registration
-  t: (key: string, opts?: Record<string, unknown>) => string
+  t: TFunction
   onSave: (data: Partial<Registration>) => void
   onApprove: () => void
   onReject: () => void

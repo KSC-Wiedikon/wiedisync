@@ -16,6 +16,7 @@ import type { MemberSport } from './memberSport'
 import { useRelatedEntities, type SectionKey } from '../hooks/useRelatedEntities'
 import { useAuth } from '../../../hooks/useAuth'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../../components/ui/table'
+import type { TFunction } from 'i18next'
 
 interface Props {
   cache: CacheShape
@@ -268,7 +269,7 @@ function titleFor(type: BucketKey, entity: Record<string, unknown>, cache: Cache
   }
 }
 
-type TFn = (key: string, opts?: Record<string, unknown>) => string
+type TFn = TFunction
 
 // ── Compact table skeleton ─────────────────────────────────────────────
 interface ColDef {

@@ -6,6 +6,7 @@ import type { Notification } from '../types'
 import { usePushNotifications } from '../hooks/usePushNotifications'
 import { Button } from '@/components/ui/button'
 import IconButton from './IconButton'
+import type { TFunction } from 'i18next'
 
 interface NotificationPanelProps {
   notifications: Notification[]
@@ -69,7 +70,7 @@ const typeLabels: Record<string, string> = {
   duty_emergency: 'dutyEmergencyLabel',
 }
 
-function timeAgo(dateStr: string, t: (key: string, opts?: Record<string, unknown>) => string): string {
+function timeAgo(dateStr: string, t: TFunction): string {
   const diff = Date.now() - new Date(dateStr).getTime()
   const minutes = Math.floor(diff / 60000)
   if (minutes < 1) return t('justNow')
