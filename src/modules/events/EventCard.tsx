@@ -21,6 +21,8 @@ import type { Event, EventSession, Participation } from '../../types'
 import CancelActivityButton from '../../components/CancelActivityButton'
 import CarpoolChip from '../carpool/CarpoolChip'
 import RsvpAnswerButtons from '../../components/RsvpAnswerButtons'
+import { useConfirm } from '../../components/ConfirmProvider'
+import { confirmFormSignOut } from './formSignOut'
 import TruncatedText from '../../components/TruncatedText'
 import { DateRail, RowStripe, RowChip } from '../../components/ActivityRow'
 import { Button } from '@/components/ui/button'
@@ -239,6 +241,7 @@ function EventCardParticipation({ event, existingParticipation, participations, 
   const { t } = useTranslation('participation')
   const { t: tEvents } = useTranslation('events')
   const { user, isStaffOnlyForTeams } = useAuth()
+  const confirm = useConfirm()
   const isStaff = isStaffOnlyForTeams((event.teams ?? []).map((tm) => teamId(tm)))
   const { create, update } = useMutation<Participation>('participations')
   const { absence, hasAbsence } = useMyCoveringAbsence('event', event.start_date)
@@ -330,11 +333,10 @@ function EventCardParticipation({ event, existingParticipation, participations, 
     }
   }
 
-  // Migration 434: on a form-only event the form submission IS the answer.
-  const isLocked = deadlinePassed || !!event.form_signup_only
-  // The waiting list may still hand back its seat after the deadline (migration 438);
-  // never on a form-only event, whose answer is the form.
-  const lateDecline = deadlinePassed && !event.form_signup_only && mayDeclineAfterDeadline(
+  // Migration 434: on a form-only event the form is the way in; the app only signs out.
+  const isLocked = deadlinePassed
+  // The waiting list may still hand back its seat after the deadline (migration 438).
+  const lateDecline = deadlinePassed && mayDeclineAfterDeadline(
     existingParticipation,
     event.respond_by ? getDeadlineDate(event.respond_by, event.start_date ? formatTime(event.start_date) : undefined) : null)
 
@@ -351,10 +353,13 @@ function EventCardParticipation({ event, existingParticipation, participations, 
         activityId={event.id}
         participations={participations ?? []}
         value={displayStatus}
-        onSelect={(status) => { void setStatus(status) }}
+        onSelect={(status) => {
+          if (!event.form_signup_only) { void setStatus(status); return }
+          void confirmFormSignOut(status, serverStatus, participations, confirm, tEvents)
+            .then((ok) => { if (ok) void setStatus(status) })
+        }}
         locked={isLocked}
         lateDecline={lateDecline}
-        lockedReason={event.form_signup_only ? tEvents('formSignupLocked') : undefined}
         saved={saveConfirmed}
         options={rsvpOptions(event)}
         hideCoachPresent
