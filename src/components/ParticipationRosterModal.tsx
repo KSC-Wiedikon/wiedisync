@@ -119,10 +119,13 @@ function byFirstThenLastName<T extends { first_name?: string | null; last_name?:
  *  D, L, then basketball, then guests). */
 const POSITION_ORDER = ['setter', 'outside', 'middle', 'opposite', 'libero', 'point_guard', 'shooting_guard', 'small_forward', 'power_forward', 'center', 'guest', 'other']
 
-/** How the roster list is ordered. `name` is the flat list; `position` and
- *  `status` group it under a header per position / per answer. */
-type RosterSort = 'name' | 'position' | 'status'
-const ROSTER_SORTS: RosterSort[] = ['name', 'position', 'status']
+/** How the roster list is ordered. `name` is the flat list; `position`,
+ *  `status` and `sport` group it under a header per position / answer / sport.
+ *  `sport` is offered only when the activity spans more than one sport. */
+type RosterSort = 'name' | 'position' | 'status' | 'sport'
+const ROSTER_SORTS: RosterSort[] = ['name', 'position', 'status', 'sport']
+/** Sport groups; `both` = on a volleyball AND a basketball team, `none` = no team known. */
+const SPORT_GROUP_ORDER = ['volleyball', 'basketball', 'both', 'none']
 const ROSTER_SORT_STORAGE_KEY = 'wiedisync.rosterSort'
 
 /** Group key for a member without a player position (empty, `other`, `staff_only`). */
@@ -426,7 +429,7 @@ export default function ParticipationRosterModal({
     // M2M fields MUST be expanded via `<rel>.members_id`. Bare `coach`/
     // `team_responsible` return junction row IDs that look like member
     // IDs but aren't → ghost-staff bug.
-    fields: ['id', 'name', 'captain', 'coach.members_id', 'team_responsible.members_id'],
+    fields: ['id', 'name', 'sport', 'captain', 'coach.members_id', 'team_responsible.members_id'],
     enabled: teamsEnabled,
   })
   // Same trap as the guests above: this can still be the previous activity's team,
@@ -627,10 +630,10 @@ export default function ParticipationRosterModal({
   // ordinary member opening the roster, not just staff.
   const { data: clubWideTeamRows, isPlaceholderData: clubWideTeamRowsArePrevious } = useCollection<{
     member: string | number
-    team: { id: string | number; name?: string; active?: boolean } | string | number | null
+    team: { id: string | number; name?: string; active?: boolean; sport?: string } | string | number | null
   }>('member_teams', {
     filter: { member: { _in: rosterMemberIds.length > 0 ? rosterMemberIds : [-1] } },
-    fields: ['member', 'team.id', 'team.name', 'team.active'],
+    fields: ['member', 'team.id', 'team.name', 'team.active', 'team.sport'],
     all: true,
     enabled: isClubWide && open && rosterMemberIds.length > 0,
   })
@@ -678,6 +681,24 @@ export default function ParticipationRosterModal({
     ? [...clubWideTeamNames.keys()].sort((a, b) =>
         (clubWideTeamNames.get(a) ?? '').localeCompare(clubWideTeamNames.get(b) ?? '', undefined, { sensitivity: 'base' }))
     : teamIds.map(String)
+
+  // Sport per team, for the "Sport" grouping of a multi-sport event (Figugegl).
+  const sportByTeam = useMemo(() => {
+    const m = new Map<string, string>()
+    for (const team of teams) if (team.sport) m.set(String(team.id), team.sport)
+    for (const row of clubWideTeamRowsArePrevious ? [] : clubWideTeamRows ?? []) {
+      const team = asObj<{ id: string | number; sport?: string }>(row.team)
+      if (team?.sport) m.set(String(team.id), team.sport)
+    }
+    return m
+  }, [teams, clubWideTeamRows, clubWideTeamRowsArePrevious])
+  const sportSortAvailable = new Set(filterTeamIds.map((id) => sportByTeam.get(id)).filter(Boolean)).size > 1
+  // A stored "sport" choice falls back to the name list on a one-sport activity.
+  const activeSort: RosterSort = sortMode === 'sport' && !sportSortAvailable ? 'name' : sortMode
+  const memberSportGroup = (memberId: string | number): string => {
+    const sports = new Set((effectiveTeamsByMember.get(String(memberId)) ?? []).map((tid) => sportByTeam.get(tid)).filter(Boolean))
+    return sports.size > 1 ? 'both' : sports.size === 1 ? [...sports][0]! : 'none'
+  }
 
   // One bucket is not a filter — a single-team activity keeps the dropdown hidden
   // exactly as before. `null`/empty Set = all teams (no narrowing).
@@ -1447,10 +1468,12 @@ export default function ParticipationRosterModal({
   // and Staff sections below keep their own headers.
   type MemberGroup = { key: string; label: string; members: Member[]; tally?: GroupTally[] }
   const memberGroups: MemberGroup[] | null = (() => {
-    if (sortMode === 'name') return null
+    if (activeSort === 'name') return null
     const buckets = new Map<string, Member[]>()
     for (const m of filteredMemberList) {
-      const key = sortMode === 'position' ? primaryPosition(m) : (getMemberStatus(m.id) ?? 'no_response')
+      const key = activeSort === 'position' ? primaryPosition(m)
+        : activeSort === 'sport' ? memberSportGroup(m.id)
+        : (getMemberStatus(m.id) ?? 'no_response')
       const list = buckets.get(key)
       if (list) list.push(m)
       else buckets.set(key, [m])
@@ -1462,22 +1485,31 @@ export default function ParticipationRosterModal({
       declined: t('declined'),
       no_response: t('notResponded'),
     }
-    const order = sortMode === 'position' ? [...POSITION_ORDER, NO_POSITION] : STATUS_GROUP_ORDER
+    const sportLabels: Record<string, string> = {
+      volleyball: t('volleyball', { ns: 'common' }),
+      basketball: t('basketball', { ns: 'common' }),
+      both: t('bothSports'),
+      none: t('noSport'),
+    }
+    const order = activeSort === 'position' ? [...POSITION_ORDER, NO_POSITION]
+      : activeSort === 'sport' ? SPORT_GROUP_ORDER
+      : STATUS_GROUP_ORDER
     return order
       .filter((key) => buckets.has(key))
       .map((key) => {
         let label: string
-        if (sortMode === 'status') label = statusLabels[key] ?? key
+        if (activeSort === 'status') label = statusLabels[key] ?? key
+        else if (activeSort === 'sport') label = sportLabels[key] ?? key
         else if (key === NO_POSITION) label = t('noPosition')
         else {
           const i18nKey = getPositionI18nKey(key)
           label = i18nKey ? tt(i18nKey) : key
         }
         const members = buckets.get(key)!
-        // Position groups also say how that position answered; an answer
-        // group IS one answer, so it needs no breakdown.
+        // Position and sport groups also say how that group answered; an
+        // answer group IS one answer, so it needs no breakdown.
         let tally: GroupTally[] | undefined
-        if (sortMode === 'position') {
+        if (activeSort !== 'status') {
           const counts = new Map<string, number>()
           for (const m of members) {
             const st = getMemberStatus(m.id) ?? 'no_response'
@@ -2056,6 +2088,7 @@ export default function ParticipationRosterModal({
           name: t('sortName'),
           position: t('sortPosition'),
           status: t('sortAnswer'),
+          sport: t('sortSport'),
         }
         // Per-team roster counts for the team-filter dropdown (a shared player
         // counts under each of their teams).
@@ -2243,23 +2276,23 @@ export default function ParticipationRosterModal({
                   type="button"
                   variant="outline"
                   className="px-3 text-foreground/85"
-                  aria-label={`${t('sortBy')}: ${sortLabels[sortMode]}`}
+                  aria-label={`${t('sortBy')}: ${sortLabels[activeSort]}`}
                 >
                   <ArrowUpDown className="h-4 w-4 text-muted-foreground/80" />
-                  <span>{sortLabels[sortMode]}</span>
+                  <span>{sortLabels[activeSort]}</span>
                   <ChevronDown className="!size-3.5 text-muted-foreground/80" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="min-w-[180px]">
                 <DropdownMenuLabel>{t('sortBy')}</DropdownMenuLabel>
-                {ROSTER_SORTS.map((mode) => (
+                {ROSTER_SORTS.filter((mode) => mode !== 'sport' || sportSortAvailable).map((mode) => (
                   <DropdownMenuItem
                     key={mode}
                     onClick={() => setSortMode(mode)}
                     className="flex cursor-pointer items-center gap-2"
                   >
                     <span className="flex-1">{sortLabels[mode]}</span>
-                    {sortMode === mode && <Check className="h-4 w-4 text-primary dark:text-gold-400" />}
+                    {activeSort === mode && <Check className="h-4 w-4 text-primary dark:text-gold-400" />}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
