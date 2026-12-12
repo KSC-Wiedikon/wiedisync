@@ -29,6 +29,8 @@ import { normalizeEmail } from './normalize.js'
 import { REAL_PERSON } from './season-health-sql.js'
 import { serviceTokenOk } from './wieplay-bridge.js'
 import { writeUserLog } from './activity-log.js'
+import { sendWaitlistEmail } from '../../kscw-hooks/src/waitlist-email.js'
+import { FRONTEND_URL } from './email-template.js'
 
 export const SERVICE_TOKEN_HEADER = 'x-kscw-service-token'
 
@@ -126,7 +128,7 @@ export async function memberTeamsAndSections(database, member) {
  * into an invite-only one. Idempotent — a resubmitted form, a retried job or a re-sync
  * changes nothing the second time. Per-session events get no whole-event RSVP.
  */
-export async function signUpForFormEvents(database, slug, member) {
+export async function signUpForFormEvents(database, slug, member, { revive = true } = {}) {
   const events = await database('events')
     .where({ signup_form_slug: slug })
     .andWhere((q) => q.where('cancelled', false).orWhereNull('cancelled'))
@@ -148,10 +150,13 @@ export async function signUpForFormEvents(database, slug, member) {
       `, [member.id, String(event.id)])
       // An older row (an absence auto-decline, an RSVP from before the event went
       // form-only) must not outrank the form: the submission is the answer.
+      // A fresh submission is the member's newest answer, so it also undoes their own
+      // sign-out; a re-sync of OLD submissions (revive: false) leaves a deliberate No.
       await trx('participations')
         .where({ activity_type: 'event', activity_id: String(event.id), member: member.id })
         .whereNull('session_id')
-        .whereNot('status', 'confirmed')
+        .whereNotIn('status', ['confirmed', 'waitlisted', 'tentative'])
+        .modify((q) => { if (!revive) q.where((w) => w.whereNot('status', 'declined').orWhereNotNull('auto_declined_by')) })
         .update({ status: 'confirmed', waitlisted_at: null, auto_declined_by: null })
     })
     added.push(event.id)
@@ -180,7 +185,7 @@ export async function syncFormSignups(database, slug, submissions) {
     const found = await resolveMember(database, answers[emailField.id], nameField ? answers[nameField.id] : null)
     if (found.status === 'not_found') { result.not_members++; continue }
     if (found.status === 'ambiguous') { result.ambiguous++; continue }
-    const added = await signUpForFormEvents(database, slug, found.member)
+    const added = await signUpForFormEvents(database, slug, found.member, { revive: false })
     if (added.length) result.signed_in++
     added.forEach((id) => events.add(id))
   }
@@ -188,7 +193,41 @@ export async function syncFormSignups(database, slug, submissions) {
   return result
 }
 
-export function registerOpnformMembers(router, { database, logger }) {
+/**
+ * Is a live, capped event bound to `slug` full? Then the form shows "Join waiting
+ * list". Seats as in kscw_rebalance_capacity (437/438): Yes + Maybe + waiting rows of
+ * non-staff, each with their +1s — a waiting row alone means full.
+ */
+export async function formEventFull(database, slug) {
+  const res = await database.raw(`
+    SELECT EXISTS (
+      SELECT 1 FROM events e
+       WHERE e.signup_form_slug = ? AND NOT COALESCE(e.cancelled, false) AND e.max_players > 0
+         AND (e.participation_mode IS NULL OR e.participation_mode = 'whole')
+         AND COALESCE(e.end_date, e.start_date, now()) >= now()
+         AND (SELECT COALESCE(SUM(1 + COALESCE(p.guest_count, 0)), 0) FROM participations p
+               WHERE p.activity_type = 'event' AND p.activity_id = e.id::text AND p.session_id IS NULL
+                 AND NOT COALESCE(p.is_staff, false) AND p.status IN ('confirmed', 'tentative', 'waitlisted')
+             ) >= e.max_players
+    ) AS full`, [slug])
+  return res?.rows?.[0]?.full === true
+}
+
+/** The member's waiting-list rows among `eventIds`, with what the email shows. */
+export async function waitlistedFormEvents(database, memberId, eventIds) {
+  if (!eventIds.length) return []
+  const res = await database.raw(`
+    SELECT e.id, e.title,
+           to_char(e.start_date AT TIME ZONE 'Europe/Zurich', 'DD.MM.YYYY') AS date,
+           to_char(e.start_date AT TIME ZONE 'Europe/Zurich', 'HH24:MI') AS time
+      FROM events e
+      JOIN participations p ON p.activity_type = 'event' AND p.activity_id = e.id::text
+                           AND p.session_id IS NULL AND p.member = ? AND p.status = 'waitlisted'
+     WHERE e.id = ANY(?::int[])`, [memberId, eventIds])
+  return res?.rows ?? []
+}
+
+export function registerOpnformMembers(router, { database, logger, services, getSchema }) {
   const log = logger.child({ endpoint: 'opnform-members' })
 
   const service = (route, handler) => async (req, res) => {
@@ -245,6 +284,22 @@ export function registerOpnformMembers(router, { database, logger }) {
         }
       }
     }
+    // The event was full: the sign-up landed on the waiting list. Tell them (the form's
+    // thank-you page was shown before this ran). Every submission gets the reply.
+    if (services && getSchema) {
+      for (const ev of await waitlistedFormEvents(database, found.member.id, events)) {
+        await sendWaitlistEmail({
+          database, services, getSchema, log, memberId: found.member.id, move: 'joined', activityType: 'event',
+          vars: { title: ev.title || '', date: ev.date || '', time: ev.time || '' }, url: `${FRONTEND_URL}/events/${ev.id}`,
+        })
+      }
+    }
     res.json({ status: 'found', events })
+  }))
+
+  router.post('/opnform/v1/form-status', service('form-status', async (req, res) => {
+    const slug = req.body?.form_slug
+    if (!slug || !SLUG_RE.test(String(slug))) return res.status(400).json({ error: 'Invalid form_slug' })
+    res.json({ waitlist: await formEventFull(database, String(slug)) })
   }))
 }

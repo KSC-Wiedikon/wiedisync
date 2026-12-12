@@ -1076,26 +1076,29 @@ export default function EventForm({ open, event, onSave, onCancel, onDelete }: E
           </div>
         )}
 
+        {/* Every event type can be capped (a party, a form-only sign-up); min + positions stay sport-only. */}
+        <div className="grid grid-cols-2 gap-4">
+          {['tournament', 'training_weekend', 'friendly'].includes(eventType) && (
+            <FormInput
+              label={t('minParticipants')}
+              type="number"
+              value={minParticipants}
+              onChange={(e) => setMinParticipants(e.target.value)}
+              min={0}
+            />
+          )}
+          <FormInput
+            label={t('maxPlayers')}
+            type="number"
+            value={maxPlayers}
+            onChange={(e) => setMaxPlayers(e.target.value)}
+            min={0}
+            helperText={Number(maxPlayers) > 0 ? t('maxPlayersHint') : undefined}
+          />
+        </div>
+
         {['tournament', 'training_weekend', 'friendly'].includes(eventType) && (
           <>
-            <div className="grid grid-cols-2 gap-4">
-              <FormInput
-                label={t('minParticipants')}
-                type="number"
-                value={minParticipants}
-                onChange={(e) => setMinParticipants(e.target.value)}
-                min={0}
-              />
-              <FormInput
-                label={t('maxPlayers')}
-                type="number"
-                value={maxPlayers}
-                onChange={(e) => setMaxPlayers(e.target.value)}
-                min={0}
-                helperText={Number(maxPlayers) > 0 ? t('maxPlayersHint') : undefined}
-              />
-            </div>
-
             <div className="flex items-center gap-2 text-sm text-foreground/85">
               <Switch checked={enablePositions} onCheckedChange={setEnablePositions} />
               <div>

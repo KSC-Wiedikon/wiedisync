@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { PartyPopper } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
@@ -262,9 +262,27 @@ export default function EventsPage() {
     setFormOpen(true)
   }
 
+  // `/events?edit=<id>`: the detail modal's Edit button (Home has no editor). Opened
+  // from the list query because EventForm needs its junction ids; the form's own
+  // save is still gated server-side.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const editParam = searchParams.get('edit')
+  const linkedEdit = editParam && !isLoading ? (eventsRaw ?? []).find((ev) => String(ev.id) === editParam) ?? null : null
+  const linkedEditMissing = !!editParam && !isLoading && !!eventsRaw && !linkedEdit
+  const formEvent = editingEvent ?? linkedEdit
+  const clearEditLink = () => {
+    if (editParam) setSearchParams((prev) => { prev.delete('edit'); return prev }, { replace: true })
+  }
+  useEffect(() => {
+    if (!linkedEditMissing) return
+    toast.error(tc('linkNotAvailable'))
+    setSearchParams((prev) => { prev.delete('edit'); return prev }, { replace: true })
+  }, [linkedEditMissing, setSearchParams, tc])
+
   function handleFormSave() {
     setFormOpen(false)
     setEditingEvent(null)
+    clearEditLink()
     // No manual refetch: the save mutation invalidates the events cache and the
     // useRealtime('events') subscription below also refetches — a manual call
     // here just fires a third redundant round-trip.
@@ -364,20 +382,22 @@ export default function EventsPage() {
       </div>
 
       <EventForm
-        open={formOpen}
-        event={editingEvent}
+        open={formOpen || !!linkedEdit}
+        event={formEvent}
         onSave={handleFormSave}
         onCancel={() => {
           setFormOpen(false)
           setEditingEvent(null)
+          clearEditLink()
         }}
         // Delete lives in the edit dialog now (not on the card). The form only
         // opens on an existing event through handleEdit, which the card offers
         // only under `canEdit` — the same gate the card's Delete had.
-        onDelete={editingEvent ? () => {
-          const id = editingEvent.id
+        onDelete={formEvent ? () => {
+          const id = formEvent.id
           setFormOpen(false)
           setEditingEvent(null)
+          clearEditLink()
           setDeletingId(id)
         } : undefined}
       />
