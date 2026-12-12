@@ -701,6 +701,9 @@ const MEMBER_VISIBLE_FIELDS = [
   'requested_team', 'birthdate_visibility', 'hide_phone', 'hide_email',
   'license_nr', 'sex', 'licence_category', 'licence_activated', 'licence_validated',
   'kscw_membership_active', 'shell', 'shell_expires',
+  // 2026-12-12: ClubDesk Sektion (volleyball / basketball / club). The sport
+  // division, no PII; the RSVP roster groups multi-sport events by it.
+  'club_section',
   // 2026-07-13: `wiedisync_active` must be READABLE club-wide, not just by
   // finance. MemberMultiSelect (the event-invite picker in EventForm) queries
   // members *unfiltered* with `filter: { wiedisync_active: { _eq: true } }`, and

@@ -442,6 +442,7 @@ export default function EventsPage() {
         allowMaybe={rosterEvent?.allow_maybe !== false}
         excludedGuestLevels={rosterEvent?.invite_guests === false ? ALL_GUEST_LEVELS : undefined}
         invitedRoles={rosterEvent?.invited_roles}
+        socialEvent={rosterEvent?.event_type === 'social'}
       />
     </div>
   )
