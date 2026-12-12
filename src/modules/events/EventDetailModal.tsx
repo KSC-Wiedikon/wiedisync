@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import Modal from '@/components/Modal'
 import StatusBadge from '../../components/StatusBadge'
 import { trimBBTeamName } from '../../utils/teamColors'
@@ -27,9 +28,10 @@ import { mayDeclineAfterDeadline } from '../../utils/lateDecline'
 import BroadcastButton from '../broadcast/BroadcastButton'
 import ShareActivityButton from '../../components/ShareActivityButton'
 import { isFeatureEnabled } from '../../utils/featureToggles'
-import { Calendar, Clock, MapPin, Users, Check, MessageSquare, UserPlus, Share2, ClipboardList, Link2, AlarmClock, Minus, Plus } from 'lucide-react'
+import { Calendar, Clock, MapPin, Users, Check, MessageSquare, UserPlus, Share2, ClipboardList, Link2, AlarmClock, Minus, Plus, Pencil } from 'lucide-react'
 import { toast } from 'sonner'
 import EventSignupsModal from './EventSignupsModal'
+import { confirmFormSignOut } from './formSignOut'
 import { teamCoachIds } from '../../utils/relations'
 import { asTeams, teamId, isHtml, isSameDay, isGuestExcludedFromEvent, ALL_GUEST_LEVELS } from './eventHelpers'
 import type { Event, EventSession, Participation, VolleyPosition } from '../../types'
@@ -61,7 +63,8 @@ export default function EventDetailModal({ event, onClose, participations }: Eve
   const { t } = useTranslation('events')
   const { t: tP } = useTranslation('participation')
   const { t: tc } = useTranslation('common')
-  const { user, canParticipateIn, isStaffOnlyForTeams, coachTeamIds, teamResponsibleIds, memberTeamIds, getGuestLevel } = useAuth()
+  const { user, isCoach, canParticipateIn, isStaffOnlyForTeams, coachTeamIds, teamResponsibleIds, memberTeamIds, getGuestLevel } = useAuth()
+  const navigate = useNavigate()
   const { canManageTeam } = useTeamPermissions()
   const { effectiveIsAdmin } = useAdminMode()
   const [rosterOpen, setRosterOpen] = useState(false)
@@ -130,6 +133,8 @@ export default function EventDetailModal({ event, onClose, participations }: Eve
   const eventTeamIds = (event?.teams ?? []).map((tid) => teamId(tid))
   const isStaff = eventTeamIds.some((id) => canManageTeam(id))
   const isStaffParticipant = isStaffOnlyForTeams(eventTeamIds)
+  // Same rule as EventsPage's card: admins, or coaches of the event's teams (any coach for a team-less event).
+  const canEdit = effectiveIsAdmin || (isCoach && (eventTeamIds.length === 0 || isStaff))
 
   // Fetch sessions for multi-session events
   const hasSessionMode = event?.participation_mode && event.participation_mode !== 'whole'
@@ -178,6 +183,12 @@ export default function EventDetailModal({ event, onClose, participations }: Eve
           is the guests' door — see ShareActivityButton for why they must not be
           collapsed into one link. */}
       <ShareActivityButton kind="event" id={event.id} title={event.title} iconOnly size="sm" />
+      {canEdit && (
+        <Button size="sm" variant="outline" onClick={() => { onClose(); navigate(`/events?edit=${event.id}`) }}>
+          <Pencil className="h-4 w-4" />
+          {tc('edit')}
+        </Button>
+      )}
       <CancelActivityButton
         kind="event"
         activityId={event.id}
@@ -500,6 +511,7 @@ export default function EventDetailModal({ event, onClose, participations }: Eve
 function EventParticipation({ event, isStaff, isStaffParticipant, participations, coachMemberIds, rosterTools }: { event: Event; isStaff: boolean; isStaffParticipant: boolean; participations?: Participation[]; coachMemberIds: string[]; rosterTools: ReactNode }) {
   const { t } = useTranslation('participation')
   const { t: tEvents } = useTranslation('events')
+  const confirm = useConfirm()
   const { t: tc } = useTranslation('common')
   const { participation, effectiveStatus, hasAbsence, note: savedNote, setStatus, saveConfirmed, dismissConfirmed, isLoading: rsvpLoading } = useParticipation(
     'event',
@@ -603,9 +615,8 @@ function EventParticipation({ event, isStaff, isStaffParticipant, participations
     }
   }
 
-  // Migration 434: on a form-only event the form submission IS the answer — shown,
-  // never edited here (no note, positions or +1 either: each is a participation write
-  // the server refuses).
+  // Migration 434: on a form-only event the form is the way in; here the member can
+  // only sign out (no note, positions or +1: the server refuses those writes).
   if (event.form_signup_only) {
     return (
       <RsvpAnswerButtons
@@ -617,9 +628,10 @@ function EventParticipation({ event, isStaff, isStaffParticipant, participations
         loading={rsvpLoading}
         options={['confirmed', 'declined']}
         trailing={rosterTools}
-        locked
-        lockedReason={tEvents('formSignupLocked')}
-        onSelect={() => {}}
+        onSelect={(status) => {
+          void confirmFormSignOut(status, effectiveStatus as Participation['status'] | null, participations, confirm, tEvents)
+            .then((ok) => { if (ok) void setStatus('declined', noteText, 0) })
+        }}
       />
     )
   }

@@ -7589,7 +7589,7 @@ export default ({ action, filter, init, schedule }, { services, database, logger
   // ── Form-only events (migration 434) ─────────────────────────────────────
   // The RSVP of a `form_signup_only` event is the form submission: POST
   // /kscw/opnform/v1/signup writes it (raw knex, so none of these filters run)
-  // and the member may not sign in, change or sign out by hand. The event's
+  // and the member may not sign in or change it by hand, only sign out (isSignOut). The event's
   // managers keep the same reach they have over its invitations (creator, coach /
   // TR of an attached team, a club role covering it) so a wrong sign-up can be
   // fixed; full admins return first.
@@ -7621,8 +7621,14 @@ export default ({ action, filter, init, schedule }, { services, database, logger
   }
   filter('participations.items.create', formOnlyGate('create', async (_db, payload) =>
     (payload?.activity_type === 'event' && payload.activity_id != null ? [payload.activity_id] : [])))
-  filter('participations.items.update', formOnlyGate('update', (db, _payload, meta) =>
-    eventIdsOfParticipations(db, meta?.keys ?? meta?.key)))
+  // Signing out IS allowed (owner 12.12.2026): a plain No frees the seat for the
+  // waiting list. Joining again goes through the form.
+  const SIGN_OUT_KEYS = new Set(['status', 'note', 'guest_count'])
+  const isSignOut = (payload) => payload?.status === 'declined'
+    && Object.keys(payload).every((k) => SIGN_OUT_KEYS.has(k))
+    && !Number(payload.guest_count ?? 0)
+  filter('participations.items.update', formOnlyGate('update', (db, payload, meta) =>
+    (isSignOut(payload) ? [] : eventIdsOfParticipations(db, meta?.keys ?? meta?.key))))
   filter('participations.items.delete', formOnlyGate('delete', (db, payload) =>
     eventIdsOfParticipations(db, payload)))
 

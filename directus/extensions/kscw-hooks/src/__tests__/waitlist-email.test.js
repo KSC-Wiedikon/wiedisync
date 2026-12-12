@@ -29,13 +29,20 @@ describe('waitlistEmailContent', () => {
 
   it('events use their title; every language has both texts', () => {
     for (const locale of ['de', 'gsw', 'en', 'fr', 'it']) {
-      for (const move of ['confirmed', 'waitlisted']) {
+      for (const move of ['confirmed', 'waitlisted', 'joined']) {
         const c = waitlistEmailContent({ ...base, activityType: 'event', vars: { title: 'Turnier', date: '14.11.2026' }, locale, move })
         expect(c.subject).toContain('Turnier')
         expect(c.subject).toContain('14.11.2026')
         expect(c.text).toContain('Turnier')
       }
     }
+  })
+
+  it('a form sign-up on a full event: on the waiting list, no lost seat, no guest line', () => {
+    const c = waitlistEmailContent({ ...base, activityType: 'event', vars: { title: 'Figugegl', date: '26.02.2027' }, locale: 'en', move: 'joined', isGuest: true })
+    expect(c.text).toContain('Figugegl on 26.02.2027 is full: your sign-up is on the waiting list.')
+    expect(c.text).not.toContain('lost')
+    expect(c.text).not.toContain('priority')
   })
 
   it('escapes an event title in the HTML', () => {
