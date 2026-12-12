@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { nextSliceEnd, isMultiTeamExport, type RosterExportRow } from './rosterExport'
+import { nextSliceEnd, isMultiTeamExport, exportCsvColumns, type RosterExportRow } from './rosterExport'
 
 const row = (team?: string): RosterExportRow => ({
   name: 'A', jerseyNumber: null, positions: '', status: '', guests: 0,
@@ -71,5 +71,16 @@ describe('nextSliceEnd', () => {
 
   it('never runs past the image', () => {
     expect(nextSliceEnd(0, 350, 200, rows)).toBe(200)
+  })
+})
+
+describe('exportCsvColumns', () => {
+  const names = (rows: RosterExportRow[], meta = {}) => exportCsvColumns(rows, meta).map(([n]) => n)
+  it('keeps every column by default', () => {
+    expect(names([row('H3')])).toEqual(['Name', 'Number', 'Positions', 'Status', 'Plus-ones', 'Note', 'RSVP time', 'Edited by'])
+  })
+  it('drops player columns and plus-ones for a social event', () => {
+    expect(names([row('Volleyball'), row('Basketball')], { hidePlayerColumns: true, hidePlusOnes: true }))
+      .toEqual(['Team', 'Name', 'Status', 'Note', 'RSVP time', 'Edited by'])
   })
 })
