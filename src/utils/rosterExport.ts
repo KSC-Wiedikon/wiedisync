@@ -73,12 +73,36 @@ export type RosterExportMeta = {
    *  tab and non-session activities. Rendered in the PNG/PDF + CSV header so a
    *  single-day export is unambiguous. */
   sessionLabel?: string
+  /** Social events: no Number / Positions columns. */
+  hidePlayerColumns?: boolean
+  /** No Plus-ones column (social event where nobody brings anyone). */
+  hidePlusOnes?: boolean
 }
 
 // No separate "Guest" column: a guest player is marked in the name itself
 // (like the coach / captain / TR suffixes), which is what "Guest" duplicated.
 // "Team" is spliced in ahead of Name when the export spans several teams.
-const COLUMNS = ['Name', 'Number', 'Positions', 'Status', 'Plus-ones', 'Note', 'RSVP time', 'Edited by']
+const COLUMNS: [string, (r: RosterExportRow) => string | number][] = [
+  ['Name', (r) => r.name],
+  ['Number', (r) => r.jerseyNumber ?? ''],
+  ['Positions', (r) => r.positions],
+  ['Status', (r) => r.status],
+  ['Plus-ones', (r) => r.guests],
+  ['Note', (r) => r.note],
+  ['RSVP time', (r) => r.rsvpAt],
+  ['Edited by', (r) => r.editedBy],
+]
+
+/** The CSV columns for this export: Team only when several teams, no player
+ *  columns / plus-ones when the meta says so. */
+export function exportCsvColumns(rows: RosterExportRow[], meta: Pick<RosterExportMeta, 'hidePlayerColumns' | 'hidePlusOnes'>) {
+  const cols = COLUMNS.filter(([name]) =>
+    !(meta.hidePlayerColumns && (name === 'Number' || name === 'Positions'))
+    && !(meta.hidePlusOnes && name === 'Plus-ones'))
+  return isMultiTeamExport(rows)
+    ? [['Team', (r: RosterExportRow) => r.team ?? ''] as (typeof cols)[number], ...cols]
+    : cols
+}
 
 /** Replace characters that break filenames on Windows/Unix. Em/en dashes
  *  collapse with surrounding whitespace into a single `_` so titles like
@@ -108,20 +132,8 @@ export function buildExportFilename(meta: RosterExportMeta, ext: 'csv' | 'png' |
 }
 
 export function exportRosterCsv(rows: RosterExportRow[], meta: RosterExportMeta): void {
-  const multiTeam = isMultiTeamExport(rows)
-  const columns = multiTeam ? ['Team', ...COLUMNS] : COLUMNS
-  const tableRows = rows.map((r) => [
-    ...(multiTeam ? [r.team ?? ''] : []),
-    r.name,
-    r.jerseyNumber ?? '',
-    r.positions,
-    r.status,
-    r.guests,
-    r.note,
-    r.rsvpAt,
-    r.editedBy,
-  ])
-  const dataCsv = toCSV(columns, tableRows)
+  const cols = exportCsvColumns(rows, meta)
+  const dataCsv = toCSV(cols.map(([name]) => name), rows.map((r) => cols.map(([, get]) => get(r))))
   // Trim metadata: title (already includes the date in our convention) +
   // filter + position summary + exported timestamp. Dropped the standalone
   // date row — duplicated the title and showed up as "11/05/2026" floating

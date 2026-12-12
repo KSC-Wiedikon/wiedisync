@@ -504,6 +504,7 @@ export default function EventDetailModal({ event, onClose, participations }: Eve
         allowMaybe={event.allow_maybe !== false}
         excludedGuestLevels={event.invite_guests === false ? ALL_GUEST_LEVELS : undefined}
         invitedRoles={event.invited_roles}
+        socialEvent={event.event_type === 'social'}
       />
 
       <EventSignupsModal
