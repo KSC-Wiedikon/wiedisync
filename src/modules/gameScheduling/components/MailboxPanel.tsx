@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import DOMPurify from 'dompurify'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { ChevronDown, ClipboardList, Paperclip, Users, X } from 'lucide-react'
+import { ChevronDown, ClipboardList, Paperclip, Trash2, Users, X } from 'lucide-react'
 import { useConfirm } from '../../../components/ConfirmProvider'
 import { Badge } from '../../../components/ui/badge'
 import { Button } from '../../../components/ui/button'
@@ -18,6 +18,7 @@ import { FilePreviewDialog } from '../../../components/FilePreview'
 import InlineSpinner from '../../../components/InlineSpinner'
 import TabBar from '../../../components/TabBar'
 import TruncatedText from '../../../components/TruncatedText'
+import IconButton from '../../../components/IconButton'
 import { formatDateTimeCompact } from '../../../utils/dateHelpers'
 import {
   chipOpponentForMessage,
@@ -37,6 +38,7 @@ import {
   type OpponentContacts,
   type UseMailboxReturn,
 } from '../hooks/useMailbox'
+import { useMailboxDrafts, type MailboxDraft, type MailboxDraftData } from '../hooks/useMailboxDrafts'
 import type { GameSchedulingOpponent } from '../../../types'
 
 const COLLAPSED_COUNT = 10
@@ -115,7 +117,7 @@ const MERGE_TOKEN_SPELLINGS: Record<string, { de: string; en: string }> = {
 type ComposeMode = 'new' | 'reply' | 'replyAll' | 'forward' | 'group'
 
 /** Inbox = received (direction in), Sent = sent (direction out). */
-type Folder = 'inbox' | 'sent'
+type Folder = 'inbox' | 'sent' | 'drafts'
 
 // ⚠ Both MIRROR `mailbox-audience-select.js` — keep them in step. A season is a
 // modifier rather than an audience, and it can only scope audiences whose
@@ -199,11 +201,33 @@ interface ComposeState {
    *  two whole teams plus three named people, and the server unions the lot. */
   picked?: MailboxRecipient[]
   mode: ComposeMode
+  /** Draft id (UUID) this composer autosaves under. */
+  draftId: string
+  /** Content as opened — autosave starts only once it differs, so opening a
+   *  reply and closing it untouched leaves no draft behind. */
+  baseline: string
 }
 
-const blankCompose = (mode: 'new' | 'group'): ComposeState => mode === 'group'
+/** The savable part of a composer: everything but attachment bytes. */
+function toDraftData(c: ComposeState): MailboxDraftData {
+  return {
+    mode: c.mode, to: c.to, cc: c.cc, bcc: c.bcc, subject: c.subject, html: c.html,
+    replyToId: c.replyToId, forwardFromId: c.forwardFromId, forwardAttachCount: c.forwardAttachCount,
+    clauses: c.clauses, draft: c.draft, picked: c.picked,
+    attachmentNames: c.attachments.map((f) => f.name),
+  }
+}
+const contentKey = (c: ComposeState) => JSON.stringify(toDraftData(c))
+
+/** Give a freshly opened composer its draft id and baseline. */
+function fresh(c: Omit<ComposeState, 'draftId' | 'baseline'>, draftId: string = crypto.randomUUID()): ComposeState {
+  const withId = { ...c, draftId, baseline: '' }
+  return { ...withId, baseline: contentKey(withId) }
+}
+
+const blankCompose = (mode: 'new' | 'group'): ComposeState => fresh(mode === 'group'
   ? { to: '', cc: '', bcc: '', subject: '', html: '', attachments: [], clauses: [], draft: [], mode: 'group' }
-  : { to: '', cc: '', subject: '', html: '', attachments: [], mode: 'new' }
+  : { to: '', cc: '', subject: '', html: '', attachments: [], mode: 'new' })
 
 interface Props {
   mailbox: UseMailboxReturn
@@ -254,6 +278,44 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
     return tab === 'new' || (tab === 'group' && sport === 'admin') ? blankCompose(tab) : null
   })
   const confirm = useConfirm()
+
+  // ── Drafts ────────────────────────────────────────────────────────────
+  // Every edit is kept in this browser at once (offline-safe) and uploaded
+  // when the server is reachable. Sending or discarding removes it.
+  const drafts = useMailboxDrafts(configured === true, sport)
+  const { save: saveDraft } = drafts
+  useEffect(() => {
+    if (compose && contentKey(compose) !== compose.baseline) saveDraft(compose.draftId, toDraftData(compose))
+  }, [compose, saveDraft])
+
+  const openDraft = (d: MailboxDraft) => {
+    const data = d.data
+    // Same rule as the group tab itself: a group send exists only on the club mailbox.
+    if (data.mode === 'group' && sport !== 'admin') return
+    setCompose(fresh({
+      mode: data.mode, to: data.to ?? '', cc: data.cc ?? '', bcc: data.bcc, subject: data.subject ?? '', html: data.html ?? '',
+      replyToId: data.replyToId, forwardFromId: data.forwardFromId, forwardAttachCount: data.forwardAttachCount,
+      clauses: data.clauses, draft: data.draft, picked: data.picked, attachments: [],
+    }, d.id))
+    if (data.attachmentNames?.length) {
+      toast.warning(t('mailboxDraftAttachAgain', { files: data.attachmentNames.join(', ') }))
+    }
+  }
+
+  /** Close the composer. Edited content stays in Drafts; the toast offers to drop it. */
+  const closeCompose = () => {
+    const c = compose
+    setCompose(null)
+    if (!c || contentKey(c) === c.baseline) return
+    toast.success(t('mailboxDraftSaved'), {
+      action: { label: t('mailboxDraftDiscard'), onClick: () => drafts.remove(c.draftId) },
+    })
+  }
+
+  const deleteDraft = async (d: MailboxDraft) => {
+    if (!(await confirm({ message: t('mailboxDraftDeleteConfirm'), danger: true }))) return
+    drafts.remove(d.id)
+  }
 
   // ── Group send (club mailbox only) ────────────────────────────────────
   // Catalogue is fetched lazily the first time a group compose is opened —
@@ -589,6 +651,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
         html: compose.html,
         attachments: compose.attachments,
       })
+      drafts.remove(compose.draftId)
       setCompose(null)
       setPreview(null)
       if (result.failed > 0) toast.warning(t('mailboxGroupSentPartial', { sent: result.sent, failed: result.failed }))
@@ -676,6 +739,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
         attachments: compose.attachments,
       })
       toast.success(t('mailboxSent'))
+      drafts.remove(compose.draftId)
       setCompose(null)
     } catch (err) {
       const body = (err as { body?: { error?: string } })?.body
@@ -732,7 +796,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
       }))]
     }
     const subject = /^re:/i.test(msg.subject || '') ? (msg.subject || '') : `Re: ${msg.subject || ''}`
-    setCompose({ to: primary, cc: ccList.join(', '), subject, html: '', attachments: [], replyToId: msg.id, mode: all ? 'replyAll' : 'reply' })
+    setCompose(fresh({ to: primary, cc: ccList.join(', '), subject, html: '', attachments: [], replyToId: msg.id, mode: all ? 'replyAll' : 'reply' }))
   }
 
   // Minimal quoted block for a forward: a header + the original plain body
@@ -757,10 +821,10 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
   // re-attaches the source's files (forward_from_id) so they ride along.
   const startForward = (msg: MailboxMessageFull) => {
     const subject = /^fwd?:/i.test(msg.subject || '') ? (msg.subject || '') : `Fwd: ${msg.subject || ''}`
-    setCompose({
+    setCompose(fresh({
       to: '', cc: '', subject, html: buildForwardQuote(msg), attachments: [],
       forwardFromId: msg.id, forwardAttachCount: attachmentCount(msg), mode: 'forward',
-    })
+    }))
   }
 
   const composeForOpponent = (opp: GameSchedulingOpponent) => {
@@ -772,7 +836,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
     const subject = [matchup, seasonName ? `Spielplanung ${seasonName}` : '']
       .filter(Boolean)
       .join(' / ')
-    setCompose({ to: opp.contact_email || '', cc: '', subject, html: '', attachments: [], mode: 'new' })
+    setCompose(fresh({ to: opp.contact_email || '', cc: '', subject, html: '', attachments: [], mode: 'new' }))
     // Close the opponent thread dialog explicitly. `new` now renders the
     // full-screen composer, which returns before this dialog's JSX — pulling
     // an open Radix dialog out of the tree that way skips its close handling
@@ -872,6 +936,49 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
         )
       })}
     </ul>
+  )
+
+  /** Drafts folder: saved composers, newest first. Text only — draft HTML is never rendered here. */
+  const renderDrafts = (list: MailboxDraft[]) => list.length === 0 ? (
+    <p className="text-sm text-muted-foreground">{t('mailboxFolderEmpty')}</p>
+  ) : (
+    <Table>
+      <TableBody>
+        {list.map((d) => {
+          const groupOnly = d.data.mode === 'group' && !isClubMailbox
+          const to = d.data.mode === 'group'
+            ? t('mailboxGroupSend')
+            : (d.data.to || '').split(',')[0]?.trim() || '—'
+          return (
+            <TableRow key={d.id}>
+              <TableCell className="min-w-0 py-2">
+                <button
+                  type="button"
+                  disabled={groupOnly}
+                  onClick={() => openDraft(d)}
+                  className="block min-h-11 w-full min-w-0 text-left"
+                >
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <TruncatedText text={`→ ${to}`} className="min-w-0 flex-1" />
+                    <span className="shrink-0 tabular-nums">{formatDateTimeCompact(d.updated_at)}</span>
+                  </div>
+                  <div className="break-words text-sm font-medium text-foreground">{d.data.subject || t('mailboxNoSubject')}</div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground/80">
+                    {d.updated_by_name && <span>{d.updated_by_name}</span>}
+                    {d.local && <Badge variant="warning" size="sm">{t('mailboxDraftNotSynced')}</Badge>}
+                  </div>
+                </button>
+              </TableCell>
+              <TableCell className="w-12 py-2 text-right">
+                <IconButton label={t('mailboxDraftDelete')} onClick={() => void deleteDraft(d)}>
+                  <Trash2 className="h-4 w-4" />
+                </IconButton>
+              </TableCell>
+            </TableRow>
+          )
+        })}
+      </TableBody>
+    </Table>
   )
 
   // When a search is active, `results` (server-side: subject + sender/recipient
@@ -1492,7 +1599,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
       : parseAddressList(c.to).length + parseAddressList(c.cc).length > SES_MAX_PER_MESSAGE
     return (
     <>
-      <Button size="sm" variant="outline" onClick={() => setCompose(null)}>{t('cancel')}</Button>
+      <Button size="sm" variant="outline" onClick={closeCompose}>{t('cancel')}</Button>
       {c.mode === 'group' ? (
         // Gated on a resolved, non-empty preview: without it there is
         // no way to know how many people a click would mail.
@@ -1584,7 +1691,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
         <CardContent>
           {configured === false ? (
             <p className="text-sm text-muted-foreground">{t('mailboxNotConfigured')}</p>
-          ) : messages.length === 0 ? (
+          ) : messages.length === 0 && drafts.drafts.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t('mailboxEmpty')}</p>
           ) : (
             <>
@@ -1593,6 +1700,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
                 <div className="flex items-center gap-1">
                   {folderTab('inbox', t('mailboxFolderInbox'), inboxCount)}
                   {folderTab('sent', t('mailboxFolderSent'), sentCount)}
+                  {folderTab('drafts', t('mailboxFolderDrafts'), drafts.drafts.length)}
                 </div>
                 {teamOptions.length > 0 && (
                   <select
@@ -1608,6 +1716,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
                   </select>
                 )}
               </div>
+              {folder === 'drafts' ? renderDrafts(drafts.drafts) : (<>
               <div className="mb-3">
                 <input
                   type="search"
@@ -1640,6 +1749,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
                   )}
                 </>
               )}
+              </>)}
             </>
           )}
         </CardContent>
@@ -1727,7 +1837,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
 
       {/* Reply / reply-all / forward. New mail and group send are handled by
           the full-screen composer above and never reach this dialog. */}
-      <Dialog open={!!compose && !composeFullScreen} onOpenChange={(o) => { if (!o) setCompose(null) }}>
+      <Dialog open={!!compose && !composeFullScreen} onOpenChange={(o) => { if (!o) closeCompose() }}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>{compose ? composeTitle(compose) : t('mailboxNew')}</DialogTitle>
