@@ -1129,6 +1129,87 @@ export function registerSchedulingMailbox(router, { database, logger }) {
   router.post('/admin/terminplanung/mailbox/reply', replyHandler(schedulingAccount))
   router.post('/admin/mailbox/reply', replyHandler(pinnedAdmin))
 
+  // ── Drafts (migration 462) ────────────────────────────────────────────
+  // Shared per account. The browser keeps its own copy first (offline), then
+  // PUTs here; the client-made UUID makes a late offline upload idempotent.
+  // Saves carry their actor on the row (updated_by*) instead of a user_logs
+  // line each: they fire every few seconds while someone types.
+  const DRAFT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+  const DRAFT_MAX_CHARS = 600_000
+
+  const draftsListHandler = (getAcct) => async (req, res) => {
+    const acct = getAcct(req)
+    if (!acct) return res.status(400).json({ error: 'Unknown mailbox' })
+    if (!(await authForAccount(req, acct.sport))) return res.status(403).json({ error: 'Admin only' })
+    try {
+      const drafts = await database('mailbox_drafts')
+        .where({ account: acct.sport })
+        .orderBy('updated_at', 'desc')
+        .limit(200)
+        .select('id', 'data', 'updated_at', 'updated_by_name')
+      res.json({ drafts })
+    } catch (err) { fail(res, 'mailbox/drafts', err, req) }
+  }
+
+  const draftSaveHandler = (getAcct) => async (req, res) => {
+    const acct = getAcct(req)
+    if (!acct) return res.status(400).json({ error: 'Unknown mailbox' })
+    if (!(await authForAccount(req, acct.sport))) return res.status(403).json({ error: 'Admin only' })
+    const id = String(req.params.id || '')
+    if (!DRAFT_ID_RE.test(id)) return res.status(400).json({ error: 'Invalid draft id' })
+    const data = req.body?.data
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return res.status(400).json({ error: 'Invalid draft' })
+    const json = JSON.stringify(data)
+    if (json.length > DRAFT_MAX_CHARS) return res.status(413).json({ error: 'Draft too large' })
+    // Edit time from the author's device, never later than now (clock skew).
+    const sent = Date.parse(req.body?.updated_at)
+    const updatedAt = new Date(Number.isFinite(sent) ? Math.min(sent, Date.now()) : Date.now()).toISOString()
+    try {
+      const memberId = await callerMemberId(req)
+      const m = memberId ? await database('members').where('id', memberId).first('first_name', 'last_name') : null
+      const name = m ? `${m.first_name || ''} ${m.last_name || ''}`.trim() || null : null
+      const existing = await database('mailbox_drafts').where({ id }).first('account')
+      // An id belongs to one account for good: never let one mailbox's route
+      // overwrite (or reveal by probing) another mailbox's draft.
+      if (existing && existing.account !== acct.sport) return res.status(404).json({ error: 'Draft not found' })
+      // Newest edit wins: an old offline copy arriving late is ignored.
+      await database('mailbox_drafts')
+        .insert({ id, account: acct.sport, data: json, updated_at: updatedAt, updated_by: memberId, updated_by_name: name })
+        .onConflict('id')
+        .merge(['data', 'updated_at', 'updated_by', 'updated_by_name'])
+        .where('mailbox_drafts.updated_at', '<=', updatedAt)
+      res.json({ success: true })
+    } catch (err) { fail(res, 'mailbox/drafts/save', err, req) }
+  }
+
+  const draftDeleteHandler = (getAcct) => async (req, res) => {
+    const acct = getAcct(req)
+    if (!acct) return res.status(400).json({ error: 'Unknown mailbox' })
+    if (!(await authForAccount(req, acct.sport))) return res.status(403).json({ error: 'Admin only' })
+    const id = String(req.params.id || '')
+    if (!DRAFT_ID_RE.test(id)) return res.status(400).json({ error: 'Invalid draft id' })
+    try {
+      const deleted = await database('mailbox_drafts').where({ id, account: acct.sport }).del()
+      if (deleted) {
+        await writeUserLog(database, log, {
+          accountability: req.accountability,
+          action: 'delete',
+          collection: 'mailbox_drafts',
+          recordId: id,
+          data: { kind: 'mailbox_draft_delete', account: acct.sport },
+        })
+      }
+      res.json({ success: true, deleted })
+    } catch (err) { fail(res, 'mailbox/drafts/delete', err, req) }
+  }
+
+  router.get('/admin/terminplanung/mailbox/drafts', draftsListHandler(schedulingAccount))
+  router.get('/admin/mailbox/drafts', draftsListHandler(pinnedAdmin))
+  router.put('/admin/terminplanung/mailbox/drafts/:id', draftSaveHandler(schedulingAccount))
+  router.put('/admin/mailbox/drafts/:id', draftSaveHandler(pinnedAdmin))
+  router.delete('/admin/terminplanung/mailbox/drafts/:id', draftDeleteHandler(schedulingAccount))
+  router.delete('/admin/mailbox/drafts/:id', draftDeleteHandler(pinnedAdmin))
+
   // ── Group send (club mailbox only) ──────────────────────────────────────
   //
   // Mailing a team or a subgroup, the way ClubDesk does it. Two properties make

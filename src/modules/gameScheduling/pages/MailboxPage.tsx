@@ -113,6 +113,7 @@ export default function MailboxPage() {
       </div>
 
       <MailboxPanel
+        key={sport}
         mailbox={mailbox}
         sport={sport}
         opponentContacts={opponentContacts}
