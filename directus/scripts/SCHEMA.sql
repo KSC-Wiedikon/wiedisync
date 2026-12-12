@@ -2,7 +2,7 @@
 -- KSCW SCHEMA baseline — GENERATED, DO NOT EDIT BY HAND
 -- ============================================================================
 --
--- Generated:   2026-12-09T10:47:50.080Z
+-- Generated:   2026-12-12T15:40:34.243Z
 -- Source:      prod (db=postgres)
 -- Generator:   directus/scripts/regenerate-baseline.mjs
 --
@@ -29,7 +29,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict f6jyWwP87ZJbz2psiJ2rZjeqUav0AvsR1BlkJjP6gEWqp5l6AFnQSwa8xS0CAsY
+\restrict msqU0RoLUXm83jGOtHLi2djxYOZcknf5HHSmzU6e24oY7mwHexofqs38ownpPX0
 
 -- Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)
 -- Dumped by pg_dump version 16.16 (Debian 16.16-1.pgdg13+1)
@@ -6228,6 +6228,9 @@ CREATE TABLE public.bb_tournament_worker (
     poll_seconds integer DEFAULT 30 NOT NULL,
     updated_by_name character varying(200),
     date_updated timestamp with time zone DEFAULT now() NOT NULL,
+    report_to text,
+    report_at timestamp with time zone,
+    report_sent_at timestamp with time zone,
     CONSTRAINT bb_tournament_worker_id_check CHECK ((id = 1)),
     CONSTRAINT bb_tournament_worker_mode_check CHECK (((mode)::text = ANY ((ARRAY['off'::character varying, 'dry'::character varying, 'live'::character varying])::text[]))),
     CONSTRAINT bb_tournament_worker_poll_seconds_check CHECK (((poll_seconds >= 20) AND (poll_seconds <= 300))),
@@ -11375,6 +11378,28 @@ COMMENT ON COLUMN public.live_scores.source IS 'Who wrote the row: board:<channe
 
 
 --
+-- Name: mailbox_drafts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.mailbox_drafts (
+    id uuid NOT NULL,
+    account text NOT NULL,
+    data jsonb NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_by integer,
+    updated_by_name text,
+    CONSTRAINT mailbox_drafts_account_check CHECK ((account = ANY (ARRAY['volleyball'::text, 'basketball'::text, 'admin'::text, 'vis_transfers'::text])))
+);
+
+
+--
+-- Name: TABLE mailbox_drafts; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.mailbox_drafts IS 'Unsent mailbox drafts (migration 462), shared per mailbox account. Written only by the /mailbox/drafts endpoints; deleted when the draft is sent or discarded.';
+
+
+--
 -- Name: member_guardians; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -16050,6 +16075,14 @@ ALTER TABLE ONLY public.live_scores
 
 
 --
+-- Name: mailbox_drafts mailbox_drafts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mailbox_drafts
+    ADD CONSTRAINT mailbox_drafts_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: member_guardians member_guardians_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -18168,6 +18201,13 @@ CREATE INDEX live_match_logs_uploaded_idx ON public.live_match_logs USING btree 
 --
 
 CREATE INDEX live_scores_game_id_idx ON public.live_scores USING btree (game_id) WHERE (game_id IS NOT NULL);
+
+
+--
+-- Name: mailbox_drafts_account_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX mailbox_drafts_account_idx ON public.mailbox_drafts USING btree (account, updated_at DESC);
 
 
 --
@@ -21102,6 +21142,14 @@ ALTER TABLE ONLY public.live_scores
 
 
 --
+-- Name: mailbox_drafts mailbox_drafts_updated_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mailbox_drafts
+    ADD CONSTRAINT mailbox_drafts_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES public.members(id) ON DELETE SET NULL;
+
+
+--
 -- Name: member_guardians member_guardians_guardian_user_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -21895,7 +21943,7 @@ ALTER TABLE public.volley_feedback ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict f6jyWwP87ZJbz2psiJ2rZjeqUav0AvsR1BlkJjP6gEWqp5l6AFnQSwa8xS0CAsY
+\unrestrict msqU0RoLUXm83jGOtHLi2djxYOZcknf5HHSmzU6e24oY7mwHexofqs38ownpPX0
 
 
 
@@ -21913,7 +21961,7 @@ CREATE TRIGGER trg_directus_users_revoke_managed AFTER UPDATE OF email, status, 
 
 
 -- ============================================================================
--- Migration tracker seed — 464 migration(s) already in the schema above.
+-- Migration tracker seed — 466 migration(s) already in the schema above.
 -- GENERATED with the snapshot; do not hand-edit.
 -- ============================================================================
 -- Schema-qualified: pg_dump's header emptied search_path for this session.
@@ -22390,6 +22438,8 @@ FROM (VALUES
   ('457-games-guest-teams-alias.sql'),
   ('458-games-livestream.sql'),
   ('459-drop-games-livestream.sql'),
-  ('460-basketplan-official-proposals.sql')
+  ('460-basketplan-official-proposals.sql'),
+  ('461-bb-tournament-report.sql'),
+  ('462-mailbox-drafts.sql')
 ) AS v(fname)
 ON CONFLICT (filename) DO NOTHING;
