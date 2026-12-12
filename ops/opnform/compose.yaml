@@ -27,7 +27,7 @@
 name: opnform
 
 x-api: &api
-  image: ghcr.io/lucanepa/opnform-api:kscw-60b98ad1
+  image: ghcr.io/lucanepa/opnform-api:kscw-56dcb0be
   restart: unless-stopped
   env_file: .env
   volumes:
@@ -75,7 +75,7 @@ services:
       start_period: 70s
 
   opnform-ui:
-    image: ghcr.io/lucanepa/opnform-client:kscw-60b98ad1
+    image: ghcr.io/lucanepa/opnform-client:kscw-56dcb0be
     container_name: opnform-ui
     restart: unless-stopped
     environment:
