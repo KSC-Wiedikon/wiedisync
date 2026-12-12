@@ -695,9 +695,17 @@ export default function ParticipationRosterModal({
   const sportSortAvailable = new Set(filterTeamIds.map((id) => sportByTeam.get(id)).filter(Boolean)).size > 1
   // A stored "sport" choice falls back to the name list on a one-sport activity.
   const activeSort: RosterSort = sortMode === 'sport' && !sportSortAvailable ? 'name' : sortMode
-  const memberSportGroup = (memberId: string | number): string => {
-    const sports = new Set((effectiveTeamsByMember.get(String(memberId)) ?? []).map((tid) => sportByTeam.get(tid)).filter(Boolean))
+  const sportGroupOfTeams = (teamIdList: Iterable<string>): string => {
+    const sports = new Set([...teamIdList].map((tid) => sportByTeam.get(String(tid))).filter(Boolean))
     return sports.size > 1 ? 'both' : sports.size === 1 ? [...sports][0]! : 'none'
+  }
+  const memberSportGroup = (memberId: string | number): string =>
+    sportGroupOfTeams(effectiveTeamsByMember.get(String(memberId)) ?? [])
+  const sportLabels: Record<string, string> = {
+    volleyball: t('volleyball', { ns: 'common' }),
+    basketball: t('basketball', { ns: 'common' }),
+    both: t('bothSports'),
+    none: t('noSport'),
   }
 
   // One bucket is not a filter — a single-team activity keeps the dropdown hidden
@@ -1485,12 +1493,6 @@ export default function ParticipationRosterModal({
       declined: t('declined'),
       no_response: t('notResponded'),
     }
-    const sportLabels: Record<string, string> = {
-      volleyball: t('volleyball', { ns: 'common' }),
-      basketball: t('basketball', { ns: 'common' }),
-      both: t('bothSports'),
-      none: t('noSport'),
-    }
     const order = activeSort === 'position' ? [...POSITION_ORDER, NO_POSITION]
       : activeSort === 'sport' ? SPORT_GROUP_ORDER
       : STATUS_GROUP_ORDER
@@ -1751,11 +1753,18 @@ export default function ParticipationRosterModal({
       const ids = staff
         ? [...(leadershipTeamsByMember.get(String(memberId)) ?? [])]
         : (teamsByMember.get(String(memberId)) ?? [])
-      const names = ids
+      const names = [...new Set(ids
         .map((tid) => teamNameById.get(String(tid)))
-        .filter((n): n is string => !!n)
-      return [...new Set(names)].sort().join(', ')
+        .filter((n): n is string => !!n))].sort().join(', ')
+      // Grouped by sport on screen → the export groups by sport first too
+      // ("Volleyball · H3"), in the on-screen sport order.
+      if (activeSort !== 'sport') return names
+      const ids2 = staff ? (leadershipTeamsByMember.get(String(memberId)) ?? []) : (effectiveTeamsByMember.get(String(memberId)) ?? [])
+      const sport = sportLabels[sportGroupOfTeams(ids2)]
+      return names ? `${sport} · ${names}` : sport
     }
+    const sportRank = (memberId: string): number =>
+      activeSort === 'sport' ? SPORT_GROUP_ORDER.indexOf(memberSportGroup(memberId)) : 0
     // Guest players are marked in the NAME, next to the coach / captain / TR
     // suffixes — the export used to carry a separate ✓ column saying the same
     // thing beside a "Guests" (plus-ones) column, which read as a duplicate.
@@ -1770,6 +1779,8 @@ export default function ParticipationRosterModal({
     // that now reads "Aaliyah" / "Aditya" is a sort on an invisible key — the
     // reader just sees an unordered list.
     const byTeamThenName = (a: Member, b: Member) => {
+      const rank = sportRank(a.id) - sportRank(b.id)
+      if (rank !== 0) return rank
       const cmp = teamLabel(a.id).localeCompare(teamLabel(b.id), undefined, { sensitivity: 'base' })
       return cmp !== 0 ? cmp : byFirstThenLastName(a, b)
     }
@@ -1875,7 +1886,7 @@ export default function ParticipationRosterModal({
   // rebuild the rows — it is derived from memberList/staffMembers, but reached
   // through the `exportName` function declaration rather than read here directly.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filteredMemberList, participations, absences, leadershipRoles, leadershipTeamsByMember, teamsByMember, teamNameById, statusFilter, filteredWaitlistedParts, filteredStaffMembers, visibleStaffParticipations, memberList, displayNames, t, translatePositions, exportSessions, sessionParticipationByMember])
+  }, [filteredMemberList, participations, absences, leadershipRoles, leadershipTeamsByMember, teamsByMember, teamNameById, activeSort, sportByTeam, effectiveTeamsByMember, statusFilter, filteredWaitlistedParts, filteredStaffMembers, visibleStaffParticipations, memberList, displayNames, t, translatePositions, exportSessions, sessionParticipationByMember])
 
   // Position breakdown of the same population that exportRows covers — counts
   // each member once per declared position (a setter/outside hybrid contributes
