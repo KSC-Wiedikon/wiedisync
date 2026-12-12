@@ -293,6 +293,13 @@ export default function EventDetailModal({ event, onClose, participations }: Eve
                 </a>
               </div>
             )}
+            {/* Only for those who can change it (same gate as Edit). */}
+            {canEdit && Number(event.max_players) > 0 && (
+              <div className="flex items-center gap-2">
+                <Users className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <span>{t('maxPlayers')}: {event.max_players}</span>
+              </div>
+            )}
           </div>
 
           {/* Description */}
