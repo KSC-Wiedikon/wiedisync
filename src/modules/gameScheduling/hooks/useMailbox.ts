@@ -214,7 +214,7 @@ export type MailboxSport = 'volleyball' | 'basketball'
  * pass `?sport=`, which the server reads BEFORE parsing any multipart body so
  * auth runs first.
  */
-function mailboxUrl(account: MailboxAccount, suffix = '', extra = ''): string {
+export function mailboxUrl(account: MailboxAccount, suffix = '', extra = ''): string {
   const base = account === 'admin' ? '/admin/mailbox' : '/admin/terminplanung/mailbox'
   const qs = [account === 'admin' ? '' : `sport=${account}`, extra].filter(Boolean).join('&')
   return `${base}${suffix}${qs ? `?${qs}` : ''}`
