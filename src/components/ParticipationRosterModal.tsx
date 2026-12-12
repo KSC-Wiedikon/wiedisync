@@ -73,6 +73,10 @@ interface ParticipationRosterModalProps {
    *  sites pass `"<home> vs <away>"` so the export header carries the
    *  matchup without disturbing the modal's on-screen title. */
   activityKind?: string
+  /** Social event (event_type 'social'): the export drops the player columns
+   *  (jersey number, positions, position summary), the plus-ones column when
+   *  nobody brings anyone, and the guest-player suffix. */
+  socialEvent?: boolean
 }
 
 /**
@@ -124,8 +128,12 @@ const POSITION_ORDER = ['setter', 'outside', 'middle', 'opposite', 'libero', 'po
  *  `sport` is offered only when the activity spans more than one sport. */
 type RosterSort = 'name' | 'position' | 'status' | 'sport'
 const ROSTER_SORTS: RosterSort[] = ['name', 'position', 'status', 'sport']
-/** Sport groups; `both` = on a volleyball AND a basketball team, `none` = no team known. */
-const SPORT_GROUP_ORDER = ['volleyball', 'basketball', 'both', 'none']
+/** Section groups: the member's ClubDesk section (`club` = KSCW, club-level);
+ *  without one, `both` = on a volleyball AND a basketball team, `none` = nothing known. */
+const SPORT_GROUP_ORDER = ['volleyball', 'basketball', 'both', 'club', 'none']
+const CLUB_SECTIONS = new Set(['volleyball', 'basketball', 'club'])
+const VB_POSITIONS = new Set<string>(['setter', 'outside', 'middle', 'opposite', 'libero'])
+const BB_POSITIONS = new Set<string>(['point_guard', 'shooting_guard', 'small_forward', 'power_forward', 'center'])
 const ROSTER_SORT_STORAGE_KEY = 'wiedisync.rosterSort'
 
 /** Group key for a member without a player position (empty, `other`, `staff_only`). */
@@ -307,6 +315,7 @@ export default function ParticipationRosterModal({
   excludedGuestLevels,
   invitedRoles,
   activityKind,
+  socialEvent = false,
 }: ParticipationRosterModalProps) {
   const { t, i18n } = useTranslation('participation')
   const { t: te } = useTranslation('events')
@@ -573,7 +582,7 @@ export default function ParticipationRosterModal({
       // `role` + the licence booleans back the role filter (invited_roles); all
       // of these are club-wide readable (MEMBER_VISIBLE_FIELDS).
       fields: [
-        'id', 'nickname', 'first_name', 'last_name', 'photo', 'user', 'role',
+        'id', 'nickname', 'first_name', 'last_name', 'photo', 'user', 'role', 'position', 'number', 'club_section',
         'scorer_vb', 'referee_vb', 'otr1_bb', 'otr2_bb', 'otn1_bb', 'otn2_bb', 'referee_bb',
       ],
     })
@@ -695,18 +704,6 @@ export default function ParticipationRosterModal({
   const sportSortAvailable = new Set(filterTeamIds.map((id) => sportByTeam.get(id)).filter(Boolean)).size > 1
   // A stored "sport" choice falls back to the name list on a one-sport activity.
   const activeSort: RosterSort = sortMode === 'sport' && !sportSortAvailable ? 'name' : sortMode
-  const sportGroupOfTeams = (teamIdList: Iterable<string>): string => {
-    const sports = new Set([...teamIdList].map((tid) => sportByTeam.get(String(tid))).filter(Boolean))
-    return sports.size > 1 ? 'both' : sports.size === 1 ? [...sports][0]! : 'none'
-  }
-  const memberSportGroup = (memberId: string | number): string =>
-    sportGroupOfTeams(effectiveTeamsByMember.get(String(memberId)) ?? [])
-  const sportLabels: Record<string, string> = {
-    volleyball: t('volleyball', { ns: 'common' }),
-    basketball: t('basketball', { ns: 'common' }),
-    both: t('bothSports'),
-    none: t('noSport'),
-  }
 
   // One bucket is not a filter — a single-team activity keeps the dropdown hidden
   // exactly as before. `null`/empty Set = all teams (no narrowing).
@@ -727,12 +724,54 @@ export default function ParticipationRosterModal({
   // event's own teams, so resolve them club-wide, and only when a leadership
   // role is actually one of the buckets being offered.
   const needsLeadershipRoles = roleFilterAvailable && roleOptions.some((r) => r in TEAM_FUNCTION_ROLES)
+  // Also needed by the Sport grouping: a coach has no member_teams row, so
+  // their sport comes from the teams they coach / lead.
   const { data: allActiveTeamsRaw } = useCollection<Team>('teams', {
     filter: { active: { _eq: true } },
-    fields: ['id', 'captain', 'coach.members_id', 'team_responsible.members_id'],
+    fields: ['id', 'sport', 'captain', 'coach.members_id', 'team_responsible.members_id'],
     all: true,
-    enabled: open && needsLeadershipRoles,
+    enabled: open && (needsLeadershipRoles || activeSort === 'sport'),
   })
+  const leadSportsByMember = useMemo(() => {
+    const m = new Map<string, Set<string>>()
+    for (const team of allActiveTeamsRaw ?? []) {
+      const sport = team.sport
+      if (!sport) continue
+      for (const id of [...flattenMemberIds(team.coach), ...flattenMemberIds(team.team_responsible)]) {
+        m.set(String(id), new Set([...(m.get(String(id)) ?? []), sport]))
+      }
+    }
+    return m
+  }, [allActiveTeamsRaw])
+  const sportGroupOf = (sports: Set<string>): string =>
+    sports.size > 1 ? 'both' : sports.size === 1 ? [...sports][0]! : 'none'
+  /** A member's section: `members.club_section` (ClubDesk Sektion) first; else
+   *  their player teams, else the teams they coach / lead (coaches have no
+   *  member_teams row), else positions, else licences. */
+  const memberSportGroup = (m: Member, teamIdList?: Iterable<string>): string => {
+    const section = String((m as { club_section?: string | null }).club_section ?? '').trim().toLowerCase()
+    if (CLUB_SECTIONS.has(section)) return section
+    const ids = [...(teamIdList ?? effectiveTeamsByMember.get(String(m.id)) ?? [])]
+    const fromTeams = new Set(ids.map((tid) => sportByTeam.get(String(tid))).filter((x): x is string => !!x))
+    if (fromTeams.size > 0) return sportGroupOf(fromTeams)
+    const led = leadSportsByMember.get(String(m.id))
+    if (led && led.size > 0) return sportGroupOf(led)
+    const hints = new Set<string>()
+    for (const pos of m.position ?? []) {
+      if (VB_POSITIONS.has(pos)) hints.add('volleyball')
+      else if (BB_POSITIONS.has(pos)) hints.add('basketball')
+    }
+    if (m.scorer_vb || m.referee_vb) hints.add('volleyball')
+    if (m.otr1_bb || m.otr2_bb || m.otn1_bb || m.otn2_bb || m.referee_bb) hints.add('basketball')
+    return sportGroupOf(hints)
+  }
+  const sportLabels: Record<string, string> = {
+    volleyball: t('volleyball', { ns: 'common' }),
+    basketball: t('basketball', { ns: 'common' }),
+    both: t('bothSports'),
+    club: 'KSCW',
+    none: t('noSport'),
+  }
   const roleHolders = useMemo(() => {
     const holders = { coach: new Set<string>(), tr: new Set<string>(), captain: new Set<string>() }
     for (const team of allActiveTeamsRaw ?? []) {
@@ -1142,7 +1181,7 @@ export default function ParticipationRosterModal({
       filter: { id: { _in: staffFetchIds } },
       // `user` is required so getEditAttribution() can suppress the
       // "Edited by …" line when a coach/TR edits their own row.
-      fields: ['id', 'nickname', 'first_name', 'last_name', 'photo', 'user'],
+      fields: ['id', 'nickname', 'first_name', 'last_name', 'photo', 'user', 'club_section'],
     })
       .then((members) => {
         if (stale) return
@@ -1480,7 +1519,7 @@ export default function ParticipationRosterModal({
     const buckets = new Map<string, Member[]>()
     for (const m of filteredMemberList) {
       const key = activeSort === 'position' ? primaryPosition(m)
-        : activeSort === 'sport' ? memberSportGroup(m.id)
+        : activeSort === 'sport' ? memberSportGroup(m)
         : (getMemberStatus(m.id) ?? 'no_response')
       const list = buckets.get(key)
       if (list) list.push(m)
@@ -1749,7 +1788,8 @@ export default function ParticipationRosterModal({
     // Team label for the export's Team column + grouping. Players come from the
     // roster junction, staff from the coach/TR junctions (they have no
     // `member_teams` row). Empty for club-wide activities — there is no team.
-    const teamLabel = (memberId: string, staff = false): string => {
+    const teamLabel = (m: Member, staff = false): string => {
+      const memberId = m.id
       const ids = staff
         ? [...(leadershipTeamsByMember.get(String(memberId)) ?? [])]
         : (teamsByMember.get(String(memberId)) ?? [])
@@ -1759,17 +1799,16 @@ export default function ParticipationRosterModal({
       // Grouped by sport on screen → the export groups by sport first too
       // ("Volleyball · H3"), in the on-screen sport order.
       if (activeSort !== 'sport') return names
-      const ids2 = staff ? (leadershipTeamsByMember.get(String(memberId)) ?? []) : (effectiveTeamsByMember.get(String(memberId)) ?? [])
-      const sport = sportLabels[sportGroupOfTeams(ids2)]
+      const sport = sportLabels[memberSportGroup(m, staff ? leadershipTeamsByMember.get(String(memberId)) : undefined)]
       return names ? `${sport} · ${names}` : sport
     }
-    const sportRank = (memberId: string): number =>
-      activeSort === 'sport' ? SPORT_GROUP_ORDER.indexOf(memberSportGroup(memberId)) : 0
+    const sportRank = (m: Member): number =>
+      activeSort === 'sport' ? SPORT_GROUP_ORDER.indexOf(memberSportGroup(m)) : 0
     // Guest players are marked in the NAME, next to the coach / captain / TR
     // suffixes — the export used to carry a separate ✓ column saying the same
     // thing beside a "Guests" (plus-ones) column, which read as a duplicate.
     const nameWithGuest = (m: Member, role?: string): string =>
-      exportName(m, role) + (isGuestMember(m) ? ` (${t('guestBadge')})` : '')
+      exportName(m, role) + (!socialEvent && isGuestMember(m) ? ` (${t('guestBadge')})` : '')
     // Grouped by team, then alphabetically inside each team. Single-team exports
     // are unaffected (one group), so this is just the row sort with a leading
     // key. Guests sort under their host team like anyone else.
@@ -1779,9 +1818,9 @@ export default function ParticipationRosterModal({
     // that now reads "Aaliyah" / "Aditya" is a sort on an invisible key — the
     // reader just sees an unordered list.
     const byTeamThenName = (a: Member, b: Member) => {
-      const rank = sportRank(a.id) - sportRank(b.id)
+      const rank = sportRank(a) - sportRank(b)
       if (rank !== 0) return rank
-      const cmp = teamLabel(a.id).localeCompare(teamLabel(b.id), undefined, { sensitivity: 'base' })
+      const cmp = teamLabel(a).localeCompare(teamLabel(b), undefined, { sensitivity: 'base' })
       return cmp !== 0 ? cmp : byFirstThenLastName(a, b)
     }
     const sortedMembers = [...filteredMemberList].sort(byTeamThenName)
@@ -1794,7 +1833,7 @@ export default function ParticipationRosterModal({
       const sessionStatuses = buildSessionStatuses(m.id)
       return {
         name: nameWithGuest(m, role),
-        team: teamLabel(m.id),
+        team: teamLabel(m),
         section: 'roster' as const,
         jerseyNumber: m.number && m.number > 0 ? m.number : null,
         positions: translatePositions(m.position),
@@ -1834,7 +1873,7 @@ export default function ParticipationRosterModal({
         const ts = wp.date_updated ?? wp.date_created ?? ''
         rows.push({
           name: nameWithGuest(m, role),
-          team: teamLabel(m.id),
+          team: teamLabel(m),
           section: 'waitlist' as const,
           jerseyNumber: m.number && m.number > 0 ? m.number : null,
           positions: translatePositions(m.position),
@@ -1865,7 +1904,7 @@ export default function ParticipationRosterModal({
         })
         rows.push({
           name: exportName(sm) + ` (${t('staff')})`,
-          team: teamLabel(sm.id, true),
+          team: teamLabel(sm, true),
           section: 'staff' as const,
           jerseyNumber: sm.number && sm.number > 0 ? sm.number : null,
           positions: translatePositions(sm.position),
@@ -1886,7 +1925,7 @@ export default function ParticipationRosterModal({
   // rebuild the rows — it is derived from memberList/staffMembers, but reached
   // through the `exportName` function declaration rather than read here directly.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filteredMemberList, participations, absences, leadershipRoles, leadershipTeamsByMember, teamsByMember, teamNameById, activeSort, sportByTeam, effectiveTeamsByMember, statusFilter, filteredWaitlistedParts, filteredStaffMembers, visibleStaffParticipations, memberList, displayNames, t, translatePositions, exportSessions, sessionParticipationByMember])
+  }, [filteredMemberList, participations, absences, leadershipRoles, leadershipTeamsByMember, teamsByMember, teamNameById, activeSort, sportByTeam, effectiveTeamsByMember, leadSportsByMember, statusFilter, filteredWaitlistedParts, filteredStaffMembers, visibleStaffParticipations, memberList, displayNames, t, translatePositions, exportSessions, sessionParticipationByMember])
 
   // Position breakdown of the same population that exportRows covers — counts
   // each member once per declared position (a setter/outside hybrid contributes
@@ -1956,10 +1995,12 @@ export default function ParticipationRosterModal({
       filterLabelEn,
       exportedAt: formatDateTimeCompact(new Date().toISOString()),
       totalCount: exportRows.length,
-      positionsSummary: positionsSummaryText,
+      positionsSummary: socialEvent ? '' : positionsSummaryText,
+      hidePlayerColumns: socialEvent,
+      hidePlusOnes: socialEvent && exportRows.every((r) => !r.guests),
       sessionLabel: activeSession ? formatSessionLabel(activeSession) : '',
     }
-  }, [activityKind, activityType, title, activityDate, statusFilter, exportRows.length, positionSummary, t, i18n, hasSessionMode, activeSessionTab, eventSessions])
+  }, [activityKind, activityType, title, activityDate, statusFilter, exportRows, socialEvent, positionSummary, t, i18n, hasSessionMode, activeSessionTab, eventSessions])
 
   const handleExport = useCallback(async (format: 'csv' | 'png' | 'pdf') => {
     if (exporting) return
@@ -2405,7 +2446,7 @@ export default function ParticipationRosterModal({
             {staffConfirmed > 0 && <span style={{ color: '#4f46e5' }}>{staffConfirmed} {t('staffPresent')}</span>}
           </div>
 
-          {positionSummary.length > 0 && (
+          {exportMeta.positionsSummary && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '16px', fontSize: '12px' }}>
               {positionSummary.map((p) => (
                 <span
@@ -2440,14 +2481,14 @@ export default function ParticipationRosterModal({
             <thead>
               <tr style={{ backgroundColor: '#f3f4f6', borderBottom: '1px solid #d1d5db' }}>
                 {exportMultiTeam && <th style={{ textAlign: 'left', padding: '8px' }}>{t('team', { defaultValue: 'Team' })}</th>}
-                <th style={{ textAlign: 'left', padding: '8px', width: '40px' }}>#</th>
+                {!exportMeta.hidePlayerColumns && <th style={{ textAlign: 'left', padding: '8px', width: '40px' }}>#</th>}
                 <th style={{ textAlign: 'left', padding: '8px' }}>{t('name', { defaultValue: 'Name' })}</th>
-                <th style={{ textAlign: 'left', padding: '8px' }}>{t('positions', { defaultValue: 'Positions' })}</th>
+                {!exportMeta.hidePlayerColumns && <th style={{ textAlign: 'left', padding: '8px' }}>{t('positions', { defaultValue: 'Positions' })}</th>}
                 <th style={{ textAlign: 'left', padding: '8px' }}>{t('status', { defaultValue: 'Status' })}</th>
                 {/* No "Guest" tick column — a guest player is marked in the name,
                     like the coach / captain / TR suffixes. This column sat next to
                     "Guests" (plus-ones) and read as a duplicate of it. */}
-                <th style={{ textAlign: 'left', padding: '8px', width: '60px' }}>{t('guests')}</th>
+                {!exportMeta.hidePlusOnes && <th style={{ textAlign: 'left', padding: '8px', width: '60px' }}>{t('guests')}</th>}
                 <th style={{ textAlign: 'left', padding: '8px' }}>{t('note', { defaultValue: 'Note' })}</th>
                 <th style={{ textAlign: 'left', padding: '8px' }}>RSVP</th>
               </tr>
@@ -2476,7 +2517,7 @@ export default function ParticipationRosterModal({
                       {r.team !== exportRows[i - 1]?.team ? r.team : ''}
                     </td>
                   )}
-                  <td style={{ padding: '6px 8px', color: '#6b7280', fontVariantNumeric: 'tabular-nums', verticalAlign: 'top' }}>{r.jerseyNumber ?? ''}</td>
+                  {!exportMeta.hidePlayerColumns && <td style={{ padding: '6px 8px', color: '#6b7280', fontVariantNumeric: 'tabular-nums', verticalAlign: 'top' }}>{r.jerseyNumber ?? ''}</td>}
                   <td style={{ padding: '6px 8px', verticalAlign: 'top' }}>
                     {r.name}
                     {r.editedBy && (
@@ -2487,7 +2528,7 @@ export default function ParticipationRosterModal({
                       </div>
                     )}
                   </td>
-                  <td style={{ padding: '6px 8px', color: '#6b7280', verticalAlign: 'top' }}>{r.positions}</td>
+                  {!exportMeta.hidePlayerColumns && <td style={{ padding: '6px 8px', color: '#6b7280', verticalAlign: 'top' }}>{r.positions}</td>}
                   <td style={{ padding: '6px 8px', verticalAlign: 'top' }}>
                     {r.sessionStatuses
                       ? r.sessionStatuses.map((s, k) => (
@@ -2498,7 +2539,7 @@ export default function ParticipationRosterModal({
                         ))
                       : r.status}
                   </td>
-                  <td style={{ padding: '6px 8px', color: '#6b7280', fontVariantNumeric: 'tabular-nums', verticalAlign: 'top' }}>{r.guests > 0 ? `+${r.guests}` : ''}</td>
+                  {!exportMeta.hidePlusOnes && <td style={{ padding: '6px 8px', color: '#6b7280', fontVariantNumeric: 'tabular-nums', verticalAlign: 'top' }}>{r.guests > 0 ? `+${r.guests}` : ''}</td>}
                   <td style={{ padding: '6px 8px', color: '#6b7280', verticalAlign: 'top' }}>{r.note}</td>
                   <td style={{ padding: '6px 8px', color: '#9ca3af', fontSize: '11px', verticalAlign: 'top' }}>{r.rsvpAt}</td>
                 </tr>
