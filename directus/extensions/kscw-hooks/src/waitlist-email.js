@@ -28,6 +28,12 @@ const COPY = {
       intro: (label, date) => `Für <strong>${label}</strong> am ${date} ist ein Platz frei geworden. Du bist jetzt angemeldet.`,
       outro: 'Kannst du doch nicht? Sag in der App ab, dann bekommt die nächste Person auf der Warteliste den Platz.',
     },
+    joined: {
+      subject: (label, date) => `WiediSync – Warteliste: ${label}, ${date}`,
+      title: 'Auf der Warteliste',
+      intro: (label, date) => `<strong>${label}</strong> am ${date} ist voll: Deine Anmeldung ist auf der Warteliste.`,
+      outro: 'Sobald ein Platz frei wird, rückst du automatisch nach und bekommst Bescheid.',
+    },
     bumped: {
       subject: (label, date) => `WiediSync – Warteliste: ${label}, ${date}`,
       title: 'Auf der Warteliste',
@@ -46,6 +52,12 @@ const COPY = {
       title: 'Du häsch en Platz',
       intro: (label, date) => `Für <strong>${label}</strong> am ${date} isch en Platz frei worde. Du bisch jetzt aagmäldet.`,
       outro: 'Chasch doch nöd? Mäld di i de App ab, denn überchunnt di nächscht Person uf de Wartelischtä de Platz.',
+    },
+    joined: {
+      subject: (label, date) => `WiediSync – Wartelischtä: ${label}, ${date}`,
+      title: 'Uf de Wartelischtä',
+      intro: (label, date) => `<strong>${label}</strong> am ${date} isch voll: Dini Aamäldig isch uf de Wartelischtä.`,
+      outro: 'Sobald en Platz frei wird, rutschisch automatisch nache und überchunsch Bscheid.',
     },
     bumped: {
       subject: (label, date) => `WiediSync – Wartelischtä: ${label}, ${date}`,
@@ -66,6 +78,12 @@ const COPY = {
       intro: (label, date) => `A spot opened up for <strong>${label}</strong> on ${date}. You are now signed up.`,
       outro: 'Can’t make it after all? Say No in the app so the next person on the waiting list gets the spot.',
     },
+    joined: {
+      subject: (label, date) => `WiediSync – Waiting list: ${label}, ${date}`,
+      title: 'On the waiting list',
+      intro: (label, date) => `<strong>${label}</strong> on ${date} is full: your sign-up is on the waiting list.`,
+      outro: 'You move up automatically as soon as a spot opens, and we will let you know.',
+    },
     bumped: {
       subject: (label, date) => `WiediSync – Waiting list: ${label}, ${date}`,
       title: 'On the waiting list',
@@ -84,6 +102,12 @@ const COPY = {
       title: 'Tu as une place',
       intro: (label, date) => `Une place s’est libérée pour <strong>${label}</strong> le ${date}. Tu es maintenant inscrit·e.`,
       outro: 'Finalement tu ne peux pas ? Dis non dans l’app pour que la personne suivante sur la liste d’attente ait la place.',
+    },
+    joined: {
+      subject: (label, date) => `WiediSync – Liste d’attente : ${label}, ${date}`,
+      title: 'Sur la liste d’attente',
+      intro: (label, date) => `<strong>${label}</strong> le ${date} est complet : ton inscription est sur la liste d’attente.`,
+      outro: 'Tu remontes automatiquement dès qu’une place se libère, et nous te prévenons.',
     },
     bumped: {
       subject: (label, date) => `WiediSync – Liste d’attente : ${label}, ${date}`,
@@ -104,6 +128,12 @@ const COPY = {
       intro: (label, date) => `Si è liberato un posto per <strong>${label}</strong> il ${date}. Ora sei iscritto/a.`,
       outro: 'Alla fine non puoi? Rispondi No nell’app, così il posto va alla prossima persona in lista d’attesa.',
     },
+    joined: {
+      subject: (label, date) => `WiediSync – Lista d’attesa: ${label}, ${date}`,
+      title: 'In lista d’attesa',
+      intro: (label, date) => `<strong>${label}</strong> del ${date} è al completo: la tua iscrizione è in lista d’attesa.`,
+      outro: 'Passi avanti automaticamente appena si libera un posto, e ti avvisiamo.',
+    },
     bumped: {
       subject: (label, date) => `WiediSync – Lista d’attesa: ${label}, ${date}`,
       title: 'In lista d’attesa',
@@ -118,7 +148,8 @@ const COPY = {
  * The email for one move, in one language. Pure — the test pins it.
  * @param {object} p
  * @param {string} p.locale de | gsw | en | fr | it
- * @param {'confirmed'|'waitlisted'} p.move confirmed = got a seat, waitlisted = lost it
+ * @param {'confirmed'|'waitlisted'|'joined'} p.move confirmed = got a seat, waitlisted = lost it,
+ *   joined = a form sign-up that landed on the waiting list
  * @param {'training'|'event'} p.activityType
  * @param {{ team?: string, title?: string, date?: string, time?: string }} p.vars
  * @param {boolean} [p.isGuest] adds the "team players first" line to a lost seat
@@ -127,10 +158,10 @@ const COPY = {
  */
 export function waitlistEmailContent({ locale, move, activityType, vars, isGuest, firstName, url }) {
   const tt = COPY[locale] || COPY.de
-  const kind = move === 'confirmed' ? tt.promoted : tt.bumped
+  const kind = move === 'confirmed' ? tt.promoted : move === 'joined' ? tt.joined : tt.bumped
   const label = activityType === 'training' ? `${tt.training} ${vars.team || ''}`.trim() : (vars.title || '')
   const date = vars.date || ''
-  const guestLine = move !== 'confirmed' && isGuest ? kind.guest : ''
+  const guestLine = move === 'waitlisted' && isGuest ? kind.guest : ''
   const rows = [
     { label: tt.activity, value: label },
     { label: tt.date, value: date, halfWidth: !!vars.time },

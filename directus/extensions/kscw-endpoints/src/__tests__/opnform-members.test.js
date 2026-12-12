@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import crypto from 'node:crypto'
 import {
-  nameTokens, pickByName, resolveMember, memberTeamsAndSections, signUpForFormEvents, syncFormSignups,
+  nameTokens, pickByName, resolveMember, memberTeamsAndSections, signUpForFormEvents, syncFormSignups, formEventFull,
   registerOpnformMembers, SERVICE_TOKEN_HEADER,
 } from '../opnform-members.js'
 
@@ -21,11 +21,15 @@ const LUCA = { id: 12, first_name: 'Luca', last_name: 'Müller', club_section: '
 function fakeDatabase({ members = [], teams = [], tables = {} } = {}) {
   const writes = []
   const raws = []
+  const conds = []
   const builder = (table) => {
     const q = {
       where: (arg) => { if (typeof arg === 'function') arg(q); return q },
       andWhere: (arg) => { if (typeof arg === 'function') arg(q); return q },
-      orWhereNull: () => q, whereNull: () => q, whereNot: () => q, whereIn: () => q,
+      orWhereNull: () => q, whereNull: () => q, whereIn: () => q, whereNotIn: () => q,
+      whereNot: (...a) => { conds.push(['whereNot', ...a]); return q },
+      orWhereNotNull: (...a) => { conds.push(['orWhereNotNull', ...a]); return q },
+      modify: (fn) => { fn(q); return q },
       select: async () => tables[table] ?? [],
       first: async () => (tables[table] ?? [])[0],
       insert: (row) => {
@@ -40,11 +44,13 @@ function fakeDatabase({ members = [], teams = [], tables = {} } = {}) {
     raws.push({ sql, params })
     if (/FROM members m/.test(sql)) return { rows: members }
     if (/FROM teams t/.test(sql)) return { rows: teams }
+    if (/AS full/.test(sql)) return { rows: [{ full: !!tables.full }] }
     return { rows: [], rowCount: 1 }
   }
   const db = Object.assign(builder, { raw })
   db.transaction = async (fn) => fn(Object.assign((t) => builder(t), { raw }))
   db.writes = writes
+  db.conds = conds
   db.raws = raws
   return db
 }
@@ -133,6 +139,25 @@ describe('signUpForFormEvents', () => {
     expect(await signUpForFormEvents(db, 'turnier', ANNA)).toEqual([9])
     expect(db.writes.some((w) => w.table === 'events_members')).toBe(false)
     expect(db.raws.find((r) => /INSERT INTO participations/.test(r.sql)).params).toEqual([11, '9'])
+  })
+
+  it('a fresh submission undoes a sign-out; a re-sync of old submissions keeps the No', async () => {
+    const ev = { tables: { events: [{ id: 7, participation_mode: 'whole', form_signup_only: true }] } }
+    const fresh = fakeDatabase(ev)
+    await signUpForFormEvents(fresh, 'kurs-2026', ANNA)
+    expect(fresh.conds.some((c) => c[0] === 'whereNot' && c[1] === 'status' && c[2] === 'declined')).toBe(false)
+    const resync = fakeDatabase(ev)
+    await signUpForFormEvents(resync, 'kurs-2026', ANNA, { revive: false })
+    expect(resync.conds).toContainEqual(['whereNot', 'status', 'declined'])
+    expect(resync.conds).toContainEqual(['orWhereNotNull', 'auto_declined_by'])
+  })
+
+  it('formEventFull asks for the slug and reads the answer', async () => {
+    const db = fakeDatabase({ tables: { full: true } })
+    expect(await formEventFull(db, 'figugegl')).toBe(true)
+    expect(db.raws[0].params).toEqual(['figugegl'])
+    expect(db.raws[0].sql).toMatch(/max_players/)
+    expect(await formEventFull(fakeDatabase(), 'figugegl')).toBe(false)
   })
 
   it('per-session events get the audience row only', async () => {
