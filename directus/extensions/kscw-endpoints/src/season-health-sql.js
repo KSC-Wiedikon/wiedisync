@@ -123,9 +123,11 @@ export const CORE_PLAYER = `COALESCE(mt.guest_level, 0) = 0`
 
 /**
  * Service / system rows in `members` that must never appear in a people
- * list. Alias members as `m`.
+ * list. Alias members as `m`. An `@kscw.ch` address is a service row only when
+ * it has no ClubDesk record: real members can carry a club address
+ * (12.12.2026: one was refused by the Figugegl form's member check).
  */
-export const REAL_PERSON = `NOT (m.email ILIKE 'system@%' OR m.email ILIKE '%@kscw.clubdesk.com' OR m.email ILIKE '%@kscw.ch')`
+export const REAL_PERSON = `NOT (m.email ILIKE 'system@%' OR m.email ILIKE '%@kscw.clubdesk.com' OR (m.email ILIKE '%@kscw.ch' AND m.clubdesk_id IS NULL))`
 
 /**
  * A game that is still on the calendar. `status` is nullable by CHECK and
