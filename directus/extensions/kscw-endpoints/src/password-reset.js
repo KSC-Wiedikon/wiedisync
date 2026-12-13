@@ -192,9 +192,10 @@ export function registerPasswordReset(router, { database, logger, services, getS
       // the real login address only.
       if (!user) {
         const m = await database('members')
-          .whereRaw('LOWER(vm_email) = ?', [normalizedEmail])
-          .orWhereRaw('LOWER(email) = ?', [normalizedEmail])
           .whereNotNull('user')
+          .andWhere((q) => q
+            .whereRaw('LOWER(vm_email) = ?', [normalizedEmail])
+            .orWhereRaw('LOWER(email) = ?', [normalizedEmail]))
           .select('user')
           .first()
         if (m?.user) {
