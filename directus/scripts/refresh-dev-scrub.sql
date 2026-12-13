@@ -445,6 +445,16 @@ BEGIN
   END IF;
 END $$;
 
+-- Group-send recipient lists (migration 463): member names + addresses. Dev
+-- has no use for them. Guarded until 463 is on prod (the clone's source).
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public' AND table_name = 'scheduling_emails' AND column_name = 'recipients') THEN
+    EXECUTE $q$UPDATE scheduling_emails SET recipients = NULL WHERE recipients IS NOT NULL$q$;
+  END IF;
+END $$;
+
 -- ── History: the same PII sits in every past write ──────────────────────────
 -- Directus revisions snapshot whole items; user_logs carries the payloads of
 -- custom-endpoint writes (a members row logs iban/ahv_nummer/adresse/birthdate
