@@ -20,6 +20,8 @@ import TabBar from '../../../components/TabBar'
 import TruncatedText from '../../../components/TruncatedText'
 import IconButton from '../../../components/IconButton'
 import { formatDateTimeCompact } from '../../../utils/dateHelpers'
+import { useCollection } from '../../../lib/query'
+import { parseGroupSendSummary, formatGroupSendAudience, groupSendAudienceItems } from '../groupSendSummary'
 import {
   chipOpponentForMessage,
   classifyMessages,
@@ -322,6 +324,32 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
   // every entry costs an audience resolution server-side, so there is no point
   // paying for it on a panel the operator only uses to read mail.
   const isClubMailbox = sport === 'admin'
+  // Team names for the archived group-send audience ("team:80" → "H1"). Every
+  // season's teams, since an old send names last season's rosters.
+  const { data: allTeams } = useCollection<{ id: number | string; name: string; sport?: string }>('teams', {
+    fields: ['id', 'name', 'sport'],
+    all: true,
+    enabled: isClubMailbox,
+  })
+  const teamNameById = useMemo(
+    () => new Map((allTeams ?? []).map((tm) => [String(tm.id), tm.name])),
+    [allTeams],
+  )
+  const teamSportById = useMemo(
+    () => new Map((allTeams ?? []).map((tm) => [String(tm.id), tm.sport ?? ''])),
+    [allTeams],
+  )
+  const audienceKeyLabel = (key: string) =>
+    key.startsWith('team:')
+      ? (teamNameById.get(key.slice('team:'.length)) ?? key)
+      : t(`mailboxGroup_${key.replace(/[:.]/g, '_')}`, { defaultValue: key })
+  /** The To line as a person reads it: a group send's raw filter keys become
+   *  team / group names plus the recipient count; ordinary addresses pass through. */
+  const displayTo = (to: string | null | undefined): string => {
+    const summary = parseGroupSendSummary(to)
+    if (!summary) return to || ''
+    return `${formatGroupSendAudience(summary, audienceKeyLabel)} · ${t('mailboxRecipientsCount', { count: summary.count })}`
+  }
   const [groups, setGroups] = useState<MailboxGroupsResponse | null>(null)
   // Keyed by the group it describes, so "is this preview current?" is a
   // comparison rather than a second piece of state. Storing a `loading` flag
@@ -812,7 +840,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
       `${escapeHtml(t('mailboxFrom'))}: ${fromLine}<br>` +
       `${escapeHtml(t('mailboxDate'))}: ${escapeHtml(when)}<br>` +
       `${escapeHtml(t('mailboxSubject'))}: ${escapeHtml(msg.subject || '')}<br>` +
-      `${escapeHtml(t('mailboxTo'))}: ${escapeHtml(msg.to_addresses || '')}</p>`
+      `${escapeHtml(t('mailboxTo'))}: ${escapeHtml(displayTo(msg.to_addresses))}</p>`
     const body = `<p>${escapeHtml(msg.body_text || '').replace(/\n/g, '<br>')}</p>`
     return header + body
   }
@@ -849,7 +877,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
   const correspondent = (msg: MailboxMessage) =>
     msg.direction === 'in'
       ? (msg.from_name || msg.from_address || '—')
-      : `→ ${(msg.to_addresses || '').split(',')[0] || '—'}`
+      : `→ ${parseGroupSendSummary(msg.to_addresses) ? displayTo(msg.to_addresses) : ((msg.to_addresses || '').split(',')[0] || '—')}`
 
   const renderRows = (list: MailboxMessage[], showChip: boolean) => (
     <Table>
@@ -1791,10 +1819,51 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
                 <DialogDescription className="max-h-24 overflow-y-auto break-words">
                   {t('mailboxFrom')}:{' '}
                   <span className="break-all">{detail.from_name ? `${detail.from_name} <${detail.from_address}>` : detail.from_address}</span>
-                  {' · '}{t('mailboxTo')}: <span className="break-all">{detail.to_addresses}</span>
-                  {detail.date_sent ? ` · ${formatDateTimeCompact(detail.date_sent)}` : ''}
+                  {parseGroupSendSummary(detail.to_addresses) ? (
+                    <>{detail.date_sent ? ` · ${formatDateTimeCompact(detail.date_sent)}` : ''}</>
+                  ) : (
+                    <>
+                      {' · '}{t('mailboxTo')}: <span className="break-words">{displayTo(detail.to_addresses)}</span>
+                      {detail.date_sent ? ` · ${formatDateTimeCompact(detail.date_sent)}` : ''}
+                    </>
+                  )}
                 </DialogDescription>
               </DialogHeader>
+              {(() => {
+                const summary = parseGroupSendSummary(detail.to_addresses)
+                if (!summary) return null
+                const { items, season } = groupSendAudienceItems(summary)
+                // Team chips sit under their sport when the send spans more
+                // than one; groups (Vorstand, Schiris, …) get their own row.
+                const sectionOf = (keys: string[]) =>
+                  keys.length === 1 && keys[0].startsWith('team:') ? (teamSportById.get(keys[0].slice(5)) || 'other') : 'groups'
+                const sections = new Map<string, string[][]>()
+                for (const keys of items) {
+                  const sec = sectionOf(keys)
+                  sections.set(sec, [...(sections.get(sec) ?? []), keys])
+                }
+                const order = ['volleyball', 'basketball', 'other', 'groups'].filter((k) => sections.has(k))
+                const showHeads = order.length > 1
+                const head = (sec: string) =>
+                  sec === 'groups' ? t('mailboxGroupsHeading') : sec === 'other' ? t('mailboxTeamsHeading') : t(sec, { ns: 'common' })
+                return (
+                  <div className="space-y-2 text-sm">
+                    <div className="text-muted-foreground">
+                      {t('mailboxTo')}: {season ? `${season} · ` : ''}{t('mailboxRecipientsCount', { count: summary.count })}
+                    </div>
+                    {order.map((sec) => (
+                      <div key={sec} className="flex flex-wrap items-center gap-1.5">
+                        {showHeads && <span className="mr-1 text-xs font-medium text-muted-foreground">{head(sec)}</span>}
+                        {sections.get(sec)!.map((keys) => (
+                          <Badge key={keys.join('+')} variant="neutral" size="sm">
+                            {keys.map(audienceKeyLabel).join(' + ')}
+                          </Badge>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                )
+              })()}
               {detail.body_html ? (
                 /* Sandboxed so the email HTML can't touch the app DOM. */
                 <iframe
@@ -1809,6 +1878,22 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
                 </div>
               )}
               <MailboxAttachments message={detail} sport={sport} />
+              {Array.isArray(detail.recipients) && detail.recipients.length > 0 && (
+                <details className="rounded-lg border border-border px-3 py-2 text-sm">
+                  <summary className="cursor-pointer font-medium text-foreground">
+                    {t('mailboxRecipientsCount', { count: detail.recipients.length })}
+                  </summary>
+                  <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto">
+                    {detail.recipients.map((r, i) => (
+                      <li key={i} className="flex flex-wrap gap-x-2">
+                        <span className="text-foreground">{r.name || r.email}</span>
+                        <span className="break-all text-muted-foreground">{r.email}</span>
+                        {!r.ok && <span className="text-destructive">{t('mailboxRecipientFailed')}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
               <MailboxAssign
                 message={detail}
                 opponentContacts={opponentContacts}
@@ -1826,8 +1911,13 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
                 }}
               />
               <div className="flex flex-wrap items-center gap-2">
-                <Button size="sm" onClick={() => startReply(detail, false)}>{t('mailboxReply')}</Button>
-                <Button size="sm" variant="outline" onClick={() => startReply(detail, true)}>{t('mailboxReplyAll')}</Button>
+                {/* A group send has no single address to reply to. */}
+                {!parseGroupSendSummary(detail.to_addresses) && (
+                  <>
+                    <Button size="sm" onClick={() => startReply(detail, false)}>{t('mailboxReply')}</Button>
+                    <Button size="sm" variant="outline" onClick={() => startReply(detail, true)}>{t('mailboxReplyAll')}</Button>
+                  </>
+                )}
                 <Button size="sm" variant="outline" onClick={() => startForward(detail)}>{t('mailboxForward')}</Button>
               </div>
             </>

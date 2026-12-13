@@ -39,6 +39,8 @@ export interface MailboxMessageFull extends MailboxMessage {
   body_text: string | null
   body_html: string | null
   attachments: MailboxAttachment[] | string | null
+  /** Group sends (migration 463): who it went to; `ok` false = the send to them failed. */
+  recipients?: { name: string; email: string; ok: boolean }[] | null
 }
 
 export interface MailboxReplyPayload {
