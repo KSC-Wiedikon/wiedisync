@@ -68,6 +68,18 @@ export default function SetPasswordPage() {
     setError(null)
     setLoading(true)
     try {
+      // An unclaimed member (shell / ClubDesk import) has no login yet, so
+      // /password-request would stay silent. Send them straight to the code flow.
+      // Best effort: any failure here falls through to the normal reset link.
+      const unclaimed = await kscwApi<{ exists: boolean; claimed: boolean }>('/check-email', {
+        method: 'POST',
+        body: { email: email.trim().toLowerCase(), turnstile_token: await getTurnstileToken() },
+      }).then((r) => r.exists && !r.claimed).catch(() => false)
+      if (unclaimed) {
+        setLoading(false)
+        await handleSendOtp()
+        return
+      }
       await kscwApi('/password-request', { method: 'POST', body: { email: email.trim().toLowerCase() } })
       setPhase('link-sent')
     } catch {
