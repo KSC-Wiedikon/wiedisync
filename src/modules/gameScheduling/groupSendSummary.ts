@@ -20,16 +20,25 @@ export function parseGroupSendSummary(to: string | null | undefined): GroupSendS
   return { clauses, count: Number(m[3]), pending: !!m[2] }
 }
 
-/** Readable audience: season keys that only scope another key are pulled out
- *  and shown once at the end when every clause shares the same season. */
-export function formatGroupSendAudience(summary: GroupSendSummary, label: (key: string) => string): string {
+/** The audience as chips: one entry per clause (its keys, season scopes
+ *  pulled out), plus the season when every scoped clause shares one. */
+export function groupSendAudienceItems(summary: GroupSendSummary): { items: string[][]; season: string | null } {
   const seasons = new Set<string>()
-  const parts = summary.clauses.map((clause) => {
+  const seen = new Set<string>()
+  const items: string[][] = []
+  for (const clause of summary.clauses) {
     const scoped = clause.filter((k) => !k.startsWith('season:'))
     for (const k of clause) if (k.startsWith('season:') && scoped.length > 0) seasons.add(k.slice('season:'.length))
     const keys = scoped.length > 0 ? scoped : clause
-    return keys.map((k) => (k.startsWith('season:') ? k.slice('season:'.length) : label(k))).join(' + ')
-  })
-  const unique = [...new Set(parts)]
-  return seasons.size === 1 ? `${unique.join(', ')} · ${[...seasons][0]}` : unique.join(', ')
+    const id = keys.join(' + ')
+    if (!seen.has(id)) { seen.add(id); items.push(keys) }
+  }
+  return { items, season: seasons.size === 1 ? [...seasons][0] : null }
+}
+
+/** One-line audience for the message list and forward quotes. */
+export function formatGroupSendAudience(summary: GroupSendSummary, label: (key: string) => string): string {
+  const { items, season } = groupSendAudienceItems(summary)
+  const text = items.map((keys) => keys.map((k) => (k.startsWith('season:') ? k.slice('season:'.length) : label(k))).join(' + ')).join(', ')
+  return season ? `${text} · ${season}` : text
 }

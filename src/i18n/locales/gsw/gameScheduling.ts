@@ -618,6 +618,8 @@ export default {
   mailboxRecipientsCount_one: '{{count}} Empfänger*in',
   mailboxRecipientsCount_other: '{{count}} Empfänger*inne',
   mailboxRecipientFailed: 'nöd verschickt',
+  mailboxGroupsHeading: 'Gruppe',
+  mailboxTeamsHeading: 'Teams',
   mailboxFrom: 'Vo',
   mailboxSubject: 'Betreff',
   mailboxBody: 'Nachricht',

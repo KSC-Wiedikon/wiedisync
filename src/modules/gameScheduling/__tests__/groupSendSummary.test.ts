@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseGroupSendSummary, formatGroupSendAudience } from '../groupSendSummary'
+import { parseGroupSendSummary, formatGroupSendAudience, groupSendAudienceItems } from '../groupSendSummary'
 
 const label = (k: string) => ({ 'team:80': 'H1', 'team:94': 'D2', 'role:board': 'Vorstand', 'cdgroup:referee_vb': 'Schiris VB' } as Record<string, string>)[k] ?? k
 
@@ -25,5 +25,10 @@ describe('group send summary', () => {
   it('keeps an AND filter together and does not invent a season', () => {
     const s = parseGroupSendSummary('Group send: sektion:volleyball + fn:coach (12 recipients)')!
     expect(formatGroupSendAudience(s, (k) => k.toUpperCase())).toBe('SEKTION:VOLLEYBALL + FN:COACH')
+  })
+
+  it('gives one chip per clause, season pulled out, duplicates dropped', () => {
+    const s = parseGroupSendSummary('Group send: team:80 + season:2026/27, season:2026/27 + team:80, role:board (5 recipients)')!
+    expect(groupSendAudienceItems(s)).toEqual({ items: [['team:80'], ['role:board']], season: '2026/27' })
   })
 })
