@@ -339,10 +339,13 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
     () => new Map((allTeams ?? []).map((tm) => [String(tm.id), tm.sport ?? ''])),
     [allTeams],
   )
-  const audienceKeyLabel = (key: string) =>
-    key.startsWith('team:')
-      ? (teamNameById.get(key.slice('team:'.length)) ?? key)
-      : t(`mailboxGroup_${key.replace(/[:.]/g, '_')}`, { defaultValue: key })
+  const audienceKeyLabel = (key: string) => {
+    if (key.startsWith('team:')) return teamNameById.get(key.slice('team:'.length)) ?? key
+    // "5 picked" = people chosen one by one in the composer.
+    const picked = /^(\d+) picked$/.exec(key)
+    if (picked) return t('mailboxPickedCount', { count: Number(picked[1]) })
+    return t(`mailboxGroup_${key.replace(/[:.]/g, '_')}`, { defaultValue: key })
+  }
   /** The To line as a person reads it: a group send's raw filter keys become
    *  team / group names plus the recipient count; ordinary addresses pass through. */
   const displayTo = (to: string | null | undefined): string => {
@@ -1878,6 +1881,10 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
                 </div>
               )}
               <MailboxAttachments message={detail} sport={sport} />
+              {parseGroupSendSummary(detail.to_addresses) && !Array.isArray(detail.recipients) && (
+                // Sends before migration 463 kept only the count, never the names.
+                <p className="text-xs text-muted-foreground">{t('mailboxRecipientsNotRecorded')}</p>
+              )}
               {Array.isArray(detail.recipients) && detail.recipients.length > 0 && (
                 <details className="rounded-lg border border-border px-3 py-2 text-sm">
                   <summary className="cursor-pointer font-medium text-foreground">
