@@ -2,7 +2,7 @@
 -- KSCW SCHEMA baseline — GENERATED, DO NOT EDIT BY HAND
 -- ============================================================================
 --
--- Generated:   2026-12-12T15:40:34.243Z
+-- Generated:   2026-12-13T08:38:58.012Z
 -- Source:      prod (db=postgres)
 -- Generator:   directus/scripts/regenerate-baseline.mjs
 --
@@ -29,7 +29,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict msqU0RoLUXm83jGOtHLi2djxYOZcknf5HHSmzU6e24oY7mwHexofqs38ownpPX0
+\restrict 6obuuIGMEoE00ir7VUGHgJLW5cuYGGqX6twBrDlZ4sXuCVkE4RJpwGShWHKpChr
 
 -- Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)
 -- Dumped by pg_dump version 16.16 (Debian 16.16-1.pgdg13+1)
@@ -12596,6 +12596,7 @@ CREATE TABLE public.scheduling_emails (
     assigned_opponent integer,
     account character varying(16) DEFAULT 'volleyball'::character varying NOT NULL,
     group_reposted_at timestamp with time zone,
+    recipients jsonb,
     CONSTRAINT scheduling_emails_account_check CHECK (((account)::text = ANY ((ARRAY['volleyball'::character varying, 'basketball'::character varying, 'admin'::character varying, 'vis_transfers'::character varying])::text[]))),
     CONSTRAINT scheduling_emails_direction_check CHECK (((direction)::text = ANY (ARRAY[('in'::character varying)::text, ('out'::character varying)::text])))
 );
@@ -12641,6 +12642,13 @@ COMMENT ON COLUMN public.scheduling_emails.assigned_opponent IS 'Manual override
 --
 
 COMMENT ON COLUMN public.scheduling_emails.account IS 'Mailbox partition (migrations 144/222/267): volleyball|basketball = the Spielplanung mailboxes at *@spielplanung.kscw.ch; admin = the club-admin mailbox at admin@wiedisync.kscw.ch; vis_transfers = the VIS transfer-letters mailbox at vis_transfers@mail.kscw.ch. Deduped per-account by UNIQUE (account, message_id). NB this is an account key, not a sport — the name predates the admin mailbox.';
+
+
+--
+-- Name: COLUMN scheduling_emails.recipients; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.scheduling_emails.recipients IS 'Group sends: [{name, email, ok}] per recipient (migration 463). NULL for ordinary mail and for group sends before 463.';
 
 
 --
@@ -21943,7 +21951,7 @@ ALTER TABLE public.volley_feedback ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict msqU0RoLUXm83jGOtHLi2djxYOZcknf5HHSmzU6e24oY7mwHexofqs38ownpPX0
+\unrestrict 6obuuIGMEoE00ir7VUGHgJLW5cuYGGqX6twBrDlZ4sXuCVkE4RJpwGShWHKpChr
 
 
 
@@ -21961,7 +21969,7 @@ CREATE TRIGGER trg_directus_users_revoke_managed AFTER UPDATE OF email, status, 
 
 
 -- ============================================================================
--- Migration tracker seed — 466 migration(s) already in the schema above.
+-- Migration tracker seed — 467 migration(s) already in the schema above.
 -- GENERATED with the snapshot; do not hand-edit.
 -- ============================================================================
 -- Schema-qualified: pg_dump's header emptied search_path for this session.
@@ -22440,6 +22448,7 @@ FROM (VALUES
   ('459-drop-games-livestream.sql'),
   ('460-basketplan-official-proposals.sql'),
   ('461-bb-tournament-report.sql'),
-  ('462-mailbox-drafts.sql')
+  ('462-mailbox-drafts.sql'),
+  ('463-mailbox-group-send-recipients.sql')
 ) AS v(fname)
 ON CONFLICT (filename) DO NOTHING;
