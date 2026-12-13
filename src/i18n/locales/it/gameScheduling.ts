@@ -598,6 +598,8 @@ export default {
   mailboxRecipientsCount_one: '{{count}} destinatario',
   mailboxRecipientsCount_other: '{{count}} destinatari',
   mailboxRecipientFailed: 'non inviato',
+  mailboxGroupsHeading: 'Gruppi',
+  mailboxTeamsHeading: 'Squadre',
   mailboxFrom: 'Da',
   mailboxSubject: 'Oggetto',
   mailboxBody: 'Messaggio',

@@ -628,6 +628,8 @@ export default {
   mailboxRecipientsCount_one: '{{count}} recipient',
   mailboxRecipientsCount_other: '{{count}} recipients',
   mailboxRecipientFailed: 'failed',
+  mailboxGroupsHeading: 'Groups',
+  mailboxTeamsHeading: 'Teams',
   mailboxFrom: 'From',
   mailboxSubject: 'Subject',
   mailboxBody: 'Message',

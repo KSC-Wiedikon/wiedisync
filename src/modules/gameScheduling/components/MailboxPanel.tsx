@@ -21,7 +21,7 @@ import TruncatedText from '../../../components/TruncatedText'
 import IconButton from '../../../components/IconButton'
 import { formatDateTimeCompact } from '../../../utils/dateHelpers'
 import { useCollection } from '../../../lib/query'
-import { parseGroupSendSummary, formatGroupSendAudience } from '../groupSendSummary'
+import { parseGroupSendSummary, formatGroupSendAudience, groupSendAudienceItems } from '../groupSendSummary'
 import {
   chipOpponentForMessage,
   classifyMessages,
@@ -326,13 +326,17 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
   const isClubMailbox = sport === 'admin'
   // Team names for the archived group-send audience ("team:80" → "H1"). Every
   // season's teams, since an old send names last season's rosters.
-  const { data: allTeams } = useCollection<{ id: number | string; name: string }>('teams', {
-    fields: ['id', 'name'],
+  const { data: allTeams } = useCollection<{ id: number | string; name: string; sport?: string }>('teams', {
+    fields: ['id', 'name', 'sport'],
     all: true,
     enabled: isClubMailbox,
   })
   const teamNameById = useMemo(
     () => new Map((allTeams ?? []).map((tm) => [String(tm.id), tm.name])),
+    [allTeams],
+  )
+  const teamSportById = useMemo(
+    () => new Map((allTeams ?? []).map((tm) => [String(tm.id), tm.sport ?? ''])),
     [allTeams],
   )
   const audienceKeyLabel = (key: string) =>
@@ -1815,10 +1819,51 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
                 <DialogDescription className="max-h-24 overflow-y-auto break-words">
                   {t('mailboxFrom')}:{' '}
                   <span className="break-all">{detail.from_name ? `${detail.from_name} <${detail.from_address}>` : detail.from_address}</span>
-                  {' · '}{t('mailboxTo')}: <span className="break-words">{displayTo(detail.to_addresses)}</span>
-                  {detail.date_sent ? ` · ${formatDateTimeCompact(detail.date_sent)}` : ''}
+                  {parseGroupSendSummary(detail.to_addresses) ? (
+                    <>{detail.date_sent ? ` · ${formatDateTimeCompact(detail.date_sent)}` : ''}</>
+                  ) : (
+                    <>
+                      {' · '}{t('mailboxTo')}: <span className="break-words">{displayTo(detail.to_addresses)}</span>
+                      {detail.date_sent ? ` · ${formatDateTimeCompact(detail.date_sent)}` : ''}
+                    </>
+                  )}
                 </DialogDescription>
               </DialogHeader>
+              {(() => {
+                const summary = parseGroupSendSummary(detail.to_addresses)
+                if (!summary) return null
+                const { items, season } = groupSendAudienceItems(summary)
+                // Team chips sit under their sport when the send spans more
+                // than one; groups (Vorstand, Schiris, …) get their own row.
+                const sectionOf = (keys: string[]) =>
+                  keys.length === 1 && keys[0].startsWith('team:') ? (teamSportById.get(keys[0].slice(5)) || 'other') : 'groups'
+                const sections = new Map<string, string[][]>()
+                for (const keys of items) {
+                  const sec = sectionOf(keys)
+                  sections.set(sec, [...(sections.get(sec) ?? []), keys])
+                }
+                const order = ['volleyball', 'basketball', 'other', 'groups'].filter((k) => sections.has(k))
+                const showHeads = order.length > 1
+                const head = (sec: string) =>
+                  sec === 'groups' ? t('mailboxGroupsHeading') : sec === 'other' ? t('mailboxTeamsHeading') : t(sec, { ns: 'common' })
+                return (
+                  <div className="space-y-2 text-sm">
+                    <div className="text-muted-foreground">
+                      {t('mailboxTo')}: {season ? `${season} · ` : ''}{t('mailboxRecipientsCount', { count: summary.count })}
+                    </div>
+                    {order.map((sec) => (
+                      <div key={sec} className="flex flex-wrap items-center gap-1.5">
+                        {showHeads && <span className="mr-1 text-xs font-medium text-muted-foreground">{head(sec)}</span>}
+                        {sections.get(sec)!.map((keys) => (
+                          <Badge key={keys.join('+')} variant="neutral" size="sm">
+                            {keys.map(audienceKeyLabel).join(' + ')}
+                          </Badge>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                )
+              })()}
               {detail.body_html ? (
                 /* Sandboxed so the email HTML can't touch the app DOM. */
                 <iframe
