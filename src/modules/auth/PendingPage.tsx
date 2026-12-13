@@ -15,7 +15,7 @@ import LanguageDropdown from '@/components/LanguageDropdown'
 import FestiveCrest from '../../components/festive/FestiveCrest'
 
 export default function PendingPage() {
-  const { user, isApproved, isProfileComplete, isLoading, logout, isImpersonating } = useAuth()
+  const { user, isApproved, isProfileComplete, isLoading, logout, isImpersonating, refreshUser, refreshTeamContext } = useAuth()
   const { theme } = useTheme()
   const { t } = useTranslation('auth')
   const navigate = useNavigate()
@@ -44,7 +44,11 @@ export default function PendingPage() {
   async function handleRefresh() {
     setRefreshing(true)
     try {
+      // client.refresh() only rotates the token. Approval comes from the member
+      // row + team memberships, so reload both or a newly added team never shows.
       await client.refresh()
+      await refreshUser()
+      await refreshTeamContext()
     } catch {
       // ignore
     } finally {
