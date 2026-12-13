@@ -1937,6 +1937,9 @@ export function registerSchedulingMailbox(router, { database, logger }) {
 
       let sent = 0
       const errors = []
+      // Who it went to, for the Sent view (migration 463). Names + addresses of
+      // members, readable only through this admin-gated endpoint.
+      const sentTo = []
       // The enriched copy, so {{mitgliederbeitrag}} and friends resolve for
       // the real send exactly as they did in the preview.
       for (const r of merged) {
@@ -1957,8 +1960,10 @@ export function registerSchedulingMailbox(router, { database, logger }) {
           })
           sent++
           archive.sent = sent
+          sentTo.push({ name: [r.first_name, r.last_name].filter(Boolean).join(' '), email: r.email, ok: true })
         } catch (err) {
           // One bad address must not abort the run — record and continue.
+          sentTo.push({ name: [r.first_name, r.last_name].filter(Boolean).join(' '), email: r.email, ok: false })
           errors.push({ email: r.email, error: String(err?.message || err).slice(0, 300) })
           log.warn(`Mailbox group send: ${r.email} failed: ${err?.message}`)
         }
@@ -2033,6 +2038,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
           imap_uid: imapUid,
           to_addresses: toSummary,
           body_text: `${toSummary}\n\n${plainContent}`,
+          recipients: JSON.stringify(sentTo),
         })
       }
 
