@@ -4,7 +4,7 @@ import { Coffee, ScrollText } from 'lucide-react'
 import { Badge } from '../../components/ui/badge'
 import { useDonateVisible } from '../support/donateConfig'
 
-const APP_VERSION = '2.76.0'
+const APP_VERSION = '2.77.0'
 
 interface ChangelogEntry {
   version: string
@@ -13,6 +13,24 @@ interface ChangelogEntry {
 }
 
 const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.77.0',
+    date: '14.12.2026',
+    sections: [
+      {
+        title: 'Added',
+        items: [
+          "Profile → Personal calendar: link your own calendar (Google, iCloud or Outlook). When something in it clashes with a training, game or event you haven't answered yet, Wiedisync answers for you: an all-day entry gives Maybe, an entry at the same time gives No, an entry shortly before or after gives Maybe — each one you can change. If you already answered or the deadline has passed, nothing is changed: you get a note instead and the activity is highlighted on Home until you dismiss it. Club activities in your calendar (“Game”, “Training”, your team name) don't count as a clash. Only busy times are read, never titles or places.",
+        ],
+      },
+      {
+        title: 'Fixed',
+        items: [
+          "Mailbox: drafts are saved to the server again, so a draft started on one device opens on another.",
+        ],
+      },
+    ],
+  },
   {
     version: '2.76.0',
     date: '23.11.2026',
