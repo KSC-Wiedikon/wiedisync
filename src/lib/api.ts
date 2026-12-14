@@ -1075,6 +1075,10 @@ export function assetUrl(fileId: string | null | undefined, transforms?: string)
 // 5xx from these endpoints is a real bug and still reports. Mirrors the
 // network-failure / unauthenticated / token-expired carve-outs in sentry.ts.
 const EXPECTED_VALIDATION_ENDPOINTS = new Set([
+  // A wrong or unreachable calendar link — shown inline in PersonalCalendarCard.
+  '/me/calendar',
+  '/me/calendar/sync',
+  '/me/calendar/conflicts',
   '/verify-email',
   '/verify-email/confirm',
   '/set-password',
@@ -1118,6 +1122,8 @@ const CREDENTIAL_ENDPOINT_PREFIXES = [
   // The password (register-options) and the device's signed WebAuthn answer
   // (clientDataJSON, authenticatorData, signature, userHandle, attestationObject).
   '/passkey/',
+  // The private link of the member's own calendar (lib/personalCalendar.ts).
+  '/me/calendar',
 ]
 
 /** True when a kscwApi path's body must never be attached to an error report. Exported for the unit test. */

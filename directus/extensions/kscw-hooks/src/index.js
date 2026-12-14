@@ -58,6 +58,7 @@ import { refuseHallOverrideColumns, refuseHallEditWhileOverridden } from './hall
 import { drainCapacityMoves, cleanupCapacityMoves } from './capacity-moves.js'
 import { drainDutyRechecks, sweepDutyRecheckFollowUps } from './duty-recheck.js'
 import { sendWaitlistEmail } from './waitlist-email.js'
+import { createCalendarRsvp } from './calendar-rsvp.js'
 import { createCorsCredentialsMiddleware, createWebSocketCookieGuard } from './cors-credentials.js'
 import { verifyTurnstileToken } from './turnstile.js'
 import { forbiddenError } from './directus-error.js'
@@ -5140,6 +5141,62 @@ export default ({ action, filter, init, schedule }, { services, database, logger
       emailRemindersRunning = false
     }
   })
+
+  // ── Personal calendar → automatic RSVP (migration 464) ──────────
+  // calendar-rsvp.js decides; a clash it may not answer itself (an answer the
+  // member gave, a passed deadline, a seat limit) is a bell row + one push.
+  const calendarRsvp = createCalendarRsvp({
+    database, log,
+    sql: { gameSquadJoin: GAME_SQUAD_JOIN, eventEligibilitySql, eventStaffOnlySql, effectiveDeadlineSql },
+    notify: async (memberId, items) => {
+      for (const { act, vars } of items) {
+        await database('notifications').insert({
+          member: memberId,
+          type: 'calendar_conflict',
+          title: `calendar_conflict_${act.activity_type}`,
+          body: JSON.stringify(vars),
+          activity_type: act.activity_type,
+          activity_id: String(act.activity_id),
+          read: false,
+        })
+      }
+      const one = items.length === 1
+      await sendLocalizedPush(
+        database, [memberId],
+        (ids, title, body) => sendPushToMembers(database, ids, title, body, `${FRONTEND_URL}/`, `calendar-conflict-${memberId}`, log),
+        'calendarConflict.title',
+        one ? `calendarConflict.${items[0].act.activity_type}` : 'calendarConflict.many',
+        one ? items[0].vars : { count: items.length },
+      )
+    },
+  })
+  let calendarRsvpRunning = false
+  const runCalendarRsvp = async (job) => {
+    if (calendarRsvpRunning) return
+    calendarRsvpRunning = true
+    try {
+      await job()
+    } finally {
+      calendarRsvpRunning = false
+    }
+  }
+  schedule('* * * * *', () => runCalendarRsvp(async () => {
+    try {
+      await calendarRsvp.applyRequested()
+    } catch (err) {
+      log.error({ msg: `Calendar RSVP apply: ${err.message}`, event: 'cron.calendar_rsvp_apply', stack: err.stack })
+      logCronError('calendar_rsvp_apply', err)
+    }
+  }))
+  schedule('17 */2 * * *', () => runCalendarRsvp(async () => {
+    try {
+      const r = await calendarRsvp.refreshAll()
+      if (r.linked) log.info(`Calendar RSVP refresh: ${r.read}/${r.linked} calendars read`)
+    } catch (err) {
+      log.error({ msg: `Calendar RSVP refresh: ${err.message}`, event: 'cron.calendar_rsvp_refresh', stack: err.stack })
+      logCronError('calendar_rsvp_refresh', err)
+    }
+  }))
 
   // Scorer duty reminder for tomorrow's home games. Does nothing while the
   // ScorerPage toggle (app_settings.scorer_reminders_enabled) is off.

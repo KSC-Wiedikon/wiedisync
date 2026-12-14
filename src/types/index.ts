@@ -884,6 +884,8 @@ export interface Participation extends BaseRecord {
    *  "Declined" and a missed deadline is indistinguishable from a real "I
    *  can't come" — which is the distinction the late_signin fine charges for. */
   auto_declined_deadline?: boolean
+  // migration 464 — the member's personal calendar wrote this answer
+  auto_by_calendar?: boolean
   /** Per-field edit attribution (migration 047). Set by the kscw-hooks
    *  `participations.items.{create,update}` filter ONLY when the matching
    *  field is in the write payload, so editing the note doesn't reset the
@@ -1217,7 +1219,7 @@ export interface ScorerDelegation extends BaseRecord {
 
 export interface Notification extends BaseRecord {
   member: string
-  type: 'activity_change' | 'upcoming_activity' | 'deadline_reminder' | 'result_available' | 'duty_delegation_request' | 'duty_recheck' | 'member_join_request' | 'poll_created' | 'event_invite' | 'form_published' | 'form_submission' | 'form_reminder' | 'expense_status' | 'announcement' | 'licence_status' | 'auto_declined_deadline' | 'carpool_update' | 'team_added'
+  type: 'activity_change' | 'upcoming_activity' | 'deadline_reminder' | 'result_available' | 'duty_delegation_request' | 'duty_recheck' | 'member_join_request' | 'poll_created' | 'event_invite' | 'form_published' | 'form_submission' | 'form_reminder' | 'expense_status' | 'announcement' | 'licence_status' | 'auto_declined_deadline' | 'calendar_conflict' | 'carpool_update' | 'team_added'
   title: string
   body: string
   activity_type: 'game' | 'training' | 'event' | 'scorer_duty' | 'team' | 'poll' | 'form' | 'expense' | 'announcement' | 'fine' | ''

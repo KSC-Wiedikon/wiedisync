@@ -71,4 +71,10 @@ export default {
   greeting_halloween_title: 'Joyeux Halloween !',
   greeting_halloween_body: 'Un bonbon ou un sort – mais d\'abord l\'entraînement.',
   greetingClose: 'Fermer',
+  // Personal calendar on Home rows (migration 464)
+  fromYourCalendar: "Depuis ton calendrier",
+  calendarClashAnswered: "Conflit avec ton calendrier : vérifie ta réponse",
+  calendarClashDeadline: "Conflit avec ton calendrier, délai passé : préviens ton coach",
+  calendarClashDismiss: "Masquer",
+  calendarClashDismissFailed: "Impossible de masquer. Réessaie.",
 } as const
