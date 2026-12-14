@@ -8,7 +8,8 @@ import { useCollection } from '../../lib/query'
 import { useRealtime } from '../../hooks/useRealtime'
 import { useFines, formatFineAmount, fineRef, parseFineRef } from '../../hooks/useFines'
 import { updateRecord } from '../../lib/api'
-import { formatDateCompactZurich } from '../../utils/dateHelpers'
+import { formatDateTimeCompactZurich } from '../../utils/dateHelpers'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import IconButton from '../../components/IconButton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -208,9 +209,11 @@ export default function FinesPage() {
         status: 'paid',
         paid_at: new Date().toISOString(),
       })
+      toast.success(t('fines:markPaidSuccess'))
       refetch()
     } catch (err) {
       console.error('mark-paid failed', err)
+      toast.error(err instanceof Error ? err.message : String(err))
     }
   }
 
@@ -386,6 +389,8 @@ export default function FinesPage() {
                         </span>
                       )}
                       <span className="font-mono" title={t('fines:refTitle')}>{fineRef(f.id)}</span>
+                      {/* Phones: the Issued column is hidden, so the date rides here. */}
+                      <span className="block whitespace-nowrap tabular-nums md:hidden">{formatDateTimeCompactZurich(f.issued_at)}</span>
                     </span>
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-right font-medium tabular-nums">
@@ -398,7 +403,7 @@ export default function FinesPage() {
                   </TableCell>
                   <TableCell className="hidden sm:table-cell"><StatusBadge status={f.status} /></TableCell>
                   <TableCell className="hidden md:table-cell text-xs text-muted-foreground">
-                    {formatDateCompactZurich(f.issued_at)}
+                    {formatDateTimeCompactZurich(f.issued_at)}
                   </TableCell>
                   <TableCell className="hidden lg:table-cell text-xs text-muted-foreground max-w-xs truncate" title={f.reason ?? undefined}>
                     {f.reason ?? '—'}
@@ -432,12 +437,12 @@ export default function FinesPage() {
                 </TableRow>
                 {isLeader && openActions === f.id && canManageTeam(f.team) && f.status === 'open' && (
                   <TableRow className="sm:hidden">
-                    <TableCell colSpan={9} className="bg-surface-sunken pt-0">
+                    <TableCell colSpan={9} className="bg-surface-sunken">
                       <div className="flex flex-wrap gap-2">
-                        <Button size="sm" variant="outline" className="min-w-0 flex-1 whitespace-normal" onClick={() => { setOpenActions(null); void handleMarkPaid(f) }}>
+                        <Button size="sm" variant="outline" className="h-auto min-h-9 min-w-0 flex-1 whitespace-normal py-1.5" onClick={() => { setOpenActions(null); void handleMarkPaid(f) }}>
                           {t('fines:markPaid')}
                         </Button>
-                        <Button size="sm" variant="ghost" className="min-w-0 flex-1 whitespace-normal" onClick={() => { setOpenActions(null); setWaiving(f) }}>
+                        <Button size="sm" variant="ghost" className="h-auto min-h-9 min-w-0 flex-1 whitespace-normal py-1.5" onClick={() => { setOpenActions(null); setWaiving(f) }}>
                           {t('fines:waive')}
                         </Button>
                       </div>
