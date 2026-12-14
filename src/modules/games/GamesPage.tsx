@@ -42,6 +42,7 @@ import { GuideHelpButton } from '../guide/GuideHelpButton'
 import { useReportPageLoading } from '../../hooks/usePageReady'
 import { useUserVisibleGameIds } from '../../hooks/useUserVisibleGameIds'
 import LiveNowBanner from '../live/components/LiveNowBanner'
+import { useLiveGameScores } from '../live/useLiveNow'
 import SearchField from '../../components/SearchField'
 import { matchesSearch, dateSearchText, timeSearchText } from '../../utils/searchText'
 
@@ -486,6 +487,8 @@ export default function GamesPage() {
   // the team filter bar popped in afterwards. The team scope is chrome for
   // every tab, so it always gates; the tab's own data gates on top.
   useReportPageLoading(allTeamsLoading || teamsLoading || isLoading)
+  // games.id → the hall board's running score, so a game being played reads as live here.
+  const liveScores = useLiveGameScores()
 
   // Shared renderer for the upcoming (card grid) and results (compact list)
   // tabs — both split games into league vs Cup sections and render GameCard.
@@ -529,6 +532,7 @@ export default function GamesPage() {
                 participations={participationsByGame.get(g.id)}
                 myParticipation={myParticipationByGame.get(g.id)}
                 warnings={warningsByGame.get(g.id)}
+                live={liveScores[g.id]}
               />
             ))}
           </RowList>
@@ -545,6 +549,7 @@ export default function GamesPage() {
                 myParticipation={myParticipationByGame.get(g.id)}
                 warnings={warningsByGame.get(g.id)}
                 onParticipationSaved={refetchCombined}
+                live={liveScores[g.id]}
               />
             ))}
           </div>
@@ -608,7 +613,7 @@ export default function GamesPage() {
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {shownPastGames.map((g) => (
-                    <GameCard key={g.id} game={g} onClick={setSelectedGame} onEdit={handleEdit} past />
+                    <GameCard key={g.id} game={g} onClick={setSelectedGame} onEdit={handleEdit} past live={liveScores[g.id]} />
                   ))}
                 </div>
                 {!showAllPast && pastGames.length >= INITIAL_LIMIT && (

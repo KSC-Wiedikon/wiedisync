@@ -51,13 +51,16 @@ export function isLeftoverRow(r: Partial<LiveScoreRow>, now = Date.now()): boole
  *    row names the game and reads home/away.
  *  - Of what is left, the most recently written wins.
  */
+/** Live, started (not a 0:0 set-up or warm-up) and written within LIVE_STALE_MS. */
+export function isWatchable(r: NowRow, now = Date.now()): boolean {
+  if (r.status !== 'live') return false
+  if (!Number(r.points_a) && !Number(r.points_b) && !setsOf(r)) return false
+  const at = writtenMs(r)
+  return !Number.isFinite(at) || now - at <= LIVE_STALE_MS
+}
+
 export function pickLiveNow(rows: NowRow[] | null | undefined, now = Date.now()): NowRow | null {
-  const live = (rows ?? []).filter((r) => {
-    if (r.status !== 'live') return false
-    if (!Number(r.points_a) && !Number(r.points_b) && !setsOf(r)) return false
-    const at = writtenMs(r)
-    return !Number.isFinite(at) || now - at <= LIVE_STALE_MS
-  })
+  const live = (rows ?? []).filter((r) => isWatchable(r, now))
   const mirrored = new Set(
     live.map((r) => r.source ?? '').filter((s) => s.startsWith('board:')).map((s) => s.slice('board:'.length)),
   )
@@ -69,4 +72,39 @@ export function pickLiveNow(rows: NowRow[] | null | undefined, now = Date.now())
 /** `/live` for the hall board's own channel, `/live?channel=…` for any other. */
 export function liveHref(channel: string): string {
   return !channel || channel === 'kscw' ? '/live' : `/live?channel=${encodeURIComponent(channel)}`
+}
+
+export type GameNowRow = NowRow & { sets_won_a?: number | null; sets_won_b?: number | null }
+
+/** A game the board is scoring right now, home/away (a game's own row reads home/away). */
+export interface LiveGameScore {
+  /** `game-<id>`, for liveHref. */
+  channel: string
+  homeSets: number
+  awaySets: number
+  homePoints: number
+  awayPoints: number
+  /** Finished sets. */
+  sets: Array<{ home: number; away: number }>
+}
+
+/**
+ * games.id → running score, for the games list: every watchable `game-<id>` row (the board's
+ * own `kscw` row names no game, so it is skipped). Same watchability rule as the banner.
+ */
+export function liveGameScores(rows: GameNowRow[] | null | undefined, now = Date.now()): Record<string, LiveGameScore> {
+  const out: Record<string, LiveGameScore> = {}
+  for (const r of rows ?? []) {
+    const m = /^game-(\d+)$/.exec(r.channel ?? '')
+    if (!m || !isWatchable(r, now)) continue
+    out[m[1]] = {
+      channel: r.channel,
+      homeSets: Number(r.sets_won_a) || 0,
+      awaySets: Number(r.sets_won_b) || 0,
+      homePoints: Number(r.points_a) || 0,
+      awayPoints: Number(r.points_b) || 0,
+      sets: (Array.isArray(r.set_results) ? r.set_results : []).map((x) => ({ home: Number(x?.a) || 0, away: Number(x?.b) || 0 })),
+    }
+  }
+  return out
 }
