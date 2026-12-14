@@ -2,6 +2,16 @@
 
 All notable changes to Wiedisync, the KSC Wiedikon members' platform. This file is the curated, user-facing release record (English, semver), mirrored in the in-app "What's New" (`src/modules/changelog/ChangelogPage.tsx`). For commit-level detail see `git log`; for the operator/deploy history see `docs/DEVLOG.md`.
 
+## v2.77.0 — 2026-12-14
+
+### Added
+
+- Profile → Personal calendar: link your own calendar (Google, iCloud or Outlook). When something in it clashes with a training, game or event you haven't answered yet, Wiedisync answers for you: an all-day entry gives Maybe, an entry at the same time gives No, an entry shortly before or after gives Maybe — each one you can change. If you already answered or the deadline has passed, nothing is changed: you get a note instead and the activity is highlighted on Home until you dismiss it. Club activities in your calendar (“Game”, “Training”, your team name) don't count as a clash. Only busy times are read, never titles or places.
+
+### Fixed
+
+- Mailbox: drafts are saved to the server again, so a draft started on one device opens on another.
+
 ## v2.76.0 — 2026-11-23
 
 ### Added
