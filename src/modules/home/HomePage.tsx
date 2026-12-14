@@ -6,7 +6,9 @@ import { useAuth } from '../../hooks/useAuth'
 import { useTeamPermissions } from '../../hooks/useTeamPermissions'
 import { useCollection } from '../../lib/query'
 import { useMyAbsences } from '../../hooks/useMyCoveringAbsence'
+import { useCalendarConflicts } from '../../hooks/useCalendarConflicts'
 import { fetchSeasons } from '../../lib/api'
+import type { CalendarConflict } from '../../lib/personalCalendar'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useNotificationsContext } from '../../hooks/NotificationsContext'
 import { formatTime, formatWeekday, formatDayMonthZurich, getCurrentSeason, formatSeasonLong, todayLocal, toZurichDateString, formatDateTimeCompactZurich, hasGameEnded, hasTrainingEnded, hasEventEnded } from '../../utils/dateHelpers'
@@ -41,7 +43,7 @@ import { useBulkParticipationStatuses, useBulkParticipations } from '../../hooks
 import { useEffectiveSeason } from '../../hooks/useEffectiveSeason'
 import { useNow } from '../../hooks/useNow'
 import type { Game, Event, Team, Training, Hall, Member, MemberTeam, Notification, Announcement, Participation, Ranking, BaseRecord } from '../../types'
-import { ClipboardList, Clock, AlertTriangle, Trophy, Medal, Bell, CalendarDays, LayoutGrid, List, ScrollText, Car, TrafficCone, UserPlus, Pin, CheckCircle2 } from 'lucide-react'
+import { ClipboardList, Clock, AlertTriangle, Trophy, Medal, Bell, CalendarDays, LayoutGrid, List, ScrollText, Car, TrafficCone, UserPlus, Pin, CheckCircle2, CalendarX2, CalendarClock } from 'lucide-react'
 import WhistleIcon from '../../components/WhistleIcon'
 import { detectCupMatch } from '../spielplanung/gameChipUtils'
 import { gameNumberLabel } from '../../utils/leagueShort'
@@ -526,7 +528,7 @@ export default function HomePage() {
     return items
   }, [allDataLoaded, nextGames, latestResults, nextTrainings, events])
 
-  const { getStatus: getParticipationStatus, isLoading: bulkPartLoading } = useBulkParticipationStatuses(allActivities)
+  const { getStatus: getParticipationStatus, getOwn: getOwnParticipation, isLoading: bulkPartLoading } = useBulkParticipationStatuses(allActivities)
 
   // All members' RSVP rows for the visible activities in one query, so the
   // counter bricks paint together with the rest of the page instead of
@@ -780,6 +782,7 @@ export default function HomePage() {
               onEventClick={setSelectedEvent}
               getParticipationStatus={getParticipationStatus}
               getParticipations={getParticipations}
+              getOwnParticipation={getOwnParticipation}
             />
           </div>
           {hasTeams && userSvTeamIds.length > 0 && (userLeagueGroups.size > 0 || homeRankSeason !== null) && (
@@ -1220,15 +1223,19 @@ type AppointmentItem =
 
 /** One row of "My next appointments" — games, trainings, events and duties
  *  on the same rail, rendered once and reflowed at every width. */
-function AppointmentRow({ appointment, onClick, participationStatus, participations }: {
+function AppointmentRow({ appointment, onClick, participationStatus, participations, fromCalendar, calendarConflict, onDismissConflict }: {
   appointment: AppointmentItem
   onClick?: () => void
   participationStatus?: string
   participations?: Participation[]
+  fromCalendar?: boolean
+  calendarConflict?: CalendarConflict
+  onDismissConflict?: (id: number) => void
 }) {
   const { user } = useAuth()
   const { t: tCal } = useTranslation('calendar')
   const { t: tEv } = useTranslation('events')
+  const { t: tHome } = useTranslation('home')
   const tone: RowTone = appointment.type === 'duty' ? 'amber' : user ? rsvpTone(participationStatus) : 'gray'
   const iconClass = 'h-4 w-4 shrink-0 text-muted-foreground/80'
   const titleClass = 'break-words text-sm font-semibold leading-snug text-foreground sm:text-[15px]'
@@ -1296,14 +1303,37 @@ function AppointmentRow({ appointment, onClick, participationStatus, participati
       onClick={onClick}
       title={title}
       status={icon}
-      chips={chips}
+      chips={fromCalendar ? (
+        <>
+          {chips}
+          <RowChip tone="sky"><CalendarClock aria-hidden />{tHome('fromYourCalendar')}</RowChip>
+        </>
+      ) : chips}
       // A duty is "this needs you" — highlighted, and the role chip says why.
       // A game gets a faint gold wash — no extra line next to the RSVP stripe.
-      highlight={appointment.type === 'duty' ? ROW_HIGHLIGHT.amber
+      // A personal-calendar clash the calendar could not answer pulses until dismissed.
+      highlight={calendarConflict ? cn(ROW_HIGHLIGHT.red, 'motion-safe:animate-pulse motion-safe:[animation-iteration-count:6]')
+        : appointment.type === 'duty' ? ROW_HIGHLIGHT.amber
         : appointment.type === 'game' ? 'rounded-md bg-gold-50/70 dark:bg-gold-400/[0.06]'
         : undefined}
     >
       {body}
+      {calendarConflict && (
+        <div className="mt-1.5 flex items-center justify-between gap-2">
+          <p className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-red-700 dark:text-red-300">
+            <CalendarX2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            {tHome(calendarConflict.reason === 'deadline' ? 'calendarClashDeadline' : 'calendarClashAnswered')}
+          </p>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="shrink-0"
+            onClick={(e) => { e.stopPropagation(); onDismissConflict?.(calendarConflict.id) }}
+          >
+            {tHome('calendarClashDismiss')}
+          </Button>
+        </div>
+      )}
       {appointment.type !== 'duty' && (
         <RowCounters activityType={appointment.type} activityId={appointment.data.id} bars coachMemberIds={coachIds} participations={participations} />
       )}
@@ -1323,6 +1353,7 @@ function NextAppointments({
   onEventClick,
   getParticipationStatus,
   getParticipations,
+  getOwnParticipation,
 }: {
   games: ExpandedGame[]
   trainings: TrainingExpanded[]
@@ -1334,10 +1365,12 @@ function NextAppointments({
   onEventClick: (e: EventExpanded) => void
   getParticipationStatus: (type: 'game' | 'training' | 'event', id: string) => string | undefined
   getParticipations: (type: 'game' | 'training' | 'event', id: string) => Participation[]
+  getOwnParticipation: (type: 'game' | 'training' | 'event', id: string) => Participation | undefined
 }) {
   const { t } = useTranslation('home')
   const { t: tScorer } = useTranslation('scorer')
   const [visibleCount, setVisibleCount] = useState(10)
+  const conflicts = useCalendarConflicts()
 
   const allAppointments = useMemo(() => {
     const items: AppointmentItem[] = []
@@ -1403,6 +1436,10 @@ function NextAppointments({
               onClick={renderOnClick(apt)}
               participationStatus={apt.type === 'duty' ? undefined : getParticipationStatus(apt.type, apt.data.id)}
               participations={apt.type === 'duty' ? undefined : getParticipations(apt.type, apt.data.id)}
+              fromCalendar={apt.type !== 'duty' && getOwnParticipation(apt.type, apt.data.id)?.auto_by_calendar === true}
+              calendarConflict={apt.type === 'duty' || getParticipationStatus(apt.type, apt.data.id) === 'declined'
+                ? undefined : conflicts.byKey.get(`${apt.type}:${apt.data.id}`)}
+              onDismissConflict={conflicts.dismiss}
             />
           ))}
         </RowList>

@@ -146,4 +146,8 @@ export default {
   waitlist_bumped_event: '{{title}} del {{date}} è al completo: sei in lista d’attesa',
   waitlist_promoted_training: 'Si è liberato un posto: sei iscritto/a all’allenamento {{team}} del {{date}}',
   waitlist_promoted_event: 'Si è liberato un posto: sei iscritto/a a {{title}} del {{date}}',
+  // Personal calendar clash (kscw-hooks calendar-rsvp.js, migration 464)
+  calendar_conflict_training: "Il tuo calendario si sovrappone all'allenamento {{what}} del {{date}}: controlla la tua risposta",
+  calendar_conflict_game: "Il tuo calendario si sovrappone alla partita {{what}} del {{date}}: controlla la tua risposta",
+  calendar_conflict_event: "Il tuo calendario si sovrappone a {{what}} del {{date}}: controlla la tua risposta",
 } as const

@@ -18,6 +18,7 @@ import { memberName, memberFirstName, flattenMemberIds } from '../../utils/relat
 import { formatDate, toISODate } from '../../utils/dateHelpers'
 import DeleteAccountModal from './DeleteAccountModal'
 import PasskeysCard from './PasskeysCard'
+import PersonalCalendarCard from './PersonalCalendarCard'
 import TeamRequestModal from './TeamRequestModal'
 import Modal from '@/components/Modal'
 import MyRegistrationDocs from './MyRegistrationDocs'
@@ -602,6 +603,9 @@ export default function ProfilePage() {
 
       {/* Email / notification preferences */}
       <EmailNotificationCard />
+
+      {/* Personal calendar → automatic RSVP (migration 464) */}
+      <PersonalCalendarCard />
 
       {/* Contact Info */}
       <div className="mt-8">

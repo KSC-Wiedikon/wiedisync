@@ -154,4 +154,8 @@ export default {
   waitlist_bumped_event: '{{title}} on {{date}} is full: you are on the waiting list',
   waitlist_promoted_training: 'A spot opened up: you are signed up for {{team}} training on {{date}}',
   waitlist_promoted_event: 'A spot opened up: you are signed up for {{title}} on {{date}}',
+  // Personal calendar clash (kscw-hooks calendar-rsvp.js, migration 464)
+  calendar_conflict_training: "Your calendar clashes with training {{what}} on {{date}}: check your answer",
+  calendar_conflict_game: "Your calendar clashes with the game {{what}} on {{date}}: check your answer",
+  calendar_conflict_event: "Your calendar clashes with {{what}} on {{date}}: check your answer",
 } as const

@@ -111,6 +111,42 @@ const T = {
     fr: '{date} — tu es inscrit comme absent',
     it: '{date} — sei registrato come assente',
   },
+  // Personal calendar clash on an activity the calendar may not answer (migration 464).
+  'calendarConflict.title': {
+    de: 'Überschneidung mit deinem Kalender',
+    gsw: 'Überschniidig mit dim Kaländer',
+    en: 'Clash with your calendar',
+    fr: 'Conflit avec ton calendrier',
+    it: 'Conflitto con il tuo calendario',
+  },
+  'calendarConflict.training': {
+    de: 'Training {what}, {date}: prüf deine Antwort',
+    gsw: 'Training {what}, {date}: lueg dini Antwort aa',
+    en: 'Training {what}, {date}: check your answer',
+    fr: 'Entraînement {what}, {date} : vérifie ta réponse',
+    it: 'Allenamento {what}, {date}: controlla la tua risposta',
+  },
+  'calendarConflict.game': {
+    de: 'Spiel {what}, {date}: prüf deine Antwort',
+    gsw: 'Spiel {what}, {date}: lueg dini Antwort aa',
+    en: 'Game {what}, {date}: check your answer',
+    fr: 'Match {what}, {date} : vérifie ta réponse',
+    it: 'Partita {what}, {date}: controlla la tua risposta',
+  },
+  'calendarConflict.event': {
+    de: '{what}, {date}: prüf deine Antwort',
+    gsw: '{what}, {date}: lueg dini Antwort aa',
+    en: '{what}, {date}: check your answer',
+    fr: '{what}, {date} : vérifie ta réponse',
+    it: '{what}, {date}: controlla la tua risposta',
+  },
+  'calendarConflict.many': {
+    de: '{count} Aktivitäten überschneiden sich mit deinem Kalender',
+    gsw: '{count} Aktivitäte überschniided sich mit dim Kaländer',
+    en: '{count} activities clash with your calendar',
+    fr: '{count} activités sont en conflit avec ton calendrier',
+    it: '{count} attività sono in conflitto con il tuo calendario',
+  },
   'autoDeclinedFined.body': {
     de: '{date} – als nicht dabei eingetragen, Busse {amount}',
     gsw: '{date} — als nöd debi iiträit, Bueß {amount}',

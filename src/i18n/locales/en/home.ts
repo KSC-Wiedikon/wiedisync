@@ -69,4 +69,10 @@ export default {
   greeting_halloween_title: 'Happy Halloween!',
   greeting_halloween_body: 'Trick or treat, but training comes first.',
   greetingClose: 'Close',
+  // Personal calendar on Home rows (migration 464)
+  fromYourCalendar: "From your calendar",
+  calendarClashAnswered: "Clashes with your calendar: check your answer",
+  calendarClashDeadline: "Clashes with your calendar, deadline passed: tell your coach",
+  calendarClashDismiss: "Dismiss",
+  calendarClashDismissFailed: "Could not dismiss. Please try again.",
 } as const
