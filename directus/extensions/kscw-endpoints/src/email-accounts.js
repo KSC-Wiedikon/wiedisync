@@ -105,7 +105,7 @@ const MAX_LEN = { label: 200, notes: 2000, password: 512, address: 320, reach_no
  * degrade to "accounts listed, passwords unavailable" — a page that says so —
  * rather than a 500 that reads like the feature is broken.
  */
-function vaultKey() {
+export function vaultKey() {
   const raw = (process.env.EMAIL_VAULT_KEY || '').trim()
   if (!raw) return null
   try {

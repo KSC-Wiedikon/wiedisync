@@ -42,6 +42,7 @@ import { registerLivestream } from './livestream.js'
 import { registerIdentityDocument } from './identity-document.js'
 import { registerChangePassword } from './change-password.js'
 import { registerPasskeys } from './passkeys.js'
+import { registerPersonalCalendar } from './personal-calendar.js'
 import { registerImpersonate } from './impersonate.js'
 import { registerHousehold } from './household.js'
 import { registerJsExport } from './js-export.js'
@@ -2772,6 +2773,7 @@ export default {
     registerIdentityDocument(router, ctx)
     registerChangePassword(router, ctx, { validatePassword })
     registerPasskeys(router, ctx)
+    registerPersonalCalendar(router, ctx)
     registerImpersonate(router, ctx)
     registerHousehold(router, ctx)
     registerJsExport(router, ctx)

@@ -2144,6 +2144,8 @@ async function main() {
     // migration 352 — the roster needs it to tell a missed deadline apart from
     // a real decline, and members read their own rows through this policy.
     'auto_declined_deadline',
+    // migration 464 — the calendar answered this; the app shows "From your calendar".
+    'auto_by_calendar',
     'last_status_edited_at', 'last_note_edited_at', 'last_edited_at',
     'date_created', 'date_updated',
   ]
