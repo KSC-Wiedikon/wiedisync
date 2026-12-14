@@ -69,4 +69,10 @@ export default {
   greeting_halloween_title: 'Happy Halloween!',
   greeting_halloween_body: 'Süsses oder Saures – aber zuerst ins Training.',
   greetingClose: 'Schliessen',
+  // Personal calendar on Home rows (migration 464)
+  fromYourCalendar: "Aus deinem Kalender",
+  calendarClashAnswered: "Überschneidet sich mit deinem Kalender: prüf deine Antwort",
+  calendarClashDeadline: "Überschneidet sich mit deinem Kalender, Frist vorbei: sag es deinem Coach",
+  calendarClashDismiss: "Ausblenden",
+  calendarClashDismissFailed: "Ausblenden hat nicht geklappt. Bitte versuch es nochmals.",
 } as const

@@ -112,7 +112,13 @@ export function useBulkParticipationStatuses(
     [statusMap],
   )
 
-  return { statusMap, getStatus, isLoading }
+  // The member's own row, e.g. to show that their calendar answered (auto_by_calendar).
+  const getOwn = useMemo(() => {
+    const byKey = new Map((participationsRaw ?? []).map((p) => [`${p.activity_type}:${p.activity_id}`, p]))
+    return (type: Participation['activity_type'], id: string) => byKey.get(`${type}:${id}`)
+  }, [participationsRaw])
+
+  return { statusMap, getStatus, getOwn, isLoading }
 }
 
 const EMPTY_PARTICIPATIONS: Participation[] = []

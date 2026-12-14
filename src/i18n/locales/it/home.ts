@@ -71,4 +71,10 @@ export default {
   greeting_halloween_title: 'Happy Halloween!',
   greeting_halloween_body: 'Dolcetto o scherzetto – ma prima l\'allenamento.',
   greetingClose: 'Chiudi',
+  // Personal calendar on Home rows (migration 464)
+  fromYourCalendar: "Dal tuo calendario",
+  calendarClashAnswered: "Si sovrappone al tuo calendario: controlla la tua risposta",
+  calendarClashDeadline: "Si sovrappone al tuo calendario, scadenza passata: avvisa il tuo coach",
+  calendarClashDismiss: "Nascondi",
+  calendarClashDismissFailed: "Impossibile nascondere. Riprova.",
 } as const

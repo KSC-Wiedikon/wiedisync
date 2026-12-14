@@ -69,4 +69,10 @@ export default {
   greeting_halloween_title: 'Happy Halloween!',
   greeting_halloween_body: 'Süesses oder Saures – aber zerscht is Training.',
   greetingClose: 'Zuemache',
+  // Personal calendar on Home rows (migration 464)
+  fromYourCalendar: "Us dim Kaländer",
+  calendarClashAnswered: "Überschniidet sich mit dim Kaländer: lueg dini Antwort aa",
+  calendarClashDeadline: "Überschniidet sich mit dim Kaländer, Frischt vorbii: säg s dim Coach",
+  calendarClashDismiss: "Usblände",
+  calendarClashDismissFailed: "Usblände hät nöd klappt. Probier s bitte nomal.",
 } as const
