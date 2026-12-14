@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { displayResult, parseSets } from '../../../utils/gameResult'
 import { ProvisionalPill } from './GameResultPanel'
+import { liveHref, type LiveGameScore } from '../../live/liveNow'
 
 interface GameCardProps {
   game: Game
@@ -47,6 +48,9 @@ interface GameCardProps {
   past?: boolean
   /** The "Video" link to WiePlay (default on); off in the public embed on kscw.ch. */
   showVideoLink?: boolean
+  /** The hall board is scoring this game right now (useLiveGameScores): shown as live, with
+   *  sets won, finished sets and the running set's points, linking to /live. */
+  live?: LiveGameScore
 }
 
 type ExpandedGame = Game & {
@@ -54,11 +58,26 @@ type ExpandedGame = Game & {
   hall: (Hall & BaseRecord) | string
 }
 
-function StatusBadge({ status }: { status: Game['status'] }) {
+function StatusBadge({ status, live }: { status: Game['status']; live?: LiveGameScore }) {
   const { t } = useTranslation('games')
 
   switch (status) {
     case 'live':
+      // Board-scored: the badge links to the live page and carries the running set.
+      if (live) {
+        return (
+          <a
+            href={liveHref(live.channel)}
+            onClick={(e) => e.stopPropagation()}
+            aria-label={`${t('statusLive')} ${live.homePoints}:${live.awayPoints}`}
+            className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-red-800/60 dark:bg-red-900/30 dark:text-red-300 dark:hover:bg-red-900/50"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden />
+            {t('statusLive')}
+            <span className="tabular-nums">{live.homePoints}:{live.awayPoints}</span>
+          </a>
+        )
+      }
       return (
         <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:border-red-800/60 dark:bg-red-900/30 dark:text-red-300">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
@@ -130,7 +149,12 @@ function ScoreAside({ side, game, total, sets, kscwWon, kscwLost }: {
   )
 }
 
-export default function GameCard({ game, onClick, variant = 'card', participations, myParticipation, warnings, onParticipationSaved, onOpenRoster, onEdit, past, showVideoLink = true }: GameCardProps) {
+export default function GameCard({ game: rawGame, onClick, variant = 'card', participations, myParticipation, warnings, onParticipationSaved, onOpenRoster, onEdit, past, showVideoLink = true, live }: GameCardProps) {
+  // While the board scores it, the game reads as live with the board's sets: the card's
+  // own live rendering (status badge, totals, set chips, no RSVP) takes over.
+  const game: Game = live
+    ? { ...rawGame, status: 'live', home_score: live.homeSets, away_score: live.awaySets, sets_json: live.sets } as Game
+    : rawGame
   const { t } = useTranslation('games')
   const { t: tc } = useTranslation('common')
   const { user, canParticipateIn, isStaffOnly, isGuestIn } = useAuth()
@@ -244,7 +268,7 @@ export default function GameCard({ game, onClick, variant = 'card', participatio
         rail={railFor(tone)}
         tone={tone}
         title={title}
-        status={provisional ? <ProvisionalPill /> : game.status !== 'completed' ? <StatusBadge status={game.status} /> : undefined}
+        status={provisional ? <ProvisionalPill /> : game.status !== 'completed' ? <StatusBadge status={game.status} live={live} /> : undefined}
         chips={<>{teamChip}{hallChip}</>}
         tools={videoLink ?? undefined}
         onClick={onClick ? () => onClick(game) : undefined}
@@ -296,7 +320,7 @@ export default function GameCard({ game, onClick, variant = 'card', participatio
             }`}>
               {game.type === 'home' ? t('typeHomeShort') : t('typeAwayShort')}
             </span>
-            {game.status !== 'scheduled' && <StatusBadge status={game.status} />}
+            {game.status !== 'scheduled' && <StatusBadge status={game.status} live={live} />}
             {provisional && <ProvisionalPill />}
           </span>
         }

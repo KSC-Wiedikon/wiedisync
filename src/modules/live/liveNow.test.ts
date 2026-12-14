@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isLeftoverRow, LIVE_STALE_MS, liveHref, NEVER_STARTED_MS, pickLiveNow, type NowRow } from './liveNow'
+import { isLeftoverRow, LIVE_STALE_MS, liveGameScores, liveHref, NEVER_STARTED_MS, pickLiveNow, type NowRow } from './liveNow'
 import { historyFilter } from './scoreboard'
 
 const NOW = Date.UTC(2026, 9, 23, 19, 0)
@@ -82,6 +82,22 @@ describe('isLeftoverRow', () => {
     expect(isLeftoverRow({ ...live, points_a: 1, date_updated: ago(NEVER_STARTED_MS + 1) }, NOW)).toBe(false)
     expect(isLeftoverRow({ ...live, timeouts_a: 1, date_updated: ago(NEVER_STARTED_MS + 1) }, NOW)).toBe(false)
     expect(isLeftoverRow({ ...live, status: 'final', sets_won_b: 1 }, NOW)).toBe(false)
+  })
+})
+
+describe('liveGameScores', () => {
+  it('maps watchable game rows to games.id, home/away; skips the board row, stale, final and 0:0', () => {
+    const at = new Date(NOW - 30_000).toISOString()
+    const scores = liveGameScores([
+      { ...row({ channel: 'game-806', points_a: 18, points_b: 15, date_updated: at }), sets_won_a: 1, sets_won_b: 0, set_results: [{ a: 25, b: 23, dur: 1500 }] },
+      row({ channel: 'kscw', points_a: 18, points_b: 15, date_updated: at }),
+      row({ channel: 'game-497', points_a: 3, points_b: 1, date_updated: new Date(NOW - LIVE_STALE_MS - 1).toISOString() }),
+      row({ channel: 'game-412', status: 'final', points_a: 25, points_b: 16, date_updated: at }),
+      row({ channel: 'game-500', points_a: 0, points_b: 0, date_updated: at }),
+    ], NOW)
+    expect(scores).toEqual({
+      '806': { channel: 'game-806', homeSets: 1, awaySets: 0, homePoints: 18, awayPoints: 15, sets: [{ home: 25, away: 23 }] },
+    })
   })
 })
 
