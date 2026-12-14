@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { readItems } from '@directus/sdk'
 import { client } from '@/lib/api'
 import { normaliseSport } from './scoreboard'
-import { pickLiveNow, type NowRow } from './liveNow'
+import { liveGameScores, pickLiveNow, type GameNowRow, type LiveGameScore, type NowRow } from './liveNow'
 import type { LiveSport } from './types'
 
 export { liveHref } from './liveNow'
@@ -83,4 +83,49 @@ export function useLiveNow(): LiveNow {
   }, [])
 
   return state
+}
+
+/**
+ * games.id → running score of every game the hall board is scoring right now, for the
+ * games list (a played game otherwise sits there as "upcoming" for the whole match).
+ * Same 30s cadence and visibility pause as useLiveNow; an empty map when nothing is live.
+ */
+export function useLiveGameScores(): Record<string, LiveGameScore> {
+  const [scores, setScores] = useState<Record<string, LiveGameScore>>({})
+
+  useEffect(() => {
+    let cancelled = false
+    const poll = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+      try {
+        const rows = await client.request<GameNowRow[]>(
+          readItems('live_scores', {
+            filter: { status: { _eq: 'live' }, channel: { _starts_with: 'game-' } },
+            fields: ['channel', 'status', 'points_a', 'points_b', 'sets_won_a', 'sets_won_b', 'set_results', 'date_updated', 'ts'],
+            limit: 20,
+          } as never),
+        )
+        if (!cancelled) {
+          const next = liveGameScores(rows)
+          // Same content → same object, so the list does not re-render every 30s.
+          setScores((p) => (JSON.stringify(p) === JSON.stringify(next) ? p : next))
+        }
+      } catch {
+        if (!cancelled) setScores((p) => (Object.keys(p).length ? {} : p))
+      }
+    }
+    void poll()
+    const timer = setInterval(poll, POLL_MS)
+    const onVisible = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') void poll()
+    }
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [])
+
+  return scores
 }
