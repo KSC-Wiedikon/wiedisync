@@ -113,7 +113,7 @@ export function useMailboxDrafts(enabled: boolean, account: MailboxAccount) {
             // Raw fetch, not kscwApi: a failed autosave must not ship the
             // draft text into an error report.
             const res = await fetch(`${API_URL}/kscw${mailboxUrl(account, `/drafts/${l.id}`)}`, {
-              method: 'PUT',
+              method: 'PATCH', // not PUT: Directus's CORS preflight allows GET, POST, PATCH, DELETE only
               credentials: 'include',
               cache: 'no-store',
               headers: { 'Content-Type': 'application/json' },
