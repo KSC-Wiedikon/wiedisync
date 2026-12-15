@@ -122,6 +122,8 @@ Canonical role × collection × action map. Reflects the live state through migr
 
 ---
 
+> **2026-12-15 — `members.escorer_trained` + `escorer_trained_at` (migration 465).** Same split as `licence_status`: own-READ via the staff-only list, never in MEMBER_EDITABLE_FIELDS (a member must not mark themselves trained). Not in MEMBER_VISIBLE_FIELDS. Admins write it (Sport Admin has `members` update with `*`). The date is stamped by a DB trigger.
+
 ## Roles & policies
 
 | Role | Policy | `admin_access` | `app_access` | Description |

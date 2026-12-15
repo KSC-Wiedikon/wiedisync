@@ -125,6 +125,7 @@ export default {
   noMembersDescription: 'Cette equipe n\'a pas encore de membres.',
 
   // Licences
+  escorerTrained: "Formé à l'eScoresheet",
   licenceScorer: 'Licence de marqueur',
   licenceReferee: 'Licence d\'arbitre',
   licenceOTR1: 'Licence OTR1',

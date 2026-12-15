@@ -136,6 +136,8 @@ export const MEMBERS_COLUMNS: string[] = [
   'licence_status_season',
   'licence_status_updated_at',
   'licence_status_by_name',
+  'escorer_trained',
+  'escorer_trained_at',
   // Migration 312 — hand-linking a member to a FIVB VIS player number, for the
   // people name matching cannot reach. These two shipped without a
   // memberFieldSchema entry, so the explorer rendered them under its "Unmapped

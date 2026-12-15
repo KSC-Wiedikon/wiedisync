@@ -268,6 +268,7 @@ const COLUMNS: ColDef[] = [
   { key: 'position', labelKey: 'explorerGridColPosition', kind: 'ro', minW: 'min-w-32' },
   { key: 'license_nr', labelKey: 'explorerGridColLicense', kind: 'ro', minW: 'min-w-28' },
   { key: 'scorer_vb', labelKey: 'explorerGridColScorerVb', kind: 'bool', minW: 'min-w-24', write: true },
+  { key: 'escorer_trained', labelKey: 'explorerGridColEscorer', kind: 'bool', minW: 'min-w-28', write: true },
   { key: 'referee', labelKey: 'explorerGridColReferee', kind: 'ro', minW: 'min-w-24' },
   { key: 'officials', labelKey: 'explorerGridColOfficials', kind: 'ro', minW: 'min-w-36' },
   { key: 'vm_email', labelKey: 'explorerGridColVmEmail', kind: 'email', minW: 'min-w-52' },
@@ -835,6 +836,7 @@ export default function ExplorerGrid({
           return [...new Set(tokens)].join(', ')
         }
         case 'scorer_vb':
+        case 'escorer_trained':
         case 'wiedisync_active':
           return rawField(m, key) ? 'Yes' : ''
         case 'passive': {

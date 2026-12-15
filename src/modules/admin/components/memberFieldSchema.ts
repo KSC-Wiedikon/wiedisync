@@ -516,6 +516,8 @@ const ASSOC_VB = block('association', 'assoc_vb', [
     readOnly: true, provenance: P_VM_MIRROR,
   },
   { key: 'scorer_vb', label: 'Scorer licence', kind: 'bool', overwrittenBy: O_LICENCE_FLAG },
+  { key: 'escorer_trained', label: 'Trained on eScoresheet', kind: 'bool', help: 'Trained on OpenVolley. With the scorer licence = may use OpenVolley.' },
+  { key: 'escorer_trained_at', label: 'Trained on eScoresheet since', kind: 'date', readOnly: true, provenance: P_DIRECTUS_STAMP },
   { key: 'referee_vb', label: 'Referee licence', kind: 'bool', overwrittenBy: O_LICENCE_FLAG },
   {
     // Read-only on purpose: a hand-set Yes reads as "cleared to play" when

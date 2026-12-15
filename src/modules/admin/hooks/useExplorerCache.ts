@@ -99,7 +99,7 @@ export function useExplorerCache(scope: ExplorerScope) {
             // Per-flag licence booleans (migration 067) — what the filter reads.
             // otn1_bb/otn2_bb are the OTN levels added by migration 228; the
             // coarse `otn_bb` they replaced was dropped by migration 303.
-            'scorer_vb', 'referee_vb', 'otr1_bb', 'otr2_bb', 'otn1_bb', 'otn2_bb', 'referee_bb',
+            'scorer_vb', 'escorer_trained', 'escorer_trained_at', 'referee_vb', 'otr1_bb', 'otr2_bb', 'otn1_bb', 'otn2_bb', 'referee_bb',
             // Coaching education (migration 274) — comma-separated JS/C/B/A.
             'trainer_licences',
             'birthdate_visibility',
