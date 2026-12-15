@@ -660,6 +660,11 @@ export default function ProfilePage() {
                 <p className="mt-1 text-sm font-medium text-foreground">—</p>
               )
             })()}
+            {user.escorer_trained && (
+              <span className="mt-1.5 inline-flex rounded-full bg-gold-100 px-2.5 py-0.5 text-xs font-medium text-gold-900 dark:bg-gold-400/20 dark:text-gold-300">
+                {tt('escorerTrained')}
+              </span>
+            )}
           </div>
           {/* Coaching education (migration 274) — its own card rather than more
               chips in the licences one: J+S / C / B / A is a different kind of
