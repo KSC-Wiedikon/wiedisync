@@ -648,23 +648,23 @@ export default function ProfilePage() {
             <p className="text-sm text-muted-foreground">{t('licences')}</p>
             {(() => {
               const lics = licencesOf(user)
-              return lics.length > 0 ? (
+              return lics.length > 0 || user.escorer_trained ? (
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {lics.map((l) => (
                     <span key={l} className="inline-flex rounded-full bg-gold-100 px-2.5 py-0.5 text-xs font-medium text-gold-900 dark:bg-gold-400/20 dark:text-gold-300">
                       {tt(LICENCE_LABELS[l])}
                     </span>
                   ))}
+                  {user.escorer_trained && (
+                    <span className="inline-flex rounded-full bg-gold-100 px-2.5 py-0.5 text-xs font-medium text-gold-900 dark:bg-gold-400/20 dark:text-gold-300">
+                      {tt('escorerTrained')}
+                    </span>
+                  )}
                 </div>
               ) : (
                 <p className="mt-1 text-sm font-medium text-foreground">—</p>
               )
             })()}
-            {user.escorer_trained && (
-              <span className="mt-1.5 inline-flex rounded-full bg-gold-100 px-2.5 py-0.5 text-xs font-medium text-gold-900 dark:bg-gold-400/20 dark:text-gold-300">
-                {tt('escorerTrained')}
-              </span>
-            )}
           </div>
           {/* Coaching education (migration 274) — its own card rather than more
               chips in the licences one: J+S / C / B / A is a different kind of
