@@ -1403,6 +1403,7 @@ export default {
   explorerGridViewTeams: 'Teams',
   explorerGridAllTeams: 'Alle Teams',
   explorerGridColSport: 'Sport',
+  explorerGridColEscorer: 'eScoresheet-Schulung',
   explorerGridColScorerVb: 'Scorer (VB)',
   explorerGridColReferee: 'Schiedsrichter',
   explorerGridColOfficials: 'Offiziellen-Lizenz',

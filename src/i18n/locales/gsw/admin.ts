@@ -951,6 +951,7 @@ export default {
   explorerGridViewTeams: 'Teams',
   explorerGridAllTeams: 'Alli Teams',
   explorerGridColSport: 'Sport',
+  explorerGridColEscorer: 'eScoresheet gschuelt',
   explorerGridColScorerVb: 'Scorer (VB)',
   explorerGridColReferee: 'Schiri',
   explorerGridColOfficials: 'Offizielle-Lizänz',

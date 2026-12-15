@@ -77,9 +77,9 @@ describe('memberFieldSchema — completeness', () => {
     expect([...keys].sort()).toEqual(expected)
   })
 
-  it('has 114 real columns and 4 virtual fields', () => {
-    expect(MEMBERS_COLUMNS).toHaveLength(114)
-    expect(MEMBER_FIELDS.filter((f) => !f.virtual)).toHaveLength(114)
+  it('has 116 real columns and 4 virtual fields', () => {
+    expect(MEMBERS_COLUMNS).toHaveLength(116)
+    expect(MEMBER_FIELDS.filter((f) => !f.virtual)).toHaveLength(116)
     // The three team multiselects each write their own junction collection; the
     // Beitrag card is computed by the server's fee engine. None is a `members`
     // column, and none may ever reach a PATCH body.
@@ -104,7 +104,7 @@ describe('memberFieldSchema — completeness', () => {
     expect(count('contact')).toBe(7)
     expect(count('membership')).toBe(16) // 13 columns + the 3 team links
     expect(count('playing')).toBe(3)
-    expect(count('association')).toBe(23)
+    expect(count('association')).toBe(25)
     expect(count('roles_access')).toBe(3)
     expect(count('finance')).toBe(22) // 21 columns + __fee_amount
     expect(count('privacy')).toBe(3)
@@ -115,7 +115,7 @@ describe('memberFieldSchema — completeness', () => {
 
     const sub = (id: string) => MEMBER_FIELDS.filter((f) => f.subsection === id).length
     expect(sub('assoc_common')).toBe(7)
-    expect(sub('assoc_vb')).toBe(11)
+    expect(sub('assoc_vb')).toBe(13)
     expect(sub('assoc_bb')).toBe(5)
   })
 
@@ -298,7 +298,7 @@ describe('isBulkEditable', () => {
     // playing
     'position', 'trainer_licences',
     // association
-    'federation_of_origin', 'licence_status', 'scorer_vb', 'referee_vb',
+    'federation_of_origin', 'licence_status', 'scorer_vb', 'escorer_trained', 'referee_vb',
     'referee_bb', 'otr1_bb', 'otr2_bb', 'otn1_bb', 'otn2_bb',
     // roles & access (global admin only — see the sport-admin case below)
     'role', 'is_scheduler',
@@ -551,7 +551,7 @@ describe('buildMemberFieldSections', () => {
     // The hidden block's fields are still returned — hiding is visual only, so
     // a dirty value in there is still counted and still PATCHed.
     expect(bySub.get('assoc_bb')!.fields).toHaveLength(5)
-    expect(assoc.visibleCount).toBe(18)
+    expect(assoc.visibleCount).toBe(20)
   })
 
   it('mirrors that for a basketball member', () => {
@@ -572,7 +572,7 @@ describe('buildMemberFieldSections', () => {
       .filter((s) => s.group.id === 'association')
     expect(assoc.entries.every((e) => !e.hiddenBySport)).toBe(true)
     expect(assoc.hasHiddenSport).toBe(false)
-    expect(assoc.visibleCount).toBe(23)
+    expect(assoc.visibleCount).toBe(25)
   })
 
   it('un-hides a sport the admin explicitly revealed', () => {
@@ -582,7 +582,7 @@ describe('buildMemberFieldSections', () => {
       revealedSports: new Set<'volleyball' | 'basketball'>(['basketball']),
     }).filter((s) => s.group.id === 'association')
     expect(assoc.entries.every((e) => !e.hiddenBySport)).toBe(true)
-    expect(assoc.visibleCount).toBe(23)
+    expect(assoc.visibleCount).toBe(25)
   })
 
   it('files an unmapped column under system rather than losing it', () => {

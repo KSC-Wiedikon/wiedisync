@@ -455,6 +455,7 @@ export default {
   explorerGridViewTeams: 'Squadre',
   explorerGridAllTeams: 'Tutte le squadre',
   explorerGridColSport: 'Sport',
+  explorerGridColEscorer: 'Formazione eScoresheet',
   explorerGridColScorerVb: 'Segnapunti (VB)',
   explorerGridColReferee: 'Arbitro',
   explorerGridColOfficials: 'Licenza ufficiali',

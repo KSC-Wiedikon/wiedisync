@@ -2,6 +2,12 @@
 
 All notable changes to Wiedisync, the KSC Wiedikon members' platform. This file is the curated, user-facing release record (English, semver), mirrored in the in-app "What's New" (`src/modules/changelog/ChangelogPage.tsx`). For commit-level detail see `git log`; for the operator/deploy history see `docs/DEVLOG.md`.
 
+## Unreleased
+
+### Added
+
+- eScoresheet training flag (migration 465): admins mark who has been trained on OpenVolley, in the Explorer grid (also in bulk). With the scorer licence it says who may use OpenVolley. Members see their own flag on their profile.
+
 ## v2.76.0 — 2026-11-23
 
 ### Added
