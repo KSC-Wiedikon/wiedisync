@@ -124,7 +124,7 @@ export default {
   noMembersDescription: 'Das Team hät no kei Mitglieder.',
 
   // Licences
-  escorerTrained: 'Uf em eScoresheet gschuelt',
+  escorerTrained: 'eScorer',
   licenceScorer: 'Schriiber-Lizänz',
   licenceReferee: 'Schiedsrichter-Lizänz',
   licenceOTR1: 'OTR1-Lizänz',
