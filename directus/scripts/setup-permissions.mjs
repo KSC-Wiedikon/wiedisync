@@ -844,6 +844,8 @@ const MEMBER_DERIVED_READ_FIELDS = [
 const MEMBER_LICENCE_STATUS_READ_FIELDS = [
   'licence_status', 'licence_status_season',
   'licence_status_updated_at', 'licence_status_by_name',
+  // Migration 465 — eScoresheet training. Staff-written, own-readable.
+  'escorer_trained', 'escorer_trained_at',
 ]
 
 /**

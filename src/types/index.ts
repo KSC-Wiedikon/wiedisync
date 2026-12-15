@@ -157,6 +157,9 @@ export interface Member extends BaseRecord {
   // Per-licence boolean columns (migration 067). The legacy `licences` JSON
   // array was removed in migration 119 — read these or call `licencesOf(member)`.
   scorer_vb: boolean
+  /** Trained on the OpenVolley eScoresheet (migration 465). With scorer_vb = may use OpenVolley. */
+  escorer_trained?: boolean
+  escorer_trained_at?: string | null
   referee_vb: boolean
   otr1_bb: boolean
   otr2_bb: boolean
