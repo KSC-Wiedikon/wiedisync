@@ -113,7 +113,7 @@ function HelpPanelBody({ sectionId, audience, onClose }: {
         </div>
         <SheetDescription>{c ? c.summary : t('page.subtitle')}</SheetDescription>
       </SheetHeader>
-      <div className="mt-4 space-y-3 text-sm text-foreground">
+      <div className="mt-4 space-y-3 px-4 text-sm text-foreground">
         {loading && (
           <p className="flex items-center gap-2 text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -128,7 +128,7 @@ function HelpPanelBody({ sectionId, audience, onClose }: {
         )}
         {c && <GuideBody body={c.body} />}
       </div>
-      <div className="mt-6 border-t border-border pt-4">
+      <div className="mx-4 mt-6 border-t border-border pb-4 pt-4">
         {external ? (
           <Button asChild variant="outline">
             <a href={href}>

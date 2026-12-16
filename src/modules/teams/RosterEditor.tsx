@@ -365,11 +365,11 @@ export default function RosterEditor() {
               <TableHeader>
                 <TableRow className="border-border">
                   <TableHead className="w-10 hidden sm:table-cell" />
-                  <TableHead className="text-muted-foreground">{t('common:name')}</TableHead>
-                  <TableHead className="w-12 text-center text-muted-foreground">#</TableHead>
-                  <TableHead className="text-muted-foreground">{t('positionCol')}</TableHead>
-                  <TableHead className="w-16 text-center text-muted-foreground">K&nbsp;/&nbsp;G</TableHead>
-                  <TableHead className="w-8" />
+                  <TableHead className="px-2 sm:px-2.5 text-muted-foreground">{t('common:name')}</TableHead>
+                  <TableHead className="px-2 sm:px-2.5 w-12 text-center text-muted-foreground">#</TableHead>
+                  <TableHead className="px-2 sm:px-2.5 text-muted-foreground">{t('positionCol')}</TableHead>
+                  <TableHead className="px-2 sm:px-2.5 w-16 text-center text-muted-foreground">K&nbsp;/&nbsp;G</TableHead>
+                  <TableHead className="px-2 sm:px-2.5 w-8" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -516,19 +516,19 @@ export default function RosterEditor() {
                           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-200 text-xs font-medium text-muted-foreground dark:bg-gray-600">{initials}</div>
                         )}
                       </TableCell>
-                      <TableCell className="whitespace-normal text-sm font-medium text-foreground leading-tight">
+                      <TableCell className="px-2 sm:px-2.5 whitespace-normal text-sm font-medium text-foreground leading-tight">
                         <span className="block sm:inline">{member.last_name}</span>
                         <span className="block sm:inline sm:ml-1 text-muted-foreground sm:text-foreground">{memberFirstName(member)}</span>
                       </TableCell>
-                      <TableCell className="text-center">{numberEl}</TableCell>
-                      <TableCell>{positionEl}</TableCell>
-                      <TableCell>
+                      <TableCell className="px-2 sm:px-2.5 text-center">{numberEl}</TableCell>
+                      <TableCell className="px-2 sm:px-2.5">{positionEl}</TableCell>
+                      <TableCell className="px-2 sm:px-2.5">
                         <div className="flex flex-col items-center gap-1 sm:flex-row sm:gap-1.5">
                           {captainEl}
                           {guestEl}
                         </div>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="px-2 sm:px-2.5 text-right">
                         <div className="flex flex-col items-center gap-0.5 sm:flex-row sm:justify-end sm:gap-1">
                           <IconButton
                             size="sm"

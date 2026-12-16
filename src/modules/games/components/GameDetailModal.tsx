@@ -558,7 +558,7 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
     >
       <div
         ref={dialogRef}
-        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-hairline bg-card shadow-2xl sm:rounded-2xl"
+        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-hairline bg-card shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header — meta on row 1, actions on their own row so the top never

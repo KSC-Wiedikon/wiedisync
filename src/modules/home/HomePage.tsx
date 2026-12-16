@@ -690,7 +690,11 @@ export default function HomePage() {
       )}
 
       {/* Family view entry — main accounts with linked members only (null otherwise). */}
-      {user && <FamilyHomeCard />}
+      {user && (
+        <div className="mb-6 lg:flex lg:flex-col lg:items-center">
+          <div className="w-full lg:max-w-2xl"><FamilyHomeCard /></div>
+        </div>
+      )}
 
       {/* Active surveys — placed right under the news feed so polls (which
           otherwise live only on the team page) are easy to find. Renders null

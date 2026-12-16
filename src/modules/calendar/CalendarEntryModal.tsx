@@ -94,7 +94,7 @@ export default function CalendarEntryModal({ entry, onClose, onRefresh }: Calend
         onClick={onClose}
       >
         <div
-          className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-hairline bg-card shadow-2xl sm:rounded-2xl"
+          className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-hairline bg-card shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
