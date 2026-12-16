@@ -83,7 +83,7 @@ function HelpSheet({ open, onOpenChange, sectionId, audience }: {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side={isMobile ? 'bottom' : 'right'}
-        className={isMobile ? 'max-h-[85vh] overflow-y-auto rounded-t-2xl' : 'w-full overflow-y-auto sm:max-w-lg'}
+        className={isMobile ? 'max-h-[85dvh] overflow-y-auto rounded-t-2xl' : 'w-full overflow-y-auto sm:max-w-lg'}
       >
         {open && <HelpPanelBody sectionId={sectionId} audience={audience} onClose={() => onOpenChange(false)} />}
       </SheetContent>

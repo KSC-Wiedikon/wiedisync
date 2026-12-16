@@ -9,6 +9,7 @@ import { formatRelativeTime, formatDateZurich } from '../../utils/dateHelpers'
 import { Button } from '../../components/ui/button'
 import IconButton from '../../components/IconButton'
 import { Input } from '../../components/ui/input'
+import { FormField } from '../../components/FormField'
 import { Textarea } from '../../components/ui/textarea'
 import { Badge } from '../../components/ui/badge'
 import { createRecord, uploadFile } from '../../lib/api'
@@ -82,6 +83,7 @@ export default function FeedbackPage() {
   const [description, setDescription] = useState('')
   const [files, setFiles] = useState<File[]>([])
   const [submitting, setSubmitting] = useState(false)
+  const [touched, setTouched] = useState({ title: false, description: false })
 
   const {
     data: submissionsRaw,
@@ -166,6 +168,7 @@ export default function FeedbackPage() {
     setTitle('')
     setDescription('')
     setFiles([])
+    setTouched({ title: false, description: false })
     setSelectedType('bug')
     setShowForm(false)
   }
@@ -276,31 +279,41 @@ export default function FeedbackPage() {
           </div>
 
           {/* Title */}
-          <div className="mb-3">
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              {t('fieldTitle')} *
-            </label>
+          <FormField
+            className="mb-3"
+            label={`${t('fieldTitle')} *`}
+            htmlFor="feedback-title"
+            error={touched.title && !title.trim() ? t('errorTitleRequired') : undefined}
+          >
             <Input
+              id="feedback-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
+              onBlur={() => setTouched((v) => ({ ...v, title: true }))}
               placeholder={t('fieldTitlePlaceholder')}
+              aria-invalid={touched.title && !title.trim()}
               required
             />
-          </div>
+          </FormField>
 
           {/* Description */}
-          <div className="mb-3">
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              {t('fieldDescription')} *
-            </label>
+          <FormField
+            className="mb-3"
+            label={`${t('fieldDescription')} *`}
+            htmlFor="feedback-description"
+            error={touched.description && !description.trim() ? t('errorDescriptionRequired') : undefined}
+          >
             <Textarea
+              id="feedback-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+              onBlur={() => setTouched((v) => ({ ...v, description: true }))}
               placeholder={t('fieldDescriptionPlaceholder')}
               rows={4}
+              aria-invalid={touched.description && !description.trim()}
               required
             />
-          </div>
+          </FormField>
 
           {/* Screenshots (up to 5) */}
           <div className="mb-4">
@@ -346,7 +359,7 @@ export default function FeedbackPage() {
               {submitting ? t('submitting') : t('submit')}
             </Button>
             <Button type="button" variant="outline" onClick={resetForm}>
-              Cancel
+              {t('common:cancel')}
             </Button>
           </div>
         </form>

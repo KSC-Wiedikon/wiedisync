@@ -238,7 +238,7 @@ export default function FinesPage() {
       {/* Member outstanding strip */}
       {scope === 'mine' && openOnly.length > 0 && !searching && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm dark:border-amber-900/60 dark:bg-amber-950/40">
-          <div className="font-medium text-amber-900 dark:text-amber-200">
+          <div className="font-medium tabular-nums text-amber-900 dark:text-amber-200">
             {t('fines:outstanding', { amount: formatFineAmount(openTotal) })}
           </div>
           <div className="text-xs text-amber-700 dark:text-amber-300">

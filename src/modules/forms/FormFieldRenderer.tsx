@@ -19,6 +19,8 @@ interface Props {
   disabled?: boolean
   /** Builder preview: don't actually upload files (avoid junk uploads). */
   preview?: boolean
+  /** Inline validation message, shown once the member has left the field. */
+  error?: string
 }
 
 /**
@@ -27,10 +29,10 @@ interface Props {
  * — fully controlled. Field labels resolve to the active UI locale via
  * `label_i18n`, falling back to the base `label`.
  */
-export default function FormFieldRenderer({ field, value, onChange, disabled, preview }: Props) {
+export default function FormFieldRenderer({ field, value, onChange, disabled, preview, error }: Props) {
   const { t, i18n } = useTranslation('forms')
   const [uploading, setUploading] = useState(false)
-  const label = resolveFieldLabel(field, i18n.language) + (field.required ? ' *' : '')
+  const label = resolveFieldLabel(field, i18n.language) + (field.required ? ' *' : ` (${t('fieldOptional')})`)
   const options = field.options ?? []
 
   switch (field.type) {
@@ -38,6 +40,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
       return (
         <FormTextarea
           label={label}
+          error={error}
           value={(value as string) ?? ''}
           onChange={(e) => onChange(e.target.value)}
           rows={3}
@@ -49,6 +52,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
       return (
         <FormInput
           label={label}
+          error={error}
           type="number"
           value={value === null || value === undefined ? '' : String(value)}
           onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
@@ -65,6 +69,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
       return (
         <FormInput
           label={label}
+          error={error}
           type={
             field.type === 'phone'
               ? 'tel'
@@ -74,6 +79,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
           }
           value={(value as string) ?? ''}
           onChange={(e) => onChange(e.target.value)}
+          helperText={field.type === 'email' ? t('hintEmail') : field.type === 'phone' ? t('hintPhone') : field.type === 'url' ? t('hintUrl') : undefined}
           disabled={disabled}
         />
       )
@@ -81,7 +87,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
     case 'rating': {
       const current = typeof value === 'number' ? value : 0
       return (
-        <FormField label={label}>
+        <FormField label={label} error={error}>
           <div className="flex gap-1.5">
             {[1, 2, 3, 4, 5].map((n) => (
               <Button
@@ -108,7 +114,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
 
     case 'yes_no':
       return (
-        <FormField label={label}>
+        <FormField label={label} error={error}>
           <div className="flex min-h-11 items-center gap-2 sm:min-h-9">
             <Switch checked={value === true} onCheckedChange={(v) => onChange(v)} disabled={disabled} />
             <span className="text-sm text-muted-foreground">{value === true ? t('yes') : t('no')}</span>
@@ -118,7 +124,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
 
     case 'single_choice':
       return (
-        <FormField label={label}>
+        <FormField label={label} error={error}>
           <Select value={(value as string) ?? ''} onValueChange={(v) => onChange(v)} disabled={disabled}>
             <SelectTrigger>
               <SelectValue placeholder={t('choosePlaceholder')} />
@@ -139,7 +145,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
         onChange(arr.includes(o) ? arr.filter((x) => x !== o) : [...arr, o])
       }
       return (
-        <FormField label={label}>
+        <FormField label={label} error={error}>
           <div className="space-y-1">
             {options.map((o) => (
               <label key={o} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 hover:bg-muted sm:min-h-9">
@@ -177,7 +183,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
         }
       }
       return (
-        <FormField label={label}>
+        <FormField label={label} error={error}>
           {file ? (
             <div className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-surface-sunken py-1 pl-3 pr-1 text-sm sm:min-h-9">
               <Paperclip size={15} className="shrink-0 text-muted-foreground" />
@@ -204,6 +210,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
       return (
         <FormInput
           label={label}
+          error={error}
           type="text"
           value={(value as string) ?? ''}
           onChange={(e) => onChange(e.target.value)}

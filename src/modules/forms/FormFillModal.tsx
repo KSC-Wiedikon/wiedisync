@@ -59,6 +59,8 @@ export default function FormFillModal({ open, form, existing, onSubmitted, onCan
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [done, setDone] = useState(false)
+  // Inline validation: a required field only complains after the member has left it.
+  const [touched, setTouched] = useState<Record<string, boolean>>({})
 
   const isEdit = !!existing
 
@@ -68,6 +70,7 @@ export default function FormFillModal({ open, form, existing, onSubmitted, onCan
     setAnswers(seedAnswers())
     setError('')
     setDone(false)
+    setTouched({})
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -145,15 +148,18 @@ export default function FormFillModal({ open, form, existing, onSubmitted, onCan
           <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">{t('anonymousNotice')}</p>
         )}
         {form.fields.map((f) => (
-          <FormFieldRenderer
-            key={f.id}
-            field={f}
-            value={answers[f.id] ?? (f.type === 'multi_choice' ? [] : f.type === 'yes_no' ? false : '')}
-            onChange={(v) => setAnswers((a) => ({ ...a, [f.id]: v }))}
-          />
+          // React's onBlur bubbles (focusout), so this catches every control inside the field.
+          <div key={f.id} onBlur={() => setTouched((tt) => (tt[f.id] ? tt : { ...tt, [f.id]: true }))}>
+            <FormFieldRenderer
+              field={f}
+              value={answers[f.id] ?? (f.type === 'multi_choice' ? [] : f.type === 'yes_no' ? false : '')}
+              onChange={(v) => setAnswers((a) => ({ ...a, [f.id]: v }))}
+              error={touched[f.id] && isMissing(f, answers[f.id] ?? null) ? t('errorFieldRequired') : undefined}
+            />
+          </div>
         ))}
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-        <div className="flex justify-end gap-3 pt-2">
+        <div className="flex justify-end gap-3 pt-2 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:border-hairline max-sm:bg-card max-sm:px-4 max-sm:py-3">
           <Button variant="ghost" type="button" onClick={onCancel}>{tc('cancel')}</Button>
           <Button type="submit" loading={saving}>{saving ? tc('saving') : isEdit ? tc('save') : t('submit')}</Button>
         </div>

@@ -911,7 +911,7 @@ export default function TrainingForm({ open, training, editScope = 'this', defau
         {error && <p className="text-sm font-medium text-destructive">{error}</p>}
 
         {/* Delete sits LEFT (mr-auto), Cancel/Save stay right — one non-wrapping row. */}
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex items-center justify-end gap-3 pt-2 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:border-hairline max-sm:bg-card max-sm:px-4 max-sm:py-3">
           {training?.id && onDelete && (
             <Button
               variant="outline"

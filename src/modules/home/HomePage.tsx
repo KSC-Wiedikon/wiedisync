@@ -1142,8 +1142,8 @@ function CompactGameRow({ game, showScore, onClick, participationStatus, partici
 
   // KSCW line coloured by the outcome, opponent neutral.
   const scoreClass = (side: 'home' | 'away') => game.type === side
-    ? `font-bold ${kscwWon ? 'text-green-600 dark:text-green-400' : kscwLost ? 'text-red-500 dark:text-red-400' : 'text-muted-foreground'}`
-    : 'font-medium text-muted-foreground'
+    ? `font-bold tabular-nums ${kscwWon ? 'text-green-600 dark:text-green-400' : kscwLost ? 'text-red-500 dark:text-red-400' : 'text-muted-foreground'}`
+    : 'font-medium tabular-nums text-muted-foreground'
 
   const isBasketball = asObj<Team & BaseRecord>(game.kscw_team)?.sport === 'basketball' || game.source === 'basketplan'
 
