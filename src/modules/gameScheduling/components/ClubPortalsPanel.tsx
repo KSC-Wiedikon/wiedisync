@@ -117,7 +117,7 @@ export default function ClubPortalsPanel({ season, onUpdateSeason }: Props) {
             {t('clubPortalsEmpty')}
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="scroll-fade-x overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>

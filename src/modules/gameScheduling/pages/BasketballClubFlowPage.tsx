@@ -150,7 +150,7 @@ export default function BasketballClubFlowPage() {
 
   if (error || !portal) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="flex min-h-dvh items-center justify-center bg-background px-4">
         <div className="text-center">
           <h1 className="text-xl font-bold tracking-tight text-foreground">{t('bbPortalInvalidTitle')}</h1>
           <p className="mt-2 text-muted-foreground">
@@ -460,7 +460,7 @@ export default function BasketballClubFlowPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background px-4 py-8">
+    <div className="min-h-dvh bg-background px-4 py-8">
       <div className="mx-auto max-w-3xl">
         <div className="mb-2 flex justify-end">
           <LanguageDropdown size="sm" />

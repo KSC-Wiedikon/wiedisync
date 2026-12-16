@@ -48,7 +48,7 @@ function MyExpensesTable() {
   return (
     <div className="rounded-2xl border border-hairline bg-card shadow-card p-4">
       <h2 className="text-sm font-semibold text-foreground">{t('expenseMineTitle')}</h2>
-      <div className="mt-2 overflow-x-auto">
+      <div className="mt-2 scroll-fade-x overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>

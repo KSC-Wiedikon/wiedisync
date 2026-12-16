@@ -106,6 +106,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
   const [trainerLicences, setTrainerLicences] = useState<TrainerLicence[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [fieldErr, setFieldErr] = useState<Record<string, string>>({})
   const [resetSent, setResetSent] = useState(false)
   const [changePwOpen, setChangePwOpen] = useState(false)
   const [resetLoading, setResetLoading] = useState(false)
@@ -674,7 +675,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
       </div>
 
       <FormInput
-        label={t('nickname')}
+        label={`${t('nickname')} ${t('optionalSuffix')}`}
         type="text"
         value={nickname}
         onChange={(e) => setNickname(e.target.value)}
@@ -694,12 +695,16 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
         type="tel"
         value={phone}
         onChange={(e) => setPhone(e.target.value)}
+        autoComplete="tel"
+        onBlur={() => setFieldErr((p) => ({ ...p, phone: !phone.trim() || normalizePhone(phone).ok ? '' : t('invalidPhoneFormat') }))}
+        error={fieldErr.phone}
+        placeholder="+41 79 123 45 67"
         required
       />
 
       <div className="grid grid-cols-1 gap-4">
         <FormInput
-          label={t('number')}
+          label={`${t('number')} ${t('optionalSuffix')}`}
           type="number"
           min={0}
           max={99}
@@ -828,6 +833,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
               label={`${t('adresse')}${onboarding ? ' *' : ''}`}
               value={adresse}
               onChange={(e) => setAdresse(e.target.value)}
+              autoComplete="street-address"
               required
             />
 
@@ -837,6 +843,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
                 label={`${t('plz')}${onboarding ? ' *' : ''}`}
                 value={plz}
                 onChange={(e) => setPlz(e.target.value)}
+                autoComplete="postal-code"
                 inputMode="numeric"
                 maxLength={4}
                 required
@@ -845,6 +852,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
                 label={`${t('ort')}${onboarding ? ' *' : ''}`}
                 value={ort}
                 onChange={(e) => setOrt(e.target.value)}
+                autoComplete="address-level2"
                 required
               />
             </div>
@@ -928,18 +936,22 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
 
             {/* AHV Nummer */}
             <FormInput
-              label={t('ahvNummer')}
+              label={`${t('ahvNummer')} ${t('optionalSuffix')}`}
               value={ahvNummer}
               onChange={(e) => setAhvNummer(e.target.value)}
+              onBlur={() => setFieldErr((p) => ({ ...p, ahv: normalizeAhv(ahvNummer).ok ? '' : t('invalidAhvFormat') }))}
+              error={fieldErr.ahv}
               placeholder="756.XXXX.XXXX.XX"
             />
 
             {/* IBAN — member's own bank account for reimbursements. Also
                 editable on the Finance payout card; kept here too on request. */}
             <FormInput
-              label={t('iban')}
+              label={`${t('iban')} ${t('optionalSuffix')}`}
               value={iban}
               onChange={(e) => setIban(e.target.value)}
+              onBlur={() => setFieldErr((p) => ({ ...p, iban: !iban.trim() || isValidIban(iban) ? '' : t('invalidIban') }))}
+              error={fieldErr.iban}
               placeholder="CH00 0000 0000 0000 0000 0"
               helperText={t('ibanHint')}
             />
@@ -1079,7 +1091,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
 
       {beforeActions && <div className="pt-2">{beforeActions}</div>}
 
-      <div className="flex justify-end gap-3 pt-2">
+      <div className="sticky bottom-0 z-10 -mx-1 flex justify-end gap-3 border-t border-hairline bg-background/90 px-1 py-3 backdrop-blur">
         {/* No onCancel = hard gate (Layout's forced onboarding): saving is the
             only way out, so no skip/cancel button is offered. */}
         {onCancel && (onboarding ? (

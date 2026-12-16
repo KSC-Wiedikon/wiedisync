@@ -79,7 +79,7 @@ export default function BasketballDatePrefsPanel({ groups, clubsAnswered, isLoad
           <p className="mt-3 text-xs text-muted-foreground">
             {t('datePrefsAnswered', { count: clubsAnswered })}
           </p>
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-3 scroll-fade-x overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>

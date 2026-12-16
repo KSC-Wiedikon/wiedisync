@@ -210,7 +210,7 @@ export default function ExpensesTab() {
       {rows.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground/80">{t('expensesEmpty')}</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="scroll-fade-x overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>

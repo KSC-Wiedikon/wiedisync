@@ -74,7 +74,7 @@ function Shell() {
   const themeLabel = theme === 'dark' ? tn('switchToLight') : tn('switchToDark')
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-hairline bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
         <div className="flex h-14 items-center gap-2 px-3 sm:px-4 lg:px-6">
           <IconButton onClick={() => setMenuOpen(true)} label={t('accMenu')} className="rounded-xl lg:hidden">
@@ -122,7 +122,7 @@ function Shell() {
       </header>
 
       <div className="flex">
-        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-64 shrink-0 overflow-y-auto border-r border-hairline bg-card/40 px-3 py-4 lg:block">
+        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 overflow-y-auto border-r border-hairline bg-card/40 px-3 py-4 lg:block">
           <NavTree isRevisor={isRevisor} />
         </aside>
 
