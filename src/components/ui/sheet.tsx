@@ -35,7 +35,7 @@ function SheetOverlay({
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm data-[state=open]:animate-fade-in dark:bg-black/70",
+        "fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm data-[state=open]:animate-fade-in data-[state=closed]:pointer-events-none! data-[state=closed]:animate-fade-out dark:bg-black/70",
         className
       )}
       {...props}
@@ -62,13 +62,13 @@ function SheetContent({
         className={cn(
           "fixed z-50 flex flex-col gap-4 border-hairline bg-card text-card-foreground shadow-xl",
           side === "right" &&
-            "inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm",
+            "inset-y-0 right-0 h-full w-3/4 border-l data-[state=open]:animate-slide-in-right data-[state=closed]:pointer-events-none! data-[state=closed]:animate-slide-out-right sm:max-w-sm",
           side === "left" &&
-            "inset-y-0 left-0 h-full w-3/4 border-r data-[state=open]:animate-slide-in-left sm:max-w-sm",
+            "inset-y-0 left-0 h-full w-3/4 border-r data-[state=open]:animate-slide-in-left data-[state=closed]:pointer-events-none! data-[state=closed]:animate-slide-out-left sm:max-w-sm",
           side === "top" &&
-            "inset-x-0 top-0 h-auto border-b",
+            "inset-x-0 top-0 h-auto border-b data-[state=open]:animate-slide-in-top data-[state=closed]:pointer-events-none! data-[state=closed]:animate-slide-out-top",
           side === "bottom" &&
-            "inset-x-0 bottom-0 h-auto rounded-t-2xl border-t data-[state=open]:animate-sheet-up",
+            "inset-x-0 bottom-0 h-auto rounded-t-2xl border-t data-[state=open]:animate-sheet-up data-[state=closed]:pointer-events-none! data-[state=closed]:animate-sheet-down",
           className
         )}
         {...props}

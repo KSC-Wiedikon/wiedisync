@@ -328,7 +328,7 @@ export default function HouseholdsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_16rem]">
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('admin:householdsTitle')}</h1>
           <p className="mt-1 max-w-prose text-sm text-muted-foreground">{t('admin:householdsIntro')}</p>
         </div>

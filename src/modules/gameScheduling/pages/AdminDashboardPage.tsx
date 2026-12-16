@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { matchesSearch } from '../../../utils/searchText'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Navigate, useNavigate } from 'react-router-dom'
@@ -547,7 +548,7 @@ function VolleyballDashboardBody() {
     }
     return parts.join(' ').toLowerCase()
   }
-  const opponentMatches = (opp: GameSchedulingOpponent) => !searchQuery || opponentSearchText(opp).includes(searchQuery)
+  const opponentMatches = (opp: GameSchedulingOpponent) => !searchQuery || matchesSearch(searchQuery, [opponentSearchText(opp)])
   const teamMatchedOpponents = (teamId: string) => getTeamOpponents(teamId).filter(opponentMatches)
   const visibleTeams = searchQuery
     ? volleyballTeams.filter(team => teamMatchedOpponents(team.id).length > 0)
@@ -1584,7 +1585,7 @@ function BasketballDashboardBody() {
             {homeDemand.unknownTeams > 0 && (
               <span className="text-base font-normal text-muted-foreground">
                 {' '}
-                +{t('dashHomeGamesOpen', { count: homeDemand.unknownTeams })}
+                {t('dashHomeGamesOpen', { count: homeDemand.unknownTeams })}
               </span>
             )}
           </div>

@@ -50,7 +50,7 @@ function formatCell(value: unknown, labelMap?: Record<string, string>): React.Re
   return str
 }
 
-export default function ResultsTable({ columns, rows, maxHeight = 'max-h-[60vh]', relationLabels }: ResultsTableProps) {
+export default function ResultsTable({ columns, rows, maxHeight = 'max-h-[60dvh]', relationLabels }: ResultsTableProps) {
   const { t } = useTranslation('admin')
 
   if (columns.length === 0)

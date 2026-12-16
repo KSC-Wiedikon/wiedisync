@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useState } from 'react'
+import { matchesSearch } from '../../utils/searchText'
 import { useTranslation } from 'react-i18next'
 import { Plus, Search, Check, X, Link2, Loader2, Upload, Coins, UserX, Undo2 } from 'lucide-react'
 import Modal from '../../components/Modal'
@@ -36,8 +37,7 @@ function MemberPicker({ value, onChange }: { value: Member | null; onChange: (m:
   const members = membersRaw ?? []
   const filtered = useMemo(() => {
     if (!search) return members
-    const q = search.toLowerCase()
-    return members.filter((m) => `${m.first_name} ${m.last_name} ${m.nickname ?? ''}`.toLowerCase().includes(q) || m.email?.toLowerCase().includes(q))
+    return members.filter((m) => matchesSearch(search, [m.first_name, m.last_name, m.nickname, m.email]))
   }, [members, search])
 
   if (value) {

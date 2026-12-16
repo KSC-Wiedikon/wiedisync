@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Search, ArrowRight, X } from 'lucide-react'
@@ -5,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import IconButton from '@/components/IconButton'
 import type { Member, Team, MemberTeam, LicenceType, ScorerDelegation } from '../../../types'
 import { memberDisplayName, memberFirstName } from '../../../utils/relations'
+import { matchesSearch } from '../../../utils/searchText'
 import { BB_OTR1_OR_HIGHER, BB_OTR2_OR_HIGHER } from '../lib/bbLeagueRequirements'
 
 interface DelegationModalProps {
@@ -153,9 +155,9 @@ export default function DelegationModal({
   }, [eligibleMembers, memberTeams, dutyTeamId, dutyTeamPeopleIds, i18n.language])
 
   // Apply search filter
-  const q = search.toLowerCase().trim()
-  const filteredSame = q ? sameTeamMembers.filter((m) => memberDisplayName(m).toLowerCase().includes(q)) : sameTeamMembers
-  const filteredCross = q ? crossTeamMembers.filter((m) => memberDisplayName(m).toLowerCase().includes(q)) : crossTeamMembers
+  const q = search.trim()
+  const filteredSame = q ? sameTeamMembers.filter((m) => matchesSearch(q, [memberDisplayName(m)])) : sameTeamMembers
+  const filteredCross = q ? crossTeamMembers.filter((m) => matchesSearch(q, [memberDisplayName(m)])) : crossTeamMembers
   const hasResults = filteredSame.length > 0 || filteredCross.length > 0
 
   const teamNameMap = useMemo(() => {
@@ -214,11 +216,11 @@ export default function DelegationModal({
     )
   }
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" onClick={onClose}>
       <div className="absolute inset-0 bg-stone-900/60 backdrop-blur-sm dark:bg-black/70" />
       <div
-        className="relative max-h-[90vh] w-full overflow-hidden rounded-t-2xl border border-hairline bg-card shadow-2xl sm:max-w-md sm:rounded-2xl"
+        className="relative max-h-[90dvh] w-full overflow-hidden rounded-t-2xl border border-hairline bg-card shadow-2xl sm:max-w-md sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -272,7 +274,7 @@ export default function DelegationModal({
             </div>
 
             {/* Member list */}
-            <div className="max-h-[50vh] overflow-y-auto overscroll-contain p-2">
+            <div className="max-h-[50dvh] overflow-y-auto overscroll-contain p-2">
               {!hasResults && (
                 <p className="py-8 text-center text-sm text-muted-foreground/80">
                   {t('noMembersFound')}
@@ -301,5 +303,5 @@ export default function DelegationModal({
         )}
       </div>
     </div>
-  )
+  , document.body)
 }

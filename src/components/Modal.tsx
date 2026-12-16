@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import {
@@ -54,7 +54,25 @@ export default function Modal({ open, onClose, title, children, size = 'md', hid
   // Opt-in: keep focus on the trigger when the modal opens (no control gets the
   // browser focus ring). Radix Dialog (desktop) + vaul Drawer (mobile) both
   // honour `onOpenAutoFocus`.
-  const focusProps = disableAutoFocus ? { onOpenAutoFocus: (e: Event) => e.preventDefault() } : {}
+  // Not auto-focusing a control must not leave focus behind the dialog: land it on
+  // the (tabIndex -1) content box so the trap holds, without a ring or a keyboard.
+  const focusProps = disableAutoFocus
+    ? { onOpenAutoFocus: (e: Event) => { e.preventDefault(); (e.target as HTMLElement | null)?.focus?.() } }
+    : {}
+
+  // Radix only returns focus to a <DialogTrigger>, and this Modal is opened from
+  // arbitrary state, so remember who had focus when it opened and hand it back.
+  const openedFrom = useRef<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    if (open) openedFrom.current = document.activeElement as HTMLElement | null
+  }, [open])
+  const returnFocus = {
+    onCloseAutoFocus: (e: Event) => {
+      e.preventDefault()
+      const el = openedFrom.current
+      if (el?.isConnected) el.focus({ preventScroll: true })
+    },
+  }
 
   // Mobile focus trap. vaul leaves focus on the TRIGGER when the drawer opens —
   // deliberate on their side (focusing the first input would summon the on-screen
@@ -87,6 +105,7 @@ export default function Modal({ open, onClose, title, children, size = 'md', hid
           }}
           hideClose={hideClose}
           {...focusProps}
+          {...returnFocus}
         >
           {/* Title gets its own row and the actions sit beneath it. Sharing one
               row squeezed the title into a narrow column — "Photoday mixed
@@ -112,7 +131,7 @@ export default function Modal({ open, onClose, title, children, size = 'md', hid
 
   return (
     <Drawer open={open} onOpenChange={(o) => !o && !hideClose && onClose()}>
-      <DrawerContent ref={drawerRef} tabIndex={-1} {...drawerFocusProps}>
+      <DrawerContent ref={drawerRef} tabIndex={-1} {...drawerFocusProps} {...returnFocus}>
         <DrawerHeader
           className={cn(headerAction && 'space-y-3 text-left')}
         >

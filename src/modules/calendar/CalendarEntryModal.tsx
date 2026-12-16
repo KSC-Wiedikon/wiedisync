@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pencil, X, Minus, Plus, UserPlus } from 'lucide-react'
@@ -83,7 +84,7 @@ export default function CalendarEntryModal({ entry, onClose, onRefresh }: Calend
 
   const isOwnAbsence = entry.type === 'absence' && user && (entry.source as Absence).member === user.id
 
-  return (
+  return createPortal(
     <>
       <div
         role="dialog"
@@ -93,7 +94,7 @@ export default function CalendarEntryModal({ entry, onClose, onRefresh }: Calend
         onClick={onClose}
       >
         <div
-          className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-hairline bg-card shadow-2xl sm:rounded-2xl"
+          className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-hairline bg-card shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
@@ -257,7 +258,7 @@ export default function CalendarEntryModal({ entry, onClose, onRefresh }: Calend
         />
       )}
     </>
-  )
+  , document.body)
 }
 
 function renderTrainingDetails(training: Training, t: (key: string) => string) {

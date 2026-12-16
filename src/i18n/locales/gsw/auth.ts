@@ -49,8 +49,10 @@ export default {
 
   // Profile Edit
   firstName: 'Vorname',
+  fullName: 'Name',
   lastName: 'Nachname',
   nickname: 'Spitzname',
+  optionalSuffix: '(optional)',
   nicknameHint: 'Wird i de App statt dim Vorname aazeigt. Läär lah, zum de Vorname z bruuche.',
   changePhoto: 'Foti ändere',
   managedByCoach: 'Wird vom Trainer/Admin verwaltet',
@@ -207,6 +209,12 @@ export default {
   passwordNeedsLetterAndNumber: 'S Passwort mues mindeschtens ein Buechstabe und ei Zahl oder es Sonderzeiche ha.',
   passwordTooCommon: 'Das Passwort isch z hüüfig. Bitte nimm es stärchers.',
   passwordRequirements: 'Mindeschtens 8 Zeiche, mit eim Buechstabe und einere Zahl oder emene Sonderzeiche.',
+  passwordRuleLength: 'Mindeschtens 8 Zeiche',
+  passwordRuleLetter: 'En Buechstabe',
+  passwordRuleNumber: 'E Zahl oder es Sonderzeiche',
+  passwordRuleMet: 'erfüllt',
+  passwordRuleNotMet: 'nöd erfüllt',
+  passwordRuleCommon: 'Häufigi Passwörter wärde abglehnt',
   passwordResetSent: 'Lueg i dini E-Mails zum dis Passwort feschtlege.',
   passwordResetSuccess: 'Dis Passwort isch erfolgriich gänderet worde. Du chasch di jetzt iilogge.',
 

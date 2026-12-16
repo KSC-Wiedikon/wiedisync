@@ -73,6 +73,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           message={confirmState?.message ?? ''}
           confirmLabel={confirmState?.confirmLabel}
           danger={confirmState?.danger}
+          hold={confirmState?.hold}
           onConfirm={() => settleConfirm(true)}
           onClose={() => settleConfirm(false)}
         />

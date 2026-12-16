@@ -44,7 +44,7 @@ export default function GuideStart({ onInstall }: { onInstall: () => void }) {
       key: 'install',
       done: installed,
       action: platform === 'desktop'
-        ? <span className="text-xs text-muted-foreground">{t('start.items.installDesktop')}</span>
+        ? <span className="max-w-[45%] text-right text-xs text-muted-foreground">{t('start.items.installDesktop')}</span>
         : <ActionButton onClick={onInstall}>{t('start.actions.showHow')}</ActionButton>,
     },
     {
@@ -52,9 +52,9 @@ export default function GuideStart({ onInstall }: { onInstall: () => void }) {
       done: push.subscribed,
       pending: push.probing,
       action: !push.supported
-        ? <span className="text-xs text-muted-foreground">{t('start.items.pushUnsupported')}</span>
+        ? <span className="max-w-[45%] text-right text-xs text-muted-foreground">{t('start.items.pushUnsupported')}</span>
         : push.permission === 'denied'
-          ? <span className="text-xs text-muted-foreground">{t('start.items.pushDenied')}</span>
+          ? <span className="max-w-[45%] text-right text-xs text-muted-foreground">{t('start.items.pushDenied')}</span>
           : <ActionButton onClick={() => { void push.subscribe() }}>{t('start.actions.turnOn')}</ActionButton>,
     },
     {

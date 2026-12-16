@@ -31,7 +31,7 @@ function TeamColumn({ team, align, big }: { team: TeamView; align: 'start' | 'en
         key={team.points}
         className={cn(
           'mt-1 self-center font-black tabular-nums leading-none animate-score-bump',
-          big ? 'text-[length:min(40vh,18vw)] leading-none' : 'text-6xl sm:text-7xl',
+          big ? 'text-[length:min(40dvh,18vw)] leading-none' : 'text-6xl sm:text-7xl',
           end ? 'origin-right' : 'origin-left',
         )}
       >

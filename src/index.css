@@ -33,6 +33,12 @@
 
 /* shadcn semantic tokens — mapped to KSCW brand colors */
 :root {
+  /* Magic UI rainbow-button gradient stops (otherwise undefined, button has no background) */
+  --color-1: oklch(66.2% 0.225 25.9);
+  --color-2: oklch(60.4% 0.26 302);
+  --color-3: oklch(69.6% 0.165 251);
+  --color-4: oklch(80.2% 0.134 225);
+  --color-5: oklch(90.7% 0.231 133);
   /* Light neutrals are warm stone (svrz_rc look, 2026-09-28); brand hues unchanged. */
   --background: hsl(60 5% 96%);          /* stone-100 — page */
   --foreground: hsl(24 10% 10%);         /* stone-900 */
@@ -72,6 +78,7 @@
 }
 
 .dark {
+  color-scheme: dark; /* native checkboxes, date/time pickers, scrollbars */
   --background: hsl(222 47% 11%);
   --foreground: hsl(210 40% 96%);
   --card: hsl(217 33% 17%);
@@ -185,6 +192,14 @@
   --shadow-card: var(--shadow-card-value);
   --shadow-card-lg: var(--shadow-card-lg-value);
   --shadow-card-hover: var(--shadow-card-lg-value);
+
+  /* Motion tokens (ui-polish research, 2026-12): `ease-out-strong` for anything
+     entering or reacting to a tap, `ease-in-out-strong` for things already on screen
+     that move, `ease-drawer` for sheets. Durations stay with Tailwind's scale:
+     150 press/exit, 200 menus/popovers, 220 sheets — calm, ≤ 220 ms (kscw-ui). */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
@@ -212,6 +227,28 @@
   ::after {
     border-color: var(--border);
   }
+  /* No lonely last word in headings; fewer orphans in paragraphs. */
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Digits line up in time displays. Not on td/th: Inter's tabular figures also
+     widen hyphens and dots, which spaced out text cells ("Late sign-in"); numeric
+     cells carry `tabular-nums` themselves (kscw-ui typography rule). */
+  time, output {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Masked scroll edges: content fades out at the ends of a scroll area instead
+   of being cut off, which also hints that there is more to scroll. */
+.scroll-fade-x {
+  mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
+}
+.scroll-fade-y {
+  mask-image: linear-gradient(to bottom, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
 }
 
 /* Game slot pulse animation */
@@ -269,14 +306,112 @@
   to { opacity: 0; transform: translateY(4px) scale(0.98); }
 }
 
-.animate-sheet-up { animation: sheet-slide-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.animate-sheet-down { animation: sheet-slide-down 200ms ease-in both; }
-.animate-fade-in { animation: fade-in 200ms ease-out both; }
-.animate-fade-out { animation: fade-out 150ms ease-in both; }
-.animate-slide-in-left { animation: slide-in-left 200ms ease-out both; }
-.animate-slide-out-left { animation: slide-out-left 150ms ease-in both; }
-.animate-modal-enter { animation: modal-enter 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.animate-modal-exit { animation: modal-exit 140ms ease-in both; }
+@utility animate-sheet-up { animation: sheet-slide-up 220ms var(--ease-drawer) backwards; }
+@utility animate-sheet-down { animation: sheet-slide-down 170ms ease-in both; }
+@utility animate-fade-in { animation: fade-in 200ms var(--ease-out-strong) backwards; }
+@utility animate-fade-out { animation: fade-out 150ms ease-in both; }
+@utility animate-slide-in-left { animation: slide-in-left 200ms var(--ease-out-strong) backwards; }
+@utility animate-slide-out-left { animation: slide-out-left 150ms ease-in both; }
+@utility animate-modal-enter { animation: modal-enter 160ms var(--ease-out-strong) backwards; }
+@utility animate-modal-exit { animation: modal-exit 140ms ease-in both; }
+
+/* Menus, popovers, selects, tooltips: enter from scale .95 at the trigger origin
+   (each component sets transform-origin from its Radix var), leave faster. The
+   duration is overridable per element via --pop-in-duration (tooltips use 125 ms). */
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes pop-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.95); }
+}
+@utility animate-pop-in { animation: pop-in var(--pop-in-duration, 200ms) var(--ease-out-strong) backwards; }
+@utility animate-pop-out { animation: pop-out 150ms ease-in both; }
+
+/* Sheets: right and top sides (bottom/left already exist above). */
+@keyframes slide-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes slide-out-right {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+@keyframes slide-in-top {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+@keyframes slide-out-top {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100%); }
+}
+@utility animate-slide-in-right { animation: slide-in-right 200ms var(--ease-drawer) backwards; }
+@utility animate-slide-out-right { animation: slide-out-right 150ms ease-in both; }
+@utility animate-slide-in-top { animation: slide-in-top 200ms var(--ease-drawer) backwards; }
+@utility animate-slide-out-top { animation: slide-out-top 150ms ease-in both; }
+
+/* Collapsible / accordion: height auto → measured by Radix into a CSS var. Overflow is
+   only clipped while it runs, so focus rings and popovers inside stay visible at rest. */
+@keyframes collapsible-down {
+  from { height: 0; overflow: hidden; }
+  to { height: var(--radix-collapsible-content-height); overflow: hidden; }
+}
+@keyframes collapsible-up {
+  from { height: var(--radix-collapsible-content-height); overflow: hidden; }
+  to { height: 0; overflow: hidden; }
+}
+@utility animate-collapsible-down { animation: collapsible-down 200ms var(--ease-in-out-strong); }
+@utility animate-collapsible-up { animation: collapsible-up 150ms var(--ease-in-out-strong); }
+
+/* Content arriving after a skeleton (or an empty state appearing): a short fade-up so
+   the swap is not a hard cut. */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@utility animate-reveal { animation: reveal-up 200ms var(--ease-out-strong) backwards; }
+/* Route change (m3 fade-through): quick, no travel, so a page never feels slow. */
+@keyframes route-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@utility animate-route-in { animation: route-in 150ms var(--ease-out-strong) backwards; }
+
+
+/* Skeleton shimmer: a soft highlight sweeps across (transform only). Each skeleton
+   starts at its own phase (--shimmer-delay) so a stack does not pulse in lockstep. */
+@keyframes skeleton-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@layer components {
+  .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+}
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: skeleton-sweep 1.6s var(--ease-in-out-strong) infinite;
+  animation-delay: var(--shimmer-delay, 0s);
+}
+.dark .skeleton-shimmer::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+}
+
+/* Theme toggle: circular reveal from the tapped button (see ThemeProvider). The
+   default cross-fade is switched off so only the clip-path animation runs. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
 
 /* Marquee (Magic UI) — horizontal/vertical ticker. The component sets
    --duration and --gap inline; the keyframe shifts one full content copy plus a
@@ -347,6 +482,11 @@ input[type="number"] {
 
 /* Accessibility: respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
+  .animate-pop-in, .animate-pop-out, .animate-collapsible-down, .animate-collapsible-up,
+  .animate-reveal, .animate-route-in,
+  .animate-slide-in-right, .animate-slide-out-right, .animate-slide-in-top, .animate-slide-out-top { animation: none; }
+  .skeleton-shimmer::after { display: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 1ms !important; }
   .animate-game-pulse { animation: none; }
   .animate-score-bump { animation: none; }
   /* Keep the ticker static (readable in place) rather than looping once and
@@ -366,3 +506,41 @@ input[type="number"] {
 @keyframes festive-twinkle { 50% { transform: scale(.86) rotate(10deg); opacity: .8 } }
 .festive-twinkle { transform-box: fill-box; transform-origin: center; animation: festive-twinkle 2.4s ease-in-out infinite }
 @media (prefers-reduced-motion: reduce) { .festive-twinkle { animation: none } }
+
+/* ── Controls & feedback polish (ui-polish, 2026-12) ─────────────────────────
+   Playful moments only (copy, checkbox, validation); everyday taps stay fast.
+   Reduced motion is handled by the global clamp above (animations end at once). */
+@keyframes check-pop { from { opacity: 0; scale: 0.5 } to { opacity: 1; scale: 1 } }
+.animate-check-pop { animation: check-pop 160ms var(--ease-out-strong) both; }
+
+@keyframes swap-in { from { opacity: 0; translate: 0 4px; filter: blur(2px) } to { opacity: 1; translate: 0 0; filter: blur(0) } }
+.animate-swap-in { animation: swap-in 200ms var(--ease-out-strong) both; }
+
+@keyframes msg-in { from { opacity: 0; translate: 0 -4px } to { opacity: 1; translate: 0 0 } }
+.animate-msg-in { animation: msg-in 180ms var(--ease-out-strong) both; }
+
+/* Error shake: runs once when aria-invalid starts matching. */
+@keyframes field-shake {
+  20% { translate: -4px 0 } 40% { translate: 3px 0 } 60% { translate: -2px 0 } 80% { translate: 1px 0 }
+}
+.animate-field-shake { animation: field-shake 260ms var(--ease-out-strong); }
+
+@keyframes check-draw { to { stroke-dashoffset: 0 } }
+.success-check-path { stroke-dasharray: 24; stroke-dashoffset: 24; }
+.success-check-play .success-check-path { animation: check-draw 260ms var(--ease-out-strong) 60ms forwards; }
+
+@keyframes pulse-confirm { 40% { scale: 1.04 } }
+.animate-pulse-confirm { animation: pulse-confirm 200ms var(--ease-out-strong); }
+
+/* Hold fill shows elapsed time, so keep its fill-in under reduced motion (the global clamp would zero it). */
+@media (prefers-reduced-motion: reduce) { .hold-fill[data-holding="true"] { transition-duration: var(--hold-ms) !important } }
+
+@keyframes spinner-in { from { opacity: 0; scale: 0.5 } to { opacity: 1; scale: 1 } }
+.animate-spinner-in { animation: spinner-in 160ms var(--ease-out-strong) both; }
+
+/* Dark mode: red error and warning text (text-destructive) uses a lighter red.
+   The --destructive token stays as is because destructive buttons need it as a
+   background behind white text; as small text on navy it only reached ~2.4:1. */
+.dark .text-destructive {
+  color: var(--color-red-400);
+}

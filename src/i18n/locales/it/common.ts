@@ -148,6 +148,7 @@ export default {
   // Form controls / accessibility
   showPassword: 'Mostra password',
   hidePassword: 'Nascondi password',
+  holdToConfirm: 'Tieni premuto per confermare',
   allSports: 'Tutti gli sport',
   view: 'Vista',
   showingFirstOf: 'Mostrati i primi {{shown}} di {{total}} — affina la ricerca',

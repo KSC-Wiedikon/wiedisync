@@ -578,6 +578,31 @@
       }
     },
     {
+      "collection": "games",
+      "field": "synced_hall",
+      "related_collection": "halls",
+      "meta": {
+        "junction_field": null,
+        "many_collection": "games",
+        "many_field": "synced_hall",
+        "one_allowed_collections": null,
+        "one_collection": "halls",
+        "one_collection_field": null,
+        "one_deselect_action": "nullify",
+        "one_field": null,
+        "sort_field": null
+      },
+      "schema": {
+        "table": "games",
+        "column": "synced_hall",
+        "foreign_key_table": "halls",
+        "foreign_key_column": "id",
+        "constraint_name": "games_synced_hall_foreign",
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    },
+    {
       "collection": "hall_closures",
       "field": "hall",
       "related_collection": "halls",

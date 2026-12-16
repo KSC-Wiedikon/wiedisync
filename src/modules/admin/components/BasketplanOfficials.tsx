@@ -107,7 +107,8 @@ export default function BasketplanOfficials() {
     )
   }
 
-  const rows = data.proposals
+  const rows = data.proposals ?? []
+  const notFound = data.not_found ?? []
   const bpValue = (r: Row) => r.proposed_value
     ? (r.since ? t('bpoSince', { date: formatDateZurich(r.since) }) : t('common:yes'))
     : t('common:no')
@@ -197,11 +198,11 @@ export default function BasketplanOfficials() {
         )}
       </div>
 
-      {data.last_run && data.not_found.length > 0 && (
+      {data.last_run && notFound.length > 0 && (
         <div className="rounded-2xl border border-hairline bg-card px-4 py-3 shadow-card">
-          <h3 className="text-sm font-medium text-foreground">{t('bpoNotFoundTitle', { count: data.not_found.length })}</h3>
+          <h3 className="text-sm font-medium text-foreground">{t('bpoNotFoundTitle', { count: notFound.length })}</h3>
           <p className="mt-0.5 text-xs text-muted-foreground">{t('bpoNotFoundHint')}</p>
-          <p className="mt-2 text-sm">{data.not_found.map((m) => m.name).join(', ')}</p>
+          <p className="mt-2 text-sm">{notFound.map((m) => m.name).join(', ')}</p>
         </div>
       )}
     </div>

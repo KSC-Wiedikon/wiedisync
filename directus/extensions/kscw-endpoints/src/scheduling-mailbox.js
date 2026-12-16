@@ -1131,7 +1131,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
 
   // ── Drafts (migration 462) ────────────────────────────────────────────
   // Shared per account. The browser keeps its own copy first (offline), then
-  // PUTs here; the client-made UUID makes a late offline upload idempotent.
+  // PATCHes here; the client-made UUID makes a late offline upload idempotent.
   // Saves carry their actor on the row (updated_by*) instead of a user_logs
   // line each: they fire every few seconds while someone types.
   const DRAFT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -1205,8 +1205,8 @@ export function registerSchedulingMailbox(router, { database, logger }) {
 
   router.get('/admin/terminplanung/mailbox/drafts', draftsListHandler(schedulingAccount))
   router.get('/admin/mailbox/drafts', draftsListHandler(pinnedAdmin))
-  router.put('/admin/terminplanung/mailbox/drafts/:id', draftSaveHandler(schedulingAccount))
-  router.put('/admin/mailbox/drafts/:id', draftSaveHandler(pinnedAdmin))
+  router.patch('/admin/terminplanung/mailbox/drafts/:id', draftSaveHandler(schedulingAccount))
+  router.patch('/admin/mailbox/drafts/:id', draftSaveHandler(pinnedAdmin))
   router.delete('/admin/terminplanung/mailbox/drafts/:id', draftDeleteHandler(schedulingAccount))
   router.delete('/admin/mailbox/drafts/:id', draftDeleteHandler(pinnedAdmin))
 

@@ -557,7 +557,7 @@ export default function BugfixDashboardPage() {
         )}
 
         {filtered.length > 0 && (
-          <div className="max-h-[calc(100vh-280px)] overflow-y-auto">
+          <div className="max-h-[calc(100dvh-280px)] overflow-y-auto">
             <Table>
               <TableBody>
                 {filtered.map(issue => (

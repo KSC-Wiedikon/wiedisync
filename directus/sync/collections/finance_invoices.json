@@ -2284,6 +2284,50 @@
         "foreign_key_table": null,
         "foreign_key_column": null
       }
+    },
+    {
+      "collection": "finance_invoices",
+      "field": "not_member",
+      "type": "boolean",
+      "meta": {
+        "collection": "finance_invoices",
+        "conditions": null,
+        "display": null,
+        "display_options": null,
+        "field": "not_member",
+        "group": null,
+        "hidden": false,
+        "interface": "boolean",
+        "note": "Not a member's invoice (sponsor or other contact) — set by the treasurer, kept by the import.",
+        "options": null,
+        "readonly": true,
+        "required": false,
+        "searchable": true,
+        "sort": null,
+        "special": null,
+        "translations": null,
+        "validation": null,
+        "validation_message": null,
+        "width": "half"
+      },
+      "schema": {
+        "name": "not_member",
+        "table": "finance_invoices",
+        "data_type": "boolean",
+        "default_value": false,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "is_generated": false,
+        "generation_expression": null,
+        "has_auto_increment": false,
+        "foreign_key_table": null,
+        "foreign_key_column": null
+      }
     }
   ],
   "relations": [

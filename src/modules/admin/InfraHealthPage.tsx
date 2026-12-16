@@ -528,8 +528,8 @@ export default function InfraHealthPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-4">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <div className="min-w-0 flex-[1_1_16rem]">
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             {t('infraTitle')}
           </h1>

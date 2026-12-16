@@ -74,7 +74,7 @@ export function FederationLetterDialog({ group, federationName, emails, open, on
             email address as ONE unbreakable token, and this box used to sit
             inside an `overflow-hidden` card with no scrollbar — so the very text
             the admin is told to copy was silently CLIPPED. */}
-        <p className="max-h-[50vh] overflow-y-auto rounded-xl border border-hairline bg-surface-sunken px-2.5 py-2 text-xs break-words whitespace-pre-line text-muted-foreground">
+        <p className="max-h-[50dvh] overflow-y-auto rounded-xl border border-hairline bg-surface-sunken px-2.5 py-2 text-xs break-words whitespace-pre-line text-muted-foreground">
           {body}
         </p>
 

@@ -92,13 +92,17 @@ function formatTs(ts: string) {
 }
 
 function DiffView({ changes }: { changes: Record<string, { old: unknown; new: unknown }> }) {
+  const { t } = useTranslation('admin')
+  // Only what actually changed: entries whose value is identical are dropped.
+  const changed = Object.entries(changes).filter(([, c]) => JSON.stringify(c?.old) !== JSON.stringify(c?.new))
+  if (changed.length === 0) return <p className="text-xs text-muted-foreground">{t('auditNoFieldChanges')}</p>
   return (
     <div className="space-y-1">
-      {Object.entries(changes).map(([field, { old: oldVal, new: newVal }]) => (
+      {changed.map(([field, c]) => (
         <div key={field} className="text-xs">
           <span className="font-medium text-muted-foreground">{field}:</span>
-          <span className="ml-2 text-red-500 line-through">{JSON.stringify(oldVal)}</span>
-          <span className="ml-2 text-green-600">{JSON.stringify(newVal)}</span>
+          <span className="ml-2 text-red-500 line-through">{JSON.stringify(c?.old)}</span>
+          <span className="ml-2 text-green-600">{JSON.stringify(c?.new)}</span>
         </div>
       ))}
     </div>
@@ -403,15 +407,13 @@ export default function AuditLogPage() {
             className="h-11 min-w-0 rounded-lg border border-input bg-card px-2 text-sm sm:h-9 sm:text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-input/20 placeholder:text-muted-foreground/70"
           />
 
-          <DatePicker
-            value={from}
-            onChange={setFrom}
-          />
+          <div className="col-span-2 min-w-0 sm:col-span-1">
+            <DatePicker value={from} onChange={setFrom} />
+          </div>
 
-          <DatePicker
-            value={to}
-            onChange={setTo}
-          />
+          <div className="col-span-2 min-w-0 sm:col-span-1">
+            <DatePicker value={to} onChange={setTo} />
+          </div>
         </div>
 
         <div className="mt-2 flex items-center gap-2">
@@ -443,7 +445,7 @@ export default function AuditLogPage() {
 
         {result && result.items.length > 0 && (
           <>
-            <div className="max-h-[calc(100vh-380px)] overflow-y-auto">
+            <div className="max-h-[calc(100dvh-380px)] overflow-y-auto">
               <Table>
                 <TableHeader>
                   <TableRow>

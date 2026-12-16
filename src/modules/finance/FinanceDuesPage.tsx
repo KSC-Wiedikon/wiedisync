@@ -30,7 +30,7 @@ export default function FinanceDuesPage() {
   )
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
+    <div className="mx-auto max-w-3xl space-y-6 p-0 sm:p-6">
       <div>
         <div className="flex items-center gap-2">
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">{t('myDuesTitle')}</h1>

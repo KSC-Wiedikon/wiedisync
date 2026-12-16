@@ -19,7 +19,7 @@ export default function NotFoundPage() {
   const navigate = useNavigate()
 
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 p-8 text-center">
+    <div className="flex min-h-[50dvh] flex-col items-center justify-center gap-4 p-8 text-center">
       <p className="text-6xl font-bold text-muted-foreground/40" aria-hidden="true">
         404
       </p>

@@ -1322,10 +1322,11 @@ export default function EventForm({ open, event, onSave, onCancel, onDelete }: E
           </div>
         )}
 
-        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        <div className="max-sm:sticky max-sm:-bottom-[max(1rem,env(safe-area-inset-bottom))] max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:border-hairline max-sm:bg-card max-sm:px-4 max-sm:pt-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-3 sm:space-y-4">
+          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
         {/* Delete sits LEFT (mr-auto), Cancel/Save stay right — one non-wrapping row. */}
-        <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex items-center justify-end gap-3 pt-2">
           {event?.id && onDelete && (
             <Button
               variant="outline"
@@ -1343,6 +1344,7 @@ export default function EventForm({ open, event, onSave, onCancel, onDelete }: E
           <Button type="submit" loading={submitting || isLoading} disabled={sessionsLoading}>
             {submitting || isLoading ? tc('saving') : tc('save')}
           </Button>
+        </div>
         </div>
       </form>
     </Modal>
