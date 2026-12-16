@@ -185,6 +185,14 @@
   --shadow-card: var(--shadow-card-value);
   --shadow-card-lg: var(--shadow-card-lg-value);
   --shadow-card-hover: var(--shadow-card-lg-value);
+
+  /* Motion tokens (ui-polish research, 2026-12): `ease-out-strong` for anything
+     entering or reacting to a tap, `ease-in-out-strong` for things already on screen
+     that move, `ease-drawer` for sheets. Durations stay with Tailwind's scale:
+     150 press/exit, 200 menus/popovers, 220 sheets — calm, ≤ 220 ms (kscw-ui). */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
@@ -212,6 +220,26 @@
   ::after {
     border-color: var(--border);
   }
+  /* No lonely last word in headings; fewer orphans in paragraphs. */
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Digits line up in every table and time display (only affects numerals). */
+  td, th, time, output {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Masked scroll edges: content fades out at the ends of a scroll area instead
+   of being cut off, which also hints that there is more to scroll. */
+.scroll-fade-x {
+  mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
+}
+.scroll-fade-y {
+  mask-image: linear-gradient(to bottom, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
 }
 
 /* Game slot pulse animation */
@@ -269,13 +297,13 @@
   to { opacity: 0; transform: translateY(4px) scale(0.98); }
 }
 
-.animate-sheet-up { animation: sheet-slide-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.animate-sheet-up { animation: sheet-slide-up 220ms var(--ease-drawer) both; }
 .animate-sheet-down { animation: sheet-slide-down 200ms ease-in both; }
-.animate-fade-in { animation: fade-in 200ms ease-out both; }
+.animate-fade-in { animation: fade-in 200ms var(--ease-out-strong) both; }
 .animate-fade-out { animation: fade-out 150ms ease-in both; }
-.animate-slide-in-left { animation: slide-in-left 200ms ease-out both; }
+.animate-slide-in-left { animation: slide-in-left 200ms var(--ease-out-strong) both; }
 .animate-slide-out-left { animation: slide-out-left 150ms ease-in both; }
-.animate-modal-enter { animation: modal-enter 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.animate-modal-enter { animation: modal-enter 160ms var(--ease-out-strong) both; }
 .animate-modal-exit { animation: modal-exit 140ms ease-in both; }
 
 /* Marquee (Magic UI) — horizontal/vertical ticker. The component sets

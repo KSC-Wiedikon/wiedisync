@@ -74,7 +74,7 @@ export default function Layout() {
 
   return (
     <HouseholdSwitcherProvider>
-    <div className={`flex h-screen flex-col bg-background ${bannerOnTop ? '' : 'pt-safe'}`}>
+    <div className={`flex h-dvh flex-col bg-background ${bannerOnTop ? '' : 'pt-safe'}`}>
       {/* Chrome + page mount only once auth/team context is ready; while the
           page's own data loads they render underneath <BootOverlay/> (masked). */}
       {!authBooting && (<>
