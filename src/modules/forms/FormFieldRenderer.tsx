@@ -119,7 +119,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
       return (
         <FormField label={label} error={error}>
           <div className="flex min-h-11 items-center gap-2 sm:min-h-9">
-            <Switch checked={value === true} onCheckedChange={(v) => onChange(v)} disabled={disabled} />
+            <Switch checked={value === true} onCheckedChange={(v) => onChange(v)} disabled={disabled} aria-label={resolveFieldLabel(field, i18n.language)} />
             <span className="text-sm text-muted-foreground">{value === true ? t('yes') : t('no')}</span>
           </div>
         </FormField>

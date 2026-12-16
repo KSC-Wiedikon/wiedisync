@@ -250,6 +250,7 @@ export default function HallsPage() {
             checked={form.homologation}
             onCheckedChange={(checked) => update('homologation', checked)}
             className="mt-0.5"
+            aria-label={t('hallHomologation')}
           />
           <div>
             <span>{t('hallHomologation')}</span>

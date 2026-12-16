@@ -64,7 +64,7 @@ export default function SpielplanungFilters({ filters, onChange }: SpielplanungF
       <ViewToggle options={typeOptions} value={filters.gameType} onChange={handleTypeChange} />
 
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Switch checked={filters.showAbsences} onCheckedChange={(checked) => onChange({ ...filters, showAbsences: checked })} />
+        <Switch checked={filters.showAbsences} onCheckedChange={(checked) => onChange({ ...filters, showAbsences: checked })} aria-label={t('showAbsences')} />
         {t('showAbsences')}
       </div>
 
@@ -75,6 +75,7 @@ export default function SpielplanungFilters({ filters, onChange }: SpielplanungF
         <Switch
           checked={filters.showCrossTeam}
           disabled={filters.selectedTeamIds.length === 0}
+          aria-label={t('showCrossTeam')}
           onCheckedChange={(checked) => onChange({ ...filters, showCrossTeam: checked })}
         />
         {t('showCrossTeam')}

@@ -85,6 +85,8 @@ export function SetPasswordForm({ title, description, email, onSuccess }: SetPas
         autoComplete="new-password"
       />
 
+      <PasswordRules password={password} className="-mt-2" />
+
       <FormInput
         label={t('confirmPassword')}
         type="password"
@@ -95,8 +97,6 @@ export function SetPasswordForm({ title, description, email, onSuccess }: SetPas
         required
         autoComplete="new-password"
       />
-
-      <PasswordRules password={password} />
 
       {error && (
         <p className="text-sm text-destructive">{error}</p>

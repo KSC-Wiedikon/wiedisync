@@ -26,8 +26,15 @@ export default function PasswordRules({ password, className }: { password: strin
             on={<Check className="size-3.5" strokeWidth={3} />}
           />
           <span>{row.label}</span>
+          {/* Colour and icon are visual only: say the state to screen readers. */}
+          <span className="sr-only" aria-live="polite">{row.ok ? t('passwordRuleMet') : t('passwordRuleNotMet')}</span>
         </li>
       ))}
+      {/* Neutral hint: the server also rejects common passwords, which no rule above can predict. */}
+      <li className="flex items-center gap-1.5 text-muted-foreground">
+        <Circle className="size-3.5 opacity-40" aria-hidden />
+        <span>{t('passwordRuleCommon')}</span>
+      </li>
     </ul>
   )
 }

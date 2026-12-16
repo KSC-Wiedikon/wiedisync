@@ -131,7 +131,7 @@ export default function SchedulingLayout() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-hairline bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
           <NavLink to="/admin/terminplanung" className="flex shrink-0 items-center gap-2">
             <FestiveCrest
               src={theme === 'light' ? '/wiedisync_blau.png' : '/wiedisync_weiss.png'}
@@ -148,6 +148,7 @@ export default function SchedulingLayout() {
               <button
                 type="button"
                 onClick={() => navigate(volleyballHome)}
+                aria-label={tb('volleyball')}
                 aria-pressed={activeSport === 'volleyball'}
                 className={sportPillClass(activeSport === 'volleyball')}
               >
@@ -157,6 +158,7 @@ export default function SchedulingLayout() {
               <button
                 type="button"
                 onClick={() => navigate(basketballHome)}
+                aria-label={tb('basketball')}
                 aria-pressed={activeSport === 'basketball'}
                 className={sportPillClass(activeSport === 'basketball')}
               >
@@ -167,27 +169,29 @@ export default function SchedulingLayout() {
           )}
 
           {/* Desktop: inline tabs. Mobile: a dropdown so long labels never scroll horizontally. */}
-          <nav className="hidden flex-1 items-center gap-1 sm:flex">
+          <nav className="hidden min-w-0 flex-1 items-center gap-1 sm:flex">
             {navItems.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
-                <item.Icon className="h-4 w-4" />
-                <span className="whitespace-nowrap">{item.label}</span>
+              <NavLink key={item.to} to={item.to} end={item.end} className={linkClass} title={item.label} aria-label={item.label}>
+                <item.Icon className="h-4 w-4 shrink-0" />
+                {/* Inactive tabs collapse to icon-only until there is room (7 basketball tabs need 2xl). */}
+                <span className={`whitespace-nowrap ${item === activeItem ? 'hidden md:inline' : navItems.length > 5 ? 'hidden 2xl:inline' : 'hidden xl:inline'}`}>{item.label}</span>
               </NavLink>
             ))}
             <a
               href={WIEDISYNC_URL}
-              className="ml-auto flex h-9 items-center gap-2 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              title="Wiedisync"
+              className="ml-auto flex h-9 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <ExternalLink className="h-4 w-4" />
-              <span className="whitespace-nowrap">Wiedisync</span>
+              <span className="hidden whitespace-nowrap xl:inline">Wiedisync</span>
             </a>
           </nav>
 
           {navItems.length > 0 && activeItem && (
-            <div className="flex min-w-0 flex-1 sm:hidden">
+            <div className="flex shrink-0 sm:hidden">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" aria-label={activeItem.label} title={activeItem.label} className="gap-1.5 rounded-xl px-2.5">
+                  <Button variant="ghost" aria-label={activeItem.label} title={activeItem.label} className="gap-1.5 rounded-xl px-2 sm:px-2.5">
                     <activeItem.Icon className="!size-5" />
                     <ChevronDown className="!size-3.5 text-muted-foreground/80" />
                   </Button>
@@ -219,8 +223,9 @@ export default function SchedulingLayout() {
             </div>
           )}
 
-          <div className="flex shrink-0 items-center gap-1">
-            <LanguageDropdown />
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:ml-0">
+            {/* Flag only on phones: the full language name pushed the page menu out of reach. */}
+            <div className="max-sm:[&_button>span]:hidden"><LanguageDropdown /></div>
             <IconButton
               onClick={toggleTheme}
               label={theme === 'dark' ? t('switchToLight') : t('switchToDark')}

@@ -163,7 +163,7 @@ export default function BasketballClubPortalsPanel({
   return (
     <div className="rounded-2xl border border-hairline bg-card shadow-card p-4 sm:p-6">
       <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[14rem] flex-1">
           <h2 className="text-base font-semibold tracking-tight text-foreground">{t('opponentClubs')}</h2>
           <p className="mt-1 max-w-3xl text-xs text-muted-foreground">{t('opponentClubsHint')}</p>
         </div>

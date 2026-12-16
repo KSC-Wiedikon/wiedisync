@@ -49,6 +49,7 @@ export default {
 
   // Profile Edit
   firstName: 'First name',
+  fullName: 'Name',
   lastName: 'Last name',
   nickname: 'Nickname',
   optionalSuffix: '(optional)',
@@ -211,6 +212,9 @@ export default {
   passwordRuleLength: 'At least 8 characters',
   passwordRuleLetter: 'A letter',
   passwordRuleNumber: 'A number or special character',
+  passwordRuleMet: 'met',
+  passwordRuleNotMet: 'not met',
+  passwordRuleCommon: 'Common passwords are rejected',
   passwordResetSent: 'Check your email to set your password.',
   passwordResetSuccess: 'Your password has been changed. You can now sign in.',
 

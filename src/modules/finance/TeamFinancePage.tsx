@@ -132,7 +132,7 @@ export default function TeamFinancePage() {
   const noTeams = !teamsLoading && !teamsQueryLoading && teams.length === 0
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
+    <div className="mx-auto max-w-3xl space-y-6 p-0 sm:p-6">
       <div>
         <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
           <Users className="h-5 w-5 text-primary dark:text-brand-300" />
@@ -186,15 +186,15 @@ export default function TeamFinancePage() {
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div className={tileCls}>
                   <div className={tileLabelCls}>{t('teamFinanceNet')}</div>
-                  <div className={`mt-1.5 text-2xl font-bold tabular-nums ${netCls(toNum(data.totals.net))}`}>{formatChf(data.totals.net)}</div>
+                  <div className={`mt-1.5 text-xl font-bold sm:text-2xl tabular-nums ${netCls(toNum(data.totals.net))}`}>{formatChf(data.totals.net)}</div>
                   <div className="mt-1 space-y-0.5 text-xs text-muted-foreground">
-                    <div className="flex justify-between gap-x-2 tabular-nums"><span className="min-w-0">{t('teamFinanceIncome')}</span><span className="whitespace-nowrap text-green-600 dark:text-green-400">{formatChf(data.totals.income)}</span></div>
-                    <div className="flex justify-between gap-x-2 tabular-nums"><span className="min-w-0">{t('teamFinanceExpense')}</span><span className="whitespace-nowrap text-red-600 dark:text-red-400">{formatChf(data.totals.expense)}</span></div>
+                    <div className="flex justify-between gap-x-2 tabular-nums"><span className="shrink-0">{t('teamFinanceIncome')}</span><span className="whitespace-nowrap text-green-600 dark:text-green-400">{formatChf(data.totals.income)}</span></div>
+                    <div className="flex justify-between gap-x-2 tabular-nums"><span className="shrink-0">{t('teamFinanceExpense')}</span><span className="whitespace-nowrap text-red-600 dark:text-red-400">{formatChf(data.totals.expense)}</span></div>
                   </div>
                 </div>
                 <div className={tileCls}>
                   <div className={tileLabelCls}>{t('teamFinanceOpenBills')}</div>
-                  <div className={`mt-1.5 text-2xl font-bold tabular-nums ${toNum(data.totals.invoice_open) > 0 ? 'text-red-600 dark:text-red-400' : 'text-foreground'}`}>
+                  <div className={`mt-1.5 text-xl font-bold sm:text-2xl tabular-nums ${toNum(data.totals.invoice_open) > 0 ? 'text-red-600 dark:text-red-400' : 'text-foreground'}`}>
                     {formatChf(data.totals.invoice_open)}
                   </div>
                   <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
@@ -203,14 +203,14 @@ export default function TeamFinancePage() {
                 </div>
                 <div className={tileCls}>
                   <div className={tileLabelCls}>{t('teamFinanceRefereeTotal')}</div>
-                  <div className="mt-1.5 text-2xl font-bold tabular-nums text-muted-foreground">{formatChf(data.totals.referee_total)}</div>
+                  <div className="mt-1.5 text-xl font-bold sm:text-2xl tabular-nums text-muted-foreground">{formatChf(data.totals.referee_total)}</div>
                   <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                     <HandCoins className="h-3.5 w-3.5" /> {t('myRefereeSubtitle')}
                   </div>
                 </div>
                 <Link to="/fines?scope=team" className={`${tileCls} block transition-colors hover:border-brand-300 hover:shadow-card-lg dark:hover:border-brand-700`}>
                   <div className={tileLabelCls}>{t('teamFinanceOpenFines')}</div>
-                  <div className={`mt-1.5 text-2xl font-bold tabular-nums ${toNum(data.totals.team_fines_open) > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-foreground'}`}>
+                  <div className={`mt-1.5 text-xl font-bold sm:text-2xl tabular-nums ${toNum(data.totals.team_fines_open) > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-foreground'}`}>
                     {formatChf(data.totals.team_fines_open)}
                   </div>
                   <div className="mt-1 flex items-center gap-1 text-xs text-brand-700 dark:text-brand-300">

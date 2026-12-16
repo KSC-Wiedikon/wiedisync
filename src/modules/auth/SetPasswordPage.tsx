@@ -348,6 +348,9 @@ export default function SetPasswordPage() {
                     autoFocus
                   />
 
+                  {/* State the rules up front, right under the field they describe. */}
+                  <PasswordRules password={password} className="-mt-2" />
+
                   <FormInput
                     label={t('confirmPassword')}
                     type="password"
@@ -358,10 +361,6 @@ export default function SetPasswordPage() {
                     required
                     autoComplete="new-password"
                   />
-
-                  {/* State the rules up front — they used to be discoverable
-                      only by tripping over a 400 that named the wrong cause. */}
-                  <PasswordRules password={password} />
 
                   {error && (
                     <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
