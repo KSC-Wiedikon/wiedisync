@@ -850,7 +850,7 @@ export default function DataHealthPage() {
     <div className="mx-auto max-w-5xl px-4 py-4">
       {/* Header */}
       <div className="mb-4 flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_16rem]">
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             {t('dhTitle')}
           </h1>

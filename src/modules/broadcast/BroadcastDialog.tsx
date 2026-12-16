@@ -219,7 +219,7 @@ const subjectShowError = (subjectTouched || messageTouched) && subjectInvalid
               </label>
             </div>
             {noChannel && (
-              <p className="mt-1 text-xs text-destructive">{t('channels.error_atLeastOne')}</p>
+              <p className="mt-1 text-xs text-destructive dark:text-red-400">{t('channels.error_atLeastOne')}</p>
             )}
           </section>
 
@@ -269,7 +269,7 @@ const subjectShowError = (subjectTouched || messageTouched) && subjectInvalid
               <p className="text-xs text-muted-foreground">{t('preview.loading')}</p>
             )}
             {!previewLoading && previewError && (
-              <p className="text-xs text-destructive">{t('preview.error')}</p>
+              <p className="text-xs text-destructive dark:text-red-400">{t('preview.error')}</p>
             )}
             {!previewLoading && !previewError && preview && recipientCount === 0 && (
               <p className="text-xs text-yellow-900 dark:text-yellow-200">{t('preview.empty')}</p>
@@ -313,7 +313,7 @@ const subjectShowError = (subjectTouched || messageTouched) && subjectInvalid
               />
               <p
                 id="broadcast-subject-hint"
-                className={`mt-1 text-xs ${subjectShowError ? 'text-destructive' : 'text-muted-foreground'}`}
+                className={`mt-1 text-xs ${subjectShowError ? 'text-destructive dark:text-red-400' : 'text-muted-foreground'}`}
               >
                 {t('subject.error')}
               </p>
@@ -340,7 +340,7 @@ const subjectShowError = (subjectTouched || messageTouched) && subjectInvalid
             <p
               id="broadcast-message-hint"
               className={`mt-1 text-xs ${
-                messageTooLong || (messageTouched && messageEmpty) ? 'text-destructive' : 'text-muted-foreground'
+                messageTooLong || (messageTouched && messageEmpty) ? 'text-destructive dark:text-red-400' : 'text-muted-foreground'
               }`}
             >
               {messageTouched && messageEmpty
@@ -350,7 +350,7 @@ const subjectShowError = (subjectTouched || messageTouched) && subjectInvalid
           </section>
 
           {/* Footer */}
-          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3 border-t border-border sticky bottom-0 z-10 bg-card -mb-5 pb-5 sm:-mb-6 sm:pb-6">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3 border-t border-border sticky -bottom-5 z-10 sm:-bottom-6 bg-card -mb-5 pb-5 sm:-mb-6 sm:pb-6">
             <Button type="button" variant="ghost" onClick={close} disabled={sending}>
               {t('dialog.cancel')}
             </Button>

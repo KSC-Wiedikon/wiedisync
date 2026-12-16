@@ -234,6 +234,7 @@ export default {
   auditRecordId: 'Record-ID…',
   auditActorId: 'Akteur-ID…',
   auditSearchDetails: 'In Details suchen…',
+  auditNoFieldChanges: 'Kein Feldwert geändert',
   auditSearch: 'Suchen',
   auditClearFilters: 'Filter löschen',
   auditResults: 'Ergebnisse',

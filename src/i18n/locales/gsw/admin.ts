@@ -345,6 +345,7 @@ export default {
   auditRecordId: 'Record-ID…',
   auditActorId: 'Akteur-ID…',
   auditSearchDetails: 'I Details sueche…',
+  auditNoFieldChanges: 'Kei Fäld gänderet',
   auditSearch: 'Sueche',
   auditClearFilters: 'Filter zruggsetze',
   auditResults: 'Ergebnis',
