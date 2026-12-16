@@ -58,6 +58,8 @@ export default function HoldToConfirmButton({ onConfirm, duration = 1000, childr
       }}
       onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') stop() }}
       onBlur={stop}
+      // Assistive tech (switch access, VoiceOver, browse mode) sends a bare click, no press: the dialog is the safety net.
+      onClick={(e) => { if (e.detail === 0 && timer.current === undefined) onConfirm() }}
       {...props}
     >
       {/* Fill: fills linearly over the hold, drains back quickly on release. */}
