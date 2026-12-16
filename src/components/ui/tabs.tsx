@@ -73,10 +73,16 @@ function TabsList({
     mo.observe(list, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-state"] })
     const ro = new ResizeObserver(measure)
     ro.observe(list)
+    // Labels and counts change inside a tab without resizing the list.
+    const watchTabs = () => list.querySelectorAll('[role="tab"]').forEach((t) => ro.observe(t))
+    watchTabs()
+    const mo2 = new MutationObserver(() => { watchTabs(); measure() })
+    mo2.observe(list, { subtree: true, childList: true, characterData: true })
     // Switch the transition on only after the first paint, so the chip never glides in from 0.
     const raf = requestAnimationFrame(() => setAnimate(true))
     return () => {
       mo.disconnect()
+      mo2.disconnect()
       ro.disconnect()
       cancelAnimationFrame(raf)
     }

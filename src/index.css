@@ -297,14 +297,14 @@
   to { opacity: 0; transform: translateY(4px) scale(0.98); }
 }
 
-.animate-sheet-up { animation: sheet-slide-up 220ms var(--ease-drawer) both; }
-.animate-sheet-down { animation: sheet-slide-down 170ms ease-in both; }
-.animate-fade-in { animation: fade-in 200ms var(--ease-out-strong) both; }
-.animate-fade-out { animation: fade-out 150ms ease-in both; }
-.animate-slide-in-left { animation: slide-in-left 200ms var(--ease-out-strong) both; }
-.animate-slide-out-left { animation: slide-out-left 150ms ease-in both; }
-.animate-modal-enter { animation: modal-enter 160ms var(--ease-out-strong) both; }
-.animate-modal-exit { animation: modal-exit 140ms ease-in both; }
+@utility animate-sheet-up { animation: sheet-slide-up 220ms var(--ease-drawer) backwards; }
+@utility animate-sheet-down { animation: sheet-slide-down 170ms ease-in both; }
+@utility animate-fade-in { animation: fade-in 200ms var(--ease-out-strong) backwards; }
+@utility animate-fade-out { animation: fade-out 150ms ease-in both; }
+@utility animate-slide-in-left { animation: slide-in-left 200ms var(--ease-out-strong) backwards; }
+@utility animate-slide-out-left { animation: slide-out-left 150ms ease-in both; }
+@utility animate-modal-enter { animation: modal-enter 160ms var(--ease-out-strong) backwards; }
+@utility animate-modal-exit { animation: modal-exit 140ms ease-in both; }
 
 /* Menus, popovers, selects, tooltips: enter from scale .95 at the trigger origin
    (each component sets transform-origin from its Radix var), leave faster. The
@@ -317,8 +317,8 @@
   from { opacity: 1; transform: scale(1); }
   to { opacity: 0; transform: scale(0.95); }
 }
-.animate-pop-in { animation: pop-in var(--pop-in-duration, 200ms) var(--ease-out-strong) both; }
-.animate-pop-out { animation: pop-out 150ms ease-in both; }
+@utility animate-pop-in { animation: pop-in var(--pop-in-duration, 200ms) var(--ease-out-strong) backwards; }
+@utility animate-pop-out { animation: pop-out 150ms ease-in both; }
 
 /* Sheets: right and top sides (bottom/left already exist above). */
 @keyframes slide-in-right {
@@ -337,10 +337,10 @@
   from { transform: translateY(0); }
   to { transform: translateY(-100%); }
 }
-.animate-slide-in-right { animation: slide-in-right 200ms var(--ease-drawer) both; }
-.animate-slide-out-right { animation: slide-out-right 150ms ease-in both; }
-.animate-slide-in-top { animation: slide-in-top 200ms var(--ease-drawer) both; }
-.animate-slide-out-top { animation: slide-out-top 150ms ease-in both; }
+@utility animate-slide-in-right { animation: slide-in-right 200ms var(--ease-drawer) backwards; }
+@utility animate-slide-out-right { animation: slide-out-right 150ms ease-in both; }
+@utility animate-slide-in-top { animation: slide-in-top 200ms var(--ease-drawer) backwards; }
+@utility animate-slide-out-top { animation: slide-out-top 150ms ease-in both; }
 
 /* Collapsible / accordion: height auto → measured by Radix into a CSS var. Overflow is
    only clipped while it runs, so focus rings and popovers inside stay visible at rest. */
@@ -352,8 +352,8 @@
   from { height: var(--radix-collapsible-content-height); overflow: hidden; }
   to { height: 0; overflow: hidden; }
 }
-.animate-collapsible-down { animation: collapsible-down 200ms var(--ease-in-out-strong); }
-.animate-collapsible-up { animation: collapsible-up 150ms var(--ease-in-out-strong); }
+@utility animate-collapsible-down { animation: collapsible-down 200ms var(--ease-in-out-strong); }
+@utility animate-collapsible-up { animation: collapsible-up 150ms var(--ease-in-out-strong); }
 
 /* Content arriving after a skeleton (or an empty state appearing): a short fade-up so
    the swap is not a hard cut. */
@@ -361,18 +361,14 @@
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.animate-reveal { animation: reveal-up 200ms var(--ease-out-strong) both; }
+@utility animate-reveal { animation: reveal-up 200ms var(--ease-out-strong) backwards; }
 /* Route change (m3 fade-through): quick, no travel, so a page never feels slow. */
 @keyframes route-in {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.animate-route-in { animation: route-in 150ms var(--ease-out-strong) both; }
-/* Stagger: set style="--i: n" (cap n at 5, ~40 ms apart) on siblings that arrive together. */
-.stagger-item {
-  animation: reveal-up 200ms var(--ease-out-strong) both;
-  animation-delay: calc(min(var(--i, 0), 5) * 40ms);
-}
+@utility animate-route-in { animation: route-in 150ms var(--ease-out-strong) backwards; }
+
 
 /* Skeleton shimmer: a soft highlight sweeps across (transform only). Each skeleton
    starts at its own phase (--shimmer-delay) so a stack does not pulse in lockstep. */
@@ -396,11 +392,6 @@
 }
 .dark .skeleton-shimmer::after {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
-}
-
-/* Toasts: sonner's default curve overshoots (a bounce); keep its timings, drop the bounce. */
-[data-sonner-toast] {
-  transition-timing-function: var(--ease-out-strong) !important;
 }
 
 /* Theme toggle: circular reveal from the tapped button (see ThemeProvider). The
@@ -483,9 +474,9 @@ input[type="number"] {
 /* Accessibility: respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   .animate-pop-in, .animate-pop-out, .animate-collapsible-down, .animate-collapsible-up,
-  .animate-reveal, .animate-route-in, .stagger-item, .skeleton-shimmer::after,
+  .animate-reveal, .animate-route-in,
   .animate-slide-in-right, .animate-slide-out-right, .animate-slide-in-top, .animate-slide-out-top { animation: none; }
-  [data-sonner-toast] { transition-duration: 1ms !important; }
+  .skeleton-shimmer::after { display: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 1ms !important; }
   .animate-game-pulse { animation: none; }
   .animate-score-bump { animation: none; }

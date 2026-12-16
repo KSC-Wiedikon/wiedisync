@@ -36,7 +36,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const remember = (e: PointerEvent) => { lastPress = { x: e.clientX, y: e.clientY } }
     document.addEventListener('pointerdown', remember, { capture: true, passive: true })
-    return () => document.removeEventListener('pointerdown', remember, { capture: true })
+    // A keyboard toggle grows from the centre, not from an old click.
+    const forget = () => { lastPress = null }
+    document.addEventListener('keydown', forget, { capture: true, passive: true })
+    return () => {
+      document.removeEventListener('pointerdown', remember, { capture: true })
+      document.removeEventListener('keydown', forget, { capture: true })
+    }
   }, [])
 
   const toggleTheme = () => {
@@ -58,7 +64,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     transition.ready.then(() => {
       document.documentElement.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 450, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', pseudoElement: '::view-transition-new(root)' },
+        { duration: 250, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', pseudoElement: '::view-transition-new(root)' },
       )
     }).catch(() => {})
   }
