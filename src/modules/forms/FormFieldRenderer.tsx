@@ -32,7 +32,7 @@ interface Props {
 export default function FormFieldRenderer({ field, value, onChange, disabled, preview, error }: Props) {
   const { t, i18n } = useTranslation('forms')
   const [uploading, setUploading] = useState(false)
-  const label = resolveFieldLabel(field, i18n.language) + (field.required ? ' *' : ` (${t('fieldOptional')})`)
+  const label = resolveFieldLabel(field, i18n.language) + (field.required ? ' *' : field.type === 'yes_no' ? '' : ` (${t('fieldOptional')})`)
   const options = field.options ?? []
 
   switch (field.type) {
@@ -41,6 +41,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
         <FormTextarea
           label={label}
           error={error}
+          aria-invalid={error ? true : undefined}
           value={(value as string) ?? ''}
           onChange={(e) => onChange(e.target.value)}
           rows={3}
@@ -53,6 +54,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
         <FormInput
           label={label}
           error={error}
+          aria-invalid={error ? true : undefined}
           type="number"
           value={value === null || value === undefined ? '' : String(value)}
           onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
@@ -70,6 +72,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
         <FormInput
           label={label}
           error={error}
+          aria-invalid={error ? true : undefined}
           type={
             field.type === 'phone'
               ? 'tel'
@@ -126,7 +129,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
       return (
         <FormField label={label} error={error}>
           <Select value={(value as string) ?? ''} onValueChange={(v) => onChange(v)} disabled={disabled}>
-            <SelectTrigger>
+            <SelectTrigger aria-invalid={error ? true : undefined}>
               <SelectValue placeholder={t('choosePlaceholder')} />
             </SelectTrigger>
             <SelectContent>
@@ -211,6 +214,7 @@ export default function FormFieldRenderer({ field, value, onChange, disabled, pr
         <FormInput
           label={label}
           error={error}
+          aria-invalid={error ? true : undefined}
           type="text"
           value={(value as string) ?? ''}
           onChange={(e) => onChange(e.target.value)}

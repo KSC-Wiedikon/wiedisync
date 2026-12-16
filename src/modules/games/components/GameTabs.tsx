@@ -23,7 +23,7 @@ export default function GameTabs({ activeTab, onChange, tabs = DEFAULT_TABS }: G
   const { t } = useTranslation('games')
 
   return (
-    <div className="scroll-fade-x flex gap-1 overflow-x-auto border-b border-border">
+    <div className="flex gap-1 overflow-x-auto border-b border-border">
       {tabs.map((tab) => (
         <button
           key={tab}

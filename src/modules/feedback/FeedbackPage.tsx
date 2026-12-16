@@ -283,7 +283,7 @@ export default function FeedbackPage() {
             className="mb-3"
             label={`${t('fieldTitle')} *`}
             htmlFor="feedback-title"
-            error={touched.title && !title.trim() ? t('errorTitleRequired') : undefined}
+            error={touched.title && !title.trim() ? t('validationTitle') : undefined}
           >
             <Input
               id="feedback-title"
@@ -301,7 +301,7 @@ export default function FeedbackPage() {
             className="mb-3"
             label={`${t('fieldDescription')} *`}
             htmlFor="feedback-description"
-            error={touched.description && !description.trim() ? t('errorDescriptionRequired') : undefined}
+            error={touched.description && !description.trim() ? t('validationDescription') : undefined}
           >
             <Textarea
               id="feedback-description"
@@ -318,7 +318,7 @@ export default function FeedbackPage() {
           {/* Screenshots (up to 5) */}
           <div className="mb-4">
             <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              {t('fieldScreenshot')} ({files.length}/5)
+              {t('fieldScreenshot')} · {files.length}/5
             </label>
             {files.length < 5 && (
               <div

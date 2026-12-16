@@ -78,6 +78,7 @@ export default function FormFillModal({ open, form, existing, onSubmitted, onCan
     setError('')
     const missing = form.fields.find((f) => isMissing(f, answers[f.id] ?? null))
     if (missing) {
+      setTouched(Object.fromEntries(form.fields.map((f) => [f.id, true])))
       // Use the locale-resolved label (same one shown on the field), not the
       // raw base `label`, so the error names the field the user actually sees.
       setError(t('errorRequiredMissing', { field: resolveFieldLabel(missing, i18n.language) || missing.label }))
@@ -129,7 +130,7 @@ export default function FormFillModal({ open, form, existing, onSubmitted, onCan
           </p>
           <div className="flex justify-center gap-3">
             {form.allow_multiple && !isEdit && (
-              <Button variant="outline" onClick={() => { setAnswers({}); setDone(false) }}>
+              <Button variant="outline" onClick={() => { setAnswers({}); setTouched({}); setDone(false) }}>
                 {t('submitAnother')}
               </Button>
             )}
@@ -149,7 +150,17 @@ export default function FormFillModal({ open, form, existing, onSubmitted, onCan
         )}
         {form.fields.map((f) => (
           // React's onBlur bubbles (focusout), so this catches every control inside the field.
-          <div key={f.id} onBlur={() => setTouched((tt) => (tt[f.id] ? tt : { ...tt, [f.id]: true }))}>
+          <div
+            key={f.id}
+            onBlur={(e) => {
+              // Only a field the member actually touched may grow an error line (no layout jump under a Cancel tap),
+              // and focus moving inside the field or into its dropdown list is not "leaving".
+              const to = e.relatedTarget as Element | null
+              if (to && (e.currentTarget.contains(to) || to.closest('[role="listbox"]'))) return
+              if (!(f.id in answers)) return
+              setTouched((tt) => (tt[f.id] ? tt : { ...tt, [f.id]: true }))
+            }}
+          >
             <FormFieldRenderer
               field={f}
               value={answers[f.id] ?? (f.type === 'multi_choice' ? [] : f.type === 'yes_no' ? false : '')}
@@ -158,10 +169,12 @@ export default function FormFillModal({ open, form, existing, onSubmitted, onCan
             />
           </div>
         ))}
-        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-        <div className="flex justify-end gap-3 pt-2 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:border-hairline max-sm:bg-card max-sm:px-4 max-sm:py-3">
+        <div className="max-sm:sticky max-sm:-bottom-[max(1rem,env(safe-area-inset-bottom))] max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:border-hairline max-sm:bg-card max-sm:px-4 max-sm:pt-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-3 sm:space-y-4">
+          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+          <div className="flex justify-end gap-3 pt-2">
           <Button variant="ghost" type="button" onClick={onCancel}>{tc('cancel')}</Button>
           <Button type="submit" loading={saving}>{saving ? tc('saving') : isEdit ? tc('save') : t('submit')}</Button>
+        </div>
         </div>
       </form>
     </Modal>

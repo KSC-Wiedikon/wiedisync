@@ -118,11 +118,11 @@ export default function PublicEventSignupPage() {
     }
   }
 
-  if (status === 'loading') return <div className="flex min-h-screen items-center justify-center"><LoadingSpinner /></div>
+  if (status === 'loading') return <div className="flex min-h-dvh items-center justify-center"><LoadingSpinner /></div>
 
   if (status === 'notfound' || !event) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4 text-center">
+      <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-4 text-center">
         <h1 className="text-xl font-bold tracking-tight text-foreground">{t('publicSignupNotFoundTitle')}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t('publicSignupNotFoundBody')}</p>
       </div>
