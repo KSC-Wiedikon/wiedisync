@@ -546,7 +546,7 @@ export default function SqlWorkspacePage() {
           the results scroll. The negative margins cancel Layout's `main` padding
           so the bar bleeds edge to edge instead of letting content slide through
           the 16px gutters beside it. */}
-      <header className="sticky top-0 z-20 -mx-4 -mt-4 border-b border-border bg-card sm:-mx-6 sm:-mt-6 md:static md:mx-0 md:mt-0">
+      <header className="sticky -top-4 z-20 sm:-top-6 -mx-4 -mt-4 border-b border-border bg-card sm:-mx-6 sm:-mt-6 md:static md:mx-0 md:mt-0">
         {/* Identity row — on md+ it shares one line with the toolbar */}
         <div className="flex items-center gap-2 px-3 pt-2 md:hidden">
           <h1 className="text-sm font-bold text-primary">{t('sqlWorkspaceTitle')}</h1>

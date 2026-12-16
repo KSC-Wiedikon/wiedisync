@@ -1132,6 +1132,7 @@ export default {
   auditRecordId: 'ID d\'enregistrement…',
   auditActorId: 'ID d\'acteur…',
   auditSearchDetails: 'Rechercher dans les détails…',
+  auditNoFieldChanges: 'Aucun champ modifié',
   auditSearch: 'Rechercher',
   auditClearFilters: 'Effacer les filtres',
   auditResults: 'résultats',

@@ -33,6 +33,12 @@
 
 /* shadcn semantic tokens — mapped to KSCW brand colors */
 :root {
+  /* Magic UI rainbow-button gradient stops (otherwise undefined, button has no background) */
+  --color-1: oklch(66.2% 0.225 25.9);
+  --color-2: oklch(60.4% 0.26 302);
+  --color-3: oklch(69.6% 0.165 251);
+  --color-4: oklch(80.2% 0.134 225);
+  --color-5: oklch(90.7% 0.231 133);
   /* Light neutrals are warm stone (svrz_rc look, 2026-09-28); brand hues unchanged. */
   --background: hsl(60 5% 96%);          /* stone-100 — page */
   --foreground: hsl(24 10% 10%);         /* stone-900 */
