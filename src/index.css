@@ -537,3 +537,10 @@ input[type="number"] {
 
 @keyframes spinner-in { from { opacity: 0; scale: 0.5 } to { opacity: 1; scale: 1 } }
 .animate-spinner-in { animation: spinner-in 160ms var(--ease-out-strong) both; }
+
+/* Dark mode: red error and warning text (text-destructive) uses a lighter red.
+   The --destructive token stays as is because destructive buttons need it as a
+   background behind white text; as small text on navy it only reached ~2.4:1. */
+.dark .text-destructive {
+  color: var(--color-red-400);
+}

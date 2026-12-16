@@ -2,11 +2,19 @@
 
 All notable changes to Wiedisync, the KSC Wiedikon members' platform. This file is the curated, user-facing release record (English, semver), mirrored in the in-app "What's New" (`src/modules/changelog/ChangelogPage.tsx`). For commit-level detail see `git log`; for the operator/deploy history see `docs/DEVLOG.md`.
 
-## Unreleased
+## v2.78.1 — 2026-12-16
 
 ### Added
 
 - eScoresheet training flag (migration 465): admins mark who has been trained on OpenVolley, in the Explorer grid (also in bulk). With the scorer licence it says who may use OpenVolley. Members see their own flag on their profile.
+
+### Fixed
+
+- Game scheduling on phones: the page menu opens the right menu again, and the header fits on every screen size.
+- Finance pages fit on phones, past games show the full team names next to the set scores, and the guide and help sheets no longer squash their text.
+- Menus and dialogs ignore stray taps while they close, wide buttons no longer lose taps at their edges, and password rules sit right under the new password.
+- Keyboard and screen-reader users: dialogs keep focus inside and hand it back when they close, the More menu closes with Escape, and going back returns you to where you were on the page.
+- Dark mode: checkboxes, date pickers and error messages are easier to read.
 
 ## v2.78.0 — 2026-12-16
 
