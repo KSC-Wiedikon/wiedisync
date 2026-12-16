@@ -45,7 +45,7 @@ export default function FilterChips({
   const sizeClasses = compact
     ? 'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
     // Tool tier of the control scale: 44px touch on a phone, 32px from sm.
-    : 'inline-flex h-11 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-8 sm:text-xs'
+    : 'inline-flex h-11 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium transition-[color,background-color,border-color,scale] duration-150 ease-out-strong active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-8 sm:text-xs'
 
   const unselectedClasses = 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground dark:bg-transparent'
   const dotSize = compact ? 'h-1.5 w-1.5' : 'h-2 w-2'

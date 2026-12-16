@@ -227,8 +227,10 @@
   p {
     text-wrap: pretty;
   }
-  /* Digits line up in every table and time display (only affects numerals). */
-  td, th, time, output {
+  /* Digits line up in time displays. Not on td/th: Inter's tabular figures also
+     widen hyphens and dots, which spaced out text cells ("Late sign-in"); numeric
+     cells carry `tabular-nums` themselves (kscw-ui typography rule). */
+  time, output {
     font-variant-numeric: tabular-nums;
   }
 }
