@@ -208,6 +208,9 @@ export default {
   passwordNeedsLetterAndNumber: 'Password must contain at least one letter and one number or special character.',
   passwordTooCommon: 'This password is too common. Please choose a stronger one.',
   passwordRequirements: 'At least 8 characters, with one letter and one number or special character.',
+  passwordRuleLength: 'At least 8 characters',
+  passwordRuleLetter: 'A letter',
+  passwordRuleNumber: 'A number or special character',
   passwordResetSent: 'Check your email to set your password.',
   passwordResetSuccess: 'Your password has been changed. You can now sign in.',
 

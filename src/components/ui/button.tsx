@@ -33,12 +33,12 @@ const buttonVariants = cva(
       //   `tool` = svrz-style row toolbar: equal-width 44px on a phone,
       //   content-width 32px from sm up.
       size: {
-        default: "h-11 px-4 sm:h-9 sm:px-3",
-        sm: "h-9 px-3 text-xs sm:h-8 sm:px-2.5",
-        lg: "h-11 px-6 font-semibold",
+        default: "h-11 px-4 sm:h-9 sm:px-3 has-[>svg:first-child:not(:only-child)]:pl-3 has-[>svg:last-child:not(:only-child)]:pr-3",
+        sm: "h-9 px-3 text-xs sm:h-8 sm:px-2.5 [&_svg]:[stroke-width:1.75] has-[>svg:first-child:not(:only-child)]:pl-2.5 has-[>svg:last-child:not(:only-child)]:pr-2.5",
+        lg: "h-11 px-6 font-semibold has-[>svg:first-child:not(:only-child)]:pl-5 has-[>svg:last-child:not(:only-child)]:pr-5",
         icon: "h-11 w-11 sm:h-9 sm:w-9",
         "icon-sm": "h-9 w-9 sm:h-8 sm:w-8",
-        tool: "h-11 flex-1 basis-0 gap-1.5 rounded-md px-2 text-[13px] sm:h-8 sm:flex-none sm:basis-auto sm:px-3 sm:text-xs",
+        tool: "h-11 flex-1 basis-0 gap-1.5 rounded-md px-2 text-[13px] sm:h-8 sm:flex-none sm:basis-auto sm:px-3 sm:text-xs [&_svg]:[stroke-width:1.75]",
       },
     },
     defaultVariants: {
@@ -71,7 +71,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           children
         ) : (
           <>
-            {loading ? <Loader2 className="animate-spin" /> : icon ?? null}
+            {loading ? <span className="inline-flex animate-spinner-in"><Loader2 className="animate-spin" /></span> : icon ?? null}
             {children}
           </>
         )}

@@ -208,6 +208,9 @@ export default {
   passwordNeedsLetterAndNumber: 'Das Passwort muss mindestens einen Buchstaben und eine Zahl oder ein Sonderzeichen enthalten.',
   passwordTooCommon: 'Dieses Passwort ist zu häufig. Bitte wähle ein stärkeres.',
   passwordRequirements: 'Mindestens 8 Zeichen, mit einem Buchstaben und einer Zahl oder einem Sonderzeichen.',
+  passwordRuleLength: 'Mindestens 8 Zeichen',
+  passwordRuleLetter: 'Ein Buchstabe',
+  passwordRuleNumber: 'Eine Zahl oder ein Sonderzeichen',
   passwordResetSent: 'Prüfe deine E-Mails, um dein Passwort festzulegen.',
   passwordResetSuccess: 'Dein Passwort ist geändert. Du kannst dich jetzt anmelden.',
 

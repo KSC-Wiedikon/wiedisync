@@ -206,6 +206,9 @@ export default {
   passwordNeedsLetterAndNumber: 'Le mot de passe doit contenir au moins une lettre et un chiffre ou un caractère spécial.',
   passwordTooCommon: 'Ce mot de passe est trop courant. Veuillez en choisir un plus robuste.',
   passwordRequirements: 'Au moins 8 caractères, avec une lettre et un chiffre ou un caractère spécial.',
+  passwordRuleLength: 'Au moins 8 caractères',
+  passwordRuleLetter: 'Une lettre',
+  passwordRuleNumber: 'Un chiffre ou un caractère spécial',
   passwordResetSent: 'Vérifiez vos e-mails pour définir votre mot de passe.',
   passwordResetSuccess: 'Votre mot de passe a été modifié avec succès. Vous pouvez maintenant vous connecter.',
 

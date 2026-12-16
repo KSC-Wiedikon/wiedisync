@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Eye, EyeOff } from 'lucide-react'
+import SwapIcon from '@/components/SwapIcon'
 import { cn } from '@/lib/utils'
 
 interface FormFieldProps {
@@ -21,7 +22,7 @@ export function FormField({ label, error, helperText, children, className, htmlF
     <div className={className}>
       {label && <Label htmlFor={htmlFor} className="mb-1.5 block">{label}</Label>}
       {children}
-      {error && <p className="mt-1 text-xs font-medium text-destructive">{error}</p>}
+      {error && <p id={htmlFor ? `${htmlFor}-error` : undefined} className="mt-1 animate-msg-in text-xs font-medium text-destructive">{error}</p>}
       {helperText && !error && <p className="mt-1 text-xs text-muted-foreground">{helperText}</p>}
     </div>
   )
@@ -47,17 +48,19 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
             id={inputId}
             type={isPassword && showPassword ? 'text' : type}
             className={cn(isPassword && 'pr-10', error && 'border-destructive', className)}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error && inputId ? `${inputId}-error` : undefined}
             {...props}
           />
           {isPassword && (
             <button
               type="button"
-              tabIndex={-1}
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={showPassword ? t('hidePassword') : t('showPassword')}
+              aria-pressed={showPassword}
             >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              <SwapIcon active={showPassword} off={<Eye size={18} />} on={<EyeOff size={18} />} />
             </button>
           )}
         </div>

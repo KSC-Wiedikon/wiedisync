@@ -27,6 +27,8 @@ export interface ConfirmOptions {
   confirmLabel?: string
   /** Red confirm button for destructive actions. */
   danger?: boolean
+  /** Make the confirm button press-and-hold (keyboard: hold Space/Enter) for severe, irreversible actions. */
+  hold?: boolean
 }
 
 export interface PromptOptions {
