@@ -694,7 +694,8 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
         label={`${t('phone')}${onboarding ? ' *' : ''}`}
         type="tel"
         value={phone}
-        onChange={(e) => setPhone(e.target.value)}
+        onChange={(e) => { setPhone(e.target.value); setFieldErr((p) => ({ ...p, phone: '' })) }}
+        aria-invalid={fieldErr.phone ? true : undefined}
         autoComplete="tel"
         onBlur={() => setFieldErr((p) => ({ ...p, phone: !phone.trim() || normalizePhone(phone).ok ? '' : t('invalidPhoneFormat') }))}
         error={fieldErr.phone}
@@ -721,7 +722,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
       </div>
 
       {/* Position (checkbox dropdown) */}
-      <FormField label={t('position')}>
+      <FormField label={`${t('position')} ${t('optionalSuffix')}`}>
         <div
           className="relative"
           onKeyDown={(e) => {
@@ -804,7 +805,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
           <div className="space-y-4 border-t border-border px-4 py-4">
             {/* Anrede + Geschlecht */}
             <div className="grid grid-cols-2 gap-4">
-              <FormField label={t('anrede')}>
+              <FormField label={`${t('anrede')} ${t('optionalSuffix')}`}>
                 <Select value={anrede} onValueChange={setAnrede}>
                   <SelectTrigger>
                     <SelectValue placeholder="—" />
@@ -815,7 +816,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
                   </SelectContent>
                 </Select>
               </FormField>
-              <FormField label={t('sex')}>
+              <FormField label={`${t('sex')} ${t('optionalSuffix')}`}>
                 <Select value={sex} onValueChange={setSex}>
                   <SelectTrigger>
                     <SelectValue placeholder="—" />
@@ -833,7 +834,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
               label={`${t('adresse')}${onboarding ? ' *' : ''}`}
               value={adresse}
               onChange={(e) => setAdresse(e.target.value)}
-              autoComplete="street-address"
+              autoComplete="address-line1"
               required
             />
 
@@ -867,7 +868,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
             />
 
             {/* Herkunftsverband */}
-            <FormField label={t('federationOfOrigin')} helperText={t('federationOfOriginHint')}>
+            <FormField label={`${t('federationOfOrigin')} ${t('optionalSuffix')}`} helperText={t('federationOfOriginHint')}>
               <SearchableSelect
                 options={fedOptions}
                 value={federationOfOrigin}
@@ -884,7 +885,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
                 opening anything. Narrowed to the member's sport by
                 trainerLicenceOptions. Optional, so it does not affect the
                 onboarding gate. */}
-            <FormField label={t('trainerLicences')} helperText={t('trainerLicencesHint')}>
+            <FormField label={`${t('trainerLicences')} ${t('optionalSuffix')}`} helperText={t('trainerLicencesHint')}>
               <div className="flex flex-wrap gap-2">
                 {trainerLicenceOptions.map((code) => {
                   const active = trainerLicences.includes(code)
@@ -925,7 +926,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
                 ⚠ NOT a ClubDesk field, unlike its neighbours in this block: it
                 is saved with the ordinary profile write and is deliberately
                 absent from the /clubdesk-update diff. */}
-            <FormField label={t('kantonsschule')} helperText={t('kantonsschuleHint')}>
+            <FormField label={`${t('kantonsschule')} ${t('optionalSuffix')}`} helperText={t('kantonsschuleHint')}>
               <SearchableSelect
                 options={kantonsschuleOptions}
                 value={kantonsschule}
@@ -938,7 +939,8 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
             <FormInput
               label={`${t('ahvNummer')} ${t('optionalSuffix')}`}
               value={ahvNummer}
-              onChange={(e) => setAhvNummer(e.target.value)}
+              onChange={(e) => { setAhvNummer(e.target.value); setFieldErr((p) => ({ ...p, ahv: '' })) }}
+              aria-invalid={fieldErr.ahv ? true : undefined}
               onBlur={() => setFieldErr((p) => ({ ...p, ahv: normalizeAhv(ahvNummer).ok ? '' : t('invalidAhvFormat') }))}
               error={fieldErr.ahv}
               placeholder="756.XXXX.XXXX.XX"
@@ -949,7 +951,8 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
             <FormInput
               label={`${t('iban')} ${t('optionalSuffix')}`}
               value={iban}
-              onChange={(e) => setIban(e.target.value)}
+              onChange={(e) => { setIban(e.target.value); setFieldErr((p) => ({ ...p, iban: '' })) }}
+              aria-invalid={fieldErr.iban ? true : undefined}
               onBlur={() => setFieldErr((p) => ({ ...p, iban: !iban.trim() || isValidIban(iban) ? '' : t('invalidIban') }))}
               error={fieldErr.iban}
               placeholder="CH00 0000 0000 0000 0000 0"
@@ -1091,7 +1094,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
 
       {beforeActions && <div className="pt-2">{beforeActions}</div>}
 
-      <div className="sticky bottom-0 z-10 -mx-1 flex justify-end gap-3 border-t border-hairline bg-background/90 px-1 py-3 backdrop-blur">
+      <div className="flex justify-end gap-3 pt-2">
         {/* No onCancel = hard gate (Layout's forced onboarding): saving is the
             only way out, so no skip/cancel button is offered. */}
         {onCancel && (onboarding ? (

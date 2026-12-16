@@ -255,7 +255,7 @@ export default function TkExpensesPage() {
         ) : rows.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground/80">{t('tkExpensesEmpty')}</p>
         ) : (
-          <div className="scroll-fade-x overflow-x-auto">
+          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
