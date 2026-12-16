@@ -4,7 +4,7 @@ import { Coffee, ScrollText } from 'lucide-react'
 import { Badge } from '../../components/ui/badge'
 import { useDonateVisible } from '../support/donateConfig'
 
-const APP_VERSION = '2.78.0'
+const APP_VERSION = '2.78.1'
 
 interface ChangelogEntry {
   version: string
@@ -13,6 +13,28 @@ interface ChangelogEntry {
 }
 
 const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.78.1',
+    date: '16.12.2026',
+    sections: [
+      {
+        title: 'Added',
+        items: [
+          "eScoresheet training: admins can mark who has been trained on OpenVolley, and you see your own flag on your profile.",
+        ],
+      },
+      {
+        title: 'Fixed',
+        items: [
+          "Game scheduling on phones: the page menu opens the right menu again, and the header fits on every screen size.",
+          "Finance pages fit on phones, past games show the full team names next to the set scores, and the guide and help sheets no longer squash their text.",
+          "Menus and dialogs ignore stray taps while they close, wide buttons no longer lose taps at their edges, and password rules sit right under the new password.",
+          "Keyboard and screen-reader users: dialogs keep focus inside and hand it back when they close, the More menu closes with Escape, and going back returns you to where you were on the page.",
+          "Dark mode: checkboxes, date pickers and error messages are easier to read.",
+        ],
+      },
+    ],
+  },
   {
     version: '2.78.0',
     date: '16.12.2026',
