@@ -350,7 +350,7 @@ const subjectShowError = (subjectTouched || messageTouched) && subjectInvalid
           </section>
 
           {/* Footer */}
-          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2 border-t border-border">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3 border-t border-border sticky bottom-0 z-10 bg-card -mb-5 pb-5 sm:-mb-6 sm:pb-6">
             <Button type="button" variant="ghost" onClick={close} disabled={sending}>
               {t('dialog.cancel')}
             </Button>

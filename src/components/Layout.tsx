@@ -129,7 +129,7 @@ export default function Layout() {
           <Suspense fallback={<LoadingSpinner />}>
             <div
               key={location.pathname.split('/')[1] ?? ''}
-              className={`animate-route-in ${isDesktop && location.pathname.startsWith('/admin/explore') ? 'flex min-h-0 flex-1 flex-col' : ''}`}
+              className={`animate-route-in ${location.pathname.startsWith('/admin/explore') ? (isDesktop ? 'flex min-h-0 flex-1 flex-col' : 'md:h-full') : ''}`}
             >
               <Outlet />
             </div>

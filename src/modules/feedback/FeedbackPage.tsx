@@ -284,6 +284,7 @@ export default function FeedbackPage() {
             label={`${t('fieldTitle')} *`}
             htmlFor="feedback-title"
             error={touched.title && !title.trim() ? t('validationTitle') : undefined}
+            helperText={'\u00A0'}
           >
             <Input
               id="feedback-title"
@@ -292,6 +293,7 @@ export default function FeedbackPage() {
               onBlur={() => setTouched((v) => ({ ...v, title: true }))}
               placeholder={t('fieldTitlePlaceholder')}
               aria-invalid={touched.title && !title.trim()}
+              aria-describedby={touched.title && !title.trim() ? 'feedback-title-error' : undefined}
               required
             />
           </FormField>
@@ -302,6 +304,7 @@ export default function FeedbackPage() {
             label={`${t('fieldDescription')} *`}
             htmlFor="feedback-description"
             error={touched.description && !description.trim() ? t('validationDescription') : undefined}
+            helperText={'\u00A0'}
           >
             <Textarea
               id="feedback-description"
@@ -311,6 +314,7 @@ export default function FeedbackPage() {
               placeholder={t('fieldDescriptionPlaceholder')}
               rows={4}
               aria-invalid={touched.description && !description.trim()}
+              aria-describedby={touched.description && !description.trim() ? 'feedback-description-error' : undefined}
               required
             />
           </FormField>

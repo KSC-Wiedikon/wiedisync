@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Search, ArrowRight, X } from 'lucide-react'
@@ -215,7 +216,7 @@ export default function DelegationModal({
     )
   }
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" onClick={onClose}>
       <div className="absolute inset-0 bg-stone-900/60 backdrop-blur-sm dark:bg-black/70" />
       <div
@@ -302,5 +303,5 @@ export default function DelegationModal({
         )}
       </div>
     </div>
-  )
+  , document.body)
 }

@@ -22,7 +22,7 @@ export function FormField({ label, error, helperText, children, className, htmlF
     <div className={className}>
       {label && <Label htmlFor={htmlFor} className="mb-1.5 block">{label}</Label>}
       {children}
-      {error && <p id={htmlFor ? `${htmlFor}-error` : undefined} className="mt-1 animate-msg-in text-xs font-medium text-destructive">{error}</p>}
+      {error && <p id={htmlFor ? `${htmlFor}-error` : undefined} className="mt-1 animate-msg-in text-xs font-medium text-destructive dark:text-red-400">{error}</p>}
       {helperText && !error && <p className="mt-1 text-xs text-muted-foreground">{helperText}</p>}
     </div>
   )
