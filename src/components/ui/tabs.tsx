@@ -26,7 +26,7 @@ function Tabs({
 // No pinned height: a wrapping strip grows instead of painting over the content
 // below it (the old `h-9` trap, see memory "TabsList wrap overlap").
 const tabsListVariants = cva(
-  "group/tabs-list inline-flex h-auto w-fit items-center text-muted-foreground group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col",
+  "group/tabs-list relative inline-flex h-auto w-fit items-center text-muted-foreground group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col",
   {
     variants: {
       variant: {
@@ -48,16 +48,62 @@ const tabsListVariants = cva(
 function TabsList({
   className,
   variant = "default",
+  children,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> &
   VariantProps<typeof tabsListVariants>) {
+  const listRef = React.useRef<HTMLDivElement>(null)
+  // Segmented control: one "card" chip glides to the active tab instead of each tab
+  // swapping its own background. `box` is null until measured (and for other variants),
+  // in which case the triggers paint their own active background as before.
+  const [box, setBox] = React.useState<{ x: number; y: number; w: number; h: number } | null>(null)
+  const [animate, setAnimate] = React.useState(false)
+  const glide = variant === "default"
+
+  React.useLayoutEffect(() => {
+    const list = listRef.current
+    if (!glide || !list) return
+    const measure = () => {
+      const tab = list.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
+      if (!tab || tab.offsetWidth === 0) return setBox(null)
+      setBox({ x: tab.offsetLeft, y: tab.offsetTop, w: tab.offsetWidth, h: tab.offsetHeight })
+    }
+    measure()
+    const mo = new MutationObserver(measure)
+    mo.observe(list, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-state"] })
+    const ro = new ResizeObserver(measure)
+    ro.observe(list)
+    // Switch the transition on only after the first paint, so the chip never glides in from 0.
+    const raf = requestAnimationFrame(() => setAnimate(true))
+    return () => {
+      mo.disconnect()
+      ro.disconnect()
+      cancelAnimationFrame(raf)
+    }
+  }, [glide])
+
   return (
     <TabsPrimitive.List
+      ref={listRef}
       data-slot="tabs-list"
       data-variant={variant}
+      data-glide={glide && box ? "on" : undefined}
       className={cn(tabsListVariants({ variant }), className)}
       {...props}
-    />
+    >
+      {glide && box && (
+        <span
+          aria-hidden="true"
+          data-slot="tabs-glide"
+          className={cn(
+            "pointer-events-none absolute left-0 top-0 rounded-lg bg-card shadow-sm dark:bg-input",
+            animate && "transition-[transform,width,height] duration-200 ease-in-out-strong"
+          )}
+          style={{ width: box.w, height: box.h, transform: `translate(${box.x}px, ${box.y}px)` }}
+        />
+      )}
+      {children}
+    </TabsPrimitive.List>
   )
 }
 
@@ -71,7 +117,7 @@ function TabsTrigger({
       className={cn(
         "relative inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-transparent px-3 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 sm:h-7 sm:text-[13px] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         // default (segmented)
-        "group-data-[variant=default]/tabs-list:hover:bg-stone-200/60 dark:group-data-[variant=default]/tabs-list:hover:bg-white/5 group-data-[variant=default]/tabs-list:data-[state=active]:bg-card group-data-[variant=default]/tabs-list:data-[state=active]:text-foreground group-data-[variant=default]/tabs-list:data-[state=active]:shadow-sm dark:group-data-[variant=default]/tabs-list:data-[state=active]:bg-input",
+        "group-data-[variant=default]/tabs-list:hover:bg-stone-200/60 dark:group-data-[variant=default]/tabs-list:hover:bg-white/5 group-data-[variant=default]/tabs-list:data-[state=active]:bg-card group-data-[variant=default]/tabs-list:data-[state=active]:text-foreground group-data-[variant=default]/tabs-list:data-[state=active]:shadow-sm dark:group-data-[variant=default]/tabs-list:data-[state=active]:bg-input group-data-[glide=on]/tabs-list:data-[state=active]:bg-transparent! group-data-[glide=on]/tabs-list:data-[state=active]:shadow-none! dark:group-data-[glide=on]/tabs-list:data-[state=active]:bg-transparent!",
         // line (underline)
         "group-data-[variant=line]/tabs-list:flex-none group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:px-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:font-semibold group-data-[variant=line]/tabs-list:data-[state=active]:text-foreground",
         "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:-bottom-px group-data-[orientation=horizontal]/tabs:after:h-[1.5px] group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100",

@@ -20,6 +20,7 @@ import ImpersonationBanner from './ImpersonationBanner'
 import ActingBanner from './ActingBanner'
 import { HouseholdSwitcherProvider } from './HouseholdSwitcher'
 import ProfileEditModal from '../modules/auth/ProfileEditModal'
+import { TooltipProvider } from './ui/tooltip'
 
 export default function Layout() {
   const [moreOpen, setMoreOpen] = useState(false)
@@ -74,6 +75,7 @@ export default function Layout() {
 
   return (
     <HouseholdSwitcherProvider>
+    <TooltipProvider>
     <div className={`flex h-dvh flex-col bg-background ${bannerOnTop ? '' : 'pt-safe'}`}>
       {/* Chrome + page mount only once auth/team context is ready; while the
           page's own data loads they render underneath <BootOverlay/> (masked). */}
@@ -123,9 +125,17 @@ export default function Layout() {
             </div>
           )}
           {/* For the pages loaded on demand (App.tsx). */}
-          <Suspense fallback={<LoadingSpinner />}>
-            <Outlet />
-          </Suspense>
+          {/* Fade-through between top-level sections (150 ms, no travel, skipped under
+              reduced motion). Keyed on the first path segment only, so moving between
+              pages of one section — or changing /teams/1 to /teams/2 — never remounts. */}
+          <div
+            key={location.pathname.split('/')[1] ?? ''}
+            className={`animate-route-in ${isDesktop && location.pathname.startsWith('/admin/explore') ? 'flex min-h-0 flex-1 flex-col' : ''}`}
+          >
+            <Suspense fallback={<LoadingSpinner />}>
+              <Outlet />
+            </Suspense>
+          </div>
           {/* Not under live scoring either: a phone at the court must not scroll. */}
           {!(isDesktop && location.pathname.startsWith('/admin/explore'))
             && !location.pathname.startsWith('/live/score/') && (
@@ -194,6 +204,7 @@ export default function Layout() {
         />
       )}
     </div>
+    </TooltipProvider>
     </HouseholdSwitcherProvider>
   )
 }

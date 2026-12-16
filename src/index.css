@@ -298,13 +298,120 @@
 }
 
 .animate-sheet-up { animation: sheet-slide-up 220ms var(--ease-drawer) both; }
-.animate-sheet-down { animation: sheet-slide-down 200ms ease-in both; }
+.animate-sheet-down { animation: sheet-slide-down 170ms ease-in both; }
 .animate-fade-in { animation: fade-in 200ms var(--ease-out-strong) both; }
 .animate-fade-out { animation: fade-out 150ms ease-in both; }
 .animate-slide-in-left { animation: slide-in-left 200ms var(--ease-out-strong) both; }
 .animate-slide-out-left { animation: slide-out-left 150ms ease-in both; }
 .animate-modal-enter { animation: modal-enter 160ms var(--ease-out-strong) both; }
 .animate-modal-exit { animation: modal-exit 140ms ease-in both; }
+
+/* Menus, popovers, selects, tooltips: enter from scale .95 at the trigger origin
+   (each component sets transform-origin from its Radix var), leave faster. The
+   duration is overridable per element via --pop-in-duration (tooltips use 125 ms). */
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes pop-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.95); }
+}
+.animate-pop-in { animation: pop-in var(--pop-in-duration, 200ms) var(--ease-out-strong) both; }
+.animate-pop-out { animation: pop-out 150ms ease-in both; }
+
+/* Sheets: right and top sides (bottom/left already exist above). */
+@keyframes slide-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes slide-out-right {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+@keyframes slide-in-top {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+@keyframes slide-out-top {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100%); }
+}
+.animate-slide-in-right { animation: slide-in-right 200ms var(--ease-drawer) both; }
+.animate-slide-out-right { animation: slide-out-right 150ms ease-in both; }
+.animate-slide-in-top { animation: slide-in-top 200ms var(--ease-drawer) both; }
+.animate-slide-out-top { animation: slide-out-top 150ms ease-in both; }
+
+/* Collapsible / accordion: height auto → measured by Radix into a CSS var. Overflow is
+   only clipped while it runs, so focus rings and popovers inside stay visible at rest. */
+@keyframes collapsible-down {
+  from { height: 0; overflow: hidden; }
+  to { height: var(--radix-collapsible-content-height); overflow: hidden; }
+}
+@keyframes collapsible-up {
+  from { height: var(--radix-collapsible-content-height); overflow: hidden; }
+  to { height: 0; overflow: hidden; }
+}
+.animate-collapsible-down { animation: collapsible-down 200ms var(--ease-in-out-strong); }
+.animate-collapsible-up { animation: collapsible-up 150ms var(--ease-in-out-strong); }
+
+/* Content arriving after a skeleton (or an empty state appearing): a short fade-up so
+   the swap is not a hard cut. */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-reveal { animation: reveal-up 200ms var(--ease-out-strong) both; }
+/* Route change (m3 fade-through): quick, no travel, so a page never feels slow. */
+@keyframes route-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-route-in { animation: route-in 150ms var(--ease-out-strong) both; }
+/* Stagger: set style="--i: n" (cap n at 5, ~40 ms apart) on siblings that arrive together. */
+.stagger-item {
+  animation: reveal-up 200ms var(--ease-out-strong) both;
+  animation-delay: calc(min(var(--i, 0), 5) * 40ms);
+}
+
+/* Skeleton shimmer: a soft highlight sweeps across (transform only). Each skeleton
+   starts at its own phase (--shimmer-delay) so a stack does not pulse in lockstep. */
+@keyframes skeleton-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@layer components {
+  .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+}
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: skeleton-sweep 1.6s var(--ease-in-out-strong) infinite;
+  animation-delay: var(--shimmer-delay, 0s);
+}
+.dark .skeleton-shimmer::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+}
+
+/* Toasts: sonner's default curve overshoots (a bounce); keep its timings, drop the bounce. */
+[data-sonner-toast] {
+  transition-timing-function: var(--ease-out-strong) !important;
+}
+
+/* Theme toggle: circular reveal from the tapped button (see ThemeProvider). The
+   default cross-fade is switched off so only the clip-path animation runs. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
 
 /* Marquee (Magic UI) — horizontal/vertical ticker. The component sets
    --duration and --gap inline; the keyframe shifts one full content copy plus a
@@ -375,6 +482,11 @@ input[type="number"] {
 
 /* Accessibility: respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
+  .animate-pop-in, .animate-pop-out, .animate-collapsible-down, .animate-collapsible-up,
+  .animate-reveal, .animate-route-in, .stagger-item, .skeleton-shimmer::after,
+  .animate-slide-in-right, .animate-slide-out-right, .animate-slide-in-top, .animate-slide-out-top { animation: none; }
+  [data-sonner-toast] { transition-duration: 1ms !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 1ms !important; }
   .animate-game-pulse { animation: none; }
   .animate-score-bump { animation: none; }
   /* Keep the ticker static (readable in place) rather than looping once and
