@@ -4,7 +4,7 @@ import { Coffee, ScrollText } from 'lucide-react'
 import { Badge } from '../../components/ui/badge'
 import { useDonateVisible } from '../support/donateConfig'
 
-const APP_VERSION = '2.77.0'
+const APP_VERSION = '2.78.0'
 
 interface ChangelogEntry {
   version: string
@@ -13,6 +13,21 @@ interface ChangelogEntry {
 }
 
 const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.78.0',
+    date: '16.12.2026',
+    sections: [
+      {
+        title: 'Changed',
+        items: [
+          "Smoother everywhere: menus, pop-ups and side sheets open and close with a quick, gentle motion, tabs glide, lists ease in, and switching between light and dark ripples across the screen. Reduced-motion settings are respected.",
+          "Clearer forms: optional fields say so, mistakes are flagged as you leave a field, password rules tick off as you type, and the Save buttons say what they do. Deleting an ID document now takes a press-and-hold, so it can't happen by accident.",
+          "Easier to use: search ignores accents and word order, the copy button confirms with a little check, and screens fit properly on phones with moving browser bars.",
+          "A small confetti burst when you finish setting up your profile. Welcome to the club!",
+        ],
+      },
+    ],
+  },
   {
     version: '2.77.0',
     date: '14.12.2026',
