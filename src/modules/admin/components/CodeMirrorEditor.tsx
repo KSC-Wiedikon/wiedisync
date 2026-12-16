@@ -146,7 +146,7 @@ export default function CodeMirrorEditor({
           // supposed to explain.
           '@media (max-width: 767px)': {
             '.cm-tooltip-autocomplete': { maxWidth: 'calc(100vw - 1.5rem)' },
-            '.cm-tooltip-autocomplete > ul': { maxHeight: '45vh' },
+            '.cm-tooltip-autocomplete > ul': { maxHeight: '45dvh' },
             '.cm-tooltip-autocomplete > ul > li': { padding: '9px 10px', lineHeight: '1.25' },
             '.cm-completionInfo': { display: 'none' },
           },
@@ -210,7 +210,7 @@ export default function CodeMirrorEditor({
     // a query taller than the box scrolls instead of being clipped.
     <div
       ref={containerRef}
-      className="resize-y overflow-hidden rounded-lg border border-input bg-card min-h-[160px] h-[220px] max-h-[70vh] md:h-[260px] [&_.cm-editor]:h-full"
+      className="resize-y overflow-hidden rounded-lg border border-input bg-card min-h-[160px] h-[220px] max-h-[70dvh] md:h-[260px] [&_.cm-editor]:h-full"
     />
   )
 }

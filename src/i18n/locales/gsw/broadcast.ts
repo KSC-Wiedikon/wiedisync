@@ -6,6 +6,7 @@ export default {
     title: 'Kontaktiere',
     cancel: 'Abbreche',
     send: 'Schicke',
+    sendTo: 'A {{count}} Person(e) schicke',
     sending: 'Wird gschickt…',
     confirmTitle: 'Broadcast schicke?',
     confirm: 'Du schicksch das a {{count}} Person(e). Wiiter?',
@@ -36,11 +37,13 @@ export default {
   subject: {
     label: 'Betreff',
     placeholder: 'Churze Betreff (3-200 Zeiche)',
+    error: '3 bis 200 Zeiche bruuche',
   },
   message: {
     label: 'Nachricht',
     placeholder: 'Dini Nachricht …',
     counter: '{{used}} / {{max}}',
+    error: 'Schriib e Nachricht',
   },
   toast: {
     sent: 'Broadcast gschickt: {{count}} Empfänger',
