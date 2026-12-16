@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-sm font-medium transition-[color,background-color,border-color,box-shadow,transform,scale] duration-150 ease-out-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-sm font-medium transition-[color,background-color,border-color,box-shadow,transform,scale] duration-150 ease-out-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97] [&.w-full]:active:scale-[0.99] [&.flex-1]:active:scale-[0.99] [&.block]:active:scale-[0.99] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -38,7 +38,7 @@ const buttonVariants = cva(
         lg: "h-11 px-6 font-semibold",
         icon: "h-11 w-11 sm:h-9 sm:w-9",
         "icon-sm": "h-9 w-9 sm:h-8 sm:w-8",
-        tool: "h-11 flex-1 basis-0 gap-1.5 rounded-md px-2 text-[13px] sm:h-8 sm:flex-none sm:basis-auto sm:px-3 sm:text-xs [&_svg]:[stroke-width:1.75]",
+        tool: "active:scale-[0.99] h-11 flex-1 basis-0 gap-1.5 rounded-md px-2 text-[13px] sm:h-8 sm:flex-none sm:basis-auto sm:px-3 sm:text-xs [&_svg]:[stroke-width:1.75]",
       },
     },
     defaultVariants: {

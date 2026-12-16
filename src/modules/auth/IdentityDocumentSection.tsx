@@ -328,7 +328,7 @@ export default function IdentityDocumentSection() {
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleKeyAction() } }}
               placeholder={t('idPasswordPlaceholder')}
               aria-label={t('idPasswordPlaceholder')}
-              className="h-11 flex-1 rounded-lg border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-input/20"
+              className="h-11 sm:flex-1 rounded-lg border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-input/20"
             />
             <Button type="button" onClick={() => void handleKeyAction()} loading={busy} disabled={!password}>
               <Lock className="mr-1.5 h-4 w-4" aria-hidden="true" />

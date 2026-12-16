@@ -114,7 +114,7 @@ export default function ChangePasswordModal({ onClose }: ChangePasswordModalProp
         {error && <p className="text-xs text-destructive">{error}</p>}
 
         <div className="flex justify-end gap-2 pt-1">
-          <Button variant="outline" onClick={onClose} disabled={busy}>{t('cancel')}</Button>
+          <Button variant="outline" onClick={onClose} disabled={busy}>{t('common:cancel')}</Button>
           <Button
             onClick={() => void submit()}
             loading={busy}
