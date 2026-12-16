@@ -123,8 +123,16 @@ export default function Layout() {
             </div>
           )}
           {/* For the pages loaded on demand (App.tsx). */}
+          {/* Fade-through between top-level sections (150 ms, no travel, skipped under
+              reduced motion). Keyed on the first path segment only, so moving between
+              pages of one section — or changing /teams/1 to /teams/2 — never remounts. */}
           <Suspense fallback={<LoadingSpinner />}>
-            <Outlet />
+            <div
+              key={location.pathname.split('/')[1] ?? ''}
+              className={`animate-route-in ${isDesktop && location.pathname.startsWith('/admin/explore') ? 'flex min-h-0 flex-1 flex-col' : ''}`}
+            >
+              <Outlet />
+            </div>
           </Suspense>
           {/* Not under live scoring either: a phone at the court must not scroll. */}
           {!(isDesktop && location.pathname.startsWith('/admin/explore'))
