@@ -51,12 +51,12 @@ export default function SwitchToggle({
       >
         <span
           className={cn(
-            'inline-flex items-center justify-center overflow-hidden rounded-full bg-white shadow transition-transform duration-150 ease-out-strong motion-reduce:transition-none group-active/sw:scale-x-125 group-active/sw:scale-y-90',
+            'inline-flex items-center justify-center overflow-hidden rounded-full bg-white shadow transition-[translate,scale] duration-150 ease-out-strong motion-reduce:transition-none motion-safe:group-active/sw:scale-x-125 motion-safe:group-active/sw:scale-y-90',
             enabled ? 'origin-right' : 'origin-left',
             isMd ? 'h-5 w-5' : 'h-4 w-4',
           )}
           style={{
-            transform: `translateX(${enabled ? (isMd ? '1.375rem' : '1.125rem') : '0.125rem'})`,
+            translate: enabled ? (isMd ? '1.375rem' : '1.125rem') : '0.125rem',
           }}
         >
           <span className={cn('flex items-center justify-center text-stone-500 [&_svg]:h-full [&_svg]:w-full', isMd ? 'h-3.5 w-3.5' : 'h-3 w-3')}>

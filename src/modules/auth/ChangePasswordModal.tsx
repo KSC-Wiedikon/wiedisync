@@ -110,7 +110,7 @@ export default function ChangePasswordModal({ onClose }: ChangePasswordModalProp
           </div>
         ))}
 
-        {next && <PasswordRules password={next} />}
+        <PasswordRules password={next} />
 
         {error && <p className="text-xs text-destructive">{error}</p>}
 

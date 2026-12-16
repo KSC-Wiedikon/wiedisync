@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, type ButtonProps } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -45,6 +45,10 @@ export default function HoldToConfirmButton({ onConfirm, duration = 1000, childr
       aria-describedby={hintId}
       className={cn('relative select-none overflow-hidden [-webkit-touch-callout:none]', className)}
       onPointerDown={(e) => { if (e.button === 0) { e.currentTarget.setPointerCapture?.(e.pointerId); start() } }}
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect()
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) stop()
+      }}
       onPointerUp={stop}
       onPointerCancel={stop}
       onLostPointerCapture={stop}
@@ -59,14 +63,16 @@ export default function HoldToConfirmButton({ onConfirm, duration = 1000, childr
       {/* Fill: fills linearly over the hold, drains back quickly on release. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 origin-left bg-black/25"
+        data-holding={holding}
+        className="hold-fill pointer-events-none absolute inset-0 origin-left bg-black/25"
         style={{
+          '--hold-ms': `${duration}ms`,
           transform: `scaleX(${holding ? 1 : 0})`,
           transition: holding ? `transform ${duration}ms linear` : 'transform 200ms var(--ease-out-strong)',
-        }}
+        } as CSSProperties}
       />
       <span className="relative inline-flex items-center gap-1.5">{children}</span>
-      <span id={hintId} className="sr-only">{t('holdToConfirm')}</span>
+      <span id={hintId} aria-hidden="true" className="sr-only">{t('holdToConfirm')}</span>
     </Button>
   )
 }

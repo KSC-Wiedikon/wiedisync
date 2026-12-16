@@ -417,8 +417,11 @@ input[type="number"] {
 .success-check-path { stroke-dasharray: 24; stroke-dashoffset: 24; }
 .success-check-play .success-check-path { animation: check-draw 260ms var(--ease-out-strong) 60ms forwards; }
 
-@keyframes pulse-confirm { 40% { scale: 1.08 } }
-.animate-pulse-confirm { animation: pulse-confirm 280ms var(--ease-out-strong); }
+@keyframes pulse-confirm { 40% { scale: 1.04 } }
+.animate-pulse-confirm { animation: pulse-confirm 200ms var(--ease-out-strong); }
+
+/* Hold fill shows elapsed time, so keep its fill-in under reduced motion (the global clamp would zero it). */
+@media (prefers-reduced-motion: reduce) { .hold-fill[data-holding="true"] { transition-duration: var(--hold-ms) !important } }
 
 @keyframes spinner-in { from { opacity: 0; scale: 0.5 } to { opacity: 1; scale: 1 } }
 .animate-spinner-in { animation: spinner-in 160ms var(--ease-out-strong) both; }

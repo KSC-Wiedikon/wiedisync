@@ -47,7 +47,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
             ref={ref}
             id={inputId}
             type={isPassword && showPassword ? 'text' : type}
-            className={cn(isPassword && 'pr-10', error && 'border-destructive', className)}
+            className={cn(isPassword && 'pr-10', error && 'border-destructive animate-field-shake', className)}
             aria-invalid={error ? true : undefined}
             aria-describedby={error && inputId ? `${inputId}-error` : undefined}
             {...props}
@@ -58,7 +58,6 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
               onClick={() => setShowPassword((v) => !v)}
               className="absolute right-3 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={showPassword ? t('hidePassword') : t('showPassword')}
-              aria-pressed={showPassword}
             >
               <SwapIcon active={showPassword} off={<Eye size={18} />} on={<EyeOff size={18} />} />
             </button>
@@ -84,7 +83,7 @@ export const FormTextarea = forwardRef<HTMLTextAreaElement, FormTextareaProps>(
         <Textarea
           ref={ref}
           id={inputId}
-          className={cn('min-h-[44px]', error && 'border-destructive', className)}
+          className={cn('min-h-[44px]', error && 'border-destructive animate-field-shake', className)}
           {...props}
         />
       </FormField>

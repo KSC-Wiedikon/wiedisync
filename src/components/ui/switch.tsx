@@ -22,7 +22,7 @@ const Switch = React.forwardRef<
     <SwitchPrimitives.Thumb
       className={cn(
         // Squash on press (origin on the side it travels from); state flips on the same frame.
-        "pointer-events-none block h-4 w-4 rounded-full bg-white shadow ring-0 transition-transform duration-150 ease-out-strong group-active/sw:scale-x-125 group-active/sw:scale-y-90 data-[state=checked]:origin-right data-[state=checked]:translate-x-[18px] data-[state=unchecked]:origin-left data-[state=unchecked]:translate-x-0.5"
+        "pointer-events-none block h-4 w-4 rounded-full bg-white shadow ring-0 transition-transform duration-150 ease-out-strong motion-safe:group-active/sw:scale-x-125 motion-safe:group-active/sw:scale-y-90 data-[state=checked]:origin-right data-[state=checked]:translate-x-[18px] data-[state=unchecked]:origin-left data-[state=unchecked]:translate-x-0.5"
       )}
     />
   </SwitchPrimitives.Root>

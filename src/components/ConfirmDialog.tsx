@@ -40,6 +40,7 @@ export default function ConfirmDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription className="whitespace-pre-line break-words">{message}</AlertDialogDescription>
+          {hold && <p className="text-xs text-muted-foreground">{t('holdToConfirm')}</p>}
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={onClose}>{t('cancel')}</AlertDialogCancel>

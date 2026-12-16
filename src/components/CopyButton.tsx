@@ -25,6 +25,7 @@ interface CopyButtonProps {
  */
 export default function CopyButton({ value, title, label, copiedLabel, failedMessage, className }: CopyButtonProps) {
   const [copied, setCopied] = useState(false)
+  const [copyCount, setCopyCount] = useState(0)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
@@ -32,6 +33,7 @@ export default function CopyButton({ value, title, label, copiedLabel, failedMes
     try {
       await navigator.clipboard.writeText(value)
       setCopied(true)
+      setCopyCount((n) => n + 1)
       window.clearTimeout(timer.current)
       timer.current = window.setTimeout(() => setCopied(false), 1500)
     } catch {
@@ -53,13 +55,14 @@ export default function CopyButton({ value, title, label, copiedLabel, failedMes
       <SwapIcon
         active={copied}
         off={<Copy className="h-3.5 w-3.5" />}
-        on={<SuccessCheck play={copied} className="h-3.5 w-3.5 text-green-600 dark:text-green-400" />}
+        on={<SuccessCheck key={copyCount} play className="h-3.5 w-3.5 text-green-600 dark:text-green-400" />}
       />
       {label && (
-        <span key={copied ? 'done' : 'idle'} className={copied ? 'animate-swap-in' : undefined} aria-live="polite">
+        <span key={copied ? 'done' : 'idle'} className={copied ? 'animate-swap-in' : undefined}>
           {copied && copiedLabel ? copiedLabel : label}
         </span>
       )}
+      <span className="sr-only" aria-live="polite">{copied ? (copiedLabel ?? title) : ''}</span>
     </Button>
   )
 }
