@@ -123,7 +123,7 @@ export default function BroadcastDialog({
   const [messageTouched, setMessageTouched] = useState(false)
 const subjectShowError = (subjectTouched || messageTouched) && subjectInvalid
 
-  const sendDisabled = sending || noChannel || messageEmpty || messageTooLong || subjectInvalid
+  const sendDisabled = sending || noChannel || messageEmpty || messageTooLong || subjectInvalid || previewLoading
 
   const recipientCount = preview?.recipientCount ?? 0
   const memberCount = preview?.breakdown.members ?? 0
