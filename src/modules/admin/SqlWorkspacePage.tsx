@@ -724,7 +724,7 @@ export default function SqlWorkspacePage() {
               <span className="hidden shrink-0 text-[10px] uppercase tracking-wide text-muted-foreground sm:inline">
                 {t('sqlWorkspaceRecent')}
               </span>
-              <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto overflow-y-hidden scroll-fade-x">
+              <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto overflow-y-hidden [mask-image:linear-gradient(to_right,#000_calc(100%-1.25rem),transparent)]">
                 {recent.slice(0, 10).map((r) => (
                   <Button
                     key={r.ts}

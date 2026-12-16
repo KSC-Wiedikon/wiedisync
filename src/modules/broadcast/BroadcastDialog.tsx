@@ -121,6 +121,7 @@ export default function BroadcastDialog({
   // Inline validation: only after the field was left, so nobody is scolded mid-typing.
   const [subjectTouched, setSubjectTouched] = useState(false)
   const [messageTouched, setMessageTouched] = useState(false)
+const subjectShowError = (subjectTouched || messageTouched) && subjectInvalid
 
   const sendDisabled = sending || noChannel || messageEmpty || messageTooLong || subjectInvalid
 
@@ -307,14 +308,15 @@ export default function BroadcastDialog({
                 placeholder={t('subject.placeholder')}
                 maxLength={SUBJECT_MAX}
                 className="mt-1"
-                aria-invalid={(subjectTouched && subjectInvalid) || undefined}
-                aria-describedby={subjectTouched && subjectInvalid ? 'broadcast-subject-error' : undefined}
+                aria-invalid={subjectShowError || undefined}
+                aria-describedby="broadcast-subject-hint"
               />
-              {subjectTouched && subjectInvalid && (
-                <p id="broadcast-subject-error" className="mt-1 text-xs text-destructive">
-                  {t('subject.error')}
-                </p>
-              )}
+              <p
+                id="broadcast-subject-hint"
+                className={`mt-1 text-xs ${subjectShowError ? 'text-destructive' : 'text-muted-foreground'}`}
+              >
+                {t('subject.error')}
+              </p>
             </section>
           )}
 
@@ -333,8 +335,10 @@ export default function BroadcastDialog({
               maxLength={MESSAGE_MAX}
               className="mt-1"
               aria-invalid={(messageTouched && messageEmpty) || messageTooLong || undefined}
+              aria-describedby="broadcast-message-hint"
             />
             <p
+              id="broadcast-message-hint"
               className={`mt-1 text-xs ${
                 messageTooLong || (messageTouched && messageEmpty) ? 'text-destructive' : 'text-muted-foreground'
               }`}
@@ -346,7 +350,7 @@ export default function BroadcastDialog({
           </section>
 
           {/* Footer */}
-          <div className="sticky bottom-0 z-10 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t border-border bg-background pt-3 pb-1">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2 border-t border-border">
             <Button type="button" variant="ghost" onClick={close} disabled={sending}>
               {t('dialog.cancel')}
             </Button>
@@ -358,7 +362,7 @@ export default function BroadcastDialog({
             >
               {sending
                 ? t('dialog.sending')
-                : recipientCount > 0
+                : !previewLoading && recipientCount > 0
                   ? t('dialog.sendTo', { count: recipientCount })
                   : t('dialog.send')}
             </Button>
