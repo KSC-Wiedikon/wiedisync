@@ -322,6 +322,20 @@ export default function MoreSheet({ onClose, unreadNotifications = 0, onOpenNoti
     }
   }, [])
 
+  // Modal focus management (same as NotificationPanel): focus the dialog on open,
+  // give focus back to the trigger on close, Escape closes.
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    dialogRef.current?.focus()
+    return () => previouslyFocused?.focus?.()
+  }, [])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') startClose() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [startClose])
+
   return (
     <div className="fixed inset-0 z-50" onClick={startClose}>
       {/* Backdrop */}
@@ -331,7 +345,12 @@ export default function MoreSheet({ onClose, unreadNotifications = 0, onOpenNoti
           container so iOS Safari doesn't lose touch-scroll when the parent
           carries an active transform from the slide-up keyframes. */}
       <div
-        className={`absolute bottom-0 left-0 right-0 flex max-h-[85vh] flex-col rounded-t-2xl border border-b-0 border-border bg-card shadow-xl ${closing ? 'animate-sheet-down' : 'animate-sheet-up'}`}
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('more')}
+        tabIndex={-1}
+        className={`outline-none absolute bottom-0 left-0 right-0 flex max-h-[85vh] flex-col rounded-t-2xl border border-b-0 border-border bg-card shadow-xl ${closing ? 'animate-sheet-down' : 'animate-sheet-up'}`}
         style={dragY > 0 ? { transform: `translateY(${dragY}px)`, transition: 'none' } : undefined}
         onClick={(e) => e.stopPropagation()}
         onAnimationEnd={(e) => { if (e.target === e.currentTarget) onAnimEnd() }}

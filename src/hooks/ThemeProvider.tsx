@@ -54,6 +54,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
     // Same-document view transition: snapshot, swap the theme, then reveal the new
     // snapshot through a circle that grows from the pressed button. Instant fallback above.
+    // Taps are swallowed by the snapshot layer until it ends (pointer-events: none on
+    // ::view-transition does not help in Chromium), so keep it under 200 ms.
     const x = lastPress?.x ?? window.innerWidth / 2
     const y = lastPress?.y ?? window.innerHeight / 2
     const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
@@ -64,7 +66,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     transition.ready.then(() => {
       document.documentElement.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 250, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', pseudoElement: '::view-transition-new(root)' },
+        { duration: 180, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', pseudoElement: '::view-transition-new(root)' },
       )
     }).catch(() => {})
   }

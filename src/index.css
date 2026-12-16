@@ -78,6 +78,7 @@
 }
 
 .dark {
+  color-scheme: dark; /* native checkboxes, date/time pickers, scrollbars */
   --background: hsl(222 47% 11%);
   --foreground: hsl(210 40% 96%);
   --card: hsl(217 33% 17%);
