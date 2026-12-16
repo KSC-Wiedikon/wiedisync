@@ -8,6 +8,15 @@ All notable changes to Wiedisync, the KSC Wiedikon members' platform. This file 
 
 - eScoresheet training flag (migration 465): admins mark who has been trained on OpenVolley, in the Explorer grid (also in bulk). With the scorer licence it says who may use OpenVolley. Members see their own flag on their profile.
 
+## v2.78.0 — 2026-12-16
+
+### Changed
+
+- Smoother everywhere: menus, pop-ups and side sheets open and close with a quick, gentle motion, tabs glide, lists ease in, and switching between light and dark ripples across the screen. Reduced-motion settings are respected.
+- Clearer forms: optional fields say so, mistakes are flagged as you leave a field, password rules tick off as you type, and the Save buttons say what they do. Deleting an ID document now takes a press-and-hold, so it can't happen by accident.
+- Easier to use: search ignores accents and word order, the copy button confirms with a little check, and screens fit properly on phones with moving browser bars.
+- A small confetti burst when you finish setting up your profile. Welcome to the club!
+
 ## v2.77.0 — 2026-12-14
 
 ### Added
