@@ -106,6 +106,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
   const [trainerLicences, setTrainerLicences] = useState<TrainerLicence[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [fieldErr, setFieldErr] = useState<Record<string, string>>({})
   const [resetSent, setResetSent] = useState(false)
   const [changePwOpen, setChangePwOpen] = useState(false)
   const [resetLoading, setResetLoading] = useState(false)
@@ -674,7 +675,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
       </div>
 
       <FormInput
-        label={t('nickname')}
+        label={`${t('nickname')} ${t('optionalSuffix')}`}
         type="text"
         value={nickname}
         onChange={(e) => setNickname(e.target.value)}
@@ -693,13 +694,18 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
         label={`${t('phone')}${onboarding ? ' *' : ''}`}
         type="tel"
         value={phone}
-        onChange={(e) => setPhone(e.target.value)}
+        onChange={(e) => { setPhone(e.target.value); setFieldErr((p) => ({ ...p, phone: '' })) }}
+        aria-invalid={fieldErr.phone ? true : undefined}
+        autoComplete="tel"
+        onBlur={() => setFieldErr((p) => ({ ...p, phone: !phone.trim() || normalizePhone(phone).ok ? '' : t('invalidPhoneFormat') }))}
+        error={fieldErr.phone}
+        placeholder="+41 79 123 45 67"
         required
       />
 
       <div className="grid grid-cols-1 gap-4">
         <FormInput
-          label={t('number')}
+          label={`${t('number')} ${t('optionalSuffix')}`}
           type="number"
           min={0}
           max={99}
@@ -716,7 +722,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
       </div>
 
       {/* Position (checkbox dropdown) */}
-      <FormField label={t('position')}>
+      <FormField label={`${t('position')} ${t('optionalSuffix')}`}>
         <div
           className="relative"
           onKeyDown={(e) => {
@@ -799,7 +805,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
           <div className="space-y-4 border-t border-border px-4 py-4">
             {/* Anrede + Geschlecht */}
             <div className="grid grid-cols-2 gap-4">
-              <FormField label={t('anrede')}>
+              <FormField label={`${t('anrede')} ${t('optionalSuffix')}`}>
                 <Select value={anrede} onValueChange={setAnrede}>
                   <SelectTrigger>
                     <SelectValue placeholder="—" />
@@ -810,7 +816,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
                   </SelectContent>
                 </Select>
               </FormField>
-              <FormField label={t('sex')}>
+              <FormField label={`${t('sex')} ${t('optionalSuffix')}`}>
                 <Select value={sex} onValueChange={setSex}>
                   <SelectTrigger>
                     <SelectValue placeholder="—" />
@@ -828,6 +834,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
               label={`${t('adresse')}${onboarding ? ' *' : ''}`}
               value={adresse}
               onChange={(e) => setAdresse(e.target.value)}
+              autoComplete="address-line1"
               required
             />
 
@@ -837,6 +844,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
                 label={`${t('plz')}${onboarding ? ' *' : ''}`}
                 value={plz}
                 onChange={(e) => setPlz(e.target.value)}
+                autoComplete="postal-code"
                 inputMode="numeric"
                 maxLength={4}
                 required
@@ -845,6 +853,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
                 label={`${t('ort')}${onboarding ? ' *' : ''}`}
                 value={ort}
                 onChange={(e) => setOrt(e.target.value)}
+                autoComplete="address-level2"
                 required
               />
             </div>
@@ -859,7 +868,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
             />
 
             {/* Herkunftsverband */}
-            <FormField label={t('federationOfOrigin')} helperText={t('federationOfOriginHint')}>
+            <FormField label={`${t('federationOfOrigin')} ${t('optionalSuffix')}`} helperText={t('federationOfOriginHint')}>
               <SearchableSelect
                 options={fedOptions}
                 value={federationOfOrigin}
@@ -876,7 +885,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
                 opening anything. Narrowed to the member's sport by
                 trainerLicenceOptions. Optional, so it does not affect the
                 onboarding gate. */}
-            <FormField label={t('trainerLicences')} helperText={t('trainerLicencesHint')}>
+            <FormField label={`${t('trainerLicences')} ${t('optionalSuffix')}`} helperText={t('trainerLicencesHint')}>
               <div className="flex flex-wrap gap-2">
                 {trainerLicenceOptions.map((code) => {
                   const active = trainerLicences.includes(code)
@@ -917,7 +926,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
                 ⚠ NOT a ClubDesk field, unlike its neighbours in this block: it
                 is saved with the ordinary profile write and is deliberately
                 absent from the /clubdesk-update diff. */}
-            <FormField label={t('kantonsschule')} helperText={t('kantonsschuleHint')}>
+            <FormField label={`${t('kantonsschule')} ${t('optionalSuffix')}`} helperText={t('kantonsschuleHint')}>
               <SearchableSelect
                 options={kantonsschuleOptions}
                 value={kantonsschule}
@@ -928,18 +937,24 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
 
             {/* AHV Nummer */}
             <FormInput
-              label={t('ahvNummer')}
+              label={`${t('ahvNummer')} ${t('optionalSuffix')}`}
               value={ahvNummer}
-              onChange={(e) => setAhvNummer(e.target.value)}
+              onChange={(e) => { setAhvNummer(e.target.value); setFieldErr((p) => ({ ...p, ahv: '' })) }}
+              aria-invalid={fieldErr.ahv ? true : undefined}
+              onBlur={() => setFieldErr((p) => ({ ...p, ahv: normalizeAhv(ahvNummer).ok ? '' : t('invalidAhvFormat') }))}
+              error={fieldErr.ahv}
               placeholder="756.XXXX.XXXX.XX"
             />
 
             {/* IBAN — member's own bank account for reimbursements. Also
                 editable on the Finance payout card; kept here too on request. */}
             <FormInput
-              label={t('iban')}
+              label={`${t('iban')} ${t('optionalSuffix')}`}
               value={iban}
-              onChange={(e) => setIban(e.target.value)}
+              onChange={(e) => { setIban(e.target.value); setFieldErr((p) => ({ ...p, iban: '' })) }}
+              aria-invalid={fieldErr.iban ? true : undefined}
+              onBlur={() => setFieldErr((p) => ({ ...p, iban: !iban.trim() || isValidIban(iban) ? '' : t('invalidIban') }))}
+              error={fieldErr.iban}
               placeholder="CH00 0000 0000 0000 0000 0"
               helperText={t('ibanHint')}
             />

@@ -62,7 +62,7 @@ export default function PendingPage() {
     <>
     <ImpersonationBanner topInset={isImpersonating} />
     <ActingBanner topInset={!isImpersonating} />
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-stone-100 via-stone-50 to-stone-100 p-4 dark:from-background dark:via-background dark:to-card/40">
+    <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-stone-100 via-stone-50 to-stone-100 p-4 dark:from-background dark:via-background dark:to-card/40">
       <div className="w-full max-w-sm">
         <div className="mb-2 flex justify-end">
           <LanguageDropdown size="sm" />

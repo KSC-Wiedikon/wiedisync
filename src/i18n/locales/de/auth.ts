@@ -51,6 +51,7 @@ export default {
   firstName: 'Vorname',
   lastName: 'Nachname',
   nickname: 'Spitzname',
+  optionalSuffix: '(optional)',
   nicknameHint: 'Wird in der App anstelle deines Vornamens angezeigt. Leer lassen, um den Vornamen zu verwenden.',
   changePhoto: 'Foto ändern',
   managedByCoach: 'Wird von Trainer/Admin verwaltet',

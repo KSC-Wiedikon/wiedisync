@@ -118,7 +118,7 @@ export default function PublicTerminplanungPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-dvh items-center justify-center bg-background px-4">
       <div className="w-full max-w-md rounded-3xl border border-hairline bg-card p-8 shadow-card-lg">
         {/* Logo / Header */}
         <div className="mb-6 text-center">

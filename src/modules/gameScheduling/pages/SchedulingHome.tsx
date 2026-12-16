@@ -52,7 +52,7 @@ export default function SchedulingHome() {
   if (!denied && canPlanner) return <Navigate to="/admin/spielplanung" replace />
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
+    <div className="flex min-h-dvh items-center justify-center bg-background px-4 text-foreground">
       <div className="w-full max-w-sm text-center">
         <FestiveCrest
           src={theme === 'light' ? '/wiedisync_blau.png' : '/wiedisync_weiss.png'}
