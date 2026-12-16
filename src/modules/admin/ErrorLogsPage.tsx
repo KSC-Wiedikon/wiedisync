@@ -736,7 +736,7 @@ export default function ErrorLogsPage() {
         )}
 
         {entries && entries.length > 0 && (
-          <div className="max-h-[calc(100vh-320px)] overflow-y-auto">
+          <div className="max-h-[calc(100dvh-320px)] overflow-y-auto">
             <Table>
               <TableHeader>
                 <TableRow>

@@ -125,7 +125,7 @@ export default function ExplorerMemberFilters({ value, onChange, seasons }: Prop
       <PopoverContent
         align="end"
         sideOffset={6}
-        className="w-[360px] max-h-[75vh] overflow-y-auto p-3 sm:w-[420px]"
+        className="w-[360px] max-h-[75dvh] overflow-y-auto p-3 sm:w-[420px]"
       >
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold">{t('memberFilterTitle')}</h2>

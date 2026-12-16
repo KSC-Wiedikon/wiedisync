@@ -2001,7 +2001,7 @@ export default function ExplorerGrid({
                   </span>
                 </Button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="flex max-h-[70vh] w-72 flex-col p-2">
+              <PopoverContent align="end" className="flex max-h-[70dvh] w-72 flex-col p-2">
                 {/* A focused datapoint is shown without being ticked here — the
                     saved set is a preference, the focus is a temporary look. */}
                 {view === 'members' && focusColKeys.length > 0 && (

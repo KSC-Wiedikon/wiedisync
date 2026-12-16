@@ -541,7 +541,7 @@ export default function SqlWorkspacePage() {
     // Mobile: natural height, the whole page scrolls in Layout's <main> (one
     // scroll context — a fixed height + nested scroller traps touch gestures).
     // md+: fixed workspace height with internally scrolling panes.
-    <div className="flex flex-col bg-background text-foreground md:h-[calc(100vh-4rem)]">
+    <div className="flex flex-col bg-background text-foreground md:h-[calc(100dvh-4rem)]">
       {/* Sticky on a phone so Run and the write-mode switch stay reachable while
           the results scroll. The negative margins cancel Layout's `main` padding
           so the bar bleeds edge to edge instead of letting content slide through
@@ -724,7 +724,7 @@ export default function SqlWorkspacePage() {
               <span className="hidden shrink-0 text-[10px] uppercase tracking-wide text-muted-foreground sm:inline">
                 {t('sqlWorkspaceRecent')}
               </span>
-              <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto overflow-y-hidden">
+              <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto overflow-y-hidden [mask-image:linear-gradient(to_right,#000_calc(100%-1.25rem),transparent)]">
                 {recent.slice(0, 10).map((r) => (
                   <Button
                     key={r.ts}
@@ -853,7 +853,7 @@ export default function SqlWorkspacePage() {
           )}
 
           {result && (
-            <ResultsTable columns={result.columns} rows={result.rows} maxHeight="max-h-[55vh]" />
+            <ResultsTable columns={result.columns} rows={result.rows} maxHeight="max-h-[55dvh]" />
           )}
         </main>
       </div>

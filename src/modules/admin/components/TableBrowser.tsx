@@ -247,7 +247,7 @@ export default function TableBrowser({ collections, loadingCollections }: TableB
         </select>
 
         {/* Desktop: sidebar */}
-        <div className="hidden max-h-[calc(100vh-14rem)] overflow-y-auto rounded-2xl border border-hairline bg-card shadow-card sm:block">
+        <div className="hidden max-h-[calc(100dvh-14rem)] overflow-y-auto rounded-2xl border border-hairline bg-card shadow-card sm:block">
           {loadingCollections ? (
             <p className="p-3 text-sm text-muted-foreground">...</p>
           ) : (

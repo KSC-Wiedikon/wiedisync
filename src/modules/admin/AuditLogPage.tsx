@@ -94,7 +94,10 @@ function formatTs(ts: string) {
 function DiffView({ changes }: { changes: Record<string, { old: unknown; new: unknown }> }) {
   return (
     <div className="space-y-1">
-      {Object.entries(changes).map(([field, { old: oldVal, new: newVal }]) => (
+      {/* Only what actually changed: entries whose value is identical are dropped. */}
+      {Object.entries(changes)
+        .filter(([, { old: o, new: n }]) => JSON.stringify(o) !== JSON.stringify(n))
+        .map(([field, { old: oldVal, new: newVal }]) => (
         <div key={field} className="text-xs">
           <span className="font-medium text-muted-foreground">{field}:</span>
           <span className="ml-2 text-red-500 line-through">{JSON.stringify(oldVal)}</span>
@@ -443,7 +446,7 @@ export default function AuditLogPage() {
 
         {result && result.items.length > 0 && (
           <>
-            <div className="max-h-[calc(100vh-380px)] overflow-y-auto">
+            <div className="max-h-[calc(100dvh-380px)] overflow-y-auto">
               <Table>
                 <TableHeader>
                   <TableRow>

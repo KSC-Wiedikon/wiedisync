@@ -235,7 +235,7 @@ export default function VolleyFeedbackPage() {
           onClick={() => setSelectedItem(null)}
         >
           <div
-            className="max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-hairline bg-card p-6 shadow-2xl"
+            className="max-h-[80dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-hairline bg-card p-6 shadow-2xl"
             onClick={e => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">

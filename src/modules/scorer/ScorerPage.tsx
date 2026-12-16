@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from 'react'
 import DOMPurify from 'dompurify'
+import { matchesSearch } from '../../utils/searchText'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import type { Game, Member, Team, MemberTeam, ScorerDelegation, Absence } from '../../types'
@@ -482,14 +483,13 @@ export default function ScorerPage() {
       }
 
       if (searchAssignee.trim()) {
-        const q = searchAssignee.toLowerCase()
         const ids = sportTab === 'volleyball'
           ? [g.scorer_member, g.scoreboard_member, g.scorer_scoreboard_member, g.referee_member].filter(Boolean) as string[]
           : [g.bb_scorer_member, g.bb_timekeeper_member, g.bb_24s_official].filter(Boolean) as string[]
         const matches = ids.some((id) => {
           const m = memberMap.get(id)
           if (!m) return false
-          return memberDisplayName(m).toLowerCase().includes(q)
+          return matchesSearch(searchAssignee, [memberDisplayName(m)])
         })
         if (!matches) return false
       }

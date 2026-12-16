@@ -26,7 +26,7 @@ function TeamScore({ team, align, big }: { team: TeamView; align: 'start' | 'end
       key={team.points}
       className={cn(
         'font-black tabular-nums leading-none animate-score-bump',
-        big ? 'text-[length:min(40vh,22vw)] leading-none' : 'text-6xl sm:text-7xl',
+        big ? 'text-[length:min(40dvh,22vw)] leading-none' : 'text-6xl sm:text-7xl',
         end ? 'origin-right text-right' : 'origin-left text-left',
       )}
     >

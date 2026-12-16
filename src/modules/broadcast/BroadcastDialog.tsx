@@ -118,7 +118,12 @@ export default function BroadcastDialog({
   const subjectInvalid =
     subjectRequired && (subjectTrimmed.length < SUBJECT_MIN || subjectTrimmed.length > SUBJECT_MAX)
 
-  const sendDisabled = sending || noChannel || messageEmpty || messageTooLong || subjectInvalid
+  // Inline validation: only after the field was left, so nobody is scolded mid-typing.
+  const [subjectTouched, setSubjectTouched] = useState(false)
+  const [messageTouched, setMessageTouched] = useState(false)
+const subjectShowError = (subjectTouched || messageTouched) && subjectInvalid
+
+  const sendDisabled = sending || noChannel || messageEmpty || messageTooLong || subjectInvalid || previewLoading
 
   const recipientCount = preview?.recipientCount ?? 0
   const memberCount = preview?.breakdown.members ?? 0
@@ -159,6 +164,8 @@ export default function BroadcastDialog({
       // Reset state for next open
       setSubject('')
       setMessage('')
+      setSubjectTouched(false)
+      setMessageTouched(false)
       onOpenChange(false)
     } catch (err: unknown) {
       // useBroadcast surfaces a structured error, but the thrown raw error is what arrives here.
@@ -297,11 +304,19 @@ export default function BroadcastDialog({
                 id="broadcast-subject"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
+                onBlur={() => setSubjectTouched(true)}
                 placeholder={t('subject.placeholder')}
                 maxLength={SUBJECT_MAX}
                 className="mt-1"
-                aria-invalid={subjectInvalid || undefined}
+                aria-invalid={subjectShowError || undefined}
+                aria-describedby="broadcast-subject-hint"
               />
+              <p
+                id="broadcast-subject-hint"
+                className={`mt-1 text-xs ${subjectShowError ? 'text-destructive' : 'text-muted-foreground'}`}
+              >
+                {t('subject.error')}
+              </p>
             </section>
           )}
 
@@ -314,18 +329,23 @@ export default function BroadcastDialog({
               id="broadcast-message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
+              onBlur={() => setMessageTouched(true)}
               placeholder={t('message.placeholder')}
               rows={6}
               maxLength={MESSAGE_MAX}
               className="mt-1"
-              aria-invalid={messageEmpty || messageTooLong || undefined}
+              aria-invalid={(messageTouched && messageEmpty) || messageTooLong || undefined}
+              aria-describedby="broadcast-message-hint"
             />
             <p
+              id="broadcast-message-hint"
               className={`mt-1 text-xs ${
-                messageTooLong ? 'text-destructive' : 'text-muted-foreground'
+                messageTooLong || (messageTouched && messageEmpty) ? 'text-destructive' : 'text-muted-foreground'
               }`}
             >
-              {t('message.counter', { used: message.length, max: MESSAGE_MAX })}
+              {messageTouched && messageEmpty
+                ? t('message.error')
+                : t('message.counter', { used: message.length, max: MESSAGE_MAX })}
             </p>
           </section>
 
@@ -340,7 +360,11 @@ export default function BroadcastDialog({
               onClick={handleSendClick}
               disabled={sendDisabled}
             >
-              {sending ? t('dialog.sending') : t('dialog.send')}
+              {sending
+                ? t('dialog.sending')
+                : !previewLoading && recipientCount > 0
+                  ? t('dialog.sendTo', { count: recipientCount })
+                  : t('dialog.send')}
             </Button>
           </div>
         </div>

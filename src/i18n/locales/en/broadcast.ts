@@ -6,6 +6,8 @@ export default {
     title: 'Contact',
     cancel: 'Cancel',
     send: 'Send',
+    sendTo_one: 'Send to {{count}} recipient',
+    sendTo_other: 'Send to {{count}} recipients',
     sending: 'Sending…',
     confirmTitle: 'Send broadcast?',
     confirm: 'You are sending to {{count}} person(s). Continue?',
@@ -36,11 +38,13 @@ export default {
   subject: {
     label: 'Subject',
     placeholder: 'Short subject (3-200 chars)',
+    error: 'Use 3 to 200 characters',
   },
   message: {
     label: 'Message',
     placeholder: 'Your message …',
     counter: '{{used}} / {{max}}',
+    error: 'Write a message',
   },
   toast: {
     sent: 'Broadcast sent: {{count}} recipients',

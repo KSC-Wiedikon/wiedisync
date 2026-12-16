@@ -52,7 +52,7 @@ export default function ClubdeskStepDialog({
   const { t } = useTranslation('admin')
   return (
     <Dialog open={open} onOpenChange={(v) => { if (dismissible || v) onOpenChange(v) }}>
-      <DialogContent className="max-h-[88vh] max-w-3xl overflow-y-auto">
+      <DialogContent className="max-h-[88dvh] max-w-3xl overflow-y-auto">
         <DialogHeader>
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
             {t('dhPathProgress', { step, total })}
