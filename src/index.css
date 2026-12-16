@@ -394,3 +394,34 @@ input[type="number"] {
 @keyframes festive-twinkle { 50% { transform: scale(.86) rotate(10deg); opacity: .8 } }
 .festive-twinkle { transform-box: fill-box; transform-origin: center; animation: festive-twinkle 2.4s ease-in-out infinite }
 @media (prefers-reduced-motion: reduce) { .festive-twinkle { animation: none } }
+
+/* ── Controls & feedback polish (ui-polish, 2026-12) ─────────────────────────
+   Playful moments only (copy, checkbox, validation); everyday taps stay fast.
+   Reduced motion is handled by the global clamp above (animations end at once). */
+@keyframes check-pop { from { opacity: 0; scale: 0.5 } to { opacity: 1; scale: 1 } }
+.animate-check-pop { animation: check-pop 160ms var(--ease-out-strong) both; }
+
+@keyframes swap-in { from { opacity: 0; translate: 0 4px; filter: blur(2px) } to { opacity: 1; translate: 0 0; filter: blur(0) } }
+.animate-swap-in { animation: swap-in 200ms var(--ease-out-strong) both; }
+
+@keyframes msg-in { from { opacity: 0; translate: 0 -4px } to { opacity: 1; translate: 0 0 } }
+.animate-msg-in { animation: msg-in 180ms var(--ease-out-strong) both; }
+
+/* Error shake: runs once when aria-invalid starts matching. */
+@keyframes field-shake {
+  20% { translate: -4px 0 } 40% { translate: 3px 0 } 60% { translate: -2px 0 } 80% { translate: 1px 0 }
+}
+.animate-field-shake { animation: field-shake 260ms var(--ease-out-strong); }
+
+@keyframes check-draw { to { stroke-dashoffset: 0 } }
+.success-check-path { stroke-dasharray: 24; stroke-dashoffset: 24; }
+.success-check-play .success-check-path { animation: check-draw 260ms var(--ease-out-strong) 60ms forwards; }
+
+@keyframes pulse-confirm { 40% { scale: 1.04 } }
+.animate-pulse-confirm { animation: pulse-confirm 200ms var(--ease-out-strong); }
+
+/* Hold fill shows elapsed time, so keep its fill-in under reduced motion (the global clamp would zero it). */
+@media (prefers-reduced-motion: reduce) { .hold-fill[data-holding="true"] { transition-duration: var(--hold-ms) !important } }
+
+@keyframes spinner-in { from { opacity: 0; scale: 0.5 } to { opacity: 1; scale: 1 } }
+.animate-spinner-in { animation: spinner-in 160ms var(--ease-out-strong) both; }

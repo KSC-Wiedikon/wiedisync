@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import Modal from '@/components/Modal'
 import { Button } from '@/components/ui/button'
+import PasswordRules from '@/components/PasswordRules'
 import { kscwApi } from '../../lib/api'
 import { rewrapPrivateKey } from '../../lib/e2ee'
 import { useIdentityKeys } from '../../hooks/useIdentityKeys'
@@ -108,6 +109,8 @@ export default function ChangePasswordModal({ onClose }: ChangePasswordModalProp
             />
           </div>
         ))}
+
+        <PasswordRules password={next} />
 
         {error && <p className="text-xs text-destructive">{error}</p>}
 

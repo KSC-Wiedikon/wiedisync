@@ -11,6 +11,7 @@ import { LANGUAGES } from '@/i18n/languageConfig'
 import { PASSWORD_MIN_LENGTH, checkPassword, passwordErrorKeyFromCode, passwordIssueKey } from '@/lib/passwordRules'
 import SupportContact from '@/components/SupportContact'
 import LanguageDropdown from '@/components/LanguageDropdown'
+import PasswordRules from '@/components/PasswordRules'
 import FestiveCrest from '../../components/festive/FestiveCrest'
 
 type Phase = 'request-link' | 'link-sent' | 'email' | 'otp' | 'set-password' | 'success'
@@ -360,7 +361,7 @@ export default function SetPasswordPage() {
 
                   {/* State the rules up front — they used to be discoverable
                       only by tripping over a 400 that named the wrong cause. */}
-                  <p className="text-xs text-muted-foreground">{t('passwordRequirements')}</p>
+                  <PasswordRules password={password} />
 
                   {error && (
                     <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">

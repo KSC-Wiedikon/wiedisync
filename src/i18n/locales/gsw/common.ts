@@ -152,6 +152,7 @@ export default {
   // Form controls / accessibility
   showPassword: 'Passwort aazeige',
   hidePassword: 'Passwort verstecke',
+  holdToConfirm: 'Zum Bestätige drückt halte',
   allSports: 'Alli Sportarte',
   view: 'Aasicht',
   showingFirstOf: 'Zeigt die erschte {{shown}} vo {{total}} — Sueche iigränze',

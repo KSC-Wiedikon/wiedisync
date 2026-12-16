@@ -208,6 +208,9 @@ export default {
   passwordNeedsLetterAndNumber: 'S Passwort mues mindeschtens ein Buechstabe und ei Zahl oder es Sonderzeiche ha.',
   passwordTooCommon: 'Das Passwort isch z hüüfig. Bitte nimm es stärchers.',
   passwordRequirements: 'Mindeschtens 8 Zeiche, mit eim Buechstabe und einere Zahl oder emene Sonderzeiche.',
+  passwordRuleLength: 'Mindeschtens 8 Zeiche',
+  passwordRuleLetter: 'En Buechstabe',
+  passwordRuleNumber: 'E Zahl oder es Sonderzeiche',
   passwordResetSent: 'Lueg i dini E-Mails zum dis Passwort feschtlege.',
   passwordResetSuccess: 'Dis Passwort isch erfolgriich gänderet worde. Du chasch di jetzt iilogge.',
 
