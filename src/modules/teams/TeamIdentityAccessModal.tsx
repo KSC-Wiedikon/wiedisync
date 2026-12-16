@@ -86,7 +86,7 @@ export default function TeamIdentityAccessModal({
         ) : docs.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">{t('identityAccessEmpty')}</p>
         ) : (
-          <div className="max-h-[60vh] overflow-y-auto rounded-xl border border-hairline">
+          <div className="max-h-[60dvh] overflow-y-auto rounded-xl border border-hairline">
             <Table>
               <TableHeader>
                 <TableRow className="bg-surface-sunken">

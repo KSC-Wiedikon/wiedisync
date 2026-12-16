@@ -117,14 +117,14 @@ export default function PublicFormPage() {
   // standalone full-page spinner (public route, no app shell around it).
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-dvh bg-background">
         <LoadingSpinner />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-background px-4 py-10">
+    <div className="min-h-dvh bg-background px-4 py-10">
       <div className="mx-auto max-w-xl">
         <p className="mb-6 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-primary dark:text-brand-300">
           KSC Wiedikon

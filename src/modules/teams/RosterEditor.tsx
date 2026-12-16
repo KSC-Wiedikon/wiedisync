@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { matchesSearch } from '../../utils/searchText'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import { useParams, Link, Navigate } from 'react-router-dom'
@@ -111,13 +112,10 @@ export default function RosterEditor() {
   }, [members])
 
   const rosterMemberIds = new Set(members.map((mt) => relId(mt.member)))
-  const searchLower = search.toLowerCase()
   const availableMembers = allMembers.filter(
     (m) =>
       !rosterMemberIds.has(m.id) &&
-      (displayName(m).toLowerCase().includes(searchLower) ||
-        m.first_name?.toLowerCase().includes(searchLower) ||
-        m.last_name?.toLowerCase().includes(searchLower)),
+      matchesSearch(search, [displayName(m), m.first_name, m.last_name]),
   )
 
   const [addingId, setAddingId] = useState<string | null>(null)

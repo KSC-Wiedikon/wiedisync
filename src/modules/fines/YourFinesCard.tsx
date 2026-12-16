@@ -101,7 +101,7 @@ export default function YourFinesCard() {
         </div>
         <div className="mt-2 space-y-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">
           {stats.mineCount > 0 && (
-            <div>{t('homeCardMine', { amount: formatFineAmount(stats.mineTotal), count: stats.mineCount })}</div>
+            <div className="tabular-nums">{t('homeCardMine', { amount: formatFineAmount(stats.mineTotal), count: stats.mineCount })}</div>
           )}
           {teamFineTeamIds.map((id) => (
             <div key={id}>

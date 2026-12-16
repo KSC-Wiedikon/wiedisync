@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { matchesSearch } from '../../utils/searchText'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { X } from 'lucide-react'
@@ -180,14 +181,11 @@ function StaffSection({ heading, role, currentIds, memberById, allMembers, membe
   const { t } = useTranslation('teams')
   const [search, setSearch] = useState('')
 
-  const searchLower = search.toLowerCase()
   const matches = search.length >= 2
     ? allMembers.filter((m) =>
         m.kscw_membership_active &&
         !currentIds.includes(String(m.id)) &&
-        (displayName(m).toLowerCase().includes(searchLower) ||
-          m.first_name?.toLowerCase().includes(searchLower) ||
-          m.last_name?.toLowerCase().includes(searchLower)))
+        matchesSearch(search, [displayName(m), m.first_name, m.last_name]))
     : []
 
   return (
