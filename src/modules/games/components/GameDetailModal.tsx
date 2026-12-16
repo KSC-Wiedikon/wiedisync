@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -547,7 +548,7 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
   const kscwLost = game.type === 'home' ? awayWon : homeWon
   const scoreColor = kscwWon ? 'text-green-600 dark:text-green-400' : kscwLost ? 'text-red-500 dark:text-red-400' : 'text-foreground'
 
-  return (
+  return createPortal(
     <>
     <div
       role="dialog"
@@ -557,7 +558,7 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
     >
       <div
         ref={dialogRef}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-hairline bg-card shadow-2xl sm:rounded-2xl"
+        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-hairline bg-card shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header — meta on row 1, actions on their own row so the top never
@@ -1199,7 +1200,7 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
       showRsvpTime={isFeatureEnabled(kscwTeamObj?.features_enabled, 'show_rsvp_time')}
     />
     </>
-  )
+  , document.body)
 }
 
 function DetailRow({ label, value }: { label: string; value: string }) {

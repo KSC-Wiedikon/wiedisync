@@ -18,11 +18,18 @@ export default function FamilyHomeCard() {
   return (
     <Link
       to="/family"
-      className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-hairline bg-card px-4 py-3 shadow-card transition-colors hover:bg-muted dark:hover:bg-white/5"
+      className="group flex min-h-[56px] items-center gap-3 rounded-2xl border border-hairline bg-card px-4 py-3 shadow-card transition-colors hover:bg-muted dark:hover:bg-white/5"
     >
       <span className="flex shrink-0 -space-x-2">
-        {householdMembers.slice(0, 4).map((m) => (
-          <HouseholdAvatar key={m.id} photo={m.photo} name={m.first_name || ''} accent={accentOf(m.accent)} size="sm" className="ring-2 ring-card" />
+        {householdMembers.slice(0, 4).map((m, i) => (
+          // Hover fans the stack out a little; transform only, so layout never shifts.
+          <span
+            key={m.id}
+            style={{ '--i': i } as React.CSSProperties}
+            className="transition-transform duration-200 ease-out-strong group-hover:translate-x-[calc(var(--i)*0.25rem)] motion-reduce:transition-none"
+          >
+            <HouseholdAvatar photo={m.photo} name={m.first_name || ''} accent={accentOf(m.accent)} size="sm" className="ring-2 ring-card" />
+          </span>
         ))}
       </span>
       <span className="min-w-0 flex-1">

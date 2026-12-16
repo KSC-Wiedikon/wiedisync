@@ -49,8 +49,10 @@ export default {
 
   // Profile Edit
   firstName: 'Prenom',
+  fullName: 'Nom',
   lastName: 'Nom',
   nickname: 'Surnom',
+  optionalSuffix: '(facultatif)',
   nicknameHint: 'Affiché à la place de votre prénom dans l\'application. Laisser vide pour utiliser votre prénom.',
   changePhoto: 'Changer la photo',
   managedByCoach: 'Gere par l\'entraineur/admin',
@@ -205,6 +207,12 @@ export default {
   passwordNeedsLetterAndNumber: 'Le mot de passe doit contenir au moins une lettre et un chiffre ou un caractère spécial.',
   passwordTooCommon: 'Ce mot de passe est trop courant. Veuillez en choisir un plus robuste.',
   passwordRequirements: 'Au moins 8 caractères, avec une lettre et un chiffre ou un caractère spécial.',
+  passwordRuleLength: 'Au moins 8 caractères',
+  passwordRuleLetter: 'Une lettre',
+  passwordRuleNumber: 'Un chiffre ou un caractère spécial',
+  passwordRuleMet: 'remplie',
+  passwordRuleNotMet: 'non remplie',
+  passwordRuleCommon: 'Les mots de passe courants sont refusés',
   passwordResetSent: 'Vérifiez vos e-mails pour définir votre mot de passe.',
   passwordResetSuccess: 'Votre mot de passe a été modifié avec succès. Vous pouvez maintenant vous connecter.',
 

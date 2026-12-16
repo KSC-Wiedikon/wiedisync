@@ -177,7 +177,7 @@ export default function HallenfinderPage() {
           </label>
 
           <label className="flex items-center gap-2 text-sm text-foreground">
-            <Switch checked={freeAll} onCheckedChange={setFreeAll} />
+            <Switch checked={freeAll} onCheckedChange={setFreeAll} aria-label={t('filters.freeAllWeeks')} />
             {t('filters.freeAllWeeks')}
           </label>
         </div>

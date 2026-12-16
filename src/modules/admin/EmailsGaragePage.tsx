@@ -8,6 +8,7 @@ import { kscwApi } from '../../lib/api'
 import { useReportPageLoading } from '../../hooks/usePageReady'
 import { useConfirm } from '../../components/ConfirmProvider'
 import { formatDateTimeCompact } from '../../utils/dateHelpers'
+import { matchesSearch } from '../../utils/searchText'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../../components/ui/dialog'
 
@@ -114,12 +115,12 @@ export default function EmailsGaragePage() {
 
   const filtered = useMemo(() => {
     const accounts = data?.accounts ?? []
-    const q = search.trim().toLowerCase()
+    const q = search.trim()
     return accounts.filter((a) => {
       if (sportFilter && a.sport !== sportFilter) return false
       if (broadOnly && !a.broad_audience) return false
       if (!q) return true
-      return [a.address, a.label, a.notes, a.domain].some((v) => v?.toLowerCase().includes(q))
+      return matchesSearch(q, [a.address, a.label, a.notes, a.domain])
     })
   }, [data, search, sportFilter, broadOnly])
 
@@ -475,7 +476,7 @@ function AccountDialog({ account, vaultConfigured, onClose, onSaved }: {
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{isNew ? t('egAddTitle') : t('egEditTitle')}</DialogTitle>
         </DialogHeader>

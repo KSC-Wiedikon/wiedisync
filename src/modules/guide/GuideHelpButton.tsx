@@ -83,7 +83,7 @@ function HelpSheet({ open, onOpenChange, sectionId, audience }: {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side={isMobile ? 'bottom' : 'right'}
-        className={isMobile ? 'max-h-[85vh] overflow-y-auto rounded-t-2xl' : 'w-full overflow-y-auto sm:max-w-lg'}
+        className={isMobile ? 'max-h-[85dvh] overflow-y-auto rounded-t-2xl' : 'w-full overflow-y-auto sm:max-w-lg'}
       >
         {open && <HelpPanelBody sectionId={sectionId} audience={audience} onClose={() => onOpenChange(false)} />}
       </SheetContent>
@@ -113,7 +113,7 @@ function HelpPanelBody({ sectionId, audience, onClose }: {
         </div>
         <SheetDescription>{c ? c.summary : t('page.subtitle')}</SheetDescription>
       </SheetHeader>
-      <div className="mt-4 space-y-3 text-sm text-foreground">
+      <div className="mt-4 space-y-3 px-4 text-sm text-foreground">
         {loading && (
           <p className="flex items-center gap-2 text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -128,7 +128,7 @@ function HelpPanelBody({ sectionId, audience, onClose }: {
         )}
         {c && <GuideBody body={c.body} />}
       </div>
-      <div className="mt-6 border-t border-border pt-4">
+      <div className="mx-4 mt-6 border-t border-border pb-4 pt-4">
         {external ? (
           <Button asChild variant="outline">
             <a href={href}>

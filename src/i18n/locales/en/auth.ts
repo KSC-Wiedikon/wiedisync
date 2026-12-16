@@ -49,8 +49,10 @@ export default {
 
   // Profile Edit
   firstName: 'First name',
+  fullName: 'Name',
   lastName: 'Last name',
   nickname: 'Nickname',
+  optionalSuffix: '(optional)',
   nicknameHint: 'Shown instead of your first name across the app. Leave empty to use your first name.',
   changePhoto: 'Change photo',
   managedByCoach: 'Managed by coach/admin',
@@ -207,6 +209,12 @@ export default {
   passwordNeedsLetterAndNumber: 'Password must contain at least one letter and one number or special character.',
   passwordTooCommon: 'This password is too common. Please choose a stronger one.',
   passwordRequirements: 'At least 8 characters, with one letter and one number or special character.',
+  passwordRuleLength: 'At least 8 characters',
+  passwordRuleLetter: 'A letter',
+  passwordRuleNumber: 'A number or special character',
+  passwordRuleMet: 'met',
+  passwordRuleNotMet: 'not met',
+  passwordRuleCommon: 'Common passwords are rejected',
   passwordResetSent: 'Check your email to set your password.',
   passwordResetSuccess: 'Your password has been changed. You can now sign in.',
 

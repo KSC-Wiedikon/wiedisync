@@ -64,3 +64,12 @@ export function passwordErrorKeyFromCode(code: string | undefined): string | nul
   }
   return null
 }
+
+/** Per-rule status for the live checklist. Same rules as `checkPassword`. */
+export function passwordRuleStatus(password: string) {
+  return {
+    length: password.length >= PASSWORD_MIN_LENGTH,
+    letter: /[a-zA-Z]/.test(password),
+    numberOrSpecial: DIGIT_OR_SPECIAL.test(password),
+  }
+}

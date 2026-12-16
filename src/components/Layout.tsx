@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useState } from 'react'
+import { Suspense, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
@@ -7,6 +7,7 @@ import { useNotificationsContext } from '../hooks/NotificationsContext'
 import { isAuthenticated } from '../lib/api'
 import { useAdminMode } from '../hooks/useAdminMode'
 import { useProfileReviewDue } from '../hooks/useProfileReviewDue'
+import { useMainScrollRestore } from '../hooks/useMainScrollRestore'
 import { useIdentityAutoShrink } from '../hooks/useIdentityAutoShrink'
 import { useIdentityAutoRepair } from '../hooks/useIdentityAutoRepair'
 import { usePushSync } from '../hooks/usePushNotifications'
@@ -63,6 +64,8 @@ export default function Layout() {
   // itself is the app-level <BootOverlay/>; here we only decide whether to
   // render the chrome underneath it.
   const authBooting = (isLoading || teamsLoading) && isAuthenticated()
+  const mainRef = useRef<HTMLElement>(null)
+  useMainScrollRestore(mainRef, !authBooting)
 
   // Which banner is top-most decides who takes the iOS safe-area padding (an
   // installed PWA uses `black-translucent`, so the page is drawn under the
@@ -74,7 +77,7 @@ export default function Layout() {
 
   return (
     <HouseholdSwitcherProvider>
-    <div className={`flex h-screen flex-col bg-background ${bannerOnTop ? '' : 'pt-safe'}`}>
+    <div className={`flex h-dvh flex-col bg-background ${bannerOnTop ? '' : 'pt-safe'}`}>
       {/* Chrome + page mount only once auth/team context is ready; while the
           page's own data loads they render underneath <BootOverlay/> (masked). */}
       {!authBooting && (<>
@@ -105,7 +108,7 @@ export default function Layout() {
             the last switch/select falls (461px on a phone at /profile/edit, where the
             Privacy card's last Switch sat at y=1313). Making main the containing block
             keeps them clipped here. */}
-        <main className={
+        <main ref={mainRef} className={
           isDesktop && location.pathname.startsWith('/admin/explore')
             ? 'relative flex min-h-0 flex-1 flex-col overflow-hidden'
             : `relative flex-1 overflow-y-auto overflow-x-hidden bg-gradient-to-b from-stone-50 to-background p-4 sm:p-6 lg:p-8 dark:from-background ${!isDesktop ? 'pb-28' : ''}`
@@ -123,8 +126,16 @@ export default function Layout() {
             </div>
           )}
           {/* For the pages loaded on demand (App.tsx). */}
+          {/* Fade-through between top-level sections (150 ms, no travel, skipped under
+              reduced motion). Keyed on the first path segment only, so moving between
+              pages of one section — or changing /teams/1 to /teams/2 — never remounts. */}
           <Suspense fallback={<LoadingSpinner />}>
-            <Outlet />
+            <div
+              key={location.pathname.split('/')[1] ?? ''}
+              className={`animate-route-in ${location.pathname.startsWith('/admin/explore') ? (isDesktop ? 'flex min-h-0 flex-1 flex-col' : 'md:h-full') : ''}`}
+            >
+              <Outlet />
+            </div>
           </Suspense>
           {/* Not under live scoring either: a phone at the court must not scroll. */}
           {!(isDesktop && location.pathname.startsWith('/admin/explore'))

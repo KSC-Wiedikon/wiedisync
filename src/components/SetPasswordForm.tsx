@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { kscwApi } from '../lib/api'
 import { FormInput } from '@/components/FormField'
 import { Button } from '@/components/ui/button'
+import PasswordRules from '@/components/PasswordRules'
 import { PASSWORD_MIN_LENGTH, checkPassword, passwordErrorKeyFromCode, passwordIssueKey } from '@/lib/passwordRules'
 
 interface SetPasswordFormProps {
@@ -84,6 +85,8 @@ export function SetPasswordForm({ title, description, email, onSuccess }: SetPas
         autoComplete="new-password"
       />
 
+      <PasswordRules password={password} className="-mt-2" />
+
       <FormInput
         label={t('confirmPassword')}
         type="password"
@@ -94,8 +97,6 @@ export function SetPasswordForm({ title, description, email, onSuccess }: SetPas
         required
         autoComplete="new-password"
       />
-
-      <p className="text-xs text-muted-foreground">{t('passwordRequirements')}</p>
 
       {error && (
         <p className="text-sm text-destructive">{error}</p>

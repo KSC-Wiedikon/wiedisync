@@ -11,6 +11,7 @@ import { LANGUAGES } from '@/i18n/languageConfig'
 import { PASSWORD_MIN_LENGTH, checkPassword, passwordErrorKeyFromCode, passwordIssueKey } from '@/lib/passwordRules'
 import SupportContact from '@/components/SupportContact'
 import LanguageDropdown from '@/components/LanguageDropdown'
+import PasswordRules from '@/components/PasswordRules'
 import FestiveCrest from '../../components/festive/FestiveCrest'
 
 type Phase = 'request-link' | 'link-sent' | 'email' | 'otp' | 'set-password' | 'success'
@@ -216,7 +217,7 @@ export default function SetPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-stone-100 via-stone-50 to-stone-100 p-4 dark:from-background dark:via-background dark:to-card/40">
+    <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-stone-100 via-stone-50 to-stone-100 p-4 dark:from-background dark:via-background dark:to-card/40">
       <div className="w-full max-w-sm">
         <div className="mb-2 flex justify-end">
           <LanguageDropdown size="sm" />
@@ -347,6 +348,9 @@ export default function SetPasswordPage() {
                     autoFocus
                   />
 
+                  {/* State the rules up front, right under the field they describe. */}
+                  <PasswordRules password={password} className="-mt-2" />
+
                   <FormInput
                     label={t('confirmPassword')}
                     type="password"
@@ -357,10 +361,6 @@ export default function SetPasswordPage() {
                     required
                     autoComplete="new-password"
                   />
-
-                  {/* State the rules up front — they used to be discoverable
-                      only by tripping over a 400 that named the wrong cause. */}
-                  <p className="text-xs text-muted-foreground">{t('passwordRequirements')}</p>
 
                   {error && (
                     <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">

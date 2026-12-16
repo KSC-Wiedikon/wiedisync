@@ -6,6 +6,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { buildAdminNav, type AdminAccess, type AdminNavEntry } from '../../lib/adminNav'
 import { SCHEDULING_ORIGIN } from '../../lib/api'
 import { openExternalApp } from '../../utils/pwa'
+import { matchesSearch } from '../../utils/searchText'
 import { Input } from '../../components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table'
 
@@ -75,9 +76,9 @@ export default function AdminHubPage() {
   )
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = query.trim()
     if (!q) return rows
-    return rows.filter((r) => `${r.label} ${r.section}`.toLowerCase().includes(q))
+    return rows.filter((r) => matchesSearch(q, [r.label, r.section]))
   }, [rows, query])
 
   const open = (e: AdminNavEntry) => {

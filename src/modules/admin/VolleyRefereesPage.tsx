@@ -8,6 +8,7 @@ import { useCollection } from '../../lib/query'
 import { useMutation } from '../../hooks/useMutation'
 import { useAuth } from '../../hooks/useAuth'
 import { memberDisplayName, relId } from '../../utils/relations'
+import { matchesSearch } from '../../utils/searchText'
 import { teamNameToColorKey } from '../../utils/teamColors'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table'
 import TeamMultiSelect from '../../components/TeamMultiSelect'
@@ -338,9 +339,9 @@ function AddRefereePicker({ options, onAdd, busy, placeholder }: {
   const listboxId = useId()
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
+    const q = search.trim()
     if (!q) return options
-    return options.filter((o) => o.label.toLowerCase().includes(q))
+    return options.filter((o) => matchesSearch(q, [o.label]))
   }, [options, search])
 
   return (

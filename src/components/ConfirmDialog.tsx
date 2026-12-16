@@ -9,6 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import HoldToConfirmButton from '@/components/HoldToConfirmButton'
 import { cn } from '@/lib/utils'
 
 interface ConfirmDialogProps {
@@ -19,6 +20,7 @@ interface ConfirmDialogProps {
   message: string
   confirmLabel?: string
   danger?: boolean
+  hold?: boolean
 }
 
 export default function ConfirmDialog({
@@ -29,6 +31,7 @@ export default function ConfirmDialog({
   message,
   confirmLabel,
   danger = false,
+  hold = false,
 }: ConfirmDialogProps) {
   const { t } = useTranslation()
   return (
@@ -37,18 +40,25 @@ export default function ConfirmDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription className="whitespace-pre-line break-words">{message}</AlertDialogDescription>
+          {hold && <p className="text-xs text-muted-foreground">{t('holdToConfirm')}</p>}
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={onClose}>{t('cancel')}</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={() => {
-              onConfirm()
-              onClose()
-            }}
-            className={cn(danger && 'bg-destructive text-destructive-foreground hover:bg-destructive/90')}
-          >
-            {confirmLabel ?? t('confirm')}
-          </AlertDialogAction>
+          {hold ? (
+            <HoldToConfirmButton variant={danger ? 'destructive' : 'default'} onConfirm={() => { onConfirm(); onClose() }}>
+              {confirmLabel ?? t('confirm')}
+            </HoldToConfirmButton>
+          ) : (
+            <AlertDialogAction
+              onClick={() => {
+                onConfirm()
+                onClose()
+              }}
+              className={cn(danger && 'bg-destructive text-destructive-foreground hover:bg-destructive/90')}
+            >
+              {confirmLabel ?? t('confirm')}
+            </AlertDialogAction>
+          )}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

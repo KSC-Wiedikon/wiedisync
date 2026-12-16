@@ -49,8 +49,10 @@ export default {
 
   // Profile Edit
   firstName: 'Vorname',
+  fullName: 'Name',
   lastName: 'Nachname',
   nickname: 'Spitzname',
+  optionalSuffix: '(optional)',
   nicknameHint: 'Wird in der App anstelle deines Vornamens angezeigt. Leer lassen, um den Vornamen zu verwenden.',
   changePhoto: 'Foto ändern',
   managedByCoach: 'Wird von Trainer/Admin verwaltet',
@@ -207,6 +209,12 @@ export default {
   passwordNeedsLetterAndNumber: 'Das Passwort muss mindestens einen Buchstaben und eine Zahl oder ein Sonderzeichen enthalten.',
   passwordTooCommon: 'Dieses Passwort ist zu häufig. Bitte wähle ein stärkeres.',
   passwordRequirements: 'Mindestens 8 Zeichen, mit einem Buchstaben und einer Zahl oder einem Sonderzeichen.',
+  passwordRuleLength: 'Mindestens 8 Zeichen',
+  passwordRuleLetter: 'Ein Buchstabe',
+  passwordRuleNumber: 'Eine Zahl oder ein Sonderzeichen',
+  passwordRuleMet: 'erfüllt',
+  passwordRuleNotMet: 'nicht erfüllt',
+  passwordRuleCommon: 'Häufige Passwörter werden abgelehnt',
   passwordResetSent: 'Prüfe deine E-Mails, um dein Passwort festzulegen.',
   passwordResetSuccess: 'Dein Passwort ist geändert. Du kannst dich jetzt anmelden.',
 

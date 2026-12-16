@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { checkPassword, passwordErrorKeyFromCode, passwordIssueKey } from './passwordRules'
+import { checkPassword, passwordErrorKeyFromCode, passwordIssueKey, passwordRuleStatus } from './passwordRules'
 
 // These rules mirror validatePassword() in kscw-endpoints/src/index.js. The
 // mirror drifting is the whole failure mode this module exists to prevent: when
@@ -50,5 +50,15 @@ describe('error-code mapping', () => {
 
   it('agrees with the local issue mapping', () => {
     expect(passwordIssueKey('password_weak')).toBe(passwordErrorKeyFromCode('password_weak'))
+  })
+})
+
+describe('passwordRuleStatus — live checklist', () => {
+  it('ticks each rule independently and agrees with checkPassword', () => {
+    expect(passwordRuleStatus('abc')).toEqual({ length: false, letter: true, numberOrSpecial: false })
+    expect(passwordRuleStatus('12345678')).toEqual({ length: true, letter: false, numberOrSpecial: true })
+    const ok = passwordRuleStatus('Abcdef1!')
+    expect(Object.values(ok).every(Boolean)).toBe(true)
+    expect(checkPassword('Abcdef1!')).toBeNull()
   })
 })

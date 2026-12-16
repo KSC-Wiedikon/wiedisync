@@ -189,7 +189,7 @@ export default function WeekGrid({
       <div
         ref={scrollRef}
         className="relative flex-1 overflow-y-auto"
-        style={{ maxHeight: 'calc(100vh - 20rem)' }}
+        style={{ maxHeight: 'calc(100dvh - 20rem)' }}
       >
         <div className="grid grid-cols-[3rem_repeat(7,1fr)]" style={{ height: totalHeight }}>
           {/* Hour labels */}

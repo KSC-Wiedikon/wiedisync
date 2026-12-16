@@ -45,12 +45,14 @@ function isMissing(field: FieldDef, v: AnswerValue): boolean {
 export default function PublicFormPage() {
   const { slug } = useParams()
   const { t } = useTranslation('forms')
+  const { t: tAuth } = useTranslation('auth')
   const turnstileRef = useRef<TurnstileInstance>(null)
 
   const [form, setForm] = useState<PublicForm | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'notfound'>('loading')
   const [answers, setAnswers] = useState<Record<string, AnswerValue>>({})
   const [token, setToken] = useState('')
+  const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [done, setDone] = useState(false)
@@ -107,6 +109,7 @@ export default function PublicFormPage() {
 
   function reset() {
     setAnswers({})
+    setTouched({})
     setToken('')
     setError('')
     setDone(false)
@@ -117,14 +120,14 @@ export default function PublicFormPage() {
   // standalone full-page spinner (public route, no app shell around it).
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-dvh bg-background">
         <LoadingSpinner />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-background px-4 py-10">
+    <div className="min-h-dvh bg-background px-4 py-10">
       <div className="mx-auto max-w-xl">
         <p className="mb-6 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-primary dark:text-brand-300">
           KSC Wiedikon
@@ -154,12 +157,23 @@ export default function PublicFormPage() {
                 <p className="whitespace-pre-line text-sm text-muted-foreground">{form.description}</p>
               )}
               {form.fields.map((f) => (
-                <FormFieldRenderer
+                // onBlur bubbles (focusout): flag a required field only once the visitor has left it.
+                <div
                   key={f.id}
-                  field={f}
-                  value={answers[f.id] ?? (f.type === 'multi_choice' ? [] : f.type === 'yes_no' ? false : '')}
-                  onChange={(v) => setAnswers((a) => ({ ...a, [f.id]: v }))}
-                />
+                  onBlur={(e) => {
+                    const to = e.relatedTarget as Element | null
+                    if (to && (e.currentTarget.contains(to) || to.closest('[role="listbox"]'))) return
+                    if (!(f.id in answers)) return
+                    setTouched((tt) => (tt[f.id] ? tt : { ...tt, [f.id]: true }))
+                  }}
+                >
+                  <FormFieldRenderer
+                    field={f}
+                    value={answers[f.id] ?? (f.type === 'multi_choice' ? [] : f.type === 'yes_no' ? false : '')}
+                    onChange={(v) => setAnswers((a) => ({ ...a, [f.id]: v }))}
+                    error={touched[f.id] && isMissing(f, answers[f.id] ?? null) ? t('errorFieldRequired') : undefined}
+                  />
+                </div>
               ))}
 
               <Turnstile
@@ -171,6 +185,10 @@ export default function PublicFormPage() {
               />
 
               {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+
+              {!token && !saving && (
+                <p className="text-xs text-amber-600 dark:text-amber-400">{tAuth('captchaLoading')}</p>
+              )}
 
               <Button type="submit" loading={saving} disabled={!token} className="w-full">
                 {saving ? t('submitting') : t('submit')}

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import Modal from '@/components/Modal'
 import { Button } from '@/components/ui/button'
+import PasswordRules from '@/components/PasswordRules'
 import { kscwApi } from '../../lib/api'
 import { rewrapPrivateKey } from '../../lib/e2ee'
 import { useIdentityKeys } from '../../hooks/useIdentityKeys'
@@ -106,13 +107,14 @@ export default function ChangePasswordModal({ onClose }: ChangePasswordModalProp
               onChange={(e) => set(e.target.value)}
               className="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-input/20"
             />
+            {key === 'next' && <PasswordRules password={next} className="mt-2" />}
           </div>
         ))}
 
         {error && <p className="text-xs text-destructive">{error}</p>}
 
         <div className="flex justify-end gap-2 pt-1">
-          <Button variant="outline" onClick={onClose} disabled={busy}>{t('cancel')}</Button>
+          <Button variant="outline" onClick={onClose} disabled={busy}>{t('common:cancel')}</Button>
           <Button
             onClick={() => void submit()}
             loading={busy}

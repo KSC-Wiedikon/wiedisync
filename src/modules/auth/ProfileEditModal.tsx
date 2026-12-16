@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import Modal from '@/components/Modal'
+import { celebrate } from '../../lib/confetti'
 import ProfileEditForm from './ProfileEditForm'
 
 interface ProfileEditModalProps {
@@ -32,7 +33,10 @@ export default function ProfileEditModal({ open, onClose, onboarding, verify, di
       <ProfileEditForm
         onboarding={onboarding}
         verify={verify}
-        onSaved={onClose}
+        onSaved={() => {
+          onClose()
+          if (onboarding) void celebrate()
+        }}
         onCancel={dismissable ? onClose : undefined}
       />
     </Modal>

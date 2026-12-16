@@ -21,6 +21,7 @@ import { createRecord, kscwApi, updateRecord } from '../../lib/api'
 import { checkPassword, passwordErrorKeyFromCode, passwordIssueKey } from '../../lib/passwordRules'
 import SupportContact from '@/components/SupportContact'
 import LanguageDropdown from '@/components/LanguageDropdown'
+import PasswordRules from '@/components/PasswordRules'
 import FestiveCrest from '../../components/festive/FestiveCrest'
 
 const CLUB_SIGNUP_URL = 'https://kscw.ch/weiteres/anmeldung'
@@ -392,7 +393,7 @@ export default function SignUpPage() {
   })()
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-stone-100 via-stone-50 to-stone-100 p-4 dark:from-background dark:via-background dark:to-card/40">
+    <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-stone-100 via-stone-50 to-stone-100 p-4 dark:from-background dark:via-background dark:to-card/40">
       <div className="w-full max-w-sm">
         <div className="mb-2 flex justify-end">
           <LanguageDropdown size="sm" />
@@ -462,6 +463,8 @@ export default function SignUpPage() {
                 autoComplete="new-password"
                 placeholder={t('passwordPlaceholder')}
               />
+
+              <PasswordRules password={password} />
 
               <FormInput
                 type="password"
@@ -755,6 +758,8 @@ export default function SignUpPage() {
                 autoComplete="new-password"
                 placeholder={t('passwordPlaceholder')}
               />
+
+              <PasswordRules password={password} />
 
               <FormInput
                 type="password"

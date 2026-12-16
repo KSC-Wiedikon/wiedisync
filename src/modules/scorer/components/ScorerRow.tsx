@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useState, useEffect, useMemo } from 'react'
 import DOMPurify from 'dompurify'
 import { toast } from 'sonner'
@@ -670,7 +671,7 @@ export default function ScorerRow({
         const arrivalKey = sport === 'basketball'
           ? 'confirmSelfAssignArrival_bb'
           : `confirmSelfAssignArrival_${confirmRole}` as const
-        return (
+        return createPortal(
           <div role="dialog" aria-modal="true" aria-label={t('confirmSelfAssignTitle')} className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm dark:bg-black/70" onClick={() => setConfirmRole(null)}>
             <div className="mx-4 w-full max-w-sm rounded-xl border border-hairline bg-card shadow-2xl" onClick={(e) => e.stopPropagation()}>
               {/* Header */}
@@ -748,7 +749,7 @@ export default function ScorerRow({
               </div>
             </div>
           </div>
-        )
+        , document.body)
       })()}
 
       {/* Delegation modal */}

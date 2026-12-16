@@ -4,7 +4,7 @@ import { Coffee, ScrollText } from 'lucide-react'
 import { Badge } from '../../components/ui/badge'
 import { useDonateVisible } from '../support/donateConfig'
 
-const APP_VERSION = '2.76.0'
+const APP_VERSION = '2.78.1'
 
 interface ChangelogEntry {
   version: string
@@ -13,6 +13,61 @@ interface ChangelogEntry {
 }
 
 const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.78.1',
+    date: '16.12.2026',
+    sections: [
+      {
+        title: 'Added',
+        items: [
+          "eScoresheet training: admins can mark who has been trained on OpenVolley, and you see your own flag on your profile.",
+        ],
+      },
+      {
+        title: 'Fixed',
+        items: [
+          "Game scheduling on phones: the page menu opens the right menu again, and the header fits on every screen size.",
+          "Finance pages fit on phones, past games show the full team names next to the set scores, and the guide and help sheets no longer squash their text.",
+          "Menus and dialogs ignore stray taps while they close, wide buttons no longer lose taps at their edges, and password rules sit right under the new password.",
+          "Keyboard and screen-reader users: dialogs keep focus inside and hand it back when they close, the More menu closes with Escape, and going back returns you to where you were on the page.",
+          "Dark mode: checkboxes, date pickers and error messages are easier to read.",
+        ],
+      },
+    ],
+  },
+  {
+    version: '2.78.0',
+    date: '16.12.2026',
+    sections: [
+      {
+        title: 'Changed',
+        items: [
+          "Smoother everywhere: menus, pop-ups and side sheets open and close with a quick, gentle motion, tabs glide, lists ease in, and switching between light and dark ripples across the screen. Reduced-motion settings are respected.",
+          "Clearer forms: optional fields say so, mistakes are flagged as you leave a field, password rules tick off as you type, and the Save buttons say what they do. Deleting an ID document now takes a press-and-hold, so it can't happen by accident.",
+          "Easier to use: search ignores accents and word order, the copy button confirms with a little check, and screens fit properly on phones with moving browser bars.",
+          "A small confetti burst when you finish setting up your profile. Welcome to the club!",
+        ],
+      },
+    ],
+  },
+  {
+    version: '2.77.0',
+    date: '14.12.2026',
+    sections: [
+      {
+        title: 'Added',
+        items: [
+          "Profile → Personal calendar: link your own calendar (Google, iCloud or Outlook). When something in it clashes with a training, game or event you haven't answered yet, Wiedisync answers for you: an all-day entry gives Maybe, an entry at the same time gives No, an entry shortly before or after gives Maybe — each one you can change. If you already answered or the deadline has passed, nothing is changed: you get a note instead and the activity is highlighted on Home until you dismiss it. Club activities in your calendar (“Game”, “Training”, your team name) don't count as a clash. Only busy times are read, never titles or places.",
+        ],
+      },
+      {
+        title: 'Fixed',
+        items: [
+          "Mailbox: drafts are saved to the server again, so a draft started on one device opens on another.",
+        ],
+      },
+    ],
+  },
   {
     version: '2.76.0',
     date: '23.11.2026',
