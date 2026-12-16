@@ -1585,7 +1585,7 @@ function BasketballDashboardBody() {
             {homeDemand.unknownTeams > 0 && (
               <span className="text-base font-normal text-muted-foreground">
                 {' '}
-                +{t('dashHomeGamesOpen', { count: homeDemand.unknownTeams })}
+                {t('dashHomeGamesOpen', { count: homeDemand.unknownTeams })}
               </span>
             )}
           </div>

@@ -107,10 +107,9 @@ export default function ChangePasswordModal({ onClose }: ChangePasswordModalProp
               onChange={(e) => set(e.target.value)}
               className="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-input/20"
             />
+            {key === 'next' && <PasswordRules password={next} className="mt-2" />}
           </div>
         ))}
-
-        <PasswordRules password={next} />
 
         {error && <p className="text-xs text-destructive">{error}</p>}
 

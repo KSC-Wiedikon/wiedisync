@@ -49,6 +49,7 @@ export default {
 
   // Profile Edit
   firstName: 'Vorname',
+  fullName: 'Name',
   lastName: 'Nachname',
   nickname: 'Spitzname',
   optionalSuffix: '(optional)',
@@ -211,6 +212,9 @@ export default {
   passwordRuleLength: 'Mindeschtens 8 Zeiche',
   passwordRuleLetter: 'En Buechstabe',
   passwordRuleNumber: 'E Zahl oder es Sonderzeiche',
+  passwordRuleMet: 'erfüllt',
+  passwordRuleNotMet: 'nöd erfüllt',
+  passwordRuleCommon: 'Häufigi Passwörter wärde abglehnt',
   passwordResetSent: 'Lueg i dini E-Mails zum dis Passwort feschtlege.',
   passwordResetSuccess: 'Dis Passwort isch erfolgriich gänderet worde. Du chasch di jetzt iilogge.',
 

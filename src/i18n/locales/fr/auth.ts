@@ -49,6 +49,7 @@ export default {
 
   // Profile Edit
   firstName: 'Prenom',
+  fullName: 'Nom',
   lastName: 'Nom',
   nickname: 'Surnom',
   optionalSuffix: '(facultatif)',
@@ -209,6 +210,9 @@ export default {
   passwordRuleLength: 'Au moins 8 caractères',
   passwordRuleLetter: 'Une lettre',
   passwordRuleNumber: 'Un chiffre ou un caractère spécial',
+  passwordRuleMet: 'remplie',
+  passwordRuleNotMet: 'non remplie',
+  passwordRuleCommon: 'Les mots de passe courants sont refusés',
   passwordResetSent: 'Vérifiez vos e-mails pour définir votre mot de passe.',
   passwordResetSuccess: 'Votre mot de passe a été modifié avec succès. Vous pouvez maintenant vous connecter.',
 

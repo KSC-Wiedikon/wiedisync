@@ -94,7 +94,7 @@ export default function PendingPage() {
           {/* User info */}
           <div className="mb-6 space-y-2 rounded-xl border border-hairline bg-surface-sunken p-4">
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">{t('firstName')}</span>
+              <span className="text-muted-foreground">{t('fullName')}</span>
               <span className="font-medium text-foreground">{user.first_name} {user.last_name}</span>
             </div>
             <div className="flex justify-between text-sm">
