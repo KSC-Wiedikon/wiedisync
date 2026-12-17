@@ -618,7 +618,7 @@ export default {
           "t": "ul",
           "items": [
             "Wenn nur das Kernaufgebot eingeladen wurde, sehen Gastspieler/innen (G1–G3) den Event, können aber nicht antworten; auf der Karte steht **Gastspieler*innen sind zu diesem Anlass nicht eingeladen**. Eine persönliche Einladung hebt das auf.",
-            "Hat der Event ein Formular für Aussenstehende, zeigt die Detailansicht **Anmeldelink für Gäste** (**Kopieren** / **Öffnen**). Diese Anmeldungen stehen nicht im Aufgebot; Admins sehen sie unter **Alle Anmeldungen**.",
+            "Hat der Event ein Formular für Aussenstehende, zeigt die Detailansicht **Anmeldeformular** (**Kopieren** / **Öffnen**). Diese Anmeldungen stehen nicht im Aufgebot; Admins sehen sie unter **Alle Anmeldungen**.",
             "Öffnest du einen öffentlichen Anmeldelink, während du eingeloggt bist, drücke **Anlass öffnen** und antworte in der App, damit du im Aufgebot zählst."
           ]
         },

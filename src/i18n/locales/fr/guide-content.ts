@@ -618,7 +618,7 @@ export default {
           "t": "ul",
           "items": [
             "Si seul le cadre principal a été invité, les joueurs invités (G1–G3) voient l'événement mais ne peuvent pas répondre ; la carte indique **Les joueur·euses invite·es ne sont pas convie·es a cet evenement**. Une invitation personnelle prime sur cette règle.",
-            "Si l'événement dispose d'un formulaire pour les personnes externes, le détail de l'événement affiche **Lien d'inscription pour les invités** (**Copier** / **Ouvrir**). Ces inscriptions ne figurent pas sur la liste ; les admins les voient sous **Toutes les inscriptions**.",
+            "Si l'événement dispose d'un formulaire pour les personnes externes, le détail de l'événement affiche **Formulaire d'inscription** (**Copier** / **Ouvrir**). Ces inscriptions ne figurent pas sur la liste ; les admins les voient sous **Toutes les inscriptions**.",
             "Si vous ouvrez un lien d'inscription public alors que vous êtes connecté, touchez **Ouvrir l'événement** et répondez dans l'application, afin de compter sur la liste."
           ]
         },

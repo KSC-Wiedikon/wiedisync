@@ -618,7 +618,7 @@ export default {
           "t": "ul",
           "items": [
             "Wänn nur s Stammkader iiglade worde isch, gsehnd Gaschtspieler (G1–G3) de Aalass, chönd aber nöd antworte; uf de Charte staht **Gaschtspieler*inne sind zu dem Aalass nöd iiglade**. E persönlichi Iiladig hebt das uf.",
-            "Wänn de Aalass es Formular für Ussestehendi hät, zeiged d Aalass-Details **Aamäldelink für Gäscht** (**Kopiere** / **Ufmache**). Die Aamäldige sind nöd im Ufgebot; Admins gsehnd si under **Alli Aamäldige**.",
+            "Wänn de Aalass es Formular für Ussestehendi hät, zeiged d Aalass-Details **Aamäldeformular** (**Kopiere** / **Ufmache**). Die Aamäldige sind nöd im Ufgebot; Admins gsehnd si under **Alli Aamäldige**.",
             "Wänn du en öffentliche Aamäldelink ufmachsch, während du iigloggt bisch, drück **Aalass ufmache** und antwort i de App, damit du im Ufgebot zellsch."
           ]
         },
