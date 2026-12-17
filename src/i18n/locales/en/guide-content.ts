@@ -618,7 +618,7 @@ export default {
           "t": "ul",
           "items": [
             "If only the core roster was invited, guest players (G1–G3) see the event but cannot answer; the card says **Guest players are not invited to this event**. A personal invitation overrides this.",
-            "If the event has a form for outsiders, the event detail shows **Signup link for guests** (**Copy** / **Open**). Those signups are not on the roster; admins see them under **All signups**.",
+            "If the event has a form for outsiders, the event detail shows **Signup form** (**Copy** / **Open**). Those signups are not on the roster; admins see them under **All signups**.",
             "If you open a public signup link while signed in, press **Open the event** and answer in the app, so you count on the roster."
           ]
         },
