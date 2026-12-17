@@ -1,8 +1,10 @@
 /**
  * OpnForm → Wiedisync member checks (server to server, internal network only)
  *
- *   POST /kscw/opnform/v1/member-lookup  { email, name? }
- *        → { status: 'found', name, sections, teams } | { status: 'not_found' } | { status: 'ambiguous' }
+ *   POST /kscw/opnform/v1/member-lookup  { email, name?, form_slug? }
+ *        → { status: 'found', name, sections, teams, signed_up? } | { status: 'not_found' } | { status: 'ambiguous' }
+ *          signed_up = { status: 'confirmed' | 'waitlisted', place? } when the member already
+ *          signed up for a live event bound to form_slug (place = waiting-list position)
  *   POST /kscw/opnform/v1/signup         { form_slug, submission_id?, email, name? }
  *        → { status, events: [eventId, …] }
  *
@@ -227,6 +229,37 @@ export async function waitlistedFormEvents(database, memberId, eventIds) {
   return res?.rows ?? []
 }
 
+/**
+ * The member's existing sign-up for a live whole-event bound to `slug`, so the form can
+ * say "already signed up" instead of taking a second submission. `place` mirrors the
+ * waiting-list order of kscw_rebalance_capacity (guest level, then claimed_at, then id).
+ */
+export async function existingFormSignup(database, slug, memberId) {
+  const res = await database.raw(`
+    SELECT w.status, w.place FROM (
+      SELECT p.member, p.status,
+             CASE WHEN p.status = 'waitlisted' THEN row_number() OVER (
+               PARTITION BY e.id, p.status
+               ORDER BY (lvl.v > 0), lvl.v, p.claimed_at NULLS FIRST, p.id) END AS place
+        FROM events e
+        JOIN participations p ON p.activity_type = 'event' AND p.activity_id = e.id::text
+                             AND p.session_id IS NULL AND NOT COALESCE(p.is_staff, false)
+        CROSS JOIN LATERAL (SELECT kscw_capacity_guest_level('event', e.id::text,
+               (SELECT c.team FROM kscw_activity_capacity('event', e.id::text) c), p.member) AS v) lvl
+       WHERE e.signup_form_slug = ? AND NOT COALESCE(e.cancelled, false)
+         AND (e.participation_mode IS NULL OR e.participation_mode = 'whole')
+         AND COALESCE(e.end_date, e.start_date, now()) >= now()
+         AND p.status IN ('confirmed', 'tentative', 'waitlisted')
+    ) w
+    WHERE w.member = ?
+    ORDER BY (w.status = 'waitlisted') LIMIT 1`, [slug, memberId])
+  const row = res?.rows?.[0]
+  if (!row) return null
+  return row.status === 'waitlisted'
+    ? { status: 'waitlisted', place: Number(row.place) }
+    : { status: 'confirmed' }
+}
+
 export function registerOpnformMembers(router, { database, logger, services, getSchema }) {
   const log = logger.child({ endpoint: 'opnform-members' })
 
@@ -247,14 +280,18 @@ export function registerOpnformMembers(router, { database, logger, services, get
   }
 
   router.post('/opnform/v1/member-lookup', service('member-lookup', async (req, res) => {
-    const { email, name } = req.body ?? {}
+    const { email, name, form_slug: slug } = req.body ?? {}
     const found = await resolveMember(database, email, name)
     if (found.status !== 'found') return res.json({ status: found.status })
+    const signedUp = slug && SLUG_RE.test(String(slug))
+      ? await existingFormSignup(database, String(slug), found.member.id)
+      : null
     res.json({
       status: 'found',
       // Fills the form's name field when the respondent left it empty.
       name: memberDisplayName(found.member),
       ...(await memberTeamsAndSections(database, found.member)),
+      ...(signedUp ? { signed_up: signedUp } : {}),
     })
   }))
 

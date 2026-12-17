@@ -45,6 +45,7 @@ function fakeDatabase({ members = [], teams = [], tables = {} } = {}) {
     if (/FROM members m/.test(sql)) return { rows: members }
     if (/FROM teams t/.test(sql)) return { rows: teams }
     if (/AS full/.test(sql)) return { rows: [{ full: !!tables.full }] }
+    if (/kscw_capacity_guest_level/.test(sql)) return { rows: tables.signedUp ?? [] }
     return { rows: [], rowCount: 1 }
   }
   const db = Object.assign(builder, { raw })
@@ -195,6 +196,14 @@ describe('service routes', () => {
     const shared = await harness(fakeDatabase({ members: [ANNA, LUCA] }))(
       '/opnform/v1/member-lookup', { headers: auth, body: { email: 'family@example.com' } })
     expect(shared.body).toEqual({ status: 'ambiguous' })
+  })
+
+  it('member-lookup with form_slug says when the member is already signed up', async () => {
+    const lookup = (signedUp) => harness(fakeDatabase({ members: [ANNA], tables: { signedUp } }))(
+      '/opnform/v1/member-lookup', { headers: auth, body: { email: 'anna@example.com', form_slug: 'figugegl' } })
+    expect((await lookup([])).body.signed_up).toBeUndefined()
+    expect((await lookup([{ status: 'tentative', place: null }])).body.signed_up).toEqual({ status: 'confirmed' })
+    expect((await lookup([{ status: 'waitlisted', place: '3' }])).body.signed_up).toEqual({ status: 'waitlisted', place: 3 })
   })
 
   it('signup rejects a bad slug and signs nobody in for an unknown email', async () => {

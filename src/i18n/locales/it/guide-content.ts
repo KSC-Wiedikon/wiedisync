@@ -618,7 +618,7 @@ export default {
           "t": "ul",
           "items": [
             "Se è stato invitato solo il roster principale, i giocatori ospiti (G1–G3) vedono l'evento ma non possono rispondere; la scheda dice **I giocatori/trici ospiti non sono invitati a questo evento**. Un invito personale ha la precedenza.",
-            "Se l'evento ha un modulo per persone esterne, il dettaglio dell'evento mostra **Link di iscrizione per gli ospiti** (**Copia** / **Apri**). Queste iscrizioni non sono nella lista; gli admin le vedono in **Tutte le iscrizioni**.",
+            "Se l'evento ha un modulo per persone esterne, il dettaglio dell'evento mostra **Modulo d'iscrizione** (**Copia** / **Apri**). Queste iscrizioni non sono nella lista; gli admin le vedono in **Tutte le iscrizioni**.",
             "Se apri un link di iscrizione pubblico da connesso, premi **Apri l'evento** e rispondi nell'app, così conti nella lista."
           ]
         },

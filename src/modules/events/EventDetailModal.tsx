@@ -355,8 +355,9 @@ export default function EventDetailModal({ event, onClose, participations }: Eve
           {/* Native public signup link (migration 310) — the guests' door.
               Managers only: minting it publishes a URL that reaches outside the
               club. Distinct from the members' share button in the header, and
-              from `signup_url` above (the OpnForm door). */}
-          {canManageShare && (
+              from `signup_url` above (the OpnForm door). Hidden when the event has
+              a form: then the form is the only way in. */}
+          {canManageShare && !event.signup_url && (
             <div className="mt-3 rounded-xl border border-hairline bg-surface-sunken p-3">
               <div className="flex items-start gap-2 text-sm">
                 <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
