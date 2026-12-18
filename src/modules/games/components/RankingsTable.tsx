@@ -30,6 +30,9 @@ interface RankingsTableProps {
   focusTeamIds?: ReadonlySet<string>
 }
 
+/** A row that counts a result not yet confirmed by the federation: tinted until the sync makes it official. */
+const PROVISIONAL_ROW = 'bg-orange-100 hover:bg-orange-200/70 dark:bg-orange-500/20 dark:hover:bg-orange-500/30'
+
 export default function RankingsTable({ league, rankings, compact, provisionalGames, focusTeamIds }: RankingsTableProps) {
   const { t } = useTranslation('games')
   const { t: tl } = useTranslation('live')
@@ -130,9 +133,6 @@ export default function RankingsTable({ league, rankings, compact, provisionalGa
       <div className="rounded-2xl border border-hairline bg-card shadow-card overflow-hidden">
         <div className="border-b border-border/60 bg-surface-sunken px-4 py-3">
           <h3 className="text-sm font-semibold text-foreground">{league}</h3>
-          {hasProvisional && (
-            <p className="mt-0.5 text-xs text-muted-foreground">{tl('result_rankingsNote')}</p>
-          )}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm tabular-nums">
@@ -171,7 +171,7 @@ export default function RankingsTable({ league, rankings, compact, provisionalGa
                 return (
                   <Fragment key={row.id}>
                     <tr
-                      className={`cursor-pointer select-none transition-colors hover:bg-muted/70 ${isKscw ? 'bg-brand-50 dark:bg-brand-900/20 font-semibold' : ''} ${promoBorder}`}
+                      className={`cursor-pointer select-none transition-colors ${row.provisional ? PROVISIONAL_ROW : `hover:bg-muted/70 ${isKscw ? 'bg-brand-50 dark:bg-brand-900/20' : ''}`} ${isKscw ? 'font-semibold' : ''} ${promoBorder}`}
                       onClick={() => compact ? navigate('/games?tab=rankings') : toggleExpanded(row.team_id)}
                     >
                       <td className={`${compact ? 'px-3 py-3' : 'px-2 py-2'} text-center text-muted-foreground`}>{row.rank}</td>
@@ -188,7 +188,6 @@ export default function RankingsTable({ league, rankings, compact, provisionalGa
                               {row.team_name || `Team ${row.team_id}`}
                             </span>
                           )}
-                          {row.provisional && <ProvisionalPill className="shrink-0" />}
                           {!compact && <ChevronDown className={`ml-auto h-3.5 w-3.5 shrink-0 text-muted-foreground/80 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />}
                         </div>
                       </td>
@@ -332,6 +331,12 @@ export default function RankingsTable({ league, rankings, compact, provisionalGa
             </tbody>
           </table>
         </div>
+        {hasProvisional && (
+          <div className="flex items-start gap-2 border-t border-border/60 px-4 py-2.5 text-xs text-muted-foreground">
+            <span aria-hidden className={`mt-0.5 h-3 w-3 shrink-0 rounded-sm ${PROVISIONAL_ROW}`} />
+            <span><span className="font-medium text-orange-700 dark:text-orange-300">{tl('result_provisional')}</span>: {tl('result_rankingsLegend')}</span>
+          </div>
+        )}
       </div>
       <Modal
         open={!!breakdown}
