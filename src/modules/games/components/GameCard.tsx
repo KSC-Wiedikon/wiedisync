@@ -61,6 +61,18 @@ type ExpandedGame = Game & {
 function StatusBadge({ status, live }: { status: Game['status']; live?: LiveGameScore }) {
   const { t } = useTranslation('games')
 
+  if (live?.soon) {
+    return (
+      <a
+        href={liveHref(live.channel)}
+        onClick={(e) => e.stopPropagation()}
+        className="inline-flex items-center whitespace-nowrap rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {t('statusStartingSoon')}
+      </a>
+    )
+  }
+
   switch (status) {
     case 'live':
       // Board-scored: the badge links to the live page and carries the running set.
@@ -152,7 +164,7 @@ function ScoreAside({ side, game, total, sets, kscwWon, kscwLost }: {
 export default function GameCard({ game: rawGame, onClick, variant = 'card', participations, myParticipation, warnings, onParticipationSaved, onOpenRoster, onEdit, past, showVideoLink = true, live }: GameCardProps) {
   // While the board scores it, the game reads as live with the board's sets: the card's
   // own live rendering (status badge, totals, set chips, no RSVP) takes over.
-  const game: Game = live
+  const game: Game = live && !live.soon
     ? { ...rawGame, status: 'live', home_score: live.homeSets, away_score: live.awaySets, sets_json: live.sets } as Game
     : rawGame
   const { t } = useTranslation('games')
@@ -320,7 +332,7 @@ export default function GameCard({ game: rawGame, onClick, variant = 'card', par
             }`}>
               {game.type === 'home' ? t('typeHomeShort') : t('typeAwayShort')}
             </span>
-            {game.status !== 'scheduled' && <StatusBadge status={game.status} live={live} />}
+            {(game.status !== 'scheduled' || live?.soon) && <StatusBadge status={game.status} live={live} />}
             {provisional && <ProvisionalPill />}
           </span>
         }

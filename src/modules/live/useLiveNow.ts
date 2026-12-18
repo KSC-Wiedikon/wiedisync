@@ -100,8 +100,8 @@ export function useLiveGameScores(): Record<string, LiveGameScore> {
       try {
         const rows = await client.request<GameNowRow[]>(
           readItems('live_scores', {
-            filter: { status: { _eq: 'live' }, channel: { _starts_with: 'game-' } },
-            fields: ['channel', 'status', 'points_a', 'points_b', 'sets_won_a', 'sets_won_b', 'set_results', 'date_updated', 'ts'],
+            filter: { status: { _in: ['live', 'idle'] }, channel: { _starts_with: 'game-' } },
+            fields: ['channel', 'status', 'team_a_name', 'team_b_name', 'points_a', 'points_b', 'sets_won_a', 'sets_won_b', 'set_results', 'date_updated', 'ts'],
             limit: 20,
           } as never),
         )

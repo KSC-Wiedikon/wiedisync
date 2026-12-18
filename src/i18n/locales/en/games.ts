@@ -18,6 +18,7 @@ export default {
 
   // Statuses
   statusLive: 'Live',
+  statusStartingSoon: 'Starting soon',
   statusPostponed: 'Postponed',
   statusCompleted: 'Completed',
   statusCancelled: 'Cancelled',
