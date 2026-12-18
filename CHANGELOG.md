@@ -2,6 +2,18 @@
 
 All notable changes to Wiedisync, the KSC Wiedikon members' platform. This file is the curated, user-facing release record (English, semver), mirrored in the in-app "What's New" (`src/modules/changelog/ChangelogPage.tsx`). For commit-level detail see `git log`; for the operator/deploy history see `docs/DEVLOG.md`.
 
+## v2.79.0 — 2026-12-18
+
+### Added
+
+- Answer several at once: on Games, Trainings and Events, tap "Select", pick the activities (or "Select all shown") and answer Yes, Maybe or No for all of them, with one optional note. Activities you can't answer, for example past the deadline, are skipped and you're told how many and why.
+- The game dialog shows the live score while the game is played.
+- Games scored in OpenVolley show their live score in the games list, from "Starting soon" to the final.
+
+### Fixed
+
+- A game scored on the hall board or in OpenVolley shows its provisional result as soon as it ends, and the provisional ranking counts it. Before, it stayed "upcoming" until the official result arrived.
+
 ## v2.78.1 — 2026-12-16
 
 ### Added
