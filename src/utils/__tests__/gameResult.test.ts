@@ -122,6 +122,16 @@ describe('applyProvisionalToRankings', () => {
     expect(out.find((r) => r.team_name === 'KSC Wiedikon D2')!.rank).toBe(3)
   })
 
+  it('equal points: wins only count with as many games played, else the set ratio (Art. 32)', () => {
+    // 18.12 Männer 2. Liga: Wetzikon 14 pts, 9 played, 4 won ranks above Spada 14 pts, 10 played, 5 won.
+    const table = [...rows,
+      row('4', 'VBC Spada', 4, 0, { points: 14, played: 10, won: 5, sets_won: 18, sets_lost: 17 }),
+      row('5', 'VBC Wetzikon', 5, 0, { points: 14, played: 9, won: 4, sets_won: 17, sets_lost: 14 })]
+    const out = applyProvisionalToRankings(table, [game()])
+    expect(out.find((r) => r.team_name === 'VBC Wetzikon')!.rank).toBe(1)
+    expect(out.find((r) => r.team_name === 'VBC Spada')!.rank).toBe(2)
+  })
+
   it('skips official games, unmatched teams, and returns rows unchanged', () => {
     const out = applyProvisionalToRankings(rows, [
       game({ status: 'completed' }),

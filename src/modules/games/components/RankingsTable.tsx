@@ -1,4 +1,5 @@
 import { Fragment, useState, useMemo } from 'react'
+import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
@@ -43,6 +44,10 @@ export default function RankingsTable({ league, rankings, compact, provisionalGa
   )
   const hasProvisional = rows.some((r) => r.provisional)
   const sorted = [...rows].sort((a, b) => a.rank - b.rank)
+  // Portrait phone: each team takes two rows — the full name on the first, the stats on the
+  // second — with rank and points spanning both, so names are never cut short.
+  const stacked = useMediaQuery('(max-width: 639px) and (orientation: portrait)') && !compact
+  const span2 = stacked ? 2 : undefined
   const isBasketball = rankings.some((r) => r.team_id.startsWith('bb_'))
   const totalTeams = sorted.length
   const [breakdown, setBreakdown] = useState<{ row: Ranking; mode: 'win' | 'loss' } | null>(null)
@@ -128,20 +133,13 @@ export default function RankingsTable({ league, rankings, compact, provisionalGa
   // Count visible columns for the expanded row colspan
   const colCount = isBasketball ? 7 : 6 + 2 /* sets+SQ on sm */ + 2 /* pf:pa+PQ on lg */
 
-  return (
+  const rankHead = <th className={`${compact ? 'w-10 px-3' : stacked ? 'w-8 px-1' : 'w-8 px-2'} py-2.5 text-center`}>{t('rank')}</th>
+  const pointsHead = <th className={`${compact ? 'w-12 px-3' : stacked ? 'w-10 px-1' : 'w-10 px-2'} py-2.5 text-center`}>{t('points')}</th>
+  const playedHead = (
+                <th className={`${compact ? 'w-12 px-3' : stacked ? 'w-10 px-1' : 'w-10 px-2'} py-2.5 text-center`}>{t('played')}</th>
+  )
+  const statHeads = (
     <>
-      <div className="rounded-2xl border border-hairline bg-card shadow-card overflow-hidden">
-        <div className="border-b border-border/60 bg-surface-sunken px-4 py-3">
-          <h3 className="text-sm font-semibold text-foreground">{league}</h3>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm tabular-nums">
-            <thead>
-              <tr className="border-b text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                <th className={`${compact ? 'w-10 px-3' : 'w-8 px-2'} py-2.5 text-center`}>{t('rank')}</th>
-                <th className={`${compact ? 'w-12 px-3' : 'w-10 px-2'} py-2.5 text-center`}>{t('points')}</th>
-                <th className={`${compact ? 'px-3' : 'px-2'} py-2.5`}>{t('teamCol')}</th>
-                <th className={`${compact ? 'w-12 px-3' : 'w-10 px-2'} py-2.5 text-center`}>{t('played')}</th>
                 <th className={`${compact ? 'w-12 px-3' : 'w-10 px-2'} py-2.5 text-center ${isBasketball ? 'hidden sm:table-cell' : ''}`}>{t('won')}</th>
                 <th className={`${compact ? 'w-12 px-3' : 'w-10 px-2'} py-2.5 text-center ${isBasketball ? 'hidden sm:table-cell' : ''}`}>{t('lost')}</th>
                 {!compact && (isBasketball ? (
@@ -156,7 +154,32 @@ export default function RankingsTable({ league, rankings, compact, provisionalGa
                     <th className="hidden w-12 px-2 py-2.5 text-center lg:table-cell">{t('pointsQuotient', { defaultValue: 'PQ' })}</th>
                   </>
                 ))}
-              </tr>
+    </>
+  )
+
+  return (
+    <>
+      <div className="rounded-2xl border border-hairline bg-card shadow-card overflow-hidden">
+        <div className="border-b border-border/60 bg-surface-sunken px-4 py-3">
+          <h3 className="text-sm font-semibold text-foreground">{league}</h3>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm tabular-nums">
+            <thead>
+              {stacked ? (
+                // Portrait phone: one label row, no TEAM label (the names say it); the stats sit under the names.
+                <>
+                  <tr className="border-b text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{rankHead}{pointsHead}{playedHead}{statHeads}<th className="w-full" /></tr>
+                </>
+              ) : (
+                <tr className="border-b text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  {rankHead}
+                  {pointsHead}
+                  <th className={`${compact ? 'px-3' : 'px-2'} py-2.5`}>{t('teamCol')}</th>
+                  {playedHead}
+                  {statHeads}
+                </tr>
+              )}
             </thead>
             <tbody className="divide-y divide-border/60">
               {sorted.map((row) => {
@@ -167,23 +190,96 @@ export default function RankingsTable({ league, rankings, compact, provisionalGa
                 const canShowBreakdown = !compact && !isBasketball && hasBreakdownData(row)
                 const isExpanded = !compact && expandedTeamId === row.team_id
                 const rowGames = isExpanded ? getGamesForRow(row) : []
+                const rowTone = `cursor-pointer select-none transition-colors ${row.provisional ? PROVISIONAL_ROW : `hover:bg-muted/70 ${isKscw ? 'bg-brand-50 dark:bg-brand-900/20' : ''}`} ${isKscw ? 'font-semibold' : ''}`
+                const onRowClick = () => compact ? navigate('/games?tab=rankings') : toggleExpanded(row.team_id)
+                const playedCell = <td rowSpan={span2} className={`${compact ? 'px-3 py-3' : stacked ? 'px-1 py-2' : 'px-2 py-2'} text-center text-foreground/85`}>{row.played}</td>
+                const statCells = (
+                  <>
+                      <td className={`${compact ? 'px-3 py-3' : 'px-2 py-2'} text-center text-green-600 dark:text-green-400 ${isBasketball ? 'hidden sm:table-cell' : ''}`}>
+                      {canShowBreakdown ? (
+                        <>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="mx-auto px-1.5 text-sm font-normal sm:hidden"
+                            onClick={(e) => { e.stopPropagation(); setBreakdown({ row, mode: 'win' }) }}
+                            aria-label={`${t('won')} ${getTeamLabel(row)}`}
+                          >
+                            {row.won}
+                            {stacked && <span className="ml-1 text-[10px] text-muted-foreground">{`${row.wins_clear ?? 0}/${row.wins_narrow ?? 0}`}</span>}
+                          </Button>
+                          <div className="hidden flex-col items-center leading-tight sm:flex">
+                            <span>{row.won}</span>
+                            <span className="text-[10px] font-normal text-muted-foreground">
+                              {`${row.wins_clear ?? 0}/${row.wins_narrow ?? 0}`}
+                            </span>
+                          </div>
+                        </>
+                      ) : row.won}
+                    </td>
+                    <td className={`${compact ? 'px-3 py-3' : 'px-2 py-2'} text-center text-red-500 dark:text-red-400 ${isBasketball ? 'hidden sm:table-cell' : ''}`}>
+                      {canShowBreakdown ? (
+                        <>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="mx-auto px-1.5 text-sm font-normal sm:hidden"
+                            onClick={(e) => { e.stopPropagation(); setBreakdown({ row, mode: 'loss' }) }}
+                            aria-label={`${t('lost')} ${getTeamLabel(row)}`}
+                          >
+                            {row.lost}
+                            {stacked && <span className="ml-1 text-[10px] text-muted-foreground">{`${row.defeats_clear ?? 0}/${row.defeats_narrow ?? 0}`}</span>}
+                          </Button>
+                          <div className="hidden flex-col items-center leading-tight sm:flex">
+                            <span>{row.lost}</span>
+                            <span className="text-[10px] font-normal text-muted-foreground">
+                              {`${row.defeats_clear ?? 0}/${row.defeats_narrow ?? 0}`}
+                            </span>
+                          </div>
+                        </>
+                      ) : row.lost}
+                    </td>
+                    {!compact && (isBasketball ? (
+                      <>
+                        <td className="px-2 py-2 text-center text-foreground/85">
+                          {formatNumberSwiss(row.points_won)}&nbsp;:&nbsp;{formatNumberSwiss(row.points_lost)}
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        <td className="hidden px-2 py-2 text-center text-foreground/85 sm:table-cell">
+                          {row.sets_won}&nbsp;:&nbsp;{row.sets_lost}
+                        </td>
+                        <td className="hidden px-2 py-2 text-center tabular-nums text-muted-foreground sm:table-cell">
+                          {row.sets_lost > 0 ? (row.sets_won / row.sets_lost).toFixed(2) : row.sets_won > 0 ? '∞' : '–'}
+                        </td>
+                        <td className="hidden px-2 py-2 text-center text-foreground/85 lg:table-cell">
+                          {formatNumberSwiss(row.points_won)}&nbsp;:&nbsp;{formatNumberSwiss(row.points_lost)}
+                        </td>
+                        <td className="hidden px-2 py-2 text-center tabular-nums text-muted-foreground lg:table-cell">
+                          {row.points_lost > 0 ? (row.points_won / row.points_lost).toFixed(2) : row.points_won > 0 ? '∞' : '–'}
+                        </td>
+                      </>
+                    ))}
+                  </>
+                )
 
                 return (
                   <Fragment key={row.id}>
-                    <tr
-                      className={`cursor-pointer select-none transition-colors ${row.provisional ? PROVISIONAL_ROW : `hover:bg-muted/70 ${isKscw ? 'bg-brand-50 dark:bg-brand-900/20' : ''}`} ${isKscw ? 'font-semibold' : ''} ${promoBorder}`}
-                      onClick={() => compact ? navigate('/games?tab=rankings') : toggleExpanded(row.team_id)}
-                    >
-                      <td className={`${compact ? 'px-3 py-3' : 'px-2 py-2'} text-center text-muted-foreground`}>{row.rank}</td>
-                      <td className={`${compact ? 'px-3 py-3' : 'px-2 py-2'} text-center font-bold text-foreground`}>{row.points}</td>
-                      <td className={`${compact ? 'px-3 py-3' : 'max-w-0 px-2 py-2'}`}>
+                    <tr className={`${rowTone} ${stacked ? '!border-b-0' : promoBorder}`} onClick={onRowClick}>
+                      <td rowSpan={span2} className={`${compact ? 'px-3 py-3' : stacked ? 'px-1 py-2' : 'px-2 py-2'} text-center text-muted-foreground ${stacked ? promoBorder : ''}`}>{row.rank}</td>
+                      <td rowSpan={span2} className={`${compact ? 'px-3 py-3' : stacked ? 'px-1 py-2' : 'px-2 py-2'} text-center font-bold text-foreground`}>{row.points}</td>
+                      {stacked && playedCell}
+                      <td colSpan={stacked ? 10 : undefined} className={compact ? 'px-3 py-3' : stacked ? 'pl-2 pr-3 pt-2 pb-0.5' : 'max-w-0 px-2 py-2'}>
                         <div className="flex items-center gap-1.5 min-w-0">
                           {kscwTeam ? (
                             <TeamChip team={kscwTeam.colorKey} label={`KSC Wiedikon ${kscwTeam.label}`} size="sm" />
                           ) : (
                             <span
                               title={row.team_name || `Team ${row.team_id}`}
-                              className={`${compact ? 'whitespace-nowrap' : 'truncate'} text-foreground/85`}
+                              className={`${compact ? 'whitespace-nowrap' : stacked ? 'max-w-[calc(100vw-12rem)] truncate' : 'truncate'} text-foreground/85`}
                             >
                               {row.team_name || `Team ${row.team_id}`}
                             </span>
@@ -191,74 +287,12 @@ export default function RankingsTable({ league, rankings, compact, provisionalGa
                           {!compact && <ChevronDown className={`ml-auto h-3.5 w-3.5 shrink-0 text-muted-foreground/80 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />}
                         </div>
                       </td>
-                      <td className={`${compact ? 'px-3 py-3' : 'px-2 py-2'} text-center text-foreground/85`}>{row.played}</td>
-                      <td className={`${compact ? 'px-3 py-3' : 'px-2 py-2'} text-center text-green-600 dark:text-green-400 ${isBasketball ? 'hidden sm:table-cell' : ''}`}>
-                        {canShowBreakdown ? (
-                          <>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              className="mx-auto px-1.5 text-sm font-normal sm:hidden"
-                              onClick={(e) => { e.stopPropagation(); setBreakdown({ row, mode: 'win' }) }}
-                              aria-label={`${t('won')} ${getTeamLabel(row)}`}
-                            >
-                              {row.won}
-                            </Button>
-                            <div className="hidden flex-col items-center leading-tight sm:flex">
-                              <span>{row.won}</span>
-                              <span className="text-[10px] font-normal text-muted-foreground">
-                                {`${row.wins_clear ?? 0}/${row.wins_narrow ?? 0}`}
-                              </span>
-                            </div>
-                          </>
-                        ) : row.won}
-                      </td>
-                      <td className={`${compact ? 'px-3 py-3' : 'px-2 py-2'} text-center text-red-500 dark:text-red-400 ${isBasketball ? 'hidden sm:table-cell' : ''}`}>
-                        {canShowBreakdown ? (
-                          <>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              className="mx-auto px-1.5 text-sm font-normal sm:hidden"
-                              onClick={(e) => { e.stopPropagation(); setBreakdown({ row, mode: 'loss' }) }}
-                              aria-label={`${t('lost')} ${getTeamLabel(row)}`}
-                            >
-                              {row.lost}
-                            </Button>
-                            <div className="hidden flex-col items-center leading-tight sm:flex">
-                              <span>{row.lost}</span>
-                              <span className="text-[10px] font-normal text-muted-foreground">
-                                {`${row.defeats_clear ?? 0}/${row.defeats_narrow ?? 0}`}
-                              </span>
-                            </div>
-                          </>
-                        ) : row.lost}
-                      </td>
-                      {!compact && (isBasketball ? (
-                        <>
-                          <td className="px-2 py-2 text-center text-foreground/85">
-                            {formatNumberSwiss(row.points_won)}&nbsp;:&nbsp;{formatNumberSwiss(row.points_lost)}
-                          </td>
-                        </>
-                      ) : (
-                        <>
-                          <td className="hidden px-2 py-2 text-center text-foreground/85 sm:table-cell">
-                            {row.sets_won}&nbsp;:&nbsp;{row.sets_lost}
-                          </td>
-                          <td className="hidden px-2 py-2 text-center tabular-nums text-muted-foreground sm:table-cell">
-                            {row.sets_lost > 0 ? (row.sets_won / row.sets_lost).toFixed(2) : row.sets_won > 0 ? '∞' : '–'}
-                          </td>
-                          <td className="hidden px-2 py-2 text-center text-foreground/85 lg:table-cell">
-                            {formatNumberSwiss(row.points_won)}&nbsp;:&nbsp;{formatNumberSwiss(row.points_lost)}
-                          </td>
-                          <td className="hidden px-2 py-2 text-center tabular-nums text-muted-foreground lg:table-cell">
-                            {row.points_lost > 0 ? (row.points_won / row.points_lost).toFixed(2) : row.points_won > 0 ? '∞' : '–'}
-                          </td>
-                        </>
-                      ))}
+                      {!stacked && playedCell}
+                      {!stacked && statCells}
                     </tr>
+                    {stacked && (
+                      <tr className={`${rowTone} border-t-0`} onClick={onRowClick}>{statCells}<td className="w-full" /></tr>
+                    )}
                     {isExpanded && (
                       <tr key={`${row.id}-games`}>
                         <td colSpan={colCount} className="p-0">
