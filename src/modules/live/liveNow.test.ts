@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isLeftoverRow, LIVE_STALE_MS, liveGameScores, liveHref, NEVER_STARTED_MS, pickLiveNow, type NowRow } from './liveNow'
+import { isLeftoverRow, isStartingSoon, LIVE_STALE_MS, liveGameScores, liveHref, NEVER_STARTED_MS, pickLiveNow, type GameNowRow, type NowRow } from './liveNow'
 import { historyFilter } from './scoreboard'
 
 const NOW = Date.UTC(2026, 9, 23, 19, 0)
@@ -114,5 +114,29 @@ describe('historyFilter', () => {
     expect(historyFilter('game-455')).toEqual({ game_id: { _eq: 455 } })
     expect(historyFilter('kscw')).toEqual({ channel: { _eq: 'kscw' } })
     expect(historyFilter('game-abc')).toEqual({ channel: { _eq: 'game-abc' } })
+  })
+})
+
+describe('starting soon (a game loaded on the board, not started)', () => {
+  const T = Date.UTC(2026, 11, 18, 18, 54)
+  const loaded = (over: Partial<GameNowRow> = {}): GameNowRow => ({
+    channel: 'game-425', status: 'idle', team_a_name: 'KSC WIEDIKON H3', team_b_name: 'RTG JONA',
+    points_a: 0, points_b: 0, set_results: [], date_updated: new Date(T - 18 * 60_000).toISOString(), ...over,
+  } as GameNowRow)
+
+  it('idle or live at 0:0 with both names → soon, in the games list only', () => {
+    expect(isStartingSoon(loaded(), T)).toBe(true)
+    expect(isStartingSoon(loaded({ status: 'live' }), T)).toBe(true)
+    expect(liveGameScores([loaded()], T)['425']?.soon).toBe(true)
+    expect(pickLiveNow([loaded({ status: 'live' })], T)).toBeNull()
+  })
+
+  it('a point played, a name missing, final, or older than 3 h → not soon', () => {
+    expect(isStartingSoon(loaded({ status: 'live', points_a: 1 }), T)).toBe(false)
+    expect(isStartingSoon(loaded({ team_b_name: null }), T)).toBe(false)
+    expect(isStartingSoon(loaded({ status: 'final' }), T)).toBe(false)
+    expect(isStartingSoon(loaded({ date_updated: new Date(T - NEVER_STARTED_MS - 1).toISOString() }), T)).toBe(false)
+    const started = liveGameScores([loaded({ status: 'live', points_a: 1 })], T)['425']
+    expect(started && started.soon).toBeFalsy()
   })
 })

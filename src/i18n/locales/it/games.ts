@@ -18,6 +18,7 @@ export default {
 
   // Statuses
   statusLive: 'In diretta',
+  statusStartingSoon: 'Inizia a breve',
   statusPostponed: 'Rinviata',
   statusCompleted: 'Completata',
   statusCancelled: 'Annullato',

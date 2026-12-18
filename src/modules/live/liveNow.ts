@@ -74,7 +74,20 @@ export function liveHref(channel: string): string {
   return !channel || channel === 'kscw' ? '/live' : `/live?channel=${encodeURIComponent(channel)}`
 }
 
-export type GameNowRow = NowRow & { sets_won_a?: number | null; sets_won_b?: number | null }
+export type GameNowRow = NowRow & { sets_won_a?: number | null; sets_won_b?: number | null; team_a_name?: string | null; team_b_name?: string | null }
+
+/**
+ * A game loaded on a board and not started: both names, 0:0, no set, written within
+ * NEVER_STARTED_MS. The board marks the game's own row 'idle' until play starts, so idle counts
+ * here (games list only, never the banner).
+ */
+export function isStartingSoon(r: GameNowRow, now = Date.now()): boolean {
+  if (r.status !== 'live' && r.status !== 'idle') return false
+  if (!r.team_a_name || !r.team_b_name) return false
+  if (Number(r.points_a) || Number(r.points_b) || setsOf(r)) return false
+  const at = writtenMs(r)
+  return Number.isFinite(at) && now - at <= NEVER_STARTED_MS
+}
 
 /** A game the board is scoring right now, home/away (a game's own row reads home/away). */
 export interface LiveGameScore {
@@ -86,6 +99,8 @@ export interface LiveGameScore {
   awayPoints: number
   /** Finished sets. */
   sets: Array<{ home: number; away: number }>
+  /** Loaded on the board, not started yet (isStartingSoon). */
+  soon?: boolean
 }
 
 /**
@@ -96,7 +111,8 @@ export function liveGameScores(rows: GameNowRow[] | null | undefined, now = Date
   const out: Record<string, LiveGameScore> = {}
   for (const r of rows ?? []) {
     const m = /^game-(\d+)$/.exec(r.channel ?? '')
-    if (!m || !isWatchable(r, now)) continue
+    const soon = !!m && isStartingSoon(r, now)
+    if (!m || (!soon && !isWatchable(r, now))) continue
     out[m[1]] = {
       channel: r.channel,
       homeSets: Number(r.sets_won_a) || 0,
@@ -104,6 +120,7 @@ export function liveGameScores(rows: GameNowRow[] | null | undefined, now = Date
       homePoints: Number(r.points_a) || 0,
       awayPoints: Number(r.points_b) || 0,
       sets: (Array.isArray(r.set_results) ? r.set_results : []).map((x) => ({ home: Number(x?.a) || 0, away: Number(x?.b) || 0 })),
+      ...(soon ? { soon } : {}),
     }
   }
   return out
