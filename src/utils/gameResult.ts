@@ -203,8 +203,8 @@ function num(v: unknown): number {
  * teams sit in the ranking group whose league EXACTLY equals the game's `league`
  * are applied. Anything else is skipped: a half-applied game would give one team
  * points nobody lost. Callers dedupe derby rows first (`dedupeProvisionalGames`). Points: a clear win (3:0 / 3:1, or 2:0)
- * 3/0, a narrow one (3:2, 2:1) 2/1. Re-ranked by points, wins, set quotient, ball
- * quotient; each touched row carries `provisional: true`. Without any applicable
+ * 3/0, a narrow one (3:2, 2:1) 2/1. Re-ranked by Art. 32 (points, wins if as many played, set
+ * quotient, ball quotient); each touched row carries `provisional: true`. Without any applicable
  * game the input rows come back unchanged (original ranks kept).
  */
 export function applyProvisionalToRankings(rows: Ranking[], games: RankingGame[]): RankingRow[] {
@@ -284,9 +284,12 @@ export function applyProvisionalToRankings(rows: Ranking[], games: RankingGame[]
 
   for (const league of touchedLeagues) {
     const list = byLeague.get(league)!
+    // Swiss Volley Volleyballreglement Art. 32 Abs. 3: points; wins only between teams with as
+    // many games played; set ratio; ball ratio. Head-to-head (e–h) is not in our data: the
+    // official rank stands in for it.
     const ordered = [...list].sort((x, y) =>
       num(y.points) - num(x.points)
-      || num(y.won) - num(x.won)
+      || (num(x.played) === num(y.played) ? num(y.won) - num(x.won) : 0)
       || quotient(num(y.sets_won), num(y.sets_lost)) - quotient(num(x.sets_won), num(x.sets_lost))
       || quotient(num(y.points_won), num(y.points_lost)) - quotient(num(x.points_won), num(x.points_lost))
       || num(x.rank) - num(y.rank))
