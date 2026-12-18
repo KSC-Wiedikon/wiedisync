@@ -36,6 +36,8 @@ import {
 import type { Training, Team, Hall, Member, Participation } from '../../types'
 import { asObj, relId } from '../../utils/relations'
 import { GuideHelpButton } from '../guide/GuideHelpButton'
+import { BulkRsvpToggle, BulkRsvpBar } from '../../components/BulkRsvp'
+import { useBulkRsvp, BulkRsvpContext } from '../../hooks/useBulkRsvp'
 import { useReportPageLoading } from '../../hooks/usePageReady'
 
 type TrainingExpanded = Training & {
@@ -200,7 +202,11 @@ export default function TrainingsPage() {
   // Report to app boot gate — see usePageReady.tsx
   useReportPageLoading(teamsLoading || isLoading)
 
+  // Select mode: picks the trainings' Yes / Maybe / No in one go (see BulkRsvpBar).
+  const bulk = useBulkRsvp({ onSaved: refetch })
+
   return (
+    <BulkRsvpContext.Provider value={bulk}>
     <div>
       {/* Non-wrapping header row: title block shrinks, the action stays top-right. */}
       <div className="flex items-start gap-4">
@@ -208,6 +214,7 @@ export default function TrainingsPage() {
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('title')}</h1>
             <GuideHelpButton />
+            <BulkRsvpToggle />
           </div>
           <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
         </div>
@@ -382,6 +389,8 @@ export default function TrainingsPage() {
         training={linkedTraining}
         onClose={() => navigate('/trainings', { replace: true })}
       />
+      <BulkRsvpBar />
     </div>
+    </BulkRsvpContext.Provider>
   )
 }

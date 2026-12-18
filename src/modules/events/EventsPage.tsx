@@ -29,6 +29,9 @@ import { isFeatureEnabled } from '../../utils/featureToggles'
 import { asTeams, teamId, ALL_GUEST_LEVELS } from './eventHelpers'
 import type { Event, Participation } from '../../types'
 import { GuideHelpButton } from '../guide/GuideHelpButton'
+import { BulkRsvpToggle, BulkRsvpBar } from '../../components/BulkRsvp'
+import { useBulkRsvp, BulkRsvpContext } from '../../hooks/useBulkRsvp'
+import { bulkKey } from '../../utils/bulkRsvp'
 import SearchField from '../../components/SearchField'
 import { matchesSearch, dateSearchText, timeSearchText, htmlToSearchText } from '../../utils/searchText'
 
@@ -296,7 +299,11 @@ export default function EventsPage() {
     // manual refetch needed.
   }
 
+  // Select mode: picks the events' Yes / Maybe / No in one go (see BulkRsvpBar).
+  const bulk = useBulkRsvp({ onSaved: refetchParticipations })
+
   return (
+    <BulkRsvpContext.Provider value={bulk}>
     <div>
       {/* Non-wrapping header row: the title group wraps inside itself, the
           "New event" action stays top-right (shrink-0). */}
@@ -304,6 +311,7 @@ export default function EventsPage() {
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('title')}</h1>
           <GuideHelpButton />
+          <BulkRsvpToggle />
           <Button
             type="button"
             size="sm"
@@ -368,7 +376,7 @@ export default function EventsPage() {
                 <EventCard
                   key={event.id}
                   event={event}
-                  onClick={() => setSelectedEvent(event)}
+                  onClick={() => (bulk.active ? bulk.toggle(bulkKey('event', event.id)) : setSelectedEvent(event))}
                   onEdit={canEdit ? handleEdit : undefined}
                   onOpenRoster={setRosterEvent}
                   participations={participationsByEvent.get(event.id)}
@@ -444,6 +452,8 @@ export default function EventsPage() {
         invitedRoles={rosterEvent?.invited_roles}
         socialEvent={rosterEvent?.event_type === 'social'}
       />
+      <BulkRsvpBar />
     </div>
+    </BulkRsvpContext.Provider>
   )
 }
