@@ -133,8 +133,10 @@ export default function RankingsTable({ league, rankings, compact, provisionalGa
   // Count visible columns for the expanded row colspan
   const colCount = isBasketball ? 7 : 6 + 2 /* sets+SQ on sm */ + 2 /* pf:pa+PQ on lg */
 
+  const rankHead = <th className={`${compact ? 'w-10 px-3' : stacked ? 'w-8 px-1' : 'w-8 px-2'} py-2.5 text-center`}>{t('rank')}</th>
+  const pointsHead = <th className={`${compact ? 'w-12 px-3' : stacked ? 'w-10 px-1' : 'w-10 px-2'} py-2.5 text-center`}>{t('points')}</th>
   const playedHead = (
-                <th rowSpan={span2} className={`${compact ? 'w-12 px-3' : 'w-10 px-2'} py-2.5 text-center`}>{t('played')}</th>
+                <th className={`${compact ? 'w-12 px-3' : stacked ? 'w-10 px-1' : 'w-10 px-2'} py-2.5 text-center`}>{t('played')}</th>
   )
   const statHeads = (
     <>
@@ -164,15 +166,20 @@ export default function RankingsTable({ league, rankings, compact, provisionalGa
         <div className="overflow-x-auto">
           <table className="w-full text-sm tabular-nums">
             <thead>
-              <tr className={stacked ? 'text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground' : 'border-b text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground'}>
-                <th rowSpan={span2} className={`${compact ? 'w-10 px-3' : 'w-8 px-2'} py-2.5 text-center`}>{t('rank')}</th>
-                <th rowSpan={span2} className={`${compact ? 'w-12 px-3' : 'w-10 px-2'} py-2.5 text-center`}>{t('points')}</th>
-                {stacked && playedHead}
-                <th colSpan={stacked ? 10 : undefined} className={`${compact ? 'px-3' : 'px-2'} ${stacked ? 'pt-2.5 pb-1' : 'py-2.5'}`}>{t('teamCol')}</th>
-                {!stacked && playedHead}
-                {!stacked && statHeads}
-              </tr>
-              {stacked && <tr className="border-b text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{statHeads}<th className="w-full" /></tr>}
+              {stacked ? (
+                // Portrait phone: one label row, no TEAM label (the names say it); the stats sit under the names.
+                <>
+                  <tr className="border-b text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{rankHead}{pointsHead}{playedHead}{statHeads}<th className="w-full" /></tr>
+                </>
+              ) : (
+                <tr className="border-b text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  {rankHead}
+                  {pointsHead}
+                  <th className={`${compact ? 'px-3' : 'px-2'} py-2.5`}>{t('teamCol')}</th>
+                  {playedHead}
+                  {statHeads}
+                </tr>
+              )}
             </thead>
             <tbody className="divide-y divide-border/60">
               {sorted.map((row) => {
