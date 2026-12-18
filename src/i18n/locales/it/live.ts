@@ -121,6 +121,7 @@ export default {
   result_source_confirmed: "Confermato da entrambe le squadre",
   result_source_live: "Dal punteggio live",
   result_rankingsNote: "Include risultati provvisori",
+  result_rankingsLegend: "conta un risultato non ancora confermato dalla federazione",
   result_prefill_live: "Ripreso dal punteggio live — verifica prima di segnalare.",
   result_addSet: "Aggiungi set",
   result_removeSet: "Rimuovi l’ultimo set",

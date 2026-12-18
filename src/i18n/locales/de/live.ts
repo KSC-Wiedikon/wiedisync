@@ -121,6 +121,7 @@ export default {
   result_source_confirmed: "Von beiden Teams bestätigt",
   result_source_live: "Aus dem Live-Score",
   result_rankingsNote: "Enthält provisorische Resultate",
+  result_rankingsLegend: "zählt ein Resultat, das der Verband noch nicht bestätigt hat",
   result_prefill_live: "Aus dem Live-Resultat übernommen – vor dem Melden prüfen.",
   result_addSet: "Satz hinzufügen",
   result_removeSet: "Letzten Satz entfernen",
