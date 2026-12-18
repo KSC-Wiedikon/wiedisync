@@ -39,6 +39,9 @@ import ConfirmDialog from '@/components/ConfirmDialog'
 import { getGameWarnings, type Warning } from '../../utils/participationWarnings'
 import { Calendar, Trophy, BarChart3, LayoutGrid } from 'lucide-react'
 import { GuideHelpButton } from '../guide/GuideHelpButton'
+import { BulkRsvpToggle, BulkRsvpBar } from '../../components/BulkRsvp'
+import { useBulkRsvp, BulkRsvpContext } from '../../hooks/useBulkRsvp'
+import { bulkKey } from '../../utils/bulkRsvp'
 import { useReportPageLoading } from '../../hooks/usePageReady'
 import { useUserVisibleGameIds } from '../../hooks/useUserVisibleGameIds'
 import LiveNowBanner from '../live/components/LiveNowBanner'
@@ -350,6 +353,9 @@ export default function GamesPage() {
   // refetch here re-reads a whole season's games plus their participations through the
   // permission engine. Delete frames carry no `activity_type` — fall through.
   const debouncedRefetchCombined = useDebouncedRefetch(refetchCombined)
+  // Select mode: a card click toggles its pick instead of opening the detail.
+  const bulk = useBulkRsvp({ onSaved: refetchCombined })
+  const openOrPick = (g: Game) => (bulk.active ? bulk.toggle(bulkKey('game', g.id)) : setSelectedGame(g))
   useRealtime<Participation>('participations', (e) => {
     if (e.record.activity_type && e.record.activity_type !== 'game') return
     debouncedRefetchCombined()
@@ -525,7 +531,7 @@ export default function GamesPage() {
               <GameCard
                 key={g.id}
                 game={g}
-                onClick={setSelectedGame}
+                onClick={openOrPick}
                 onOpenRoster={setRosterGame}
                 onEdit={handleEdit}
                 variant="compact"
@@ -542,7 +548,7 @@ export default function GamesPage() {
               <GameCard
                 key={g.id}
                 game={g}
-                onClick={setSelectedGame}
+                onClick={openOrPick}
                 onOpenRoster={setRosterGame}
                 onEdit={handleEdit}
                 participations={participationsByGame.get(g.id)}
@@ -559,10 +565,12 @@ export default function GamesPage() {
   }
 
   return (
+    <BulkRsvpContext.Provider value={bulk}>
     <div className="min-w-0">
       <div className="flex items-center gap-2">
         <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('title')}</h1>
         <GuideHelpButton />
+        <BulkRsvpToggle className="ml-auto" />
       </div>
 
       {/* Renders nothing unless the hall scoreboard is mid-match. */}
@@ -728,7 +736,9 @@ export default function GamesPage() {
         confirmLabel={t('deleteGame')}
         danger
       />
+      <BulkRsvpBar />
     </div>
+    </BulkRsvpContext.Provider>
   )
 }
 

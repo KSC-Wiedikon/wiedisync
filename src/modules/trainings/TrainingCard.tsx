@@ -1,4 +1,7 @@
 import { useTranslation } from 'react-i18next'
+import { BulkSelectCheck } from '../../components/BulkRsvp'
+import { useBulkRegister } from '../../hooks/useBulkRsvp'
+import { bulkKey, existingRowOf, type BulkRsvpItem } from '../../utils/bulkRsvp'
 import { Users, Pencil } from 'lucide-react'
 import TeamChip from '../../components/TeamChip'
 import ParticipationSummary from '../../components/ParticipationSummary'
@@ -67,6 +70,25 @@ export default function TrainingCard({ training, participations, myParticipation
   const showSummary = !cancelled && !(canAnswer && !guestExcluded) && (participations?.length ?? 0) > 0
   const showCounters = showSummary || (!cancelled && warnings.length > 0)
 
+  // Bulk answers (select mode on the trainings list): the same gate as the RSVP block.
+  const bulkCanAnswer = canParticipateIn(teamId) && !guestExcluded
+  const bulkItem: BulkRsvpItem | null = (!training.cancelled ? {
+    key: bulkKey('training', training.id),
+    activityType: 'training',
+    activityId: String(training.id),
+    respondBy: training.respond_by ?? '',
+    activityTime: training.start_time ?? '',
+    open: true,
+    canAnswer: bulkCanAnswer,
+    perSession: false,
+    formSignupOnly: false,
+    allowMaybe: true,
+    requireNote: false,
+    isStaff,
+    existing: existingRowOf(myParticipation),
+  } : null)
+  useBulkRegister(bulkItem)
+
   return (
     <div className={cn(
       'flex flex-col overflow-hidden rounded-2xl border border-hairline bg-card shadow-card',
@@ -89,6 +111,7 @@ export default function TrainingCard({ training, participations, myParticipation
             instead of wrapping. */}
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">
+            {!cancelled && <BulkSelectCheck itemKey={bulkKey('training', training.id)} />}
             <div className="min-w-0 flex-1">
               {team ? <TeamChip team={team.name} size="sm" /> : <span className="text-sm font-semibold text-foreground">{t('title')}</span>}
             </div>
