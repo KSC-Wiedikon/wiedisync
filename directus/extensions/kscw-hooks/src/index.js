@@ -46,7 +46,8 @@ import { parseJsonArray, resolveMemberAudience } from '../../kscw-endpoints/src/
 import { loadSuppressed } from '../../kscw-endpoints/src/email-suppression.js'
 import { deadlineQuery, lateRsvpRefused } from './rsvp-deadline.js'
 import { getCronAccessToken } from './cron-token.js'
-import { syncOvStartingSoon, fetchOvCourt } from '../../kscw-endpoints/src/ov-starting-soon.js'
+import { syncOvLive, fetchOvCourt } from '../../kscw-endpoints/src/ov-starting-soon.js'
+import { syncLiveProvisional } from '../../kscw-endpoints/src/live-scoring.js'
 import { sendFineIssuedEmail } from '../../kscw-endpoints/src/fine-email.js'
 import { deriveStatus, deriveSektion, autoSyncRegistrationToClubdesk, drainClubdeskAutoSyncQueue, linkBackAutoSyncedMembers, flagClubdeskFillOnlyGaps, flagClubdeskPush, contactValueChanged, CD_PUSH_FLAG_FIELDS, CD_PUSH_FLAG_CONTACT_FIELDS } from '../../kscw-endpoints/src/clubdesk-update.js'
 import { registerAuditHook } from './audit.js'
@@ -4892,23 +4893,49 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     }
   })
 
-  // ── 5c. OpenVolley coin toss → "Starting soon" (ov-starting-soon.js) ──
-  // A Wiedikon game scored in OpenVolley with no hall board: once its coin toss is confirmed
-  // the game lists say "Starting soon". Only OpenVolley's public endpoint, so dev runs it too.
+  // ── 5c. OpenVolley → the game's live row (ov-starting-soon.js) ──
+  // A Wiedikon game scored in OpenVolley with no hall board: "Starting soon" at the coin toss,
+  // the running score while played, the final as the provisional result. Only OpenVolley's
+  // public endpoint, so dev runs it too.
   let ovSoonRunning = false
   schedule('* * * * *', async () => {
     if (ovSoonRunning) return
     ovSoonRunning = true
     try {
-      const r = await syncOvStartingSoon({ database, fetchCourt: fetchOvCourt })
-      if (r.written.length || r.removed) log.info(`OpenVolley starting soon: wrote ${r.written.join(', ') || 'none'}, removed ${r.removed}`)
+      const r = await syncOvLive({ database, fetchCourt: fetchOvCourt })
+      if (r.finished.length || r.removed) log.info(`OpenVolley live: finished ${r.finished.join(', ') || 'none'}, removed ${r.removed}`)
     } catch (err) {
-      log.error({ msg: `OpenVolley starting soon: ${err.message}`, event: 'cron.ov_starting_soon', stack: err.stack })
+      log.error({ msg: `OpenVolley live: ${err.message}`, event: 'cron.ov_starting_soon', stack: err.stack })
       logCronError('ov_starting_soon', err)
     } finally {
       ovSoonRunning = false
     }
   })
+
+  // ── 5d. Hall board final → provisional result ──
+  // The board PATCHes a game's `game-<id>` row through the items API (point-hub livePush.js);
+  // phone scoring and the OpenVolley job write theirs in raw SQL and sync the result themselves.
+  // A status write (final, or reopened) brings the game's provisional result along, so a
+  // board-scored match shows its result and counts in the provisional ranking at once (18.12:
+  // H3 won 3:1 on the board and the lists still said "upcoming").
+  const boardProvisional = async (keys, payload) => {
+    if (!payload || !('status' in payload)) return
+    for (const channel of (Array.isArray(keys) ? keys : [keys])) {
+      const m = /^game-(\d+)$/.exec(String(channel ?? ''))
+      if (!m) continue
+      try {
+        const [row, game] = await Promise.all([
+          database('live_scores').where({ channel }).first('status', 'set_results'),
+          database('games').where('id', Number(m[1])).first('id', 'game_id'),
+        ])
+        if (row && game) await syncLiveProvisional(database, game, row, null)
+      } catch (err) {
+        log.warn(`[live-provisional] ${channel}: ${err.message}`)
+      }
+    }
+  }
+  action('live_scores.items.update', ({ keys, payload }) => boardProvisional(keys, payload))
+  action('live_scores.items.create', ({ key, payload }) => boardProvisional([key ?? payload?.channel], payload))
 
   // ── 6. Cron: Participation Reminders (07:00 UTC) ───────────────
   // Creates in-app notifications for unresponded members when deadline is tomorrow.

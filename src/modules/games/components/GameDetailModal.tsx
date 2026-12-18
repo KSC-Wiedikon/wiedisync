@@ -45,6 +45,8 @@ import CarpoolPanel from '../../carpool/CarpoolPanel'
 import LiveScoringEntry from '../../live/LiveScoringEntry'
 import GameResultPanel, { ProvisionalPill } from './GameResultPanel'
 import { displayResult, parseSets } from '../../../utils/gameResult'
+import { useLiveGameScores } from '../../live/useLiveNow'
+import { StatusBadge } from './GameCard'
 import { useCarpoolActions } from '../../carpool/carpoolApi'
 import CarpoolScopePicker from '../../carpool/CarpoolScopePicker'
 import type { TeamPickerOption } from '@/components/ui/TeamPicker'
@@ -160,6 +162,7 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
   const { effectiveIsAdmin } = useAdminMode()
   const { canManageTeam } = useTeamPermissions()
   const confirm = useConfirm()
+  const liveScores = useLiveGameScores()
   const [participationListOpen, setParticipationListOpen] = useState(false)
   // Show IDs and the match roster are pages of their own (/games/:id/ids|roster) —
   // a window inside this window left a big ID scrolling.
@@ -404,9 +407,11 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
   const resultGame = fullGame ?? game
   const result = displayResult(resultGame)
   const provisional = result.kind === 'provisional'
-  const sets = result.kind === 'none' ? parseSets(game.sets_json) : result.sets
-  const shownHome = result.kind === 'none' ? game.home_score : result.home
-  const shownAway = result.kind === 'none' ? game.away_score : result.away
+  // While the hall board / OpenVolley scores it: the running sets, polled like the list.
+  const playing = liveScores[game.id]?.soon ? undefined : liveScores[game.id]
+  const sets = playing ? playing.sets : result.kind === 'none' ? parseSets(game.sets_json) : result.sets
+  const shownHome = playing ? playing.homeSets : result.kind === 'none' ? game.home_score : result.home
+  const shownAway = playing ? playing.awaySets : result.kind === 'none' ? game.away_score : result.away
   // Long date with weekday/month NAMES — follow the active UI language. The
   // strict de-CH rule (CLAUDE.md) applies to numeric dd.mm.yyyy dates only.
   const dateStr = game.date ? new Intl.DateTimeFormat(currentLocale(), dateFormatOptions).format(new Date(game.date)) : ''
@@ -646,14 +651,15 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
             </div>
 
             <div className="shrink-0 text-center">
-              {result.kind !== 'none' || game.status === 'live' ? (
+              {result.kind !== 'none' || game.status === 'live' || playing ? (
                 <>
                   <div className="font-mono text-3xl font-bold tabular-nums">
                     <span className={game.type === 'home' ? scoreColor : 'text-muted-foreground'}>{shownHome}</span>
                     <span className="mx-1 text-muted-foreground/80">:</span>
                     <span className={game.type === 'away' ? scoreColor : 'text-muted-foreground'}>{shownAway}</span>
                   </div>
-                  {provisional && <ProvisionalPill className="mt-1" />}
+                  {playing ? <div className="mt-1"><StatusBadge status="live" live={playing} /></div>
+                    : provisional && <ProvisionalPill className="mt-1" />}
                 </>
               ) : (
                 <div className="text-base font-normal text-muted-foreground/80">vs</div>
@@ -667,7 +673,7 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
             </div>
           </div>
 
-          {provisional && (
+          {provisional && !playing && (
             <p className="mt-2 text-center text-xs text-muted-foreground">
               {result.source === 'own'
                 ? (resultGame.provisional_by_name
