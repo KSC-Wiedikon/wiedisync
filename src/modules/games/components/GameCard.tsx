@@ -58,7 +58,7 @@ type ExpandedGame = Game & {
   hall: (Hall & BaseRecord) | string
 }
 
-function StatusBadge({ status, live }: { status: Game['status']; live?: LiveGameScore }) {
+export function StatusBadge({ status, live }: { status: Game['status']; live?: LiveGameScore }) {
   const { t } = useTranslation('games')
 
   if (live?.soon) {
