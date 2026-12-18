@@ -1,5 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Users, Pencil, MapPin, Video } from 'lucide-react'
+import { BulkSelectCheck } from '../../../components/BulkRsvp'
+import { useBulkRegister } from '../../../hooks/useBulkRsvp'
+import { bulkKey, existingRowOf, type BulkRsvpItem } from '../../../utils/bulkRsvp'
 import type { Game, Team, Hall, BaseRecord } from '../../../types'
 import { formatDayMonthZurich, formatTime, formatWeekday } from '../../../utils/dateHelpers'
 import { gameNumberLabel } from '../../../utils/leagueShort'
@@ -274,13 +277,36 @@ export default function GameCard({ game: rawGame, onClick, variant = 'card', par
     </Button>
   ) : null
 
+  // Bulk answers (select mode on the games list): this card's own gate, as the
+  // RSVP block below uses it. Primitives in the deps so a live-score rebuild of
+  // `game` does not re-register on every render.
+  const bulkIsStaff = (!!teamIdForPerms && isStaffOnly(teamIdForPerms)) || calledUpAsStaff
+  const bulkCanAnswer = canParticipate && !guestExcluded
+  const { id: bulkId, respond_by: bulkRespondBy, time: bulkTime, status: bulkStatus } = game
+  const bulkItem: BulkRsvpItem | null = (past ? null : {
+    key: bulkKey('game', bulkId),
+    activityType: 'game',
+    activityId: String(bulkId),
+    respondBy: bulkRespondBy ?? '',
+    activityTime: bulkTime ?? '',
+    open: bulkStatus === 'scheduled',
+    canAnswer: bulkCanAnswer,
+    perSession: false,
+    formSignupOnly: false,
+    allowMaybe: true,
+    requireNote: false,
+    isStaff: bulkIsStaff,
+    existing: existingRowOf(myParticipation),
+  })
+  useBulkRegister(bulkItem)
+
   if (variant === 'compact') {
     return (
       <ActivityRow
         rail={railFor(tone)}
         tone={tone}
         title={title}
-        status={provisional ? <ProvisionalPill /> : game.status !== 'completed' ? <StatusBadge status={game.status} live={live} /> : undefined}
+        status={<>{!past && <BulkSelectCheck itemKey={bulkKey('game', bulkId)} />}{provisional ? <ProvisionalPill /> : game.status !== 'completed' ? <StatusBadge status={game.status} live={live} /> : undefined}</>}
         chips={<>{teamChip}{hallChip}</>}
         tools={videoLink ?? undefined}
         onClick={onClick ? () => onClick(game) : undefined}
@@ -322,6 +348,7 @@ export default function GameCard({ game: rawGame, onClick, variant = 'card', par
             onClick={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}
           >
+            {!past && <BulkSelectCheck itemKey={bulkKey('game', bulkId)} />}
             {!past && game.status === 'scheduled' && warnings && warnings.length > 0 && (
               <ParticipationWarningBadge warnings={warnings} namespace="participation" />
             )}

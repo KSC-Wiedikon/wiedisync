@@ -30,6 +30,9 @@ import { cn } from '@/lib/utils'
 import { rsvpTone } from '../../utils/rsvpTone'
 import { optimisticPick, optimisticSaved, shownStatus, type OptimisticRsvp } from '../../utils/optimisticRsvp'
 import { mayDeclineAfterDeadline } from '../../utils/lateDecline'
+import { BulkSelectCheck } from '../../components/BulkRsvp'
+import { useBulkRegister } from '../../hooks/useBulkRsvp'
+import { bulkKey, existingRowOf, type BulkRsvpItem } from '../../utils/bulkRsvp'
 
 interface EventCardProps {
   event: Event
@@ -53,7 +56,7 @@ type BannerStatus = Participation['status'] | 'mixed'
 
 export default function EventCard({ event, onClick, onEdit, onOpenRoster, participations, myParticipation, onParticipationSaved }: EventCardProps) {
   const { t } = useTranslation('events')
-  const { user, canParticipateIn, memberTeamIds, coachTeamIds, getGuestLevel } = useAuth()
+  const { user, canParticipateIn, memberTeamIds, coachTeamIds, getGuestLevel, isStaffOnlyForTeams } = useAuth()
   const teams = asTeams(event.teams)
   // Migration 324: `invite_guests: false` drops the invited teams' guest players
   // from the audience — they still SEE the event (the read policy is unchanged),
@@ -95,6 +98,27 @@ export default function EventCard({ event, onClick, onEdit, onOpenRoster, partic
   // warnings badge (the counters-only view was never shown to non-answerers here).
   const showCounters = warnings.length > 0 && (rsvpControlsVisible || !canRSVP)
 
+  // Bulk answers (select mode on the events list): the same gate as the RSVP block;
+  // per-session events are answered per day, so they are reported, not written.
+  const bulkCanAnswer = !!canRSVP
+  const bulkIsStaff = !!isStaffOnlyForTeams((event.teams ?? []).map((tm) => teamId(tm)))
+  const bulkItem: BulkRsvpItem | null = (!event.cancelled ? {
+    key: bulkKey('event', event.id),
+    activityType: 'event',
+    activityId: String(event.id),
+    respondBy: event.respond_by ?? '',
+    activityTime: event.start_date ? formatTime(event.start_date) : '',
+    open: true,
+    canAnswer: bulkCanAnswer,
+    perSession: !!event.participation_mode && event.participation_mode !== 'whole',
+    formSignupOnly: !!event.form_signup_only,
+    allowMaybe: event.allow_maybe !== false,
+    requireNote: !!event.require_note_if_absent,
+    isStaff: bulkIsStaff,
+    existing: existingRowOf(myParticipation),
+  } : null)
+  useBulkRegister(bulkItem)
+
   return (
     <div
       className={cn(
@@ -124,6 +148,7 @@ export default function EventCard({ event, onClick, onEdit, onOpenRoster, partic
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">
+            {!cancelled && <BulkSelectCheck itemKey={bulkKey('event', event.id)} />}
             {/* Primary text WRAPS — a truncated title hid the part that tells two events apart. */}
             <h2 className="min-w-0 flex-1 break-words text-sm font-semibold leading-snug text-foreground sm:text-[15px]">{event.title}</h2>
             {cancelled && (
