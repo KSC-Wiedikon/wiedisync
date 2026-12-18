@@ -46,6 +46,7 @@ import { parseJsonArray, resolveMemberAudience } from '../../kscw-endpoints/src/
 import { loadSuppressed } from '../../kscw-endpoints/src/email-suppression.js'
 import { deadlineQuery, lateRsvpRefused } from './rsvp-deadline.js'
 import { getCronAccessToken } from './cron-token.js'
+import { syncOvStartingSoon, fetchOvCourt } from '../../kscw-endpoints/src/ov-starting-soon.js'
 import { sendFineIssuedEmail } from '../../kscw-endpoints/src/fine-email.js'
 import { deriveStatus, deriveSektion, autoSyncRegistrationToClubdesk, drainClubdeskAutoSyncQueue, linkBackAutoSyncedMembers, flagClubdeskFillOnlyGaps, flagClubdeskPush, contactValueChanged, CD_PUSH_FLAG_FIELDS, CD_PUSH_FLAG_CONTACT_FIELDS } from '../../kscw-endpoints/src/clubdesk-update.js'
 import { registerAuditHook } from './audit.js'
@@ -4888,6 +4889,24 @@ export default ({ action, filter, init, schedule }, { services, database, logger
       logCronError('deadline_no_response_sweep', err)
     } finally {
       noResponseSweepRunning = false
+    }
+  })
+
+  // ── 5c. OpenVolley coin toss → "Starting soon" (ov-starting-soon.js) ──
+  // A Wiedikon game scored in OpenVolley with no hall board: once its coin toss is confirmed
+  // the game lists say "Starting soon". Only OpenVolley's public endpoint, so dev runs it too.
+  let ovSoonRunning = false
+  schedule('* * * * *', async () => {
+    if (ovSoonRunning) return
+    ovSoonRunning = true
+    try {
+      const r = await syncOvStartingSoon({ database, fetchCourt: fetchOvCourt })
+      if (r.written.length || r.removed) log.info(`OpenVolley starting soon: wrote ${r.written.join(', ') || 'none'}, removed ${r.removed}`)
+    } catch (err) {
+      log.error({ msg: `OpenVolley starting soon: ${err.message}`, event: 'cron.ov_starting_soon', stack: err.stack })
+      logCronError('ov_starting_soon', err)
+    } finally {
+      ovSoonRunning = false
     }
   })
 
