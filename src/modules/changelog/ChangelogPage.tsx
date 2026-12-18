@@ -4,7 +4,7 @@ import { Coffee, ScrollText } from 'lucide-react'
 import { Badge } from '../../components/ui/badge'
 import { useDonateVisible } from '../support/donateConfig'
 
-const APP_VERSION = '2.78.1'
+const APP_VERSION = '2.79.0'
 
 interface ChangelogEntry {
   version: string
@@ -13,6 +13,26 @@ interface ChangelogEntry {
 }
 
 const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.79.0',
+    date: '18.12.2026',
+    sections: [
+      {
+        title: 'Added',
+        items: [
+          "Answer several at once: on Games, Trainings and Events, tap \"Select\", pick the activities and answer Yes, Maybe or No for all of them. Ones you can't answer, for example past the deadline, are skipped and you're told why.",
+          "The game dialog shows the live score while the game is played.",
+          "Games scored in OpenVolley show their live score in the games list, from \"Starting soon\" to the final.",
+        ],
+      },
+      {
+        title: 'Fixed',
+        items: [
+          "A game scored on the hall board or in OpenVolley shows its provisional result as soon as it ends, and the provisional ranking counts it.",
+        ],
+      },
+    ],
+  },
   {
     version: '2.78.1',
     date: '16.12.2026',
