@@ -18,6 +18,7 @@ export default {
 
   // Statuses
   statusLive: 'Live',
+  statusStartingSoon: 'Gaht gli los',
   statusPostponed: 'Verschobe',
   statusCompleted: 'Fertig',
   statusCancelled: 'Abgseit',
