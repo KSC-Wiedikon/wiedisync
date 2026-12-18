@@ -121,6 +121,7 @@ export default {
   result_source_confirmed: "Confirmed by both teams",
   result_source_live: "From the live score",
   result_rankingsNote: "Includes provisional results",
+  result_rankingsLegend: "counts a result the federation hasn't confirmed yet",
   result_prefill_live: "Filled in from the live score. Check it before reporting.",
   result_addSet: "Add set",
   result_removeSet: "Remove last set",

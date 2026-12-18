@@ -121,6 +121,7 @@ export default {
   result_source_confirmed: "Vo beidne Teams bestätigt",
   result_source_live: "Us em Live-Score",
   result_rankingsNote: "Enthaltet provisorischi Resultat",
+  result_rankingsLegend: "zellt es Resultat, wo de Verband no nöd bestätigt hät",
   result_prefill_live: "Us em Live-Resultat übernoh — vor em Mälde prüefe.",
   result_addSet: "Satz hinzuefüege",
   result_removeSet: "Letschte Satz entferne",
