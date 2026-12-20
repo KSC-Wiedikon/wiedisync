@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import type { Game } from '../../../types'
-import { escorerLeague, canBeEscored, mayEscore, paperScorerNeeded } from './escorer'
+import { escorerLeague, canBeEscored, mayEscore } from './escorer'
 import { isFullyAssigned } from '../components/assignmentStatus'
-import { buildDutySpots } from './dutySpots'
 
 // Same cases as directus/extensions/kscw-endpoints/src/__tests__/escorer.test.js.
 const LEAGUE_CASES: [string, boolean][] = [
@@ -40,27 +39,9 @@ describe('eScorer rules', () => {
     expect(mayEscore(null)).toBe(false)
   })
 
-  it('an eScorer covers the paper scorer, except at the first e-scored game', () => {
+  it('e-scoring is a mark: the game needs the same spots as before', () => {
     const base = { scorer_duty_team: '7', scoreboard_duty_team: '7', scoreboard_member: '20' }
-    expect(isFullyAssigned(g(base), 'volleyball')).toBe(false)
-    expect(isFullyAssigned(g({ ...base, escorer_member: '30' }), 'volleyball')).toBe(true)
-    expect(isFullyAssigned(g({ ...base, escorer_member: '30', escorer_paper_backup: true }), 'volleyball')).toBe(false)
-    expect(isFullyAssigned(g({ ...base, escorer_member: '30', escorer_paper_backup: true, scorer_member: '10' }), 'volleyball')).toBe(true)
-    expect(paperScorerNeeded(g({ escorer_member: '30' }))).toBe(false)
-  })
-
-  it('combined games still need their scorer/Täfeler next to the eScorer', () => {
-    expect(isFullyAssigned(g({ scorer_scoreboard_duty_team: '7', escorer_member: '30' }), 'volleyball')).toBe(false)
-  })
-
-  it('lists the eScorer once taken and drops the covered paper scorer spot', () => {
-    const names = new Map([['7', 'H2']])
-    const people = new Map([['20', 'B'], ['30', 'C']])
-    const spots = (over: Partial<Game>) => buildDutySpots(
-      [g({ scorer_duty_team: '7', scoreboard_duty_team: '7', scoreboard_member: '20', ...over })], 'volleyball', names, people,
-    ).map((s) => s.role)
-    expect(spots({})).toEqual(['scorer', 'scoreboard'])
-    expect(spots({ escorer_member: '30' })).toEqual(['escorer', 'scoreboard'])
-    expect(spots({ escorer_member: '30', escorer_paper_backup: true })).toEqual(['escorer', 'scorer', 'scoreboard'])
+    expect(isFullyAssigned(g({ ...base, escoring: true }), 'volleyball')).toBe(false)
+    expect(isFullyAssigned(g({ ...base, scorer_member: '10', escoring: true, escorer_paper_backup: true }), 'volleyball')).toBe(true)
   })
 })

@@ -19,10 +19,6 @@ export const CLAIM_DEFS = {
   scorer:            { member: 'scorer_member',            duty: 'scorer_duty_team',            name: 'scorer_confirmed_by_name',            at: 'scorer_confirmed_at',            lic: ['scorer_vb'],          bbFallback: false },
   scoreboard:        { member: 'scoreboard_member',        duty: 'scoreboard_duty_team',        name: 'scoreboard_confirmed_by_name',        at: 'scoreboard_confirmed_at',        lic: [],                     bbFallback: false },
   scorer_scoreboard: { member: 'scorer_scoreboard_member', duty: 'scorer_scoreboard_duty_team', name: 'scorer_scoreboard_confirmed_by_name', at: 'scorer_scoreboard_confirmed_at', lic: [],                     bbFallback: false },
-  // The eScorer (OpenVolley on a tablet, migration 466) has no duty-team column of its own:
-  // it is open to the teams already on duty for the game (`dutyAny`), to a member with the
-  // scorer licence AND the eScorer flag (`needs`). See escorerLeague().
-  escorer:           { member: 'escorer_member',           duty: null, dutyAny: ['scorer_duty_team', 'scorer_scoreboard_duty_team', 'scoreboard_duty_team', 'referee_duty_team'], name: 'escorer_confirmed_by_name',           at: 'escorer_confirmed_at',           lic: ['scorer_vb'], needs: 'escorer_trained', bbFallback: false },
   referee:           { member: 'referee_member',           duty: 'referee_duty_team',           name: 'referee_confirmed_by_name',           at: 'referee_confirmed_at',           lic: [],                     bbFallback: false },
   bb_scorer:         { member: 'bb_scorer_member',         duty: 'bb_scorer_duty_team',         name: 'bb_scorer_confirmed_by_name',         at: 'bb_scorer_confirmed_at',         lic: ['otr1_bb', 'otr2_bb', 'otn1_bb', 'otn2_bb'], bbFallback: true },
   bb_timekeeper:     { member: 'bb_timekeeper_member',     duty: 'bb_timekeeper_duty_team',     name: 'bb_timekeeper_confirmed_by_name',     at: 'bb_timekeeper_confirmed_at',     lic: ['otr1_bb', 'otr2_bb', 'otn1_bb', 'otn2_bb'], bbFallback: true },
@@ -36,7 +32,6 @@ export const CLAIM_DEFS = {
  * of bbSeatDutyTeamIds() in src/modules/scorer/lib/bbDutyTeams.ts.
  */
 export function seatDutyTeams(game, def) {
-  if (def.dutyAny) return [...new Set(def.dutyAny.map((c) => game[c]).filter((x) => x != null).map(Number))]
   if (!def.bbFallback) return game[def.duty] != null ? [Number(game[def.duty])] : []
   let extra = game.bb_extra_duty_teams
   if (typeof extra === 'string') { try { extra = JSON.parse(extra) } catch { extra = [] } }
@@ -70,7 +65,19 @@ export function findDutyClash(game, memberId, sameDayGames) {
 export const LICENCE_COLS = ['scorer_vb', 'escorer_trained', 'otr1_bb', 'otr2_bb', 'otn1_bb', 'otn2_bb']
 
 export function hasSeatLicence(def, member) {
-  return (!def.lic.length || def.lic.some((l) => member[l])) && (!def.needs || !!member[def.needs])
+  return !def.lic.length || def.lic.some((l) => member[l])
+}
+
+// ── e-scoring (migrations 466/467): a mark on the scorer spot ─────────────────
+// The holder of a game's scorer (or scorer/Täfeler) spot may score it on a tablet
+// with OpenVolley: `games.escoring`. Needs the licence AND the eScorer flag.
+
+/** The spots whose holder may switch e-scoring on. */
+export const ESCORER_ROLES = ['scorer', 'scorer_scoreboard']
+
+/** Licence + eScorer flag. */
+export function mayEscore(member) {
+  return !!member?.scorer_vb && !!member?.escorer_trained
 }
 
 /**
@@ -86,6 +93,12 @@ export function escorerLeague(league) {
   if (/\bU\s?\d\d\b/i.test(l)) return true
   if (/\b1\. ?liga\b/i.test(l)) return false
   return /\b[2-5]\. ?liga\b/i.test(l)
+}
+
+/** A volleyball home game SVRZ allows to be e-scored. */
+export async function gameCanBeEscored(database, game) {
+  if (game.type !== 'home' || !escorerLeague(game.league) || game.kscw_team == null) return false
+  return (await database('teams').where('id', game.kscw_team).first('sport'))?.sport === 'volleyball'
 }
 
 /** The clash without this game's own seat: for somebody who is on this game already. */
@@ -144,7 +157,6 @@ export async function playsThisGame(database, game, memberId) {
  */
 export async function moveSeatTeam(database, game, role, memberId) {
   const def = CLAIM_DEFS[role]
-  if (!def.duty) return
   for (const team of seatDutyTeams(game, def)) {
     const { rows } = await database.raw(
       `SELECT 1 FROM ${teamPeopleSql('?')} p WHERE p.member = ? AND p.guest_level = 0 LIMIT 1`,

@@ -20,7 +20,7 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: 'Added',
         items: [
-          "eScorer: volleyball members with the scorer licence and the eScorer flag can sign up as eScorer on their team's scorer-duty games (regional leagues and Züri Cup) and score on a tablet with OpenVolley. At a team's first e-scored game a paper scorer is still needed; after that eScorer and scoreboard are enough.",
+          "eScorer: a volleyball scorer with the scorer licence and the eScorer flag can switch on \"I score as eScorer\" when signing up for a scorer duty, or later on their spot (regional leagues and Züri Cup). The game is then marked as scored on a tablet with OpenVolley, for everyone to see.",
         ],
       },
     ],

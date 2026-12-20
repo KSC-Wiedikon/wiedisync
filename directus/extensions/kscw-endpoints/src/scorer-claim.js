@@ -22,7 +22,7 @@
 import { writeUserLog } from './activity-log.js'
 import { teamPeopleSql } from './activity-roster-sql.js'
 import { gameStartMs } from './scorer-roster.js'
-import { CLAIM_DEFS, LICENCE_COLS, hasSeatLicence, escorerLeague, seatDutyTeams, findDutyClash, seatOpenToAll, playsThisGame, closeSeatInvites, moveSeatTeam } from './duty-seats.js'
+import { CLAIM_DEFS, LICENCE_COLS, ESCORER_ROLES, mayEscore, gameCanBeEscored, seatDutyTeams, findDutyClash, seatOpenToAll, playsThisGame, closeSeatInvites, moveSeatTeam } from './duty-seats.js'
 import { notifySeatFilled } from './duty-recheck-core.js'
 import { sendLocalizedPush } from './push-i18n.js'
 import { sendPushToMembers } from './web-push.js'
@@ -63,24 +63,14 @@ export function registerScorerClaim(router, ctx) {
       const startMs = gameStartMs(game)
       if (startMs != null && startMs <= Date.now()) return res.status(409).json({ error: 'Game has already started' })
 
-      if (!hasSeatLicence(def, member)) {
+      if (def.lic.length && !def.lic.some((l) => member[l])) {
         return res.status(403).json({ error: 'Missing licence for this role' })
       }
 
-      // eScorer (migration 466): for a member of a team on duty for this game, with the
-      // licence and the eScorer flag, on a volleyball home game SVRZ allows to be e-scored.
-      // Somebody who already holds this game's paper scorer seat (scorer, or
-      // scorer/Täfeler) switches: that seat is given back in the same write.
-      const isEscorer = role === 'escorer'
-      let switchFrom = null
-      if (isEscorer) {
-        const sport = game.kscw_team != null
-          ? (await database('teams').where('id', game.kscw_team).first('sport'))?.sport : null
-        if (sport !== 'volleyball' || game.type !== 'home' || !escorerLeague(game.league)) {
-          return res.status(409).json({ error: 'This game cannot be e-scored', code: 'escorer_not_allowed' })
-        }
-        switchFrom = ['scorer', 'scorer_scoreboard']
-          .map((r) => CLAIM_DEFS[r]).find((d) => game[d.member] != null && Number(game[d.member]) === Number(member.id)) ?? null
+      // Signing up "as eScorer" (migration 467): the scorer spot plus the e-scoring mark.
+      const asEscorer = req.body?.escorer === true
+      if (asEscorer && !(ESCORER_ROLES.includes(role) && mayEscore(member) && await gameCanBeEscored(database, game))) {
+        return res.status(409).json({ error: 'This game cannot be e-scored by you', code: 'escorer_not_allowed' })
       }
 
       // The holder of this seat refused it after the game moved (migration 451): from
@@ -118,7 +108,7 @@ export function registerScorerClaim(router, ctx) {
       const sameDay = await database('games')
         .whereRaw('date::date = (SELECT g2.date::date FROM games g2 WHERE g2.id = ?)', [game.id])
         .select('id', 'date', 'time', ...Object.values(CLAIM_DEFS).map((d) => d.member))
-      const clash = findDutyClash(game, member.id, switchFrom ? sameDay.filter((g) => String(g.id) !== String(game.id)) : sameDay)
+      const clash = findDutyClash(game, member.id, sameDay)
       if (clash) {
         return res.status(409).json({ error: 'You already have a duty at that time', code: 'duty_clash', game: clash.id })
       }
@@ -127,16 +117,12 @@ export function registerScorerClaim(router, ctx) {
       const fullName = [member.first_name, member.last_name].filter(Boolean).join(' ').trim() || null
       // Race-safe: only claim if still open (whereNull). affected=0 → someone beat us.
       const affected = await database('games').where('id', game.id).whereNull(def.member)
-        .modify((qb) => { if (switchFrom) qb.where(switchFrom.member, member.id) })
-        .update({
-          [def.member]: member.id, [def.name]: fullName, [def.at]: now,
-          ...(switchFrom ? { [switchFrom.member]: null, [switchFrom.name]: null, [switchFrom.at]: null } : {}),
-        })
+        .update({ [def.member]: member.id, [def.name]: fullName, [def.at]: now, ...(asEscorer ? { escoring: true } : {}) })
       if (!affected) return res.status(409).json({ error: 'Role already taken' })
 
       await writeUserLog(database, log, {
         accountability: req.accountability, action: 'duty-claim',
-        collection: 'games', recordId: game.id, data: { role, member: member.id, open_to_all: openToAll, ...(switchFrom ? { switched_from: switchFrom.member } : {}) },
+        collection: 'games', recordId: game.id, data: { role, member: member.id, open_to_all: openToAll, ...(asEscorer ? { escoring: true } : {}) },
       })
       if (openToAll) {
         await moveSeatTeam(database, game, role, member.id)
@@ -146,6 +132,51 @@ export function registerScorerClaim(router, ctx) {
       res.json({ ok: true, member: member.id, confirmed_by_name: fullName, confirmed_at: now })
     } catch (err) {
       log.error({ msg: `duty-claim: ${err?.message}`, stack: err?.stack, userId: req.accountability?.user || null })
+      res.status(500).json({ error: 'Internal error' })
+    }
+  })
+
+  /**
+   * POST /kscw/games/:id/duty-escorer  { on }
+   *
+   * The e-scoring switch (migration 467). The holder of the game's scorer (or
+   * scorer/Täfeler) spot turns it on or off for themselves; an admin for whoever
+   * holds the spot. On needs: a game SVRZ allows to be e-scored, and the HOLDER's
+   * scorer licence + eScorer flag. Not after kick-off.
+   */
+  router.post('/games/:id/duty-escorer', async (req, res) => {
+    try {
+      const userId = req.accountability?.user
+      if (!userId) return res.status(401).json({ error: 'Authentication required' })
+      if (req.accountability?.kscwGuardian) {
+        return res.status(403).json({ error: 'Not available while using another account', code: 'acting_forbidden' })
+      }
+      const on = req.body?.on === true
+      const game = await database('games').where('id', req.params.id).first()
+      if (!game) return res.status(404).json({ error: 'Game not found' })
+      const startMs = gameStartMs(game)
+      if (startMs != null && startMs <= Date.now()) return res.status(409).json({ error: 'Game has already started' })
+
+      const holderId = ESCORER_ROLES.map((r) => game[CLAIM_DEFS[r].member]).find((v) => v != null)
+      if (holderId == null) return res.status(409).json({ error: 'Nobody is signed up as scorer' })
+      const me = await database('members').where('user', userId).first('id')
+      if (!req.accountability?.admin && Number(me?.id) !== Number(holderId)) {
+        return res.status(403).json({ error: 'Only the scorer of this game can switch e-scoring' })
+      }
+      if (on) {
+        const holder = await database('members').where('id', holderId).first('id', 'scorer_vb', 'escorer_trained')
+        if (!mayEscore(holder) || !(await gameCanBeEscored(database, game))) {
+          return res.status(409).json({ error: 'This game cannot be e-scored by this scorer', code: 'escorer_not_allowed' })
+        }
+      }
+      await database('games').where('id', game.id).update({ escoring: on })
+      await writeUserLog(database, log, {
+        accountability: req.accountability, action: 'duty-escorer',
+        collection: 'games', recordId: game.id, data: { escoring: on, member: Number(holderId) },
+      })
+      res.json({ ok: true, escoring: on })
+    } catch (err) {
+      log.error({ msg: `duty-escorer: ${err?.message}`, stack: err?.stack, userId: req.accountability?.user || null })
       res.status(500).json({ error: 'Internal error' })
     }
   })

@@ -36,7 +36,7 @@ import LoadingSpinner from '../../components/LoadingSpinner'
 import { Bell, BellOff, ChevronDown, ChevronUp, Filter, Info, Clock, AlertTriangle, ClipboardList, Lightbulb } from 'lucide-react'
 import { GuideHelpButton } from '../guide/GuideHelpButton'
 import { updateRecord } from '../../lib/api'
-import { mayEscore, paperScorerNeeded } from './lib/escorer'
+import { mayEscore } from './lib/escorer'
 import { useReportPageLoading } from '../../hooks/usePageReady'
 import { bbAllDutyTeamIds } from './lib/bbDutyTeams'
 import { seasonRolloverDate } from '../../utils/season'
@@ -143,7 +143,7 @@ export default function ScorerPage() {
       { status: { _nin: ['postponed', 'cancelled'] } },
     ] },
     fields: ['id', 'date', 'time', 'source', 'kscw_team',
-      'scorer_member', 'scoreboard_member', 'scorer_scoreboard_member', 'referee_member', 'escorer_member',
+      'scorer_member', 'scoreboard_member', 'scorer_scoreboard_member', 'referee_member',
       'bb_scorer_member', 'bb_timekeeper_member', 'bb_24s_official'],
     sort: ['date', 'time'],
     all: true,
@@ -298,16 +298,6 @@ export default function ScorerPage() {
   )
 
   const canEdit = effectiveIsAdmin && hasAdminAccessToSport(sportTab)
-  // Who an admin may put on an eScorer seat: licence + eScorer flag. The flag is
-  // not club-readable, so only admins ask for it; its own query, so a refusal
-  // costs the picker and nothing else.
-  const { data: escorersRaw } = useCollection<Member>('members', {
-    filter: { escorer_trained: { _eq: true }, scorer_vb: { _eq: true }, kscw_membership_active: { _eq: true } },
-    fields: ['id'],
-    all: true,
-    enabled: canEdit && sportTab === 'volleyball',
-  })
-  const escorerIds = useMemo(() => new Set((escorersRaw ?? []).map((m) => String(m.id))), [escorersRaw])
   // Admins see the assigned official's contact on any game (items API).
   // Coaches / team-responsibles see it only for their own duty games AND only
   // within the contact window (1h before kickoff → 1h after) — the per-game
@@ -358,7 +348,7 @@ export default function ScorerPage() {
     if (getGameSport(g) !== sportTab) return false
     if (effectiveIsAdmin || effectiveIsVorstand || !user) return true
     const isPersonallyAssigned = sportTab === 'volleyball'
-      ? [g.scorer_member, g.scoreboard_member, g.scorer_scoreboard_member, g.referee_member, g.escorer_member].includes(String(user.id))
+      ? [g.scorer_member, g.scoreboard_member, g.scorer_scoreboard_member, g.referee_member].includes(String(user.id))
       : [g.bb_scorer_member, g.bb_timekeeper_member, g.bb_24s_official].includes(String(user.id))
     const teamHasDuty = sportTab === 'volleyball'
       ? myDutyTeamIds.some((tid) => tid === g.scorer_duty_team || tid === g.scoreboard_duty_team || tid === g.scorer_scoreboard_duty_team || tid === g.referee_duty_team)
@@ -399,7 +389,7 @@ export default function ScorerPage() {
   const myUpcomingCount = useMemo(() => {
     if (!user) return 0
     return upcomingGames.filter((g) => getGameSport(g) === sportTab && (sportTab === 'volleyball'
-      ? [g.scorer_member, g.scoreboard_member, g.scorer_scoreboard_member, g.referee_member, g.escorer_member].includes(String(user.id))
+      ? [g.scorer_member, g.scoreboard_member, g.scorer_scoreboard_member, g.referee_member].includes(String(user.id))
       : [g.bb_scorer_member, g.bb_timekeeper_member, g.bb_24s_official].includes(String(user.id)))).length
   }, [upcomingGames, sportTab, user])
 
@@ -411,7 +401,7 @@ export default function ScorerPage() {
       // "Selected" scope: only games I'm personally assigned to (signed up for)
       if (dutyScope === 'mine' && user) {
         const isPersonallyAssigned = sportTab === 'volleyball'
-          ? [g.scorer_member, g.scoreboard_member, g.scorer_scoreboard_member, g.referee_member, g.escorer_member].includes(String(user.id))
+          ? [g.scorer_member, g.scoreboard_member, g.scorer_scoreboard_member, g.referee_member].includes(String(user.id))
           : [g.bb_scorer_member, g.bb_timekeeper_member, g.bb_24s_official].includes(String(user.id))
         if (!isPersonallyAssigned) return false
       }
@@ -456,14 +446,14 @@ export default function ScorerPage() {
           const vbFilter = unassignedFilter as VbUnassignedFilter
           if (vbFilter === 'any') {
             const hasUnassigned =
-              ((g.scorer_duty_team || g.scorer_member) && !g.scorer_member && paperScorerNeeded(g)) ||
+              ((g.scorer_duty_team || g.scorer_member) && !g.scorer_member) ||
               ((g.scoreboard_duty_team || g.scoreboard_member) && !g.scoreboard_member) ||
               ((g.scorer_scoreboard_duty_team || g.scorer_scoreboard_member) && !g.scorer_scoreboard_member) ||
               ((g.referee_duty_team || g.referee_member) && !g.referee_member)
             if (!hasUnassigned && hasAnyVbAssignment(g)) return false
             if (!hasUnassigned && !hasAnyVbAssignment(g)) return true
           } else if (vbFilter === 'scorer') {
-            if (g.scorer_member || !paperScorerNeeded(g)) return false
+            if (g.scorer_member) return false
             if (!g.scorer_duty_team) return false
           } else if (vbFilter === 'scoreboard') {
             if (g.scoreboard_member) return false
@@ -495,7 +485,7 @@ export default function ScorerPage() {
 
       if (searchAssignee.trim()) {
         const ids = sportTab === 'volleyball'
-          ? [g.scorer_member, g.scoreboard_member, g.scorer_scoreboard_member, g.referee_member, g.escorer_member].filter(Boolean) as string[]
+          ? [g.scorer_member, g.scoreboard_member, g.scorer_scoreboard_member, g.referee_member].filter(Boolean) as string[]
           : [g.bb_scorer_member, g.bb_timekeeper_member, g.bb_24s_official].filter(Boolean) as string[]
         const matches = ids.some((id) => {
           const m = memberMap.get(id)
@@ -632,7 +622,6 @@ export default function ScorerPage() {
       userTeamIds={myDutyTeamIds}
       userLicences={user ? licencesOf(user) : []}
       userMayEscore={mayEscore(user)}
-      escorerIds={escorerIds}
       sport={sportTab}
       onDelegate={handleDelegate}
       getPendingForRole={getPendingForRole}
