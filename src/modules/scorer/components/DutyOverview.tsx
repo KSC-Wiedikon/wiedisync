@@ -99,7 +99,7 @@ export default function DutyOverview({ games, teams, members, hallNameById, spor
         home: s.game.home_team ?? '',
         away: s.game.away_team ?? '',
         league: s.game.league ?? '',
-        role: roleLabel(tEn, s.role) + (eScored(s) ? ' (eScorer)' : ''),
+        role: roleLabel(tEn, s.role) + (eScored(s) ? ' (eScoresheet)' : ''),
         dutyTeam: s.teamName,
         person: personLabel(tEn, s),
         status: s.onCall ? tEn('cupOnCall') : s.memberId ? tEn('overviewFilled') : tEn('overviewOpen'),
@@ -206,7 +206,7 @@ export default function DutyOverview({ games, teams, members, hallNameById, spor
                       {hallNameById.get(String(s.game.hall)) ?? ''}
                     </TableCell>
                     <TableCell className="whitespace-normal break-words px-2 py-2 align-top text-muted-foreground">
-                      {roleLabel(t, s.role)}{eScored(s) && ' (eScorer)'}
+                      {roleLabel(t, s.role)}{eScored(s) && ' (eScoresheet)'}
                       {s.teamName && <div className="mt-1 sm:hidden"><TeamChip team={s.teamName} size="sm" /></div>}
                     </TableCell>
                     <TableCell className="hidden px-2 py-2 align-top sm:table-cell">
