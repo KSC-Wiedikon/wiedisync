@@ -494,6 +494,12 @@ export interface Game extends BaseRecord {
   // Referee duty — HU20 home games use scorer + referee instead of scorer + Täfeler.
   // No licence required; assigned as a duty team like scorer (migration 182).
   referee_member: string
+  /** eScorer (OpenVolley), migration 466. No duty team. */
+  escorer_member?: string | null
+  escorer_confirmed_by_name?: string | null
+  escorer_confirmed_at?: string | null
+  /** First e-scored game of the team: a paper scorer is still needed (DB trigger). */
+  escorer_paper_backup?: boolean
   referee_duty_team: string
   // Basketball duty assignments
   bb_scorer_member: string

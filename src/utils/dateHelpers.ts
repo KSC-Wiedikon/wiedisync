@@ -370,6 +370,7 @@ export const DUTY_ARRIVAL_MIN: Record<string, number> = {
   scoreboard: 15,
   scorer_scoreboard: 30,
   referee: 30,
+  escorer: 30,
   // Basketball: the whole table crew 20 min before (ProBasket, confirmed by the
   // BB lead 23.09.2026).
   bb_scorer: 20,

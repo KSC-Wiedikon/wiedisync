@@ -14,6 +14,11 @@ export default {
   scoreboard: 'Scoreboard',
   scorerTaefeler: 'Scorer/Scoreboard',
   referee: 'Referee',
+  escorer: 'eScorer',
+  escorerHint: 'Scored on a tablet with OpenVolley: eScorer and scoreboard are enough.',
+  escorerFirstGameHint: 'First e-scored game of this team: a second person keeps the paper scoresheet as well.',
+  confirmEscorerInfo: 'You score on a tablet with OpenVolley and fill in the «Matchblatt E-Scoring» form alongside.',
+  confirmEscorerSwitch: 'You give up your spot as {{role}}. If it is still needed, it opens again for your team.',
   confirmed: 'Confirmed',
 
   // Labels — Basketball
@@ -98,6 +103,7 @@ export default {
   confirmSelfAssignTitle: 'Confirm assignment',
   confirmSelfAssignMessage: 'You are signing up as <strong>{{role}}</strong> for <strong>{{game}}</strong> on <strong>{{date}}</strong>.',
   confirmSelfAssignArrival_scorer: 'You must be in the hall at least <strong>30 minutes</strong> before the start of play.',
+  confirmSelfAssignArrival_escorer: 'You must be in the hall at least <strong>30 minutes</strong> before the start of play.',
   confirmSelfAssignArrival_scoreboard: 'You must be in the hall at least <strong>15 minutes</strong> before the start of play.',
   confirmSelfAssignArrival_scorer_scoreboard: 'You must be in the hall at least <strong>30 minutes</strong> before the start of play.',
   confirmSelfAssignArrival_referee: 'You must be in the hall at least <strong>30 minutes</strong> before the start of play.',

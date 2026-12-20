@@ -71,6 +71,7 @@ export default function DutyOverview({ games, teams, members, hallNameById, spor
       case 'scoreboard': return tr('autoTaefeler')
       case 'scorer_scoreboard': return tr('combinedCount')
       case 'referee': return tr('refereeCount')
+      case 'escorer': return tr('scorer:escorer')
       case 'cup_on_call': return tr('cupOnCall')
       case 'bb_scorer': return tr('bbScorer')
       case 'bb_timekeeper': return tr('bbTimekeeper')
