@@ -14,6 +14,11 @@ export default {
   scoreboard: 'Tabellone',
   scorerTaefeler: 'Segnapunti/Tabellone',
   referee: 'Arbitro',
+  escorer: 'eScorer',
+  escorerHint: 'Partita segnata su tablet con OpenVolley: bastano eScorer e tabellone.',
+  escorerFirstGameHint: 'Prima partita di questa squadra con e-scoring: una seconda persona tiene anche il referto cartaceo.',
+  confirmEscorerInfo: 'Segni su tablet con OpenVolley e compili in parallelo il modulo «Matchblatt E-Scoring».',
+  confirmEscorerSwitch: 'Lasci il tuo posto di {{role}}. Se serve ancora, torna libero per la tua squadra.',
   confirmed: 'Confermato',
 
   // Labels — Basketball
@@ -98,6 +103,7 @@ export default {
   confirmSelfAssignTitle: 'Conferma assegnazione',
   confirmSelfAssignMessage: 'Ti stai iscrivendo come <strong>{{role}}</strong> per <strong>{{game}}</strong> del <strong>{{date}}</strong>.',
   confirmSelfAssignArrival_scorer: 'Devi essere in palestra almeno <strong>30 minuti</strong> prima dell\'inizio del gioco.',
+  confirmSelfAssignArrival_escorer: 'Devi essere in palestra almeno <strong>30 minuti</strong> prima dell\'inizio del gioco.',
   confirmSelfAssignArrival_scoreboard: 'Devi essere in palestra almeno <strong>10 minuti</strong> prima dell\'inizio del gioco.',
   confirmSelfAssignArrival_scorer_scoreboard: 'Devi essere in palestra almeno <strong>30 minuti</strong> prima dell\'inizio del gioco.',
   confirmSelfAssignArrival_referee: 'Devi essere in palestra almeno <strong>30 minuti</strong> prima dell\'inizio del gioco.',

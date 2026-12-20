@@ -51,7 +51,7 @@ import { useCarpoolActions } from '../../carpool/carpoolApi'
 import CarpoolScopePicker from '../../carpool/CarpoolScopePicker'
 import type { TeamPickerOption } from '@/components/ui/TeamPicker'
 
-const GAME_EXPAND = 'kscw_team,hall,scorer_member,scoreboard_member,scorer_scoreboard_member,referee_member,scorer_duty_team,scoreboard_duty_team,scorer_scoreboard_duty_team,referee_duty_team,bb_scorer_member,bb_timekeeper_member,bb_24s_official,bb_duty_team,bb_scorer_duty_team,bb_timekeeper_duty_team,bb_24s_duty_team'
+const GAME_EXPAND = 'kscw_team,hall,scorer_member,scoreboard_member,scorer_scoreboard_member,referee_member,escorer_member,scorer_duty_team,scoreboard_duty_team,scorer_scoreboard_duty_team,referee_duty_team,bb_scorer_member,bb_timekeeper_member,bb_24s_official,bb_duty_team,bb_scorer_duty_team,bb_timekeeper_duty_team,bb_24s_duty_team'
 
 /** Late-report state for a game's duties, from GET /kscw/games/:id/duty-late. */
 type DutyLateReport = { at: string; by_name: string }
@@ -90,6 +90,7 @@ type ExpandedGame = Game & {
   scoreboard_member: (Member & BaseRecord) | string
   scorer_scoreboard_member: (Member & BaseRecord) | string
   referee_member: (Member & BaseRecord) | string
+  escorer_member?: (Member & BaseRecord) | string | null
   scorer_duty_team: (Team & BaseRecord) | string
   scoreboard_duty_team: (Team & BaseRecord) | string
   scorer_scoreboard_duty_team: (Team & BaseRecord) | string
@@ -957,7 +958,7 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
 
         {/* Scorer duties — Volleyball */}
         {kscwSport !== 'basketball' &&
-        (game.scorer_member || game.scoreboard_member || game.scorer_scoreboard_member || game.referee_member) && (
+        (game.scorer_member || game.scoreboard_member || game.scorer_scoreboard_member || game.referee_member || game.escorer_member) && (
           <div className="space-y-3 border-t border-hairline px-6 py-4">
             <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               {t('scorerDuties')}
@@ -969,7 +970,7 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
                 length: (game.scorer_scoreboard_member
                   ? 1
                   : (game.scorer_member ? 1 : 0) + (game.scoreboard_member ? 1 : 0))
-                  + (game.referee_member ? 1 : 0),
+                  + (game.referee_member ? 1 : 0) + (game.escorer_member ? 1 : 0),
               }).map((_, i) => <DutyRowSkeleton key={i} />)
             ) : asObj<Member & BaseRecord>(expanded.scorer_scoreboard_member) ? (
               <DutyPersonRow
@@ -997,6 +998,14 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
                   />
                 )}
               </>
+            )}
+            {!awaitingExpand && asObj<Member & BaseRecord>(expanded.escorer_member) && (
+              <DutyPersonRow
+                label={t('scorer:escorer')}
+                member={asObj<Member & BaseRecord>(expanded.escorer_member)}
+                dutyTeam={null}
+                {...lateProps('escorer')}
+              />
             )}
             {!awaitingExpand && asObj<Member & BaseRecord>(expanded.referee_member) && (
               <DutyPersonRow

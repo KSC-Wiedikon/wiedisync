@@ -14,6 +14,11 @@ export default {
   scoreboard: 'Täfeler',
   scorerTaefeler: 'Schriiber/Täfeler',
   referee: 'Schiedsrichter',
+  escorer: 'eScorer',
+  escorerHint: 'Wird ufem Tablet mit OpenVolley gschribe: eScorer und Täfeler länged.',
+  escorerFirstGameHint: 'Erschts E-Scoring-Spiel vo dem Team: E zweiti Person füehrt zuesätzlich s Matchblatt uf Papier.',
+  confirmEscorerInfo: 'Du schriibsch ufem Tablet mit OpenVolley und füllsch denäbe s «Matchblatt E-Scoring» us.',
+  confirmEscorerSwitch: 'Du gisch din Platz als {{role}} ab. Wenn er no bruucht wird, isch er für dis Team wider offe.',
   confirmed: 'Bestätigt',
 
   // Labels — Basketball
@@ -98,6 +103,7 @@ export default {
   confirmSelfAssignTitle: 'Iisatz bestätige',
   confirmSelfAssignMessage: 'Du mäldsch di als <strong>{{role}}</strong> für s Spiel <strong>{{game}}</strong> am <strong>{{date}}</strong> aa.',
   confirmSelfAssignArrival_scorer: 'Du muesch spötischtens <strong>30 Minute</strong> vor Spielbeginn i de Halle sii.',
+  confirmSelfAssignArrival_escorer: 'Du muesch spötischtens <strong>30 Minute</strong> vor Spielbeginn i de Halle sii.',
   confirmSelfAssignArrival_scoreboard: 'Du muesch spötischtens <strong>15 Minute</strong> vor Spielbeginn i de Halle sii.',
   confirmSelfAssignArrival_scorer_scoreboard: 'Du muesch spötischtens <strong>30 Minute</strong> vor Spielbeginn i de Halle sii.',
   confirmSelfAssignArrival_referee: 'Du muesch spötischtens <strong>30 Minute</strong> vor Spielbeginn i de Halle sii.',
