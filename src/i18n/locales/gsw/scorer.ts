@@ -16,8 +16,6 @@ export default {
   referee: 'Schiedsrichter',
   escorer: 'eScoresheet',
   escorerSwitch: 'eScoresheet',
-  escorerHint: 'Wird mit em OpenVolley-eScoresheet gschribe.',
-  escorerFirstGameHint: 'Wird mit em OpenVolley-eScoresheet gschribe. Erschts söttigs Spiel vo dem Team: Füehred zuesätzlich s Matchblatt uf Papier.',
   confirmEscorerInfo: 'Du schriibsch mit em OpenVolley-eScoresheet und füllsch denäbe s «Matchblatt E-Scoring» us.',
   escorerOn: 'Als eScoresheet iitreit.',
   escorerOff: 'eScoresheet-Markierig entfernt.',

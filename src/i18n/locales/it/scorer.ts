@@ -16,8 +16,6 @@ export default {
   referee: 'Arbitro',
   escorer: 'eScoresheet',
   escorerSwitch: 'eScoresheet',
-  escorerHint: 'Partita segnata con l\'eScoresheet OpenVolley.',
-  escorerFirstGameHint: 'Partita segnata con l\'eScoresheet OpenVolley. Prima partita di questo tipo per la squadra: tenete anche il referto cartaceo.',
   confirmEscorerInfo: 'Segni con l\'eScoresheet OpenVolley e compili in parallelo il modulo «Matchblatt E-Scoring».',
   escorerOn: 'Registrato come eScoresheet.',
   escorerOff: 'Marcatura eScoresheet rimossa.',
