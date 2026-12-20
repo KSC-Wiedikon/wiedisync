@@ -2,7 +2,7 @@
 -- KSCW SCHEMA baseline — GENERATED, DO NOT EDIT BY HAND
 -- ============================================================================
 --
--- Generated:   2026-12-13T08:38:58.012Z
+-- Generated:   2026-12-20T13:15:24.266Z
 -- Source:      prod (db=postgres)
 -- Generator:   directus/scripts/regenerate-baseline.mjs
 --
@@ -29,7 +29,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 6obuuIGMEoE00ir7VUGHgJLW5cuYGGqX6twBrDlZ4sXuCVkE4RJpwGShWHKpChr
+\restrict o28cJu5ryAVEVl5mOd9w5BcvYolHedoNYpSxe07zRtXD1ntWJcF0crid6V1IssO
 
 -- Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)
 -- Dumped by pg_dump version 16.16 (Debian 16.16-1.pgdg13+1)
@@ -1122,6 +1122,10 @@ CREATE TABLE public.games (
     synced_additional_halls json,
     hall_override_by_name character varying(255),
     hall_override_at timestamp with time zone,
+    escorer_member integer,
+    escorer_confirmed_by_name character varying(255),
+    escorer_confirmed_at timestamp with time zone,
+    escorer_paper_backup boolean DEFAULT false NOT NULL,
     CONSTRAINT games_carpool_teams_array CHECK (((carpool_teams IS NULL) OR (jsonb_typeof(carpool_teams) = 'array'::text))),
     CONSTRAINT games_meeting_offset_range CHECK (((meeting_offset_minutes IS NULL) OR ((meeting_offset_minutes >= 0) AND (meeting_offset_minutes <= 1440)))),
     CONSTRAINT games_provisional_source_check CHECK (((provisional_source)::text = ANY ((ARRAY['own'::character varying, 'opponent'::character varying, 'confirmed'::character varying, 'vm_official'::character varying, 'live'::character varying])::text[]))),
@@ -1341,6 +1345,20 @@ COMMENT ON COLUMN public.games.hall_override_at IS 'When the active hall overrid
 
 
 --
+-- Name: COLUMN games.escorer_member; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.games.escorer_member IS 'eScorer (OpenVolley on a tablet). Needs scorer_vb + escorer_trained. No duty team.';
+
+
+--
+-- Name: COLUMN games.escorer_paper_backup; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.games.escorer_paper_backup IS 'First e-scored game of this kscw_team: a paper scorer is still required. Set by trg_games_escorer_paper_backup.';
+
+
+--
 -- Name: kscw_duty_recheck_notify_seats(public.games, public.games, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -1455,6 +1473,38 @@ CREATE FUNCTION public.kscw_game_hall_ids(p_hall integer, p_additional json) RET
       CASE WHEN json_typeof(p_additional) = 'array' THEN p_additional ELSE '[]'::json END) e
   ) s
 $$;
+
+
+--
+-- Name: kscw_games_escorer_paper_backup(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.kscw_games_escorer_paper_backup() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public'
+    AS $$
+DECLARE
+  v_teams integer[] := ARRAY[]::integer[];
+BEGIN
+  IF TG_OP <> 'INSERT' AND OLD.escorer_member IS NOT NULL THEN v_teams := v_teams || OLD.kscw_team; END IF;
+  IF TG_OP <> 'DELETE' AND NEW.escorer_member IS NOT NULL THEN v_teams := v_teams || NEW.kscw_team; END IF;
+  IF cardinality(v_teams) > 0 THEN
+    -- Sets escorer_paper_backup only, which is not in this trigger's column list.
+    UPDATE games g SET escorer_paper_backup = x.first
+      FROM (
+        SELECT c.id,
+               c.escorer_member IS NOT NULL AND c.status IS DISTINCT FROM 'cancelled' AND NOT EXISTS (
+                 SELECT 1 FROM games e
+                  WHERE e.kscw_team = c.kscw_team AND e.escorer_member IS NOT NULL AND e.id <> c.id
+                    AND e.status IS DISTINCT FROM 'cancelled'
+                    AND (e.date, COALESCE(e.time, '00:00'), e.id) < (c.date, COALESCE(c.time, '00:00'), c.id)
+               ) AS first
+          FROM games c WHERE c.kscw_team = ANY (v_teams)
+      ) x
+     WHERE g.id = x.id AND g.escorer_paper_backup IS DISTINCT FROM x.first;
+  END IF;
+  RETURN NULL;
+END $$;
 
 
 --
@@ -1955,6 +2005,23 @@ $$;
 --
 
 COMMENT ON FUNCTION public.members_board_implies_admin() IS 'A board member always holds an admin tier (migrations 402/403): role with ''board'' and none of admin / vb_admin / bb_admin gains ''admin''. Was members_vorstand_implies_admin before migration 422.';
+
+
+--
+-- Name: members_escorer_trained_at(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.members_escorer_trained_at() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  IF NEW.escorer_trained AND (TG_OP = 'INSERT' OR NOT OLD.escorer_trained) THEN
+    NEW.escorer_trained_at := COALESCE(NEW.escorer_trained_at, (now() AT TIME ZONE 'Europe/Zurich')::date);
+  ELSIF NOT NEW.escorer_trained THEN
+    NEW.escorer_trained_at := NULL;
+  END IF;
+  RETURN NEW;
+END $$;
 
 
 --
@@ -3515,6 +3582,9 @@ BEGIN
      AND NEW.auto_declined_deadline IS NOT DISTINCT FROM OLD.auto_declined_deadline THEN
     NEW.auto_declined_deadline := false;
   END IF;
+  IF NEW.status IS DISTINCT FROM OLD.status THEN
+    NEW.auto_by_calendar := false;
+  END IF;
   RETURN NEW;
 END;
 $$;
@@ -4325,6 +4395,8 @@ CREATE TABLE public.members (
     activity_reminder_lead_minutes integer DEFAULT 1440 NOT NULL,
     email_notify_weekly_digest boolean DEFAULT true NOT NULL,
     basketplan_person_id integer,
+    escorer_trained boolean DEFAULT false NOT NULL,
+    escorer_trained_at date,
     CONSTRAINT members_activity_reminder_lead_minutes_range CHECK (((activity_reminder_lead_minutes >= 15) AND (activity_reminder_lead_minutes <= 10080))),
     CONSTRAINT members_cantonal_school_no_legacy CHECK (((cantonal_school IS NULL) OR ((lower(btrim((cantonal_school)::text)) <> 'nein'::text) AND (btrim((cantonal_school)::text) <> ALL (ARRAY[''::text, 'Andere Kantonsschule'::text]))))),
     CONSTRAINT members_club_section_values CHECK (((club_section IS NULL) OR ((club_section)::text = ANY ((ARRAY['volleyball'::character varying, 'basketball'::character varying, 'club'::character varying])::text[])))),
@@ -4871,6 +4943,13 @@ COMMENT ON COLUMN public.members.dues_paid_at IS 'DERIVED — when the dues invo
 --
 
 COMMENT ON COLUMN public.members.licence_ordered_at IS 'Day the licence was set to ordered (licence_status workflow). Basketball source of ClubDesk "Lizenz bestellt"; volleyball uses sv_vm_check.licence_activation_date. Stamped by the kscw-hooks licence_status filter.';
+
+
+--
+-- Name: COLUMN members.escorer_trained; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.members.escorer_trained IS 'Trained on the OpenVolley eScoresheet. With scorer_vb = may use OpenVolley.';
 
 
 --
@@ -6366,6 +6445,51 @@ CREATE SEQUENCE public.bugfix_jobs_id_seq
 --
 
 ALTER SEQUENCE public.bugfix_jobs_id_seq OWNED BY public.bugfix_jobs.id;
+
+
+--
+-- Name: calendar_conflicts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.calendar_conflicts (
+    id bigint NOT NULL,
+    member integer NOT NULL,
+    activity_type text NOT NULL,
+    activity_id text NOT NULL,
+    wanted_status text NOT NULL,
+    reason text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    dismissed_at timestamp with time zone,
+    CONSTRAINT calendar_conflicts_activity_type_check CHECK ((activity_type = ANY (ARRAY['training'::text, 'game'::text, 'event'::text]))),
+    CONSTRAINT calendar_conflicts_reason_check CHECK ((reason = ANY (ARRAY['answered'::text, 'deadline'::text, 'capacity'::text]))),
+    CONSTRAINT calendar_conflicts_wanted_status_check CHECK ((wanted_status = ANY (ARRAY['tentative'::text, 'declined'::text])))
+);
+
+
+--
+-- Name: TABLE calendar_conflicts; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.calendar_conflicts IS 'Personal-calendar clashes the calendar could not answer itself (answered / past deadline / capped activity) — alerts on Home (migration 464).';
+
+
+--
+-- Name: calendar_conflicts_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.calendar_conflicts_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: calendar_conflicts_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.calendar_conflicts_id_seq OWNED BY public.calendar_conflicts.id;
 
 
 --
@@ -11400,6 +11524,77 @@ COMMENT ON TABLE public.mailbox_drafts IS 'Unsent mailbox drafts (migration 462)
 
 
 --
+-- Name: member_busy_blocks; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.member_busy_blocks (
+    id bigint NOT NULL,
+    member integer NOT NULL,
+    starts_at timestamp with time zone NOT NULL,
+    ends_at timestamp with time zone NOT NULL,
+    all_day boolean DEFAULT false NOT NULL
+);
+
+
+--
+-- Name: TABLE member_busy_blocks; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.member_busy_blocks IS 'Busy times read from a member''s personal calendar (migration 464). No titles or places.';
+
+
+--
+-- Name: member_busy_blocks_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.member_busy_blocks_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: member_busy_blocks_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.member_busy_blocks_id_seq OWNED BY public.member_busy_blocks.id;
+
+
+--
+-- Name: member_calendars; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.member_calendars (
+    member integer NOT NULL,
+    url_enc text NOT NULL,
+    provider text DEFAULT 'other'::text NOT NULL,
+    enabled boolean DEFAULT true NOT NULL,
+    all_day_status text DEFAULT 'tentative'::text NOT NULL,
+    overlap_status text DEFAULT 'declined'::text NOT NULL,
+    buffer_minutes integer DEFAULT 60 NOT NULL,
+    affects jsonb DEFAULT '["trainings", "games", "events"]'::jsonb NOT NULL,
+    apply_requested boolean DEFAULT true NOT NULL,
+    last_sync_at timestamp with time zone,
+    last_error text,
+    block_count integer DEFAULT 0 NOT NULL,
+    date_created timestamp with time zone DEFAULT now() NOT NULL,
+    date_updated timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT member_calendars_all_day_status_check CHECK ((all_day_status = ANY (ARRAY['tentative'::text, 'declined'::text]))),
+    CONSTRAINT member_calendars_buffer_minutes_check CHECK (((buffer_minutes >= 0) AND (buffer_minutes <= 240))),
+    CONSTRAINT member_calendars_overlap_status_check CHECK ((overlap_status = ANY (ARRAY['tentative'::text, 'declined'::text])))
+);
+
+
+--
+-- Name: TABLE member_calendars; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.member_calendars IS 'Personal calendar links (migration 464). Written only by /kscw/me/calendar; url_enc is AES-GCM under EMAIL_VAULT_KEY.';
+
+
+--
 -- Name: member_guardians; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -11723,6 +11918,7 @@ CREATE TABLE public.participations (
     requested_status character varying(16),
     promoted_at timestamp with time zone,
     training integer,
+    auto_by_calendar boolean DEFAULT false NOT NULL,
     CONSTRAINT participations_activity_type_chk CHECK (((activity_type)::text = ANY ((ARRAY['training'::character varying, 'game'::character varying, 'event'::character varying])::text[]))),
     CONSTRAINT participations_status_chk CHECK (((status)::text = ANY ((ARRAY['confirmed'::character varying, 'declined'::character varying, 'tentative'::character varying, 'waitlisted'::character varying])::text[])))
 );
@@ -12597,6 +12793,7 @@ CREATE TABLE public.scheduling_emails (
     account character varying(16) DEFAULT 'volleyball'::character varying NOT NULL,
     group_reposted_at timestamp with time zone,
     recipients jsonb,
+    send_status jsonb,
     CONSTRAINT scheduling_emails_account_check CHECK (((account)::text = ANY ((ARRAY['volleyball'::character varying, 'basketball'::character varying, 'admin'::character varying, 'vis_transfers'::character varying])::text[]))),
     CONSTRAINT scheduling_emails_direction_check CHECK (((direction)::text = ANY (ARRAY[('in'::character varying)::text, ('out'::character varying)::text])))
 );
@@ -12649,6 +12846,13 @@ COMMENT ON COLUMN public.scheduling_emails.account IS 'Mailbox partition (migrat
 --
 
 COMMENT ON COLUMN public.scheduling_emails.recipients IS 'Group sends: [{name, email, ok}] per recipient (migration 463). NULL for ordinary mail and for group sends before 463.';
+
+
+--
+-- Name: COLUMN scheduling_emails.send_status; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.scheduling_emails.send_status IS 'Group sends: {state, key, total, sent, failed, audience_size, skipped, cc_sent, started_at, finished_at} (migration 467). NULL otherwise.';
 
 
 --
@@ -14191,6 +14395,13 @@ ALTER TABLE ONLY public.bugfix_jobs ALTER COLUMN id SET DEFAULT nextval('public.
 
 
 --
+-- Name: calendar_conflicts id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.calendar_conflicts ALTER COLUMN id SET DEFAULT nextval('public.calendar_conflicts_id_seq'::regclass);
+
+
+--
 -- Name: carpool_passengers id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -14685,6 +14896,13 @@ ALTER TABLE ONLY public.identity_document_keys ALTER COLUMN id SET DEFAULT nextv
 --
 
 ALTER TABLE ONLY public.identity_documents ALTER COLUMN id SET DEFAULT nextval('public.identity_documents_id_seq'::regclass);
+
+
+--
+-- Name: member_busy_blocks id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.member_busy_blocks ALTER COLUMN id SET DEFAULT nextval('public.member_busy_blocks_id_seq'::regclass);
 
 
 --
@@ -15256,6 +15474,22 @@ ALTER TABLE ONLY public.broadcasts
 
 ALTER TABLE ONLY public.bugfix_jobs
     ADD CONSTRAINT bugfix_jobs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: calendar_conflicts calendar_conflicts_member_activity_type_activity_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.calendar_conflicts
+    ADD CONSTRAINT calendar_conflicts_member_activity_type_activity_id_key UNIQUE (member, activity_type, activity_id);
+
+
+--
+-- Name: calendar_conflicts calendar_conflicts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.calendar_conflicts
+    ADD CONSTRAINT calendar_conflicts_pkey PRIMARY KEY (id);
 
 
 --
@@ -16088,6 +16322,22 @@ ALTER TABLE ONLY public.live_scores
 
 ALTER TABLE ONLY public.mailbox_drafts
     ADD CONSTRAINT mailbox_drafts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: member_busy_blocks member_busy_blocks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.member_busy_blocks
+    ADD CONSTRAINT member_busy_blocks_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: member_calendars member_calendars_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.member_calendars
+    ADD CONSTRAINT member_calendars_pkey PRIMARY KEY (member);
 
 
 --
@@ -18065,6 +18315,13 @@ CREATE INDEX idx_members_register_status ON public.members USING btree (register
 
 
 --
+-- Name: idx_participations_auto_by_calendar; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_participations_auto_by_calendar ON public.participations USING btree (member) WHERE auto_by_calendar;
+
+
+--
 -- Name: idx_participations_auto_declined_by; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -18216,6 +18473,13 @@ CREATE INDEX live_scores_game_id_idx ON public.live_scores USING btree (game_id)
 --
 
 CREATE INDEX mailbox_drafts_account_idx ON public.mailbox_drafts USING btree (account, updated_at DESC);
+
+
+--
+-- Name: member_busy_blocks_member_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX member_busy_blocks_member_idx ON public.member_busy_blocks USING btree (member, starts_at);
 
 
 --
@@ -19108,6 +19372,13 @@ CREATE TRIGGER trg_games_duty_recheck_delete BEFORE DELETE ON public.games FOR E
 
 
 --
+-- Name: games trg_games_escorer_paper_backup; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_games_escorer_paper_backup AFTER INSERT OR DELETE OR UPDATE OF escorer_member, date, "time", kscw_team, status ON public.games FOR EACH ROW EXECUTE FUNCTION public.kscw_games_escorer_paper_backup();
+
+
+--
 -- Name: games trg_games_normalize_bb_extra_duty_teams; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -19210,6 +19481,13 @@ CREATE TRIGGER trg_members_deactivated_at BEFORE UPDATE ON public.members FOR EA
 --
 
 CREATE TRIGGER trg_members_dues_paid AFTER INSERT OR DELETE OR UPDATE OR TRUNCATE ON public.finance_invoices FOR EACH STATEMENT EXECUTE FUNCTION public.trg_members_dues_paid_fn();
+
+
+--
+-- Name: members trg_members_escorer_trained_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_members_escorer_trained_at BEFORE INSERT OR UPDATE OF escorer_trained ON public.members FOR EACH ROW EXECUTE FUNCTION public.members_escorer_trained_at();
 
 
 --
@@ -19963,6 +20241,14 @@ ALTER TABLE ONLY public.bb_tournament_wishes
 
 ALTER TABLE ONLY public.broadcasts
     ADD CONSTRAINT broadcasts_sender_fkey FOREIGN KEY (sender) REFERENCES public.members(id) ON DELETE SET NULL;
+
+
+--
+-- Name: calendar_conflicts calendar_conflicts_member_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.calendar_conflicts
+    ADD CONSTRAINT calendar_conflicts_member_fkey FOREIGN KEY (member) REFERENCES public.members(id) ON DELETE CASCADE;
 
 
 --
@@ -20926,6 +21212,14 @@ ALTER TABLE ONLY public.games
 
 
 --
+-- Name: games games_escorer_member_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.games
+    ADD CONSTRAINT games_escorer_member_foreign FOREIGN KEY (escorer_member) REFERENCES public.members(id) ON DELETE SET NULL;
+
+
+--
 -- Name: games games_hall_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -21155,6 +21449,22 @@ ALTER TABLE ONLY public.live_scores
 
 ALTER TABLE ONLY public.mailbox_drafts
     ADD CONSTRAINT mailbox_drafts_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES public.members(id) ON DELETE SET NULL;
+
+
+--
+-- Name: member_busy_blocks member_busy_blocks_member_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.member_busy_blocks
+    ADD CONSTRAINT member_busy_blocks_member_fkey FOREIGN KEY (member) REFERENCES public.members(id) ON DELETE CASCADE;
+
+
+--
+-- Name: member_calendars member_calendars_member_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.member_calendars
+    ADD CONSTRAINT member_calendars_member_fkey FOREIGN KEY (member) REFERENCES public.members(id) ON DELETE CASCADE;
 
 
 --
@@ -21951,7 +22261,7 @@ ALTER TABLE public.volley_feedback ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 6obuuIGMEoE00ir7VUGHgJLW5cuYGGqX6twBrDlZ4sXuCVkE4RJpwGShWHKpChr
+\unrestrict o28cJu5ryAVEVl5mOd9w5BcvYolHedoNYpSxe07zRtXD1ntWJcF0crid6V1IssO
 
 
 
@@ -21969,7 +22279,7 @@ CREATE TRIGGER trg_directus_users_revoke_managed AFTER UPDATE OF email, status, 
 
 
 -- ============================================================================
--- Migration tracker seed — 467 migration(s) already in the schema above.
+-- Migration tracker seed — 471 migration(s) already in the schema above.
 -- GENERATED with the snapshot; do not hand-edit.
 -- ============================================================================
 -- Schema-qualified: pg_dump's header emptied search_path for this session.
@@ -22449,6 +22759,10 @@ FROM (VALUES
   ('460-basketplan-official-proposals.sql'),
   ('461-bb-tournament-report.sql'),
   ('462-mailbox-drafts.sql'),
-  ('463-mailbox-group-send-recipients.sql')
+  ('463-mailbox-group-send-recipients.sql'),
+  ('464-personal-calendar.sql'),
+  ('465-escorer-trained.sql'),
+  ('466-games-escorer.sql'),
+  ('467-mailbox-group-send-status.sql')
 ) AS v(fname)
 ON CONFLICT (filename) DO NOTHING;
