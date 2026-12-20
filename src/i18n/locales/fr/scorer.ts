@@ -16,8 +16,6 @@ export default {
   referee: 'Arbitre',
   escorer: 'eScoresheet',
   escorerSwitch: 'eScoresheet',
-  escorerHint: 'Match marqué avec l\'eScoresheet OpenVolley.',
-  escorerFirstGameHint: 'Match marqué avec l\'eScoresheet OpenVolley. Premier match de ce type pour cette équipe : tenez aussi la feuille de match papier.',
   confirmEscorerInfo: 'Vous marquez avec l\'eScoresheet OpenVolley et remplissez en parallèle le formulaire « Matchblatt E-Scoring ».',
   escorerOn: 'Inscrit comme eScoresheet.',
   escorerOff: 'Marque eScoresheet retirée.',

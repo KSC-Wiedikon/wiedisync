@@ -16,8 +16,6 @@ export default {
   referee: 'Referee',
   escorer: 'eScoresheet',
   escorerSwitch: 'eScoresheet',
-  escorerHint: 'Scored with the OpenVolley eScoresheet.',
-  escorerFirstGameHint: 'Scored with the OpenVolley eScoresheet. First such game of this team: keep the paper scoresheet as well.',
   confirmEscorerInfo: 'You score with the OpenVolley eScoresheet and fill in the «Matchblatt E-Scoring» form alongside.',
   escorerOn: 'Marked as eScoresheet.',
   escorerOff: 'eScoresheet mark removed.',

@@ -719,12 +719,6 @@ export default function ScorerRow({
                   : t('arrivalHintSplit', { scorer: DUTY_ARRIVAL_MIN.scorer, board: DUTY_ARRIVAL_MIN.scoreboard })}
           </span>
         </p>
-        {sport === 'volleyball' && game.escoring && (
-          <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
-            <FileCheck className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span className="min-w-0">{t(game.escorer_paper_backup ? 'escorerFirstGameHint' : 'escorerHint')}</span>
-          </p>
-        )}
       </ActivityRow>
 
       {/* Self-assign confirmation popup */}
