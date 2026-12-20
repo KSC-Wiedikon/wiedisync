@@ -40,6 +40,7 @@ export default function DutyHistory({ games, loading, members, teams, memberTeam
     scoreboard_member: t('scoreboard'),
     scorer_scoreboard_member: t('scorerTaefeler'),
     referee_member: t('referee'),
+    escorer_member: t('escorer'),
     bb_scorer_member: t('bbScorer'),
     bb_timekeeper_member: t('bbTimekeeper'),
     bb_24s_official: t('bb24sOfficial'),

@@ -43,7 +43,7 @@ function arrivalMinutes(role, sport) {
 // Role keys aligned to the real `games` columns (English). Display labels stay
 // in the club's German (these are the user-facing email role names).
 const ROLE_LABELS = {
-  scorer: 'Scorer', scoreboard: 'Täfeler',
+  scorer: 'Scorer', scoreboard: 'Täfeler', escorer: 'eScorer',
   bb_scorer: 'Anschreiber', bb_timekeeper: 'Zeitnehmer', bb_24s_official: '24s',
 }
 
@@ -51,7 +51,7 @@ const ROLE_LABELS = {
 const BB_SCORESHEET_GUIDE_URL = 'https://kscw.ch/docs/basketball/anleitung-digitales-matchblatt-probasket.pdf'
 
 const ROLE_MEMBER = {
-  scorer: 'scorer_member', scoreboard: 'scoreboard_member',
+  scorer: 'scorer_member', scoreboard: 'scoreboard_member', escorer: 'escorer_member',
   bb_scorer: 'bb_scorer_member', bb_timekeeper: 'bb_timekeeper_member', bb_24s_official: 'bb_24s_official',
 }
 
@@ -84,7 +84,7 @@ export async function sendReminders(db, getSchemaFn, mailServiceClass, log) {
 
     // Find assigned roles
     const roles = sport === 'volleyball'
-      ? ['scorer', 'scoreboard']
+      ? ['scorer', 'scoreboard', 'escorer']
       : ['bb_scorer', 'bb_timekeeper', 'bb_24s_official']
 
     for (const role of roles) {

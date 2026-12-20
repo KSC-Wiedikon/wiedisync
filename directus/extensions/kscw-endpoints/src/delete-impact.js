@@ -114,6 +114,7 @@ const FK_MAP = {
     { table: 'games', column: 'bb_scorer_member', rule: 'SET NULL' },
     { table: 'games', column: 'bb_timekeeper_member', rule: 'SET NULL' },
     { table: 'games', column: 'referee_member', rule: 'SET NULL' },
+    { table: 'games', column: 'escorer_member', rule: 'SET NULL' },
     { table: 'games', column: 'scoreboard_member', rule: 'SET NULL' },
     { table: 'games', column: 'scorer_member', rule: 'SET NULL' },
     { table: 'games', column: 'scorer_scoreboard_member', rule: 'SET NULL' },

@@ -14,6 +14,11 @@ export default {
   scoreboard: 'Täfeler',
   scorerTaefeler: 'Schreiber/Täfeler',
   referee: 'Schiedsrichter',
+  escorer: 'eScorer',
+  escorerHint: 'Wird auf dem Tablet mit OpenVolley geschrieben: eScorer und Täfeler genügen.',
+  escorerFirstGameHint: 'Erstes E-Scoring-Spiel dieses Teams: Eine zweite Person führt zusätzlich das Matchblatt auf Papier.',
+  confirmEscorerInfo: 'Du schreibst auf dem Tablet mit OpenVolley und füllst daneben das «Matchblatt E-Scoring» aus.',
+  confirmEscorerSwitch: 'Du gibst deinen Platz als {{role}} ab. Wird er noch gebraucht, ist er für dein Team wieder offen.',
   confirmed: 'Bestätigt',
 
   // Labels — Basketball
@@ -98,6 +103,7 @@ export default {
   confirmSelfAssignTitle: 'Einsatz bestätigen',
   confirmSelfAssignMessage: 'Du meldest dich als <strong>{{role}}</strong> für das Spiel <strong>{{game}}</strong> am <strong>{{date}}</strong> an.',
   confirmSelfAssignArrival_scorer: 'Du musst spätestens <strong>30 Minuten</strong> vor Spielbeginn in der Halle sein.',
+  confirmSelfAssignArrival_escorer: 'Du musst spätestens <strong>30 Minuten</strong> vor Spielbeginn in der Halle sein.',
   confirmSelfAssignArrival_scoreboard: 'Du musst spätestens <strong>15 Minuten</strong> vor Spielbeginn in der Halle sein.',
   confirmSelfAssignArrival_scorer_scoreboard: 'Du musst spätestens <strong>30 Minuten</strong> vor Spielbeginn in der Halle sein.',
   confirmSelfAssignArrival_referee: 'Du musst spätestens <strong>30 Minuten</strong> vor Spielbeginn in der Halle sein.',

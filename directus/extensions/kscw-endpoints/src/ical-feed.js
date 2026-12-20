@@ -24,6 +24,7 @@ const DUTY_ROLES = [
   { member: 'scoreboard_member', label: 'Tafel', roster: false },
   { member: 'scorer_scoreboard_member', label: 'Schreiben/Tafel', roster: true },
   { member: 'referee_member', label: 'Schiedsrichter', roster: false },
+  { member: 'escorer_member', label: 'eScorer', roster: true },
   { member: 'bb_scorer_member', label: 'Anschreiben', roster: true },
   { member: 'bb_timekeeper_member', label: 'Zeitnehmen', roster: false },
   { member: 'bb_24s_official', label: '24-Sekunden', roster: false },

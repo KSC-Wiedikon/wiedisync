@@ -4,7 +4,7 @@ import { Coffee, ScrollText } from 'lucide-react'
 import { Badge } from '../../components/ui/badge'
 import { useDonateVisible } from '../support/donateConfig'
 
-const APP_VERSION = '2.79.0'
+const APP_VERSION = '2.80.0'
 
 interface ChangelogEntry {
   version: string
@@ -13,6 +13,18 @@ interface ChangelogEntry {
 }
 
 const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.80.0',
+    date: '20.12.2026',
+    sections: [
+      {
+        title: 'Added',
+        items: [
+          "eScorer: volleyball members with the scorer licence and the eScorer flag can sign up as eScorer on their team's scorer-duty games (regional leagues and Züri Cup) and score on a tablet with OpenVolley. At a team's first e-scored game a paper scorer is still needed; after that eScorer and scoreboard are enough.",
+        ],
+      },
+    ],
+  },
   {
     version: '2.79.0',
     date: '18.12.2026',

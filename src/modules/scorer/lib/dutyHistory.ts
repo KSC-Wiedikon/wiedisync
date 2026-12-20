@@ -3,10 +3,10 @@
 import type { Game } from '../../../types'
 
 export type SeatKey =
-  | 'scorer_member' | 'scoreboard_member' | 'scorer_scoreboard_member' | 'referee_member'
+  | 'scorer_member' | 'scoreboard_member' | 'scorer_scoreboard_member' | 'referee_member' | 'escorer_member'
   | 'bb_scorer_member' | 'bb_timekeeper_member' | 'bb_24s_official'
 
-const VB_SEATS: SeatKey[] = ['scorer_member', 'scoreboard_member', 'scorer_scoreboard_member', 'referee_member']
+const VB_SEATS: SeatKey[] = ['scorer_member', 'scoreboard_member', 'scorer_scoreboard_member', 'referee_member', 'escorer_member']
 const BB_SEATS: SeatKey[] = ['bb_scorer_member', 'bb_timekeeper_member', 'bb_24s_official']
 
 export interface ServedDuty {
