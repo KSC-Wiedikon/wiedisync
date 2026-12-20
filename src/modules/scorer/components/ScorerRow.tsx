@@ -26,7 +26,8 @@ import RosterModal from './RosterModal'
 import { TeamPickerMulti } from '@/components/ui/TeamPicker'
 import { bbGameDutyTeamIds, bbSeatDutyTeamIds, bbDutyTeamsPayload } from '../lib/bbDutyTeams'
 import { BB_OTR1_OR_HIGHER, BB_OTR2_OR_HIGHER, resolveBbRequirement } from '../lib/bbLeagueRequirements'
-import { canBeEscored, paperScorerNeeded } from '../lib/escorer'
+import { canBeEscored } from '../lib/escorer'
+import { Switch } from '@/components/ui/switch'
 
 interface ScorerRowProps {
   game: Game
@@ -48,8 +49,6 @@ interface ScorerRowProps {
   userLicences?: LicenceType[]
   /** The user holds the scorer licence and the eScorer flag. */
   userMayEscore?: boolean
-  /** Members an admin may put on the eScorer seat (licence + flag). */
-  escorerIds?: Set<string>
   sport: 'volleyball' | 'basketball'
   guestMemberIds?: Set<string>
   onDelegate?: (gameId: string, role: ScorerDelegation['role'], toMemberId: string, fromTeamId: string, toTeamId: string) => void
@@ -110,7 +109,7 @@ function handleExportICal(game: ExpandedGame, title: string) {
   downloadICal([entry], `scorer-duty-${game.date}.ics`)
 }
 
-type VbAssignRole = 'scorer' | 'scoreboard' | 'scorer_scoreboard' | 'referee' | 'escorer'
+type VbAssignRole = 'scorer' | 'scoreboard' | 'scorer_scoreboard' | 'referee'
 type BbAssignRole = 'bb_scorer' | 'bb_timekeeper' | 'bb_24s_official'
 type AssignRole = VbAssignRole | BbAssignRole
 
@@ -130,7 +129,6 @@ const CONFIRM_COLS: Record<AssignRole, { byName: keyof Game; at: keyof Game }> =
   scoreboard: { byName: 'scoreboard_confirmed_by_name', at: 'scoreboard_confirmed_at' },
   scorer_scoreboard: { byName: 'scorer_scoreboard_confirmed_by_name', at: 'scorer_scoreboard_confirmed_at' },
   referee: { byName: 'referee_confirmed_by_name', at: 'referee_confirmed_at' },
-  escorer: { byName: 'escorer_confirmed_by_name', at: 'escorer_confirmed_at' },
   bb_scorer: { byName: 'bb_scorer_confirmed_by_name', at: 'bb_scorer_confirmed_at' },
   bb_timekeeper: { byName: 'bb_timekeeper_confirmed_by_name', at: 'bb_timekeeper_confirmed_at' },
   bb_24s_official: { byName: 'bb_24s_confirmed_by_name', at: 'bb_24s_confirmed_at' },
@@ -151,7 +149,6 @@ export default function ScorerRow({
   userTeamIds = [],
   userLicences = [],
   userMayEscore = false,
-  escorerIds,
   sport,
   guestMemberIds,
   onDelegate,
@@ -234,13 +231,9 @@ export default function ScorerRow({
   }
 
   const vbCombined = isVbCombinedMode(game)
-  // eScorer (OpenVolley): an optional extra seat on regional + Züri Cup home games.
+  // E-scoring (OpenVolley on a tablet): a mark the scorer puts on their spot,
+  // on regional + Züri Cup home games.
   const escorable = sport === 'volleyball' && canBeEscored(game)
-  const escorerCoversScorer = sport === 'volleyball' && !paperScorerNeeded(game)
-  // The paper seat the user gives back by switching to eScorer, if any.
-  const switchFromRole: VbAssignRole | null = !userId ? null
-    : game.scorer_member === userId ? 'scorer'
-      : game.scorer_scoreboard_member === userId ? 'scorer_scoreboard' : null
   // HU20 games are referee + Täfeler (data-driven: referee_duty_team is written
   // by the admin-assign page). kscw_team isn't expanded here, so no name check.
   const vbReferee = isVbRefereeMode(game)
@@ -253,6 +246,9 @@ export default function ScorerRow({
 
   // Self-assign confirmation state
   const [confirmRole, setConfirmRole] = useState<AssignRole | null>(null)
+  // "As eScorer" in the sign-up dialog; off again whenever the dialog closes.
+  const [claimEscorer, setClaimEscorer] = useState(false)
+  const closeConfirm = () => { setConfirmRole(null); setClaimEscorer(false) }
   // Delegation modal state
   const [delegateRole, setDelegateRole] = useState<AssignRole | null>(null)
   // 24s official toggle — auto-open if already assigned. Where ProBasket
@@ -269,7 +265,7 @@ export default function ScorerRow({
   useEffect(() => {
     if (!confirmRole) return
     function handleKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setConfirmRole(null)
+      if (e.key === 'Escape') closeConfirm()
     }
     document.addEventListener('keydown', handleKey)
     return () => document.removeEventListener('keydown', handleKey)
@@ -281,7 +277,7 @@ export default function ScorerRow({
   // just gates the button. Matches ROSTER_ROLE_COLS in scorer-roster.js.
   const canViewRoster = !!userId
     && (sport === 'volleyball'
-      ? game.scorer_member === userId || game.scorer_scoreboard_member === userId || game.escorer_member === userId
+      ? game.scorer_member === userId || game.scorer_scoreboard_member === userId
       : game.bb_scorer_member === userId)
     && isWithinGameContactWindow(game.date, game.time)
 
@@ -294,20 +290,9 @@ export default function ScorerRow({
 
     if (sport === 'volleyball') {
       const vbRole = role as VbAssignRole
-      // eScorer: licence + flag, an e-scorable game, and one of the user's teams
-      // on duty for it. Holding this game's paper scorer seat is fine (the claim
-      // switches); the Täfeler or the referee cannot be the eScorer too.
-      if (vbRole === 'escorer') {
-        return userMayEscore && escorable && !game.escorer_member
-          && game.scoreboard_member !== userId && game.referee_member !== userId
-          && [game.scorer_duty_team, game.scorer_scoreboard_duty_team, game.scoreboard_duty_team, game.referee_duty_team]
-            .some((tid) => !!tid && userTeamIds.includes(tid))
-      }
       // Separate-mode scorer (3L and up / HU23) needs a scorer licence; the
       // combined scorer/Täfeler, the pure Täfeler and the referee need none.
       if (vbRole === 'scorer' && !userLicences.includes('scorer_vb')) return false
-      // The eScorer of this game takes no second seat on it.
-      if (game.escorer_member === userId) return false
       let dutyTeamId: string | undefined
       let currentPerson: string | undefined
       if (vbRole === 'scorer') {
@@ -343,9 +328,10 @@ export default function ScorerRow({
   // + stamps confirmed-by server-side). Raw-knex write → refetch explicitly.
   async function handleSelfAssign(role: AssignRole) {
     if (!userId) return
-    setConfirmRole(null)
+    const escorer = claimEscorer
+    closeConfirm()
     try {
-      await kscwApi(`/games/${game.id}/duty-claim`, { method: 'POST', body: { role } })
+      await kscwApi(`/games/${game.id}/duty-claim`, { method: 'POST', body: escorer ? { role, escorer: true } : { role } })
       toast.success(t('selfAssignSuccess'))
     } catch (err) {
       // 409 (someone else just took it / a clashing duty), 403 (licence/team), etc.
@@ -353,6 +339,43 @@ export default function ScorerRow({
     } finally {
       onRefetch?.()
     }
+  }
+
+  // The eScorer switch: the scorer flips it for themselves through the endpoint
+  // (members cannot write games); an admin writes the field.
+  async function handleEscoring(on: boolean) {
+    if (effectiveCanEdit) { onUpdate(game.id, { escoring: on }); return }
+    try {
+      await kscwApi(`/games/${game.id}/duty-escorer`, { method: 'POST', body: { on } })
+      toast.success(t(on ? 'escorerOn' : 'escorerOff'))
+    } catch {
+      toast.error(t('escorerError'))
+    } finally {
+      onRefetch?.()
+    }
+  }
+  /** Under the scorer spot: the switch for whoever may flip it, else the mark. */
+  function escorerLine(personField: 'scorer_member' | 'scorer_scoreboard_member') {
+    const holder = game[personField]
+    if (!holder) return null
+    const maySwitch = !isGamePast && escorable && (effectiveCanEdit || (holder === userId && userMayEscore))
+    if (maySwitch || (game.escoring && effectiveCanEdit && !isGamePast)) {
+      const id = `escoring-${game.id}`
+      return (
+        <div className="flex min-h-11 items-center gap-2.5 px-1 sm:min-h-9">
+          <Switch id={id} checked={!!game.escoring} onCheckedChange={(v) => { void handleEscoring(v) }} />
+          <label htmlFor={id} className="min-w-0 cursor-pointer text-sm text-foreground">
+            {t(holder === userId ? 'escorerSwitch' : 'escorerSwitchAdmin')}
+          </label>
+        </div>
+      )
+    }
+    if (!game.escoring) return null
+    return (
+      <div className="flex px-1">
+        <RowChip tone="brand"><Tablet aria-hidden />{t('escorer')}</RowChip>
+      </div>
+    )
   }
 
   function handleAdminUpdate(gameId: string, fields: Partial<Game>) {
@@ -370,7 +393,6 @@ export default function ScorerRow({
     if (role === 'scoreboard') return t('scoreboard')
     if (role === 'scorer_scoreboard') return t('scorerTaefeler')
     if (role === 'referee') return t('referee')
-    if (role === 'escorer') return t('escorer')
     if (role === 'bb_scorer') return t('bbScorer')
     if (role === 'bb_timekeeper') return t('bbTimekeeper')
     if (role === 'bb_24s_official') return t('bb24sOfficial')
@@ -383,7 +405,6 @@ export default function ScorerRow({
       if (role === 'scorer') return game.scorer_duty_team ?? ''
       if (role === 'scoreboard') return game.scoreboard_duty_team ?? ''
       if (role === 'referee') return game.referee_duty_team ?? ''
-      if (role === 'escorer') return ''
       return game.scorer_scoreboard_duty_team ?? ''
     }
     // Shared duty: the pool team the user is in (the delegation's from-team),
@@ -409,7 +430,6 @@ export default function ScorerRow({
       if (role === 'scorer') return game.scorer_member === userId
       if (role === 'scoreboard') return game.scoreboard_member === userId
       if (role === 'referee') return game.referee_member === userId
-      if (role === 'escorer') return game.escorer_member === userId
       return game.scorer_scoreboard_member === userId
     }
     return game[BB_SEAT_COL[role as BbAssignRole]] === userId
@@ -538,7 +558,10 @@ export default function ScorerRow({
 
         {sport === 'volleyball' ? (
           vbCombined ? (
-            renderVbEditor('scorer_scoreboard', 'scorerTaefeler', undefined, 'scorer_scoreboard_duty_team', 'scorer_scoreboard_member')
+            <div className="space-y-1.5">
+              {renderVbEditor('scorer_scoreboard', 'scorerTaefeler', undefined, 'scorer_scoreboard_duty_team', 'scorer_scoreboard_member')}
+              {escorerLine('scorer_scoreboard_member')}
+            </div>
           ) : vbReferee ? (
             <>
               {renderVbEditor('referee', 'referee', undefined, 'referee_duty_team', 'referee_member')}
@@ -546,39 +569,12 @@ export default function ScorerRow({
             </>
           ) : (
             <>
-              {/* An eScorer covers the paper scorer (not at the team's first
-                  e-scored game): the empty seat is then shown to admins only. */}
-              {(game.scorer_member || !escorerCoversScorer || effectiveCanEdit) && renderVbEditor('scorer', 'scorer', 'scorer_vb', 'scorer_duty_team', 'scorer_member')}
+              <div className="space-y-1.5">
+                {renderVbEditor('scorer', 'scorer', 'scorer_vb', 'scorer_duty_team', 'scorer_member')}
+                {escorerLine('scorer_member')}
+              </div>
               {renderVbEditor('scoreboard', 'scoreboard', undefined, 'scoreboard_duty_team', 'scoreboard_member')}
             </>
-          )
-        ) : null}
-        {sport === 'volleyball' ? (
-          /* Shown once taken, to whoever may take it, and to admins. */
-          (game.escorer_member || (escorable && (effectiveCanEdit || canSelfAssign('escorer')))) && (
-            <AssignmentEditor
-              label={t('escorer')}
-              noTeam
-              hideTeam
-              teamValue=""
-              personValue={game.escorer_member ?? ''}
-              members={effectiveCanEdit ? members.filter((m) => escorerIds?.has(m.id) || m.id === game.escorer_member) : members}
-              teams={teams}
-              teamMemberIds={teamMemberIds}
-              sport={sport}
-              onTeamChange={() => {}}
-              onPersonChange={(v) => handleAdminUpdate(game.id, { escorer_member: v })}
-              disabled={!effectiveCanEdit}
-              showContact={showContact}
-              selfAssignButton={canSelfAssign('escorer')}
-              onSelfAssign={() => setConfirmRole('escorer')}
-              guestMemberIds={guestMemberIds}
-              canEdit={effectiveCanEdit}
-              dutyConfirmed={!!game.escorer_member}
-              confirmedByName={game.escorer_confirmed_by_name}
-              confirmedAt={game.escorer_confirmed_at}
-              showConfirmedBy={isAdmin}
-            />
           )
         ) : (
           <>
@@ -723,7 +719,7 @@ export default function ScorerRow({
                   : t('arrivalHintSplit', { scorer: DUTY_ARRIVAL_MIN.scorer, board: DUTY_ARRIVAL_MIN.scoreboard })}
           </span>
         </p>
-        {sport === 'volleyball' && game.escorer_member && (
+        {sport === 'volleyball' && game.escoring && (
           <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
             <Tablet className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
             <span className="min-w-0">{t(game.escorer_paper_backup ? 'escorerFirstGameHint' : 'escorerHint')}</span>
@@ -737,7 +733,7 @@ export default function ScorerRow({
           ? 'confirmSelfAssignArrival_bb'
           : `confirmSelfAssignArrival_${confirmRole}` as const
         return createPortal(
-          <div role="dialog" aria-modal="true" aria-label={t('confirmSelfAssignTitle')} className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm dark:bg-black/70" onClick={() => setConfirmRole(null)}>
+          <div role="dialog" aria-modal="true" aria-label={t('confirmSelfAssignTitle')} className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm dark:bg-black/70" onClick={() => closeConfirm()}>
             <div className="mx-4 w-full max-w-sm rounded-xl border border-hairline bg-card shadow-2xl" onClick={(e) => e.stopPropagation()}>
               {/* Header */}
               <div className="border-b border-hairline px-5 pb-4 pt-5">
@@ -774,13 +770,19 @@ export default function ScorerRow({
                   />
                 </div>
 
-                {confirmRole === 'escorer' && (
-                  <div className="flex gap-3 rounded-lg px-1 py-2.5">
-                    <Tablet className="mt-0.5 h-4 w-4 shrink-0 text-brand-500 dark:text-brand-400" />
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      {t('confirmEscorerInfo')}
-                      {switchFromRole && ` ${t('confirmEscorerSwitch', { role: roleLabel(switchFromRole) })}`}
-                    </p>
+                {/* Sign up as eScorer: only for a scorer spot, a game that may be
+                    e-scored, and a member with the licence and the flag. */}
+                {(confirmRole === 'scorer' || confirmRole === 'scorer_scoreboard') && escorable && userMayEscore && (
+                  <div className="rounded-lg border border-hairline bg-surface-sunken px-3 py-2.5">
+                    <div className="flex min-h-11 items-center gap-2.5 sm:min-h-9">
+                      <Switch id={`claim-escorer-${game.id}`} checked={claimEscorer} onCheckedChange={setClaimEscorer} />
+                      <label htmlFor={`claim-escorer-${game.id}`} className="min-w-0 cursor-pointer text-sm font-medium text-foreground">
+                        {t('escorerSwitch')}
+                      </label>
+                    </div>
+                    {claimEscorer && (
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t('confirmEscorerInfo')}</p>
+                    )}
                   </div>
                 )}
 
@@ -815,7 +817,7 @@ export default function ScorerRow({
 
               {/* Actions */}
               <div className="flex flex-wrap items-center justify-end gap-2 rounded-b-xl border-t border-hairline bg-surface-sunken/60 px-5 pb-5 pt-4">
-                <Button type="button" variant="ghost" onClick={() => setConfirmRole(null)}>
+                <Button type="button" variant="ghost" onClick={() => closeConfirm()}>
                   {t('cancelAction')}
                 </Button>
                 <Button type="button" onClick={() => handleSelfAssign(confirmRole)}>

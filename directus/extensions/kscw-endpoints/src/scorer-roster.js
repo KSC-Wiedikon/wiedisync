@@ -62,7 +62,7 @@ import { seasonForYmd } from './season.js'
 
 // SCORER roles → assigned-member FK on `games`. Täfeler/timekeeper/24s excluded on
 // purpose — they don't fill the match sheet, so they don't get the roster.
-const ROSTER_ROLE_COLS = ['scorer_member', 'scorer_scoreboard_member', 'escorer_member', 'bb_scorer_member']
+const ROSTER_ROLE_COLS = ['scorer_member', 'scorer_scoreboard_member', 'bb_scorer_member']
 
 // Scorer: opens once RSVPs are final, stays for the length of a match.
 const SCORER_WINDOW_BEFORE_MS = 40 * 60 * 1000

@@ -15,10 +15,9 @@ import { bbGameDutyTeamIds } from './bbDutyTeams'
 // utils/leagueClassification: a game the planner renders as an on-call slot and
 // a game the overview renders as one must be the same set, always.
 import { isCupGame } from '../components/AssignmentAlgorithm'
-import { paperScorerNeeded } from './escorer'
 
 export type DutyRole =
-  | 'scorer' | 'scoreboard' | 'scorer_scoreboard' | 'referee' | 'escorer' | 'cup_on_call'
+  | 'scorer' | 'scoreboard' | 'scorer_scoreboard' | 'referee' | 'cup_on_call'
   | 'bb_scorer' | 'bb_timekeeper' | 'bb_24s_official'
 
 export interface DutySpot {
@@ -41,7 +40,7 @@ export interface DutySpot {
 
 // Within one game: the order the roles are listed in.
 const ROLE_ORDER: Record<DutyRole, number> = {
-  escorer: -1, scorer: 0, scoreboard: 1, scorer_scoreboard: 2, referee: 3, cup_on_call: 4,
+  scorer: 0, scoreboard: 1, scorer_scoreboard: 2, referee: 3, cup_on_call: 4,
   bb_scorer: 0, bb_timekeeper: 1, bb_24s_official: 2,
 }
 
@@ -82,11 +81,7 @@ export function buildDutySpots(
     if (sport === 'volleyball') {
       const before = out.length
       add(game, 'scorer_scoreboard', game.scorer_scoreboard_duty_team, game.scorer_scoreboard_member)
-      // The eScorer seat is optional and has no duty team: listed only once taken.
-      add(game, 'escorer', '', game.escorer_member)
-      // An eScorer covers the paper scorer (not at the team's first e-scored game),
-      // so that seat, left empty, is no gap.
-      if (game.scorer_member || paperScorerNeeded(game)) add(game, 'scorer', game.scorer_duty_team, game.scorer_member)
+      add(game, 'scorer', game.scorer_duty_team, game.scorer_member)
       add(game, 'scoreboard', game.scoreboard_duty_team, game.scoreboard_member)
       add(game, 'referee', game.referee_duty_team, game.referee_member)
       // A cup home game is assigned to nobody on purpose (runAssignment's 'cup'

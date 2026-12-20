@@ -60,9 +60,6 @@ interface AssignmentEditorProps {
    *  is the union of their members and `teamValue` is ignored. Empty/undefined =
    *  the single-team behaviour. */
   teamPool?: string[]
-  /** A seat without a duty team (the eScorer): any listed member may be picked,
-   *  and picking one derives no team. */
-  noTeam?: boolean
 }
 
 export default function AssignmentEditor({
@@ -92,7 +89,6 @@ export default function AssignmentEditor({
   onHide,
   hideTeam,
   teamPool,
-  noTeam,
 }: AssignmentEditorProps) {
   const { t, i18n } = useTranslation('scorer')
   const confirm = useConfirm()
@@ -141,7 +137,7 @@ export default function AssignmentEditor({
       if (teamMembers) {
         list = list.filter((m) => teamMembers.has(m.id))
       }
-    } else if (!noTeam) {
+    } else {
       // Person-first → any licence-eligible member who is in a team of this sport
       // (so their duty team can be derived on pick).
       list = list.filter((m) => memberSportTeams.has(m.id))
@@ -154,13 +150,13 @@ export default function AssignmentEditor({
     return list.sort((a, b) =>
       `${a.last_name} ${a.first_name}`.localeCompare(`${b.last_name} ${b.first_name}`, i18n.language),
     )
-  }, [members, requiredLicence, pooledMembers, teamValue, teamMemberIds, memberSportTeams, personValue, guestMemberIds, i18n.language, noTeam])
+  }, [members, requiredLicence, pooledMembers, teamValue, teamMemberIds, memberSportTeams, personValue, guestMemberIds, i18n.language])
 
   // Picking a person with no duty team yet auto-fills their team; if they're in
   // more than one team of this sport, ask which one covers this duty.
   const [teamPrompt, setTeamPrompt] = useState<{ memberId: string; teamIds: string[] } | null>(null)
   function handlePersonPick(memberId: string) {
-    if (noTeam || teamValue || teamPool?.length || !memberId) { onPersonChange(memberId); return }
+    if (teamValue || teamPool?.length || !memberId) { onPersonChange(memberId); return }
     const tids = memberSportTeams.get(memberId) ?? []
     if (tids.length === 1) { onTeamChange(tids[0]); onPersonChange(memberId) }
     else if (tids.length > 1) { setTeamPrompt({ memberId, teamIds: tids }) }

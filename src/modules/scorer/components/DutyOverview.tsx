@@ -65,13 +65,14 @@ export default function DutyOverview({ games, teams, members, hallNameById, spor
   const openCount = useMemo(() => spots.filter(isOpenSpot).length, [spots])
   const visible = useMemo(() => (onlyEmpty ? spots.filter(isOpenSpot) : spots), [spots, onlyEmpty])
 
+  // An e-scored game says so on its scorer spot.
+  const eScored = (s: DutySpot) => !!s.game.escoring && !!s.memberId && (s.role === 'scorer' || s.role === 'scorer_scoreboard')
   const roleLabel = (tr: typeof t, role: DutyRole): string => {
     switch (role) {
       case 'scorer': return tr('autoScorer')
       case 'scoreboard': return tr('autoTaefeler')
       case 'scorer_scoreboard': return tr('combinedCount')
       case 'referee': return tr('refereeCount')
-      case 'escorer': return tr('scorer:escorer')
       case 'cup_on_call': return tr('cupOnCall')
       case 'bb_scorer': return tr('bbScorer')
       case 'bb_timekeeper': return tr('bbTimekeeper')
@@ -98,7 +99,7 @@ export default function DutyOverview({ games, teams, members, hallNameById, spor
         home: s.game.home_team ?? '',
         away: s.game.away_team ?? '',
         league: s.game.league ?? '',
-        role: roleLabel(tEn, s.role),
+        role: roleLabel(tEn, s.role) + (eScored(s) ? ' (eScorer)' : ''),
         dutyTeam: s.teamName,
         person: personLabel(tEn, s),
         status: s.onCall ? tEn('cupOnCall') : s.memberId ? tEn('overviewFilled') : tEn('overviewOpen'),
@@ -205,7 +206,7 @@ export default function DutyOverview({ games, teams, members, hallNameById, spor
                       {hallNameById.get(String(s.game.hall)) ?? ''}
                     </TableCell>
                     <TableCell className="whitespace-normal break-words px-2 py-2 align-top text-muted-foreground">
-                      {roleLabel(t, s.role)}
+                      {roleLabel(t, s.role)}{eScored(s) && ' (eScorer)'}
                       {s.teamName && <div className="mt-1 sm:hidden"><TeamChip team={s.teamName} size="sm" /></div>}
                     </TableCell>
                     <TableCell className="hidden px-2 py-2 align-top sm:table-cell">

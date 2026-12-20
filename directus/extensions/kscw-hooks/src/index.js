@@ -3622,7 +3622,6 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     { member: 'scoreboard_member', name: 'scoreboard_confirmed_by_name', at: 'scoreboard_confirmed_at' },
     { member: 'scorer_scoreboard_member', name: 'scorer_scoreboard_confirmed_by_name', at: 'scorer_scoreboard_confirmed_at' },
     { member: 'referee_member', name: 'referee_confirmed_by_name', at: 'referee_confirmed_at' },
-    { member: 'escorer_member', name: 'escorer_confirmed_by_name', at: 'escorer_confirmed_at' },
     { member: 'bb_scorer_member', name: 'bb_scorer_confirmed_by_name', at: 'bb_scorer_confirmed_at' },
     { member: 'bb_timekeeper_member', name: 'bb_timekeeper_confirmed_by_name', at: 'bb_timekeeper_confirmed_at' },
     { member: 'bb_24s_official', name: 'bb_24s_confirmed_by_name', at: 'bb_24s_confirmed_at' },
