@@ -2190,9 +2190,9 @@ function GroupSendBanner({ status, onOpen, onDismiss }: { status: GroupSendStatu
           </p>
         )}
         {!running && (
-          <Button variant="link" size="sm" className="mt-1 h-auto p-0" onClick={onOpen}>
+          <button type="button" className="mt-1 text-xs font-medium text-primary hover:underline" onClick={onOpen}>
             {t('mailboxGroupShowRecipients')}
-          </Button>
+          </button>
         )}
       </div>
       {!running && (
