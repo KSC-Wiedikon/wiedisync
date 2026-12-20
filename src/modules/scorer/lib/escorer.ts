@@ -1,12 +1,10 @@
-// eScorer: scoring a volleyball home game on a tablet with OpenVolley (migration 466).
-//
-// The eScorer seat sits NEXT to the paper seats and is optional: it has no duty
-// team, and an empty one is never an open gap. Rules:
+// E-scoring: the scorer of a volleyball home game scores it on a tablet with
+// OpenVolley (migrations 466/467). It is a MARK on the scorer spot, not a seat:
+// whoever holds the scorer (or scorer/Täfeler) spot switches `games.escoring` on.
 //   • who:   scorer licence AND the eScorer flag (members.escorer_trained);
 //   • where: SVRZ regional championship (2. Liga to U20) and the Züri Cup;
-//   • paper: at a team's first e-scored game (games.escorer_paper_backup, kept by
-//            a DB trigger) a paper scorer is still needed; later eScorer + Täfeler
-//            are enough, so the licensed paper scorer seat may stay empty.
+//   • paper: games.escorer_paper_backup (DB trigger) marks a team's first
+//            e-scored game, a reminder to keep the paper sheet too. No extra spot.
 
 import type { Game } from '../../../types'
 
@@ -31,9 +29,4 @@ export function canBeEscored(game: Pick<Game, 'type' | 'league'>): boolean {
 /** Licence + eScorer flag. */
 export function mayEscore(m: { scorer_vb?: boolean; escorer_trained?: boolean } | null | undefined): boolean {
   return !!m?.scorer_vb && !!m?.escorer_trained
-}
-
-/** Does the licensed paper scorer seat (3. Liga and up) still have to be filled? */
-export function paperScorerNeeded(game: Pick<Game, 'escorer_member' | 'escorer_paper_backup'>): boolean {
-  return !game.escorer_member || !!game.escorer_paper_backup
 }

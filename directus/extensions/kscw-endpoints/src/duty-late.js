@@ -42,7 +42,6 @@ export const ROLE_DEFS = {
   scoreboard:        { member: 'scoreboard_member',        duty: 'scoreboard_duty_team',        arrival: 15, sport: 'volleyball', label: 'Täfeler' },
   scorer_scoreboard: { member: 'scorer_scoreboard_member', duty: 'scorer_scoreboard_duty_team', arrival: 30, sport: 'volleyball', label: 'Schreiber/Täfeler' },
   referee:           { member: 'referee_member',           duty: 'referee_duty_team',           arrival: 30, sport: 'volleyball', label: 'Schiedsrichter' },
-  escorer:           { member: 'escorer_member',           duty: null,                          arrival: 30, sport: 'volleyball', label: 'eScorer' },
   bb_scorer:         { member: 'bb_scorer_member',         duty: 'bb_scorer_duty_team',         arrival: 20, sport: 'basketball', label: 'Anschreiber' },
   bb_timekeeper:     { member: 'bb_timekeeper_member',     duty: 'bb_timekeeper_duty_team',     arrival: 20, sport: 'basketball', label: 'Zeitnehmer' },
   bb_24s_official:   { member: 'bb_24s_official',          duty: 'bb_24s_duty_team',            arrival: 20, sport: 'basketball', label: '24s' },
@@ -248,7 +247,7 @@ export function registerDutyLate(router, ctx) {
 
     // Team context — the offense counter is per team. Prefer the official's duty
     // team for this role; fall back to their first current team.
-    let teamId = def.duty && game[def.duty] != null ? Number(game[def.duty]) : null
+    let teamId = game[def.duty] != null ? Number(game[def.duty]) : null
     if (teamId == null) {
       // ⚠ Must be an ACTIVE team, deterministically chosen. Unqualified, this
       // picked an arbitrary row with no ORDER BY — and 648 of prod's rows sit on

@@ -24,7 +24,6 @@ const DUTY_ROLES = [
   { member: 'scoreboard_member', label: 'Tafel', roster: false },
   { member: 'scorer_scoreboard_member', label: 'Schreiben/Tafel', roster: true },
   { member: 'referee_member', label: 'Schiedsrichter', roster: false },
-  { member: 'escorer_member', label: 'eScorer', roster: true },
   { member: 'bb_scorer_member', label: 'Anschreiben', roster: true },
   { member: 'bb_timekeeper_member', label: 'Zeitnehmen', roster: false },
   { member: 'bb_24s_official', label: '24-Sekunden', roster: false },
@@ -543,7 +542,9 @@ export function registerICalFeed(router, { database, logger }) {
             for (const r of DUTY_ROLES) {
               if (g[r.member] == null || Number(g[r.member]) !== Number(dutyMember.id)) continue
               const matchup = `${g.home_team || ''} - ${g.away_team || ''}`
-              const summary = `Einsatz ${r.label}: ${matchup}`
+              // E-scored games (migration 467) say so on the scorer's entry.
+              const eScored = g.escoring && (r.member === 'scorer_member' || r.member === 'scorer_scoreboard_member')
+              const summary = `Einsatz ${r.label}${eScored ? ' (eScorer)' : ''}: ${matchup}`
               const rosterUrl = `${APP_BASE}/scorer?roster=${g.id}`
               lines.push('BEGIN:VEVENT', `UID:duty-${g.id}-${r.member}@kscw.ch`, `DTSTAMP:${now}`)
               if (g.time) {

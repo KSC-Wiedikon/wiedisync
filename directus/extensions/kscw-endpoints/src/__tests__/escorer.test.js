@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { CLAIM_DEFS, escorerLeague, hasSeatLicence, seatDutyTeams, findDutyClash } from '../duty-seats.js'
+import { CLAIM_DEFS, ESCORER_ROLES, escorerLeague, mayEscore, gameCanBeEscored } from '../duty-seats.js'
 
 // Same cases as src/modules/scorer/lib/escorer.test.ts.
 const LEAGUE_CASES = [
@@ -24,24 +24,23 @@ describe('eScorer seat', () => {
   })
 
   it('needs the scorer licence AND the eScorer flag', () => {
-    const def = CLAIM_DEFS.escorer
-    expect(hasSeatLicence(def, { scorer_vb: true, escorer_trained: true })).toBe(true)
-    expect(hasSeatLicence(def, { scorer_vb: true, escorer_trained: false })).toBe(false)
-    expect(hasSeatLicence(def, { scorer_vb: false, escorer_trained: true })).toBe(false)
-    // the other seats are unchanged
-    expect(hasSeatLicence(CLAIM_DEFS.scorer, { scorer_vb: true })).toBe(true)
-    expect(hasSeatLicence(CLAIM_DEFS.scoreboard, {})).toBe(true)
+    expect(mayEscore({ scorer_vb: true, escorer_trained: true })).toBe(true)
+    expect(mayEscore({ scorer_vb: true, escorer_trained: false })).toBe(false)
+    expect(mayEscore({ scorer_vb: false, escorer_trained: true })).toBe(false)
+    expect(mayEscore(undefined)).toBe(false)
   })
 
-  it('is open to every team on duty for the game', () => {
-    expect(seatDutyTeams({ scorer_duty_team: 7, scoreboard_duty_team: 8 }, CLAIM_DEFS.escorer)).toEqual([7, 8])
-    expect(seatDutyTeams({ scorer_scoreboard_duty_team: 5 }, CLAIM_DEFS.escorer)).toEqual([5])
-    expect(seatDutyTeams({}, CLAIM_DEFS.escorer)).toEqual([])
+  it('is a mark on the scorer spots, not a seat', () => {
+    expect(CLAIM_DEFS.escorer).toBeUndefined()
+    expect(ESCORER_ROLES).toEqual(['scorer', 'scorer_scoreboard'])
   })
 
-  it('counts as a duty for the clash check', () => {
-    const game = { id: 1, date: '2027-01-16', time: '14:00:00' }
-    const other = { id: 2, date: '2027-01-16', time: '15:00:00', escorer_member: 30 }
-    expect(findDutyClash(game, 30, [other])).toBe(other)
+  it('only volleyball home games in an allowed league', async () => {
+    const db = (sport) => () => ({ where: () => ({ first: async () => ({ sport }) }) })
+    const game = { type: 'home', league: 'Männer 2. Liga', kscw_team: 8 }
+    expect(await gameCanBeEscored(db('volleyball'), game)).toBe(true)
+    expect(await gameCanBeEscored(db('basketball'), game)).toBe(false)
+    expect(await gameCanBeEscored(db('volleyball'), { ...game, type: 'away' })).toBe(false)
+    expect(await gameCanBeEscored(db('volleyball'), { ...game, league: 'Männer 1. Liga' })).toBe(false)
   })
 })
