@@ -189,6 +189,34 @@ export function buildNewsletterEmail(bodyHtml, opts = {}) {
 }
 
 /**
+ * Light branded layout for mail a PERSON writes in the club mailbox (single
+ * mails, replies, forwards, group sends). KSCW masthead + gold rule like the
+ * newsletter, but a WHITE body: the content is operator-authored rich text and
+ * quoted inbound mail, whose inline colours assume a light background — in the
+ * dark card of buildEmailLayout a pasted `color:#1a1a1a` would be unreadable.
+ * The crest is the hosted PNG, not the SVG logo: Gmail does not render SVG.
+ *
+ * @param {string} bodyHtml       Pre-sanitized HTML (caller sanitizes!)
+ * @param {string} [signatureHtml] Trusted signature block, below a hairline
+ */
+export function buildMailboxEmail(bodyHtml, signatureHtml = '') {
+  const crest = `${FRONTEND_URL}/kscw_email_crest.png`
+  // A quote needs its own inline style: mail clients drop <style> blocks and
+  // their default blockquote is an unmarked indent.
+  bodyHtml = String(bodyHtml).replace(/<blockquote(?![^>]*\sstyle=)/gi,
+    '<blockquote style="margin:0 0 0 12px;padding-left:12px;border-left:3px solid #e5e7eb;color:#4b5563"')
+  return '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"></head>'
+    + '<body style="margin:0;padding:0;background:#f1f5f9">'
+    + '<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#f1f5f9" style="background:#f1f5f9"><tr><td align="center" style="padding:24px 12px">'
+    + '<table width="600" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden">'
+    + `<tr><td bgcolor="#4A55A2" style="background:#4A55A2;padding:16px 28px"><table cellpadding="0" cellspacing="0"><tr><td style="vertical-align:middle;padding-right:14px"><img src="${crest}" alt="" width="40" height="44" style="display:block;width:40px;height:44px"></td><td style="vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;color:#ffffff;letter-spacing:0.3px">KSC Wiedikon</td></tr></table></td></tr>`
+    + `<tr><td bgcolor="${ACCENT.vb}" style="background:${ACCENT.vb};height:4px;font-size:0;line-height:0">&nbsp;</td></tr>`
+    + `<tr><td style="padding:24px 28px;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;font-size:14px;line-height:1.5">${bodyHtml}</td></tr>`
+    + (signatureHtml ? `<tr><td style="padding:0 28px 24px"><div style="border-top:1px solid #e2e8f0;padding-top:16px">${signatureHtml}</div></td></tr>` : '')
+    + '</table></td></tr></table></body></html>'
+}
+
+/**
  * Build an alert box
  * @param {'info'|'warning'|'success'} type
  */
