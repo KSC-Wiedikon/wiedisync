@@ -306,6 +306,8 @@ export default function ScorerRow({
       // Separate-mode scorer (3L and up / HU23) needs a scorer licence; the
       // combined scorer/Täfeler, the pure Täfeler and the referee need none.
       if (vbRole === 'scorer' && !userLicences.includes('scorer_vb')) return false
+      // The eScorer of this game takes no second seat on it.
+      if (game.escorer_member === userId) return false
       let dutyTeamId: string | undefined
       let currentPerson: string | undefined
       if (vbRole === 'scorer') {
