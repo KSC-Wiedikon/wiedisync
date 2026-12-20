@@ -544,7 +544,7 @@ export function registerICalFeed(router, { database, logger }) {
               const matchup = `${g.home_team || ''} - ${g.away_team || ''}`
               // E-scored games (migration 467) say so on the scorer's entry.
               const eScored = g.escoring && (r.member === 'scorer_member' || r.member === 'scorer_scoreboard_member')
-              const summary = `Einsatz ${r.label}${eScored ? ' (eScorer)' : ''}: ${matchup}`
+              const summary = `Einsatz ${r.label}${eScored ? ' (eScoresheet)' : ''}: ${matchup}`
               const rosterUrl = `${APP_BASE}/scorer?roster=${g.id}`
               lines.push('BEGIN:VEVENT', `UID:duty-${g.id}-${r.member}@kscw.ch`, `DTSTAMP:${now}`)
               if (g.time) {

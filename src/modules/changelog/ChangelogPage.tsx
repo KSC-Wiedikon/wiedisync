@@ -20,7 +20,7 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: 'Added',
         items: [
-          "eScorer: a volleyball scorer with the scorer licence and the eScorer flag can switch on \"I score as eScorer\" when signing up for a scorer duty, or later on their spot (regional leagues and Züri Cup). The game is then marked as scored on a tablet with OpenVolley, for everyone to see.",
+          "eScoresheet: a volleyball scorer with the scorer licence and the eScorer flag can switch on \"eScoresheet\" when signing up for a scorer duty, or later on their spot (regional leagues and Züri Cup). The game is then marked as scored with the OpenVolley eScoresheet, for everyone to see.",
         ],
       },
     ],
