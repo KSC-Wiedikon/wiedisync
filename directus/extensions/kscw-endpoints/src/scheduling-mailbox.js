@@ -58,7 +58,7 @@ import { ImapFlow } from 'imapflow'
 import { simpleParser } from 'mailparser'
 import nodemailer from 'nodemailer'
 import MailComposer from 'nodemailer/lib/mail-composer/index.js'
-import { escHtml } from './email-template.js'
+import { escHtml, buildMailboxEmail } from './email-template.js'
 import { writeUserLog } from './activity-log.js'
 import { MAILBOX_GROUPS, resolveClubdeskRecipients, resolveMemberAudience, resolveRegisterEmails, teamAudienceCounts } from './audience.js'
 import { combineClauseSets, parseClauses, parseList, splitSeason } from './mailbox-audience-select.js'
@@ -70,7 +70,7 @@ import { applyMergeFields, mergeValues, usedMergeFields } from './merge-fields.j
 import {
   SCHEDULING_SIGNATURE_LIGHT_HTML, SCHEDULING_SIGNATURE_TEXT,
   SCHEDULING_SIGNATURE_BASKETBALL_LIGHT_HTML, SCHEDULING_SIGNATURE_BASKETBALL_TEXT,
-  ADMIN_SIGNATURE_LIGHT_HTML, ADMIN_SIGNATURE_TEXT,
+  ADMIN_SIGNATURE_LIGHT_HTML, ADMIN_SIGNATURE_BRANDED_HTML, ADMIN_SIGNATURE_TEXT,
 } from './scheduling-signature.js'
 import { sanitizeOutgoingHtml } from './mail-html-sanitize.js'
 import { feeCategoryLabel } from './member-values.js'
@@ -132,7 +132,11 @@ export const ACCOUNTS = {
     fromAddress: 'admin@wiedisync.kscw.ch',
     fromName: 'KSC Wiedikon',
     msgIdDomain: 'wiedisync.kscw.ch',
-    signatureHtml: ADMIN_SIGNATURE_LIGHT_HTML,
+    // Everything this box sends goes out in the branded layout (outgoingHtml).
+    // The signature is the crest-less card because the masthead has the crest;
+    // the composer shows this same card, so the preview matches the send.
+    branded: true,
+    signatureHtml: ADMIN_SIGNATURE_BRANDED_HTML,
     signatureText: ADMIN_SIGNATURE_TEXT,
     // No group repost — that exists to work around Google Groups spoof-rejecting
     // Migadu's transparent forward for the VB scheduling list. Nothing analogous here.
@@ -191,6 +195,13 @@ function resolveAccount(raw) {
   const sport = String(raw || 'volleyball').toLowerCase()
   if (sport === 'admin') return null
   return ACCOUNTS[sport] || null
+}
+
+/** The HTML part of everything a mailbox sends: the club box in the branded
+ *  layout, the Spielplanung boxes as the plain white mail they have always been. */
+function outgoingHtml(acct, contentHtml) {
+  if (acct.branded) return buildMailboxEmail(contentHtml, acct.signatureHtml)
+  return `<div style="font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;font-size:14px;line-height:1.5">${contentHtml}</div><br>${acct.signatureHtml}`
 }
 
 /** The club-admin mailbox account, for the /admin/mailbox route family. */
@@ -1022,11 +1033,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       // Append the account's Spielplanung signature: plain-text on the text part,
       // and a light HTML part (rich body → HTML + branded signature card).
       const textWithSig = `${plainContent}\n\n${acct.signatureText}`
-      const htmlBody =
-        `<div style="font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;font-size:14px;line-height:1.5">` +
-        `${bodyContentHtml}` +
-        `</div><br>` +
-        acct.signatureHtml
+      const htmlBody = outgoingHtml(acct, bodyContentHtml)
 
       const attachments = [
         ...uploads.map((u) => ({ filename: u.filename, content: u.content, contentType: u.contentType })),
@@ -1912,9 +1919,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       // operator to press Send again, so the row goes in before the first
       // message does.
       const messageId = `<${crypto.randomUUID()}@${acct.msgIdDomain}>`
-      const archiveHtml =
-        `<div style="font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;font-size:14px;line-height:1.5">` +
-        `${bodyContentHtml}</div><br>` + acct.signatureHtml
+      const archiveHtml = outgoingHtml(acct, bodyContentHtml)
       const pendingSummary = `Group send: ${groupKey} (sending to ${recipients.length} recipients…)`
       // No .onConflict(...).ignore() here: message_id is a fresh UUID so the
       // clause could never fire, and knex's .ignore() DROPS RETURNING — which
@@ -1992,10 +1997,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       // the real send exactly as they did in the preview.
       for (const r of merged) {
         try {
-          const html =
-            `<div style="font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;font-size:14px;line-height:1.5">` +
-            `${applyMergeFields(bodyContentHtml, r, true)}` +
-            `</div><br>` + acct.signatureHtml
+          const html = outgoingHtml(acct, applyMergeFields(bodyContentHtml, r, true))
           const text = `${applyMergeFields(plainContent, r, false)}\n\n${acct.signatureText}`
           await transport.sendMail({
             from: { name: acct.fromName, address: acct.fromAddress },
@@ -2034,10 +2036,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
             bcc: bccOnce.length ? bccOnce : undefined,
             subject: applyMergeFields(subject, blank, false),
             text: `[Group send: ${groupKey} (${sent} recipients)]\n\n${applyMergeFields(plainContent, blank, false)}\n\n${acct.signatureText}`,
-            html:
-              `<div style="font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;font-size:14px;line-height:1.5">` +
-              `${applyMergeFields(bodyContentHtml, blank, true)}` +
-              `</div><br>` + acct.signatureHtml,
+            html: outgoingHtml(acct, applyMergeFields(bodyContentHtml, blank, true)),
             attachments: attachments.length ? attachments : undefined,
             headers: { 'List-Unsubscribe': unsubscribe },
           })
