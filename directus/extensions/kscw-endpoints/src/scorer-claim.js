@@ -22,7 +22,7 @@
 import { writeUserLog } from './activity-log.js'
 import { teamPeopleSql } from './activity-roster-sql.js'
 import { gameStartMs } from './scorer-roster.js'
-import { CLAIM_DEFS, seatDutyTeams, findDutyClash, seatOpenToAll, playsThisGame, closeSeatInvites, moveSeatTeam } from './duty-seats.js'
+import { CLAIM_DEFS, LICENCE_COLS, hasSeatLicence, escorerLeague, seatDutyTeams, findDutyClash, seatOpenToAll, playsThisGame, closeSeatInvites, moveSeatTeam } from './duty-seats.js'
 import { notifySeatFilled } from './duty-recheck-core.js'
 import { sendLocalizedPush } from './push-i18n.js'
 import { sendPushToMembers } from './web-push.js'
@@ -48,7 +48,7 @@ export function registerScorerClaim(router, ctx) {
       // Every column named in any CLAIM_DEFS.lic must be selected here — a
       // missing one reads as undefined and silently denies the claim.
       const member = await database('members').where('user', userId)
-        .first('id', 'first_name', 'last_name', 'kscw_membership_active', 'scorer_vb', 'otr1_bb', 'otr2_bb', 'otn1_bb', 'otn2_bb')
+        .first('id', 'first_name', 'last_name', 'kscw_membership_active', ...LICENCE_COLS)
       if (!member || !member.kscw_membership_active) return res.status(403).json({ error: 'Not an active member' })
 
       const role = String(req.body?.role || '')
@@ -63,8 +63,24 @@ export function registerScorerClaim(router, ctx) {
       const startMs = gameStartMs(game)
       if (startMs != null && startMs <= Date.now()) return res.status(409).json({ error: 'Game has already started' })
 
-      if (def.lic.length && !def.lic.some((l) => member[l])) {
+      if (!hasSeatLicence(def, member)) {
         return res.status(403).json({ error: 'Missing licence for this role' })
+      }
+
+      // eScorer (migration 466): for a member of a team on duty for this game, with the
+      // licence and the eScorer flag, on a volleyball home game SVRZ allows to be e-scored.
+      // Somebody who already holds this game's paper scorer seat (scorer, or
+      // scorer/Täfeler) switches: that seat is given back in the same write.
+      const isEscorer = role === 'escorer'
+      let switchFrom = null
+      if (isEscorer) {
+        const sport = game.kscw_team != null
+          ? (await database('teams').where('id', game.kscw_team).first('sport'))?.sport : null
+        if (sport !== 'volleyball' || game.type !== 'home' || !escorerLeague(game.league)) {
+          return res.status(409).json({ error: 'This game cannot be e-scored', code: 'escorer_not_allowed' })
+        }
+        switchFrom = ['scorer', 'scorer_scoreboard']
+          .map((r) => CLAIM_DEFS[r]).find((d) => game[d.member] != null && Number(game[d.member]) === Number(member.id)) ?? null
       }
 
       // The holder of this seat refused it after the game moved (migration 451): from
@@ -102,7 +118,7 @@ export function registerScorerClaim(router, ctx) {
       const sameDay = await database('games')
         .whereRaw('date::date = (SELECT g2.date::date FROM games g2 WHERE g2.id = ?)', [game.id])
         .select('id', 'date', 'time', ...Object.values(CLAIM_DEFS).map((d) => d.member))
-      const clash = findDutyClash(game, member.id, sameDay)
+      const clash = findDutyClash(game, member.id, switchFrom ? sameDay.filter((g) => String(g.id) !== String(game.id)) : sameDay)
       if (clash) {
         return res.status(409).json({ error: 'You already have a duty at that time', code: 'duty_clash', game: clash.id })
       }
@@ -111,12 +127,16 @@ export function registerScorerClaim(router, ctx) {
       const fullName = [member.first_name, member.last_name].filter(Boolean).join(' ').trim() || null
       // Race-safe: only claim if still open (whereNull). affected=0 → someone beat us.
       const affected = await database('games').where('id', game.id).whereNull(def.member)
-        .update({ [def.member]: member.id, [def.name]: fullName, [def.at]: now })
+        .modify((qb) => { if (switchFrom) qb.where(switchFrom.member, member.id) })
+        .update({
+          [def.member]: member.id, [def.name]: fullName, [def.at]: now,
+          ...(switchFrom ? { [switchFrom.member]: null, [switchFrom.name]: null, [switchFrom.at]: null } : {}),
+        })
       if (!affected) return res.status(409).json({ error: 'Role already taken' })
 
       await writeUserLog(database, log, {
         accountability: req.accountability, action: 'duty-claim',
-        collection: 'games', recordId: game.id, data: { role, member: member.id, open_to_all: openToAll },
+        collection: 'games', recordId: game.id, data: { role, member: member.id, open_to_all: openToAll, ...(switchFrom ? { switched_from: switchFrom.member } : {}) },
       })
       if (openToAll) {
         await moveSeatTeam(database, game, role, member.id)

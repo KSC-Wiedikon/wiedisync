@@ -122,6 +122,8 @@ Canonical role × collection × action map. Reflects the live state through migr
 
 ---
 
+> **2026-12-20 — `games.escorer_member` (migration 466), the eScorer seat.** `escorer_member` + `escorer_confirmed_by_name` / `_at` are in GAME_WRITE_FIELDS like the other duty seats (admins / leaders assign; the hook stamps the pair). `escorer_paper_backup` is set by a DB trigger and is deliberately NOT writable. Members have no `games` update: they sign up through `POST /kscw/games/:id/duty-claim { role: 'escorer' }`, which checks scorer licence + `members.escorer_trained`, a team on duty for the game, and the league (SVRZ regional + Züri Cup). `games` read is `*`, so no read change.
+
 > **2026-12-15 — `members.escorer_trained` + `escorer_trained_at` (migration 465).** Same split as `licence_status`: own-READ via the staff-only list, never in MEMBER_EDITABLE_FIELDS (a member must not mark themselves trained). Not in MEMBER_VISIBLE_FIELDS. Admins write it (Sport Admin has `members` update with `*`). The date is stamped by a DB trigger.
 
 ## Roles & policies

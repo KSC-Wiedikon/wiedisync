@@ -2,6 +2,12 @@
 
 All notable changes to Wiedisync, the KSC Wiedikon members' platform. This file is the curated, user-facing release record (English, semver), mirrored in the in-app "What's New" (`src/modules/changelog/ChangelogPage.tsx`). For commit-level detail see `git log`; for the operator/deploy history see `docs/DEVLOG.md`.
 
+## v2.80.0 — 2026-12-20
+
+### Added
+
+- eScorer: volleyball members with the scorer licence and the eScorer flag can sign up as eScorer on their team's scorer-duty games (regional leagues and Züri Cup) and score on a tablet with OpenVolley. At a team's first e-scored game a paper scorer is still needed; after that eScorer and scoreboard are enough.
+
 ## v2.79.0 — 2026-12-18
 
 ### Added

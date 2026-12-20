@@ -21,7 +21,7 @@ import { gameStartMs, gameSheetMemberIds, isTeamLeader, isGuestTeamLeader } from
 
 // Home-game duty seats. Volleyball only for now; the BB seats are listed so switching
 // basketball on later is a sport check, not a hunt for columns.
-const DUTY_COLS = ['scorer_member', 'scoreboard_member', 'scorer_scoreboard_member',
+const DUTY_COLS = ['scorer_member', 'scoreboard_member', 'scorer_scoreboard_member', 'escorer_member',
   'bb_scorer_member', 'bb_timekeeper_member', 'bb_24s_official']
 const ELIGIBLE_TTL_MS = 10 * 60 * 1000
 // A refusal is cached too, but briefly: a coach adding someone to the sheet should not

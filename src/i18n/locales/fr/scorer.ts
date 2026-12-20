@@ -14,6 +14,11 @@ export default {
   scoreboard: 'Tableau d\'affichage',
   scorerTaefeler: 'Marqueur/Tableau',
   referee: 'Arbitre',
+  escorer: 'eScorer',
+  escorerHint: 'Match marqué sur tablette avec OpenVolley : l\'eScorer et le tableau d\'affichage suffisent.',
+  escorerFirstGameHint: 'Premier match de cette équipe en e-scoring : une deuxième personne tient aussi la feuille de match papier.',
+  confirmEscorerInfo: 'Vous marquez sur tablette avec OpenVolley et remplissez en parallèle le formulaire « Matchblatt E-Scoring ».',
+  confirmEscorerSwitch: 'Vous libérez votre place de {{role}}. Si elle reste nécessaire, elle est à nouveau ouverte pour votre équipe.',
   confirmed: 'Confirme',
 
   // Labels — Basketball
@@ -98,6 +103,7 @@ export default {
   confirmSelfAssignTitle: 'Confirmer l\'attribution',
   confirmSelfAssignMessage: 'Vous vous inscrivez en tant que <strong>{{role}}</strong> pour <strong>{{game}}</strong> le <strong>{{date}}</strong>.',
   confirmSelfAssignArrival_scorer: 'Vous devez etre dans la salle au moins <strong>30 minutes</strong> avant le debut du match.',
+  confirmSelfAssignArrival_escorer: 'Vous devez etre dans la salle au moins <strong>30 minutes</strong> avant le debut du match.',
   confirmSelfAssignArrival_scoreboard: 'Vous devez etre dans la salle au moins <strong>10 minutes</strong> avant le debut du match.',
   confirmSelfAssignArrival_scorer_scoreboard: 'Vous devez etre dans la salle au moins <strong>30 minutes</strong> avant le debut du match.',
   confirmSelfAssignArrival_referee: 'Vous devez etre dans la salle au moins <strong>30 minutes</strong> avant le debut du match.',

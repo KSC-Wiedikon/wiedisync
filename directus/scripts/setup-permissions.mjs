@@ -1053,6 +1053,8 @@ const GAME_WRITE_FIELDS = [
   'bb_scorer_member', 'bb_timekeeper_member', 'bb_24s_official',
   'bb_duty_team', 'bb_extra_duty_teams', 'bb_scorer_duty_team', 'bb_timekeeper_duty_team', 'bb_24s_duty_team',
   'referee_duty_team', 'referee_member',
+  // eScorer seat (migration 466). escorer_paper_backup is trigger-owned: stays out.
+  'escorer_member', 'escorer_confirmed_by_name', 'escorer_confirmed_at',
   'scorer_confirmed_by_name', 'scorer_confirmed_at',
   'scoreboard_confirmed_by_name', 'scoreboard_confirmed_at',
   'scorer_scoreboard_confirmed_by_name', 'scorer_scoreboard_confirmed_at',
