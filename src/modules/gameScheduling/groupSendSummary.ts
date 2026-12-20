@@ -42,3 +42,53 @@ export function formatGroupSendAudience(summary: GroupSendSummary, label: (key: 
   const text = items.map((keys) => keys.map((k) => (k.startsWith('season:') ? k.slice('season:'.length) : label(k))).join(' + ')).join(', ')
   return season ? `${text} · ${season}` : text
 }
+
+// ── Live status of a group send (scheduling_emails.send_status, migration 467) ──
+
+export interface GroupSendSkipped { noEmail: number; optedOut: number; duplicate: number; suppressed: number }
+
+export interface GroupSendStatus {
+  /** `interrupted`: the server restarted mid-run; nobody will finish it. */
+  state: 'sending' | 'done' | 'failed' | 'interrupted'
+  /** Recipients the run set out to mail. */
+  total: number
+  sent: number
+  failed: number
+  /** People in the audience, before the filters `skipped` explains. */
+  audience_size: number
+  skipped: GroupSendSkipped
+  cc_sent?: number
+  started_at: string
+  finished_at: string | null
+}
+
+export interface TrackedGroupSend { id: number; status: GroupSendStatus }
+
+/** How long a finished send stays on screen after a reload. The page that
+ *  started it may have lost its answer, so the result must outlive that page. */
+export const GROUP_SEND_RESULT_MS = 10 * 60 * 1000
+
+/** People in the audience who were not mailed, whatever the reason. */
+export function groupSendNotMailed(skipped: GroupSendSkipped | null | undefined): number {
+  if (!skipped) return 0
+  return (skipped.noEmail || 0) + (skipped.optedOut || 0) + (skipped.duplicate || 0) + (skipped.suppressed || 0)
+}
+
+/** The group send the page should show on load: one still running, else the
+ *  newest that ended in the last few minutes and was not dismissed. */
+export function pickTrackedGroupSend(
+  messages: { id: number; send_status?: GroupSendStatus | null }[],
+  now: number,
+  dismissedId: number | null,
+): TrackedGroupSend | null {
+  let best: TrackedGroupSend | null = null
+  for (const m of messages) {
+    const s = m.send_status
+    if (!s || m.id === dismissedId) continue
+    if (s.state === 'sending') return { id: m.id, status: s }
+    const ended = Date.parse(s.finished_at ?? '')
+    if (!Number.isFinite(ended) || now - ended > GROUP_SEND_RESULT_MS) continue
+    if (!best || ended > Date.parse(best.status.finished_at ?? '')) best = { id: m.id, status: s }
+  }
+  return best
+}
