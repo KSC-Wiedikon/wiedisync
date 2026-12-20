@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { pickTrackedGroupSend, type GroupSendStatus, type TrackedGroupSend } from '../groupSendSummary'
 import { kscwApi, API_URL } from '../../../lib/api'
 import type { GameSchedulingOpponent } from '../../../types'
 
@@ -27,6 +28,8 @@ export interface MailboxMessage {
   /** Manual opponent override (game_scheduling_opponents.id) set from the
    *  dashboard; wins over auto-classification. null = auto-classify. */
   assigned_opponent?: number | null
+  /** Group sends since migration 467: progress while running, then the result. */
+  send_status?: GroupSendStatus | null
 }
 
 export interface MailboxAttachment {
@@ -158,18 +161,15 @@ export interface MailboxBulkPreview {
   merge_samples?: { name: string; subject: string; html: string }[]
 }
 
+/** The server answers as soon as the send has STARTED (202) and mails in the
+ *  background; progress and the result come from `groupSend`. */
 export interface MailboxBulkResult {
-  success: true
+  started: true
+  id: number
   group: string
   audience_size: number
   recipient_count: number
-  sent: number
-  failed: number
-  /** Addresses that received the SINGLE Cc/Bcc copy — counted apart from
-   *  `sent`, which stays the number of members reached. */
-  cc_sent?: number
   skipped: { noEmail: number; optedOut: number; duplicate: number; suppressed: number }
-  errors: { email: string; error: string }[]
 }
 
 /** Recipient selection: collapsed audiences plus individually-picked people.
@@ -636,6 +636,14 @@ export interface UseMailboxReturn {
   lookupAddresses: (emails: string[]) => Promise<MailboxLookupResponse>
   /** Club mailbox only — send one personalised message per recipient. */
   sendBulk: (payload: MailboxBulkPayload) => Promise<MailboxBulkResult>
+  /** The group send to show: running, or ended in the last few minutes. Survives a reload. */
+  groupSend: TrackedGroupSend | null
+  dismissGroupSend: () => void
+}
+
+const DISMISSED_SEND_KEY = 'kscw-mailbox-send-dismissed'
+function dismissedGroupSend(): number | null {
+  try { return Number(sessionStorage.getItem(DISMISSED_SEND_KEY)) || null } catch { return null }
 }
 
 export function useMailbox(enabled: boolean = true, sport: MailboxAccount = 'volleyball'): UseMailboxReturn {
@@ -650,6 +658,7 @@ export function useMailbox(enabled: boolean = true, sport: MailboxAccount = 'vol
   // Latest-wins guard (same pattern as useTeamAbsences): a slow stale response
   // must not clobber the result of a newer refetch.
   const fetchSeq = useRef(0)
+  const [groupSend, setGroupSend] = useState<TrackedGroupSend | null>(null)
 
   const refetch = useCallback(async () => {
     const seq = ++fetchSeq.current
@@ -657,7 +666,11 @@ export function useMailbox(enabled: boolean = true, sport: MailboxAccount = 'vol
       const resp = await kscwApi<MailboxListResponse>(mailboxUrl(sport))
       if (seq !== fetchSeq.current) return
       setConfigured(resp.configured)
-      setMessages(Array.isArray(resp.messages) ? resp.messages : [])
+      const list = Array.isArray(resp.messages) ? resp.messages : []
+      setMessages(list)
+      // After a reload the list is the only thing that knows a send is running
+      // or has just ended; the page that started it is gone.
+      setGroupSend((cur) => cur ?? pickTrackedGroupSend(list, Date.now(), dismissedGroupSend()))
       setUnread(Number(resp.unread) || 0)
       setLastSync(resp.last_sync)
       setSignatureHtml(resp.signature_html ?? null)
@@ -670,6 +683,28 @@ export function useMailbox(enabled: boolean = true, sport: MailboxAccount = 'vol
     if (!enabled) return
     void refetch().catch(() => { /* panel shows its empty state */ })
   }, [enabled, refetch])
+
+  // Poll a running send. The request that started it has long been answered,
+  // so this is the only way the page learns how it ended.
+  const runningId = groupSend?.status.state === 'sending' ? groupSend.id : null
+  useEffect(() => {
+    if (runningId == null) return
+    const timer = setInterval(async () => {
+      try {
+        const resp = await kscwApi<TrackedGroupSend>(mailboxUrl(sport, `/bulk/status/${runningId}`))
+        setGroupSend((cur) => (cur?.id === resp.id ? resp : cur))
+        if (resp.status.state !== 'sending') void refetch().catch(() => {})
+      } catch { /* a missed poll is retried by the next one */ }
+    }, 2000)
+    return () => clearInterval(timer)
+  }, [runningId, sport, refetch])
+
+  const dismissGroupSend = useCallback(() => {
+    setGroupSend((cur) => {
+      if (cur) try { sessionStorage.setItem(DISMISSED_SEND_KEY, String(cur.id)) } catch { /* private mode */ }
+      return null
+    })
+  }, [])
 
   const sync = useCallback(async () => {
     setSyncing(true)
@@ -860,6 +895,15 @@ export function useMailbox(enabled: boolean = true, sport: MailboxAccount = 'vol
         throw err
       }
       const result = (await res.json()) as MailboxBulkResult
+      // Shown at once from the answer; the poll takes over from here.
+      setGroupSend({
+        id: result.id,
+        status: {
+          state: 'sending', total: result.recipient_count, sent: 0, failed: 0,
+          audience_size: result.audience_size, skipped: result.skipped,
+          started_at: new Date().toISOString(), finished_at: null,
+        },
+      })
       await refetch()
       return result
     } finally {
@@ -867,5 +911,5 @@ export function useMailbox(enabled: boolean = true, sport: MailboxAccount = 'vol
     }
   }, [refetch, sport])
 
-  return { configured, messages, unread, lastSync, signatureHtml, isLoading, syncing, sending, refetch, sync, loadMessage, sendReply, searchMessages, assignThread, fetchGroups, fetchGroupCounts, previewBulk, previewMerge, expandGroups, lookupAddresses, sendBulk }
+  return { configured, messages, unread, lastSync, signatureHtml, isLoading, syncing, sending, refetch, sync, loadMessage, sendReply, searchMessages, assignThread, fetchGroups, fetchGroupCounts, previewBulk, previewMerge, expandGroups, lookupAddresses, sendBulk, groupSend, dismissGroupSend }
 }

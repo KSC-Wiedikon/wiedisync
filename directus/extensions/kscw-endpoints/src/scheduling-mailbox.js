@@ -63,6 +63,7 @@ import { writeUserLog } from './activity-log.js'
 import { MAILBOX_GROUPS, resolveClubdeskRecipients, resolveMemberAudience, resolveRegisterEmails, teamAudienceCounts } from './audience.js'
 import { combineClauseSets, parseClauses, parseList, splitSeason } from './mailbox-audience-select.js'
 import { loadSuppressed } from './email-suppression.js'
+import { sendStatus, interruptedStatus, findDuplicateSend, DUPLICATE_WINDOW_MS } from './mailbox-send-status.js'
 import { deriveMitgliederbeitrag, guestMemberIdSet, dutyFreeMemberIdSet, FEE_OVERRIDE_FIELDS } from './clubdesk-update.js'
 import { currentSeasonShort } from './season.js'
 import { applyMergeFields, mergeValues, usedMergeFields } from './merge-fields.js'
@@ -800,7 +801,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       const search = String(req.query.search || '').trim().slice(0, 100)
       let q = database('scheduling_emails')
         .where({ account: acct.sport })
-        .select('id', 'direction', 'from_address', 'from_name', 'to_addresses', 'cc_addresses', 'subject', 'date_sent', 'read_at', 'has_attachments', 'in_reply_to', 'message_id', 'assigned_opponent',
+        .select('id', 'direction', 'from_address', 'from_name', 'to_addresses', 'cc_addresses', 'subject', 'date_sent', 'read_at', 'has_attachments', 'in_reply_to', 'message_id', 'assigned_opponent', 'send_status',
           database.raw('left(coalesce(body_text, \'\'), 160) as snippet'))
       if (search.length >= 2) {
         const like = `%${search.replace(/[\\%_]/g, '\\$&')}%`
@@ -1725,7 +1726,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
     let sendKey = null
     // Hoisted for the catch below: everything inside the try is block-scoped, and a
     // throw mid-loop must still be able to close out the archive row it created.
-    const archive = { id: null, sent: 0, total: 0 }
+    const archive = { id: null, sent: 0, total: 0, status: null }
     try {
       if (!accountConfigured(acct)) return res.status(409).json({ error: 'Mailbox not configured' })
 
@@ -1864,7 +1865,9 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       // (no await between them), so two overlapping requests cannot both pass.
       // See `bulkSendRunningFor` for why this is process-local, not DB-arbitrated.
       sendKey = `${acct.sport}:${crypto.createHash('sha256')
-        .update(`${groupKey}\n${subject}\n${rawHtml}`).digest('hex')}`
+        // Picked people are part of the audience: "1 picked" alone would make
+        // the same message to two different people look like one send.
+        .update(`${groupKey}\n${[...explicitMemberIds].sort().join(',')}\n${[...explicitEmails].sort().join(',').toLowerCase()}\n${subject}\n${rawHtml}`).digest('hex')}`
       if (bulkSendRunningFor.has(sendKey)) {
         sendKey = null // someone else's claim — the `finally` must not release it
         return res.status(409).json({
@@ -1872,6 +1875,35 @@ export function registerSchedulingMailbox(router, { database, logger }) {
         })
       }
       bulkSendRunningFor.add(sendKey)
+
+      // The claim above dies with the process and is released when the run
+      // ends. The stored key covers what it cannot: a second click after the
+      // run finished or after a container restart, when the page never showed
+      // a confirmation.
+      const recentSends = await database('scheduling_emails')
+        .where({ account: acct.sport, direction: 'out' })
+        .whereNotNull('send_status')
+        .where('date_sent', '>', new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString())
+        .select('id', 'send_status')
+      const duplicate = findDuplicateSend(recentSends, sendKey)
+      if (duplicate) {
+        const d = duplicate.send_status
+        return res.status(409).json({
+          error: `This message already went to this audience a few minutes ago (${d.sent ?? 0} of ${d.total ?? 0} sent). `
+            + 'Open it in the Sent folder to see who received it. To send it again, wait 15 minutes.',
+          id: duplicate.id,
+        })
+      }
+      const statusBase = {
+        key: sendKey,
+        total: recipients.length,
+        sent: 0,
+        failed: 0,
+        audience_size: audienceSize,
+        skipped,
+        cc_sent: 0,
+        started_at: new Date().toISOString(),
+      }
 
       // Archive row FIRST, counts filled in by the UPDATE after the run. It
       // used to be written only once the whole run was over — more than a
@@ -1907,11 +1939,27 @@ export function registerSchedulingMailbox(router, { database, logger }) {
             : null,
           date_sent: new Date().toISOString(),
           read_at: new Date().toISOString(),
+          send_status: JSON.stringify(sendStatus('sending', statusBase)),
         })
         .returning('id')
       const sentId = inserted?.id ?? inserted ?? null
       archive.id = sentId
       archive.total = recipients.length
+      archive.status = statusBase
+
+      // Answer NOW. A club-wide run takes about a minute and the request does
+      // not live that long in practice (a reload, a phone going to sleep): on
+      // 20.12.2026 the browser dropped it after 32 s and the page never showed
+      // a result for a send that went on to finish. From here on the handler
+      // keeps running without a client; the page reads progress and the result
+      // from send_status (GET /admin/mailbox/bulk/status/:id).
+      res.status(202).json({
+        started: true, id: sentId, group: groupKey,
+        audience_size: audienceSize, recipient_count: recipients.length, skipped,
+      })
+      const saveProgress = (failed) => database('scheduling_emails').where({ id: sentId })
+        .update({ send_status: JSON.stringify(sendStatus('sending', statusBase, { sent: archive.sent, failed })) })
+        .catch((e) => log.warn(`Mailbox group send: progress write failed: ${e.message}`))
 
       // One POOLED transport for the whole run, unlike the reply handler's
       // per-send transport: without pooling every message pays a fresh TCP+TLS
@@ -1967,6 +2015,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
           errors.push({ email: r.email, error: String(err?.message || err).slice(0, 300) })
           log.warn(`Mailbox group send: ${r.email} failed: ${err?.message}`)
         }
+        if (sentId && sentTo.length % 20 === 0) await saveProgress(errors.length)
       }
 
       // The single Cc/Bcc copy. Merge fields have no person to resolve against
@@ -2039,6 +2088,9 @@ export function registerSchedulingMailbox(router, { database, logger }) {
           to_addresses: toSummary,
           body_text: `${toSummary}\n\n${plainContent}`,
           recipients: JSON.stringify(sentTo),
+          send_status: JSON.stringify(sendStatus('done', statusBase, {
+            sent, failed: sentTo.length - sent, cc_sent: ccSent,
+          })),
         })
       }
 
@@ -2067,7 +2119,6 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       })
 
       log.info(`Mailbox group send "${groupKey}": ${sent} sent, ${errors.length} failed (audience ${audienceSize}, cc/bcc ${ccSent})`)
-      res.json({ success: true, id: sentId, group: groupKey, audience_size: audienceSize, recipient_count: recipients.length, sent, failed: errors.length, cc_sent: ccSent, skipped, errors: errors.slice(0, 20) })
     } catch (err) {
       // ⚠ The archive row is inserted BEFORE the send loop (so the history shows an
       // in-progress send and the operator is not misled into retrying). That means a
@@ -2078,18 +2129,52 @@ export function registerSchedulingMailbox(router, { database, logger }) {
         try {
           await database('scheduling_emails').where({ id: archive.id }).update({
             body_text: `Send failed after ${archive.sent} of ${archive.total} recipients.`,
+            ...(archive.status
+              ? { send_status: JSON.stringify(sendStatus('failed', archive.status, { sent: archive.sent })) }
+              : {}),
           })
         } catch (e2) {
           log.warn(`Mailbox group send: could not mark archive row ${archive.id} as failed: ${e2.message}`)
         }
       }
-      fail(res, 'mailbox/bulk', err, req)
+      // After the 202 there is no client left to answer; the row carries the failure.
+      if (res.headersSent) log.error({ msg: `mailbox/bulk: ${err.message}`, endpoint: 'mailbox/bulk', userId: req.accountability?.user || null, stack: err.stack })
+      else fail(res, 'mailbox/bulk', err, req)
     } finally {
       // Released whether the run finished, failed or threw: a crashed run must
       // never lock this audience out of a later send.
       if (sendKey) bulkSendRunningFor.delete(sendKey)
     }
   })
+
+  // GET /kscw/admin/mailbox/bulk/status/:id — progress or end result of one
+  // group send. What the page polls after the 202, and after a reload.
+  router.get('/admin/mailbox/bulk/status/:id', async (req, res) => {
+    const acct = pinnedAdmin()
+    if (!(await authForAccount(req, acct.sport))) return res.status(403).json({ error: 'Admin only' })
+    try {
+      const row = await database('scheduling_emails')
+        .where({ id: Number(req.params.id) || 0, account: acct.sport })
+        .select('id', 'send_status').first()
+      if (!row?.send_status) return res.status(404).json({ error: 'Not a group send' })
+      // The key is a hash of the message; the page has no use for it.
+      const { key: _key, ...status } = row.send_status
+      res.json({ id: row.id, status })
+    } catch (err) { fail(res, 'mailbox/bulk/status', err, req) }
+  })
+
+  // A row still "sending" at start-up belongs to a process that is gone. Close
+  // it, or the page would show a send that runs for ever. Not awaited: the
+  // routes must register even if the column is not there yet (before 467).
+  database('scheduling_emails').whereRaw("send_status->>'state' = 'sending'").select('id', 'send_status')
+    .then(async (rows) => {
+      for (const row of rows) {
+        await database('scheduling_emails').where({ id: row.id })
+          .update({ send_status: JSON.stringify(interruptedStatus(row.send_status)) })
+        log.warn(`Mailbox group send ${row.id}: interrupted by a restart after ${row.send_status.sent} of ${row.send_status.total}`)
+      }
+    })
+    .catch((e) => log.warn(`Mailbox group send: start-up sweep failed: ${e.message}`))
 
   // GET .../mailbox/attachment/:id/:index — stream one attachment live from IMAP
   // (content is never stored locally). 410 when the stored folder/uid no longer
