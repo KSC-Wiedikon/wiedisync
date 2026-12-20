@@ -30,7 +30,7 @@ const SIG_PEOPLE = 'Luca &middot; Martin &middot; Hella'
 // values so the existing VB export is byte-identical; a falsy `people` drops the
 // names row and a falsy `waLabel` drops the WhatsApp row (basketball placeholder
 // has neither until the operators supply them).
-function lightCard({ role, waLabel, email = SIG_EMAIL, people = SIG_PEOPLE, waHref = SIG_WA_HREF, waDisplay = SIG_WA_DISPLAY }) {
+function lightCard({ role, waLabel, email = SIG_EMAIL, people = SIG_PEOPLE, waHref = SIG_WA_HREF, waDisplay = SIG_WA_DISPLAY, crest = true }) {
   const peopleRow = people ? `<div style="font-weight: bold; margin-top: 6px;">${people}</div>` : ''
   const waRow = waLabel
     ? `<div style="margin-top: 2px; font-size: 13px; color: #555555;">${waLabel}: <a href="${waHref}" style="color: #3D4A99; text-decoration: none;">${waDisplay}</a></div>`
@@ -38,10 +38,12 @@ function lightCard({ role, waLabel, email = SIG_EMAIL, people = SIG_PEOPLE, waHr
   return (
     `<table cellpadding="0" cellspacing="0" border="0" style="font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; font-size: 14px; line-height: 1.5;">` +
     `<tr>` +
-    `<td style="padding-right: 16px; border-right: 3px solid #FCDC29; vertical-align: middle;">` +
-    `<img src="${LOGO_URL}" width="73" height="80" alt="KSC Wiedikon" style="display: block;">` +
-    `</td>` +
-    `<td style="padding-left: 16px; vertical-align: middle;">` +
+    (crest
+      ? `<td style="padding-right: 16px; border-right: 3px solid #FCDC29; vertical-align: middle;">` +
+        `<img src="${LOGO_URL}" width="73" height="80" alt="KSC Wiedikon" style="display: block;">` +
+        `</td>`
+      : '') +
+    `<td style="padding-left: ${crest ? 16 : 12}px; ${crest ? '' : 'border-left: 3px solid #FCDC29; '}vertical-align: middle;">` +
     `<div style="font-size: 16px; font-weight: bold; color: #3D4A99; letter-spacing: 0.3px;">KSC Wiedikon</div>` +
     `<div style="font-size: 13px; color: #555555; margin-top: 1px;">${role}</div>` +
     peopleRow +
@@ -86,6 +88,11 @@ export const SCHEDULING_SIGNATURE_BASKETBALL_TEXT =
 // which lightCard/sigText already prefix.
 export const ADMIN_SIGNATURE_LIGHT_HTML =
   lightCard({ role: 'Vereinsadministration', email: SIG_EMAIL_ADMIN, people: null, waLabel: null })
+
+// Same card without the crest, for the branded layout (buildMailboxEmail): its
+// masthead already carries the crest, and two in a three-line reply look wrong.
+export const ADMIN_SIGNATURE_BRANDED_HTML =
+  lightCard({ role: 'Vereinsadministration', email: SIG_EMAIL_ADMIN, people: null, waLabel: null, crest: false })
 
 export const ADMIN_SIGNATURE_TEXT =
   sigText({ role: 'Vereinsadministration', email: SIG_EMAIL_ADMIN })
