@@ -21,7 +21,7 @@ import TruncatedText from '../../../components/TruncatedText'
 import IconButton from '../../../components/IconButton'
 import { formatDateTimeCompact } from '../../../utils/dateHelpers'
 import { useCollection } from '../../../lib/query'
-import { parseGroupSendSummary, formatGroupSendAudience, groupSendAudienceItems } from '../groupSendSummary'
+import { parseGroupSendSummary, formatGroupSendAudience, groupSendAudienceItems, groupSendNotMailed, type GroupSendStatus } from '../groupSendSummary'
 import {
   chipOpponentForMessage,
   classifyMessages,
@@ -671,7 +671,9 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
     if (!ok) return
     try {
       const picked = compose.picked ?? []
-      const result = await sendBulk({
+      // Answers once the send has started; the banner above the folders shows
+      // progress and the result, so there is no toast to miss here.
+      await sendBulk({
         groups: [],
         clauses: compose.clauses ?? [],
         members: picked.filter((r) => r.kind === 'member').map((r) => Number(r.id)),
@@ -685,8 +687,6 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
       drafts.remove(compose.draftId)
       setCompose(null)
       setPreview(null)
-      if (result.failed > 0) toast.warning(t('mailboxGroupSentPartial', { sent: result.sent, failed: result.failed }))
-      else toast.success(t('mailboxGroupSent', { count: result.sent }))
     } catch (err) {
       const body = (err as { body?: { error?: string } })?.body
       toast.error(body?.error || (err instanceof Error ? err.message : String(err)))
@@ -1720,6 +1720,13 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
           )}
         </CardHeader>
         <CardContent>
+          {mailbox.groupSend && (
+            <GroupSendBanner
+              status={mailbox.groupSend.status}
+              onOpen={() => void openMessage(mailbox.groupSend!.id)}
+              onDismiss={mailbox.dismissGroupSend}
+            />
+          )}
           {configured === false ? (
             <p className="text-sm text-muted-foreground">{t('mailboxNotConfigured')}</p>
           ) : messages.length === 0 && drafts.drafts.length === 0 ? (
@@ -2143,6 +2150,60 @@ function AudiencePicker({
  * Names are first name + last initial — enough to sanity-check the audience,
  * never a dump of the club's address list.
  */
+/**
+ * Progress, then the result, of a group send. The send runs on the server
+ * after the request has been answered, and this reads its stored status, so
+ * it is still here after a reload. It stays until dismissed: a confirmation
+ * the operator did not see is what invites a second click on Send.
+ */
+function GroupSendBanner({ status, onOpen, onDismiss }: { status: GroupSendStatus; onOpen: () => void; onDismiss: () => void }) {
+  const { t } = useTranslation('gameScheduling')
+  const { state, sent, total, failed, skipped } = status
+  const running = state === 'sending'
+  const bad = state === 'failed' || state === 'interrupted' || failed > 0
+  const headline = running ? t('mailboxGroupProgress', { sent, total })
+    : state === 'interrupted' ? t('mailboxGroupInterrupted', { sent, total })
+    : state === 'failed' ? t('mailboxGroupFailed', { sent, total })
+    : failed > 0 ? t('mailboxGroupSentPartial', { sent, failed })
+    : t('mailboxGroupSent', { count: sent })
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`mb-3 flex items-start gap-3 rounded-lg border px-3 py-2 text-sm ${bad ? 'border-amber-500/50 bg-amber-500/10' : 'border-hairline bg-surface-sunken'}`}
+    >
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-2 font-semibold text-foreground">
+          {running && <InlineSpinner />} {headline}
+        </p>
+        {running && <p className="mt-1 text-xs text-muted-foreground">{t('mailboxGroupProgressHint')}</p>}
+        {groupSendNotMailed(skipped) > 0 && (
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t('mailboxGroupNotMailed', {
+              count: groupSendNotMailed(skipped),
+              audience: status.audience_size,
+              noEmail: skipped.noEmail,
+              optedOut: skipped.optedOut,
+              duplicate: skipped.duplicate,
+              suppressed: skipped.suppressed ?? 0,
+            })}
+          </p>
+        )}
+        {!running && (
+          <button type="button" className="mt-1 text-xs font-medium text-primary hover:underline" onClick={onOpen}>
+            {t('mailboxGroupShowRecipients')}
+          </button>
+        )}
+      </div>
+      {!running && (
+        <IconButton label={t('close', { ns: 'common' })} onClick={onDismiss}>
+          <X className="h-4 w-4" />
+        </IconButton>
+      )}
+    </div>
+  )
+}
+
 function GroupPreview({ preview, loading, selected }: { preview: MailboxBulkPreview | null; loading: boolean; selected: boolean }) {
   const { t } = useTranslation('gameScheduling')
   if (!selected) return null
