@@ -108,7 +108,7 @@ export async function sendReminders(db, getSchemaFn, mailServiceClass, log) {
       }
 
       const subject = `Schreibereinsatz morgen: ${game.home_team} vs ${game.away_team}`
-      const roleLabel = role === 'scorer' && game.escoring ? 'eScorer' : (ROLE_LABELS[role] || role)
+      const roleLabel = role === 'scorer' && game.escoring ? 'Scorer (eScoresheet)' : (ROLE_LABELS[role] || role)
       const sportKey = sport === 'basketball' ? 'bb' : 'vb'
       const dateStr = `${weekday(game.date)}, ${formatDateCH(game.date)}`
 

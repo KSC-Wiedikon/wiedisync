@@ -12,7 +12,7 @@ import DelegationModal from './DelegationModal'
 import { downloadICal } from '../../../utils/icalGenerator'
 import type { CalendarEntry } from '../../../types/calendar'
 import { currentLocale, formatTime, formatDayMonthZurich, formatWeekdayZurich, toUtcIsoFromDatetimeLocal, isWithinGameContactWindow, DUTY_ARRIVAL_MIN } from '../../../utils/dateHelpers'
-import { Calendar, MapPin, Clock, AlertTriangle, FileText, Users, Check, Plus, Tablet } from 'lucide-react'
+import { Calendar, MapPin, Clock, AlertTriangle, FileText, Users, Check, Plus, FileCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ActivityRow, DateRail, RowChip, TeamPair } from '@/components/ActivityRow'
 import { hasApiErrorCode } from '@/lib/apiErrorCode'
@@ -231,7 +231,7 @@ export default function ScorerRow({
   }
 
   const vbCombined = isVbCombinedMode(game)
-  // E-scoring (OpenVolley on a tablet): a mark the scorer puts on their spot,
+  // E-scoring (OpenVolley eScoresheet): a mark the scorer puts on their spot,
   // on regional + Züri Cup home games.
   const escorable = sport === 'volleyball' && canBeEscored(game)
   // HU20 games are referee + Täfeler (data-driven: referee_duty_team is written
@@ -365,7 +365,7 @@ export default function ScorerRow({
         <div className="flex min-h-11 items-center gap-2.5 px-1 sm:min-h-9">
           <Switch id={id} checked={!!game.escoring} onCheckedChange={(v) => { void handleEscoring(v) }} />
           <label htmlFor={id} className="min-w-0 cursor-pointer text-sm text-foreground">
-            {t(holder === userId ? 'escorerSwitch' : 'escorerSwitchAdmin')}
+            {t('escorerSwitch')}
           </label>
         </div>
       )
@@ -373,7 +373,7 @@ export default function ScorerRow({
     if (!game.escoring) return null
     return (
       <div className="flex px-1">
-        <RowChip tone="brand"><Tablet aria-hidden />{t('escorer')}</RowChip>
+        <RowChip tone="brand"><FileCheck aria-hidden />{t('escorer')}</RowChip>
       </div>
     )
   }
@@ -721,7 +721,7 @@ export default function ScorerRow({
         </p>
         {sport === 'volleyball' && game.escoring && (
           <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
-            <Tablet className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+            <FileCheck className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
             <span className="min-w-0">{t(game.escorer_paper_backup ? 'escorerFirstGameHint' : 'escorerHint')}</span>
           </p>
         )}
