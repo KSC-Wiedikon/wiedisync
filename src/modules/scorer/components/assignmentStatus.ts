@@ -8,7 +8,6 @@
 
 import type { Game } from '../../../types'
 import { resolveBbRequirement } from '../lib/bbLeagueRequirements'
-import { paperScorerNeeded } from '../lib/escorer'
 
 // ── VB helpers ──
 
@@ -27,7 +26,7 @@ export function isVbRefereeMode(game: Game): boolean {
 }
 
 export function hasAnyVbAssignment(game: Game): boolean {
-  return !!(game.scorer_member || game.scoreboard_member || game.scorer_scoreboard_member || game.referee_member || game.escorer_member)
+  return !!(game.scorer_member || game.scoreboard_member || game.scorer_scoreboard_member || game.referee_member)
 }
 
 function isVbFullyAssigned(game: Game): boolean {
@@ -38,8 +37,7 @@ function isVbFullyAssigned(game: Game): boolean {
     const hasBoardSpot = !!(game.scoreboard_duty_team || game.scoreboard_member)
     return !!game.referee_member && (!hasBoardSpot || !!game.scoreboard_member)
   }
-  // An eScorer covers the paper scorer, except at the team's first e-scored game.
-  if (isVbSeparateMode(game)) return !!((game.scorer_member || !paperScorerNeeded(game)) && game.scoreboard_member)
+  if (isVbSeparateMode(game)) return !!(game.scorer_member && game.scoreboard_member)
   return false
 }
 
