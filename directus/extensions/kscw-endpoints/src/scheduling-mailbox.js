@@ -1865,7 +1865,9 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       // (no await between them), so two overlapping requests cannot both pass.
       // See `bulkSendRunningFor` for why this is process-local, not DB-arbitrated.
       sendKey = `${acct.sport}:${crypto.createHash('sha256')
-        .update(`${groupKey}\n${subject}\n${rawHtml}`).digest('hex')}`
+        // Picked people are part of the audience: "1 picked" alone would make
+        // the same message to two different people look like one send.
+        .update(`${groupKey}\n${[...explicitMemberIds].sort().join(',')}\n${[...explicitEmails].sort().join(',').toLowerCase()}\n${subject}\n${rawHtml}`).digest('hex')}`
       if (bulkSendRunningFor.has(sendKey)) {
         sendKey = null // someone else's claim — the `finally` must not release it
         return res.status(409).json({
