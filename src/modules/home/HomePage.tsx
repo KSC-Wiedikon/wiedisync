@@ -43,7 +43,7 @@ import { useBulkParticipationStatuses, useBulkParticipations } from '../../hooks
 import { useEffectiveSeason } from '../../hooks/useEffectiveSeason'
 import { useNow } from '../../hooks/useNow'
 import type { Game, Event, Team, Training, Hall, Member, MemberTeam, Notification, Announcement, Participation, Ranking, BaseRecord } from '../../types'
-import { ClipboardList, Clock, AlertTriangle, Trophy, Medal, Bell, CalendarDays, LayoutGrid, List, ScrollText, Car, TrafficCone, UserPlus, Pin, CheckCircle2, CalendarX2, CalendarClock } from 'lucide-react'
+import { ClipboardList, Clock, AlertTriangle, Trophy, Medal, Bell, CalendarDays, LayoutGrid, List, ScrollText, Car, TrafficCone, UserPlus, Pin, CheckCircle2, CalendarX2, CalendarClock, MessageCircle } from 'lucide-react'
 import WhistleIcon from '../../components/WhistleIcon'
 import { detectCupMatch } from '../spielplanung/gameChipUtils'
 import { gameNumberLabel } from '../../utils/leagueShort'
@@ -123,6 +123,17 @@ export default function HomePage() {
   const dismissIbanNudge = () => {
     try { localStorage.setItem(ibanNudgeKey, '1') } catch { /* ignore */ }
     setIbanNudgeBump((n) => n + 1)
+  }
+  // Mid-season feedback survey (21.12.2026): once per member per device, gone after either button.
+  const surveyKey = `wiedisync_feedback_survey_2612:${user?.id ?? 'anon'}`
+  const [surveyBump, setSurveyBump] = useState(0)
+  const surveyDone = useMemo(() => {
+    try { return localStorage.getItem(surveyKey) === '1' } catch { return false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- surveyBump re-reads localStorage, see ibanNudgeBump
+  }, [surveyKey, surveyBump])
+  const closeSurvey = () => {
+    try { localStorage.setItem(surveyKey, '1') } catch { /* ignore */ }
+    setSurveyBump((n) => n + 1)
   }
   // No sport toggle on Home: two-sport members see both, single-sport members
   // their own. Derived from primarySport, not the stored app-wide preference —
@@ -649,6 +660,29 @@ export default function HomePage() {
                   <Button variant="ghost" onClick={dismissIbanNudge} className={AMBER_GHOST}>
                     {t('ibanNudgeDismiss')}
                   </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mid-season feedback survey (forms.kscw.ch) */}
+      {user && !surveyDone && (
+        <div className="mb-6 lg:flex lg:flex-col lg:items-center">
+          <div className="w-full rounded-2xl border bg-card p-4 shadow-card lg:max-w-2xl">
+            <div className="flex items-start gap-3">
+              <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-600 dark:text-brand-400" />
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold">{t('feedbackSurveyTitle')}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{t('feedbackSurveyBody')}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <Button asChild onClick={closeSurvey}>
+                    <a href="https://forms.kscw.ch/forms/feedback-wiedisync-kscw" target="_blank" rel="noopener noreferrer">
+                      {t('feedbackSurveyCta')}
+                    </a>
+                  </Button>
+                  <Button variant="ghost" onClick={closeSurvey}>{t('feedbackSurveyDismiss')}</Button>
                 </div>
               </div>
             </div>
