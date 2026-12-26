@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../componen
 import { logActivity } from '../../utils/logActivity'
 import { coercePositions, getPositionI18nKey, getSelectablePositions, isNonPlayingStaff } from '../../utils/memberPositions'
 import StatusBadge from '../../components/StatusBadge'
-import { getFileUrl } from '../../utils/fileUrl'
+import { getFileUrl, avatarUrl } from '../../utils/fileUrl'
 import ImageLightbox from '../../components/ImageLightbox'
 import type { ExpandedMemberTeam } from '../../hooks/useTeamMembers'
 import type { Team, Member, MemberTeam } from '../../types'
@@ -164,8 +164,8 @@ export default function MemberRow({ memberTeam, teamSlug, team, canEdit, isAdmin
         <div className="flex items-center gap-3">
           {member.photo ? (
             <>
-              <img
-                src={getFileUrl('members', member.id, member.photo)}
+              <img loading="lazy" decoding="async"
+                src={avatarUrl(member.photo, 32)}
                 alt={displayName}
                 role="button"
                 tabIndex={0}

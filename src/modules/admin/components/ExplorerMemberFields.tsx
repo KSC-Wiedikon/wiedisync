@@ -1713,7 +1713,7 @@ function PhotoValue({ fileId, alt }: { fileId: string; alt: string }) {
   return (
     <span className="inline-flex items-center gap-2">
       {!broken && (
-        <img
+        <img loading="lazy" decoding="async"
           src={assetUrl(fileId, 'width=96&height=96&fit=cover')}
           alt={alt}
           className="h-12 w-12 rounded-full border border-border object-cover"

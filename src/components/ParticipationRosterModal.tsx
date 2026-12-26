@@ -25,7 +25,7 @@ import { useAdminMode } from '../hooks/useAdminMode'
 import { useMutation } from '../hooks/useMutation'
 import { useCollection } from '../lib/query'
 import { fetchAllItems } from '../lib/api'
-import { getFileUrl } from '../utils/fileUrl'
+import { avatarUrl } from '../utils/fileUrl'
 import { resolveSessionTargets, statusWrites, noteWrites, uniformValue, allConfirmed } from '../utils/participationSessions'
 import type { SessionTarget } from '../utils/participationSessions'
 import type { Participation, Absence, Member, Team, EventSession } from '../types'
@@ -2608,8 +2608,8 @@ export default function ParticipationRosterModal({
                 <div className="flex min-h-[44px] items-center gap-3 px-3 py-2 sm:min-h-0">
                 {/* Avatar */}
                 {member.photo ? (
-                  <img
-                    src={getFileUrl('members', member.id, member.photo)}
+                  <img loading="lazy" decoding="async"
+                    src={avatarUrl(member.photo, 32)}
                     alt=""
                     className="h-8 w-8 shrink-0 rounded-full object-cover"
                   />
@@ -2859,8 +2859,8 @@ export default function ParticipationRosterModal({
                       #{idx + 1}
                     </span>
                     {member.photo ? (
-                      <img
-                        src={getFileUrl('members', member.id, member.photo)}
+                      <img loading="lazy" decoding="async"
+                        src={avatarUrl(member.photo, 32)}
                         alt=""
                         className="h-8 w-8 shrink-0 rounded-full object-cover"
                       />
@@ -2936,8 +2936,8 @@ export default function ParticipationRosterModal({
                   >
                     <div className="flex min-h-[44px] items-center gap-3 px-3 py-2 sm:min-h-0">
                       {member.photo ? (
-                        <img
-                          src={getFileUrl('members', member.id, member.photo)}
+                        <img loading="lazy" decoding="async"
+                          src={avatarUrl(member.photo, 32)}
                           alt=""
                           className="h-8 w-8 shrink-0 rounded-full object-cover"
                         />
