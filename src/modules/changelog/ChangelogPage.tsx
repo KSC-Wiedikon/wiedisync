@@ -4,7 +4,7 @@ import { Coffee, ScrollText } from 'lucide-react'
 import { Badge } from '../../components/ui/badge'
 import { useDonateVisible } from '../support/donateConfig'
 
-const APP_VERSION = '2.80.0'
+const APP_VERSION = '2.80.1'
 
 interface ChangelogEntry {
   version: string
@@ -13,6 +13,26 @@ interface ChangelogEntry {
 }
 
 const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.80.1',
+    date: '26.12.2026',
+    sections: [
+      {
+        title: 'Changed',
+        items: [
+          "Answering for a game saves faster.",
+          "Member and team photos load much faster, because the app now fetches them in the size it shows.",
+        ],
+      },
+      {
+        title: 'Fixed',
+        items: [
+          "If an answer can't be saved, the app now says so and puts your previous answer back.",
+          "\"Mark all read\" and clearing read notifications take one step, and undo themselves with a message if something goes wrong.",
+        ],
+      },
+    ],
+  },
   {
     version: '2.80.0',
     date: '20.12.2026',
