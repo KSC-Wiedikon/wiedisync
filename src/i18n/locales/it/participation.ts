@@ -26,6 +26,7 @@ export default {
   respondBy: 'Rispondi entro',
   respondByHint: 'Promemoria 1 giorno prima',
   deadlinePassed: 'Scadenza superata',
+  rsvpRefusedDeadline: 'La tua risposta non è stata salvata: la scadenza è superata',
   viewRoster: 'Vedi lista',
   rosterTitle: 'Partecipazione',
   noResponses: 'Nessuna risposta finora',

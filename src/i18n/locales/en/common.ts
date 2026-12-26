@@ -118,6 +118,7 @@ export default {
   errorSaving: 'Error saving',
   errorLoading: 'Error loading:',
   error: 'An error occurred',
+  rsvpNotSaved: 'Your answer was not saved. Please try again',
   readOnlyImpersonation: 'Read-only while viewing as a member',
   impersonationBanner: 'Viewing as {{name}} (read-only)',
   impersonationExit: 'Exit',

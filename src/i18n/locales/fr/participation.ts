@@ -26,6 +26,7 @@ export default {
   respondBy: 'Repondre avant le',
   respondByHint: 'Rappel 1 jour avant',
   deadlinePassed: 'Delai depasse',
+  rsvpRefusedDeadline: 'Ta réponse n’a pas été enregistrée : le délai est dépassé',
   viewRoster: 'Voir la liste',
   rosterTitle: 'Participation',
   noResponses: 'Aucune reponse pour le moment',

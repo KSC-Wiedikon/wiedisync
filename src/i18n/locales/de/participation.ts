@@ -26,6 +26,7 @@ export default {
   respondBy: 'Antwort bis',
   respondByHint: 'Erinnerung 1 Tag vorher',
   deadlinePassed: 'Frist abgelaufen',
+  rsvpRefusedDeadline: 'Deine Antwort wurde nicht gespeichert: Die Frist ist abgelaufen',
   viewRoster: 'Aufgebot anzeigen',
   rosterTitle: 'Teilnahme',
   noResponses: 'Noch keine Antworten',
