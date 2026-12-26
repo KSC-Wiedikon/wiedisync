@@ -2,7 +2,7 @@
 -- KSCW SCHEMA baseline — GENERATED, DO NOT EDIT BY HAND
 -- ============================================================================
 --
--- Generated:   2026-12-20T13:15:24.266Z
+-- Generated:   2026-12-26T14:44:00.800Z
 -- Source:      prod (db=postgres)
 -- Generator:   directus/scripts/regenerate-baseline.mjs
 --
@@ -29,7 +29,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict o28cJu5ryAVEVl5mOd9w5BcvYolHedoNYpSxe07zRtXD1ntWJcF0crid6V1IssO
+\restrict BiLisQdyrnwov3BjdRGUrqP0QdHDhR7M90f5e2JOI6cbQ2g3bcCFkV0bKt7aD3h
 
 -- Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)
 -- Dumped by pg_dump version 16.16 (Debian 16.16-1.pgdg13+1)
@@ -1126,6 +1126,7 @@ CREATE TABLE public.games (
     escorer_confirmed_by_name character varying(255),
     escorer_confirmed_at timestamp with time zone,
     escorer_paper_backup boolean DEFAULT false NOT NULL,
+    escoring boolean DEFAULT false NOT NULL,
     CONSTRAINT games_carpool_teams_array CHECK (((carpool_teams IS NULL) OR (jsonb_typeof(carpool_teams) = 'array'::text))),
     CONSTRAINT games_meeting_offset_range CHECK (((meeting_offset_minutes IS NULL) OR ((meeting_offset_minutes >= 0) AND (meeting_offset_minutes <= 1440)))),
     CONSTRAINT games_provisional_source_check CHECK (((provisional_source)::text = ANY ((ARRAY['own'::character varying, 'opponent'::character varying, 'confirmed'::character varying, 'vm_official'::character varying, 'live'::character varying])::text[]))),
@@ -1348,14 +1349,21 @@ COMMENT ON COLUMN public.games.hall_override_at IS 'When the active hall overrid
 -- Name: COLUMN games.escorer_member; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON COLUMN public.games.escorer_member IS 'eScorer (OpenVolley on a tablet). Needs scorer_vb + escorer_trained. No duty team.';
+COMMENT ON COLUMN public.games.escorer_member IS 'DEPRECATED (migration 467): unused, always NULL. Drop once no cached app asks for it.';
 
 
 --
 -- Name: COLUMN games.escorer_paper_backup; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON COLUMN public.games.escorer_paper_backup IS 'First e-scored game of this kscw_team: a paper scorer is still required. Set by trg_games_escorer_paper_backup.';
+COMMENT ON COLUMN public.games.escorer_paper_backup IS 'First e-scored game of this kscw_team. Set by trg_games_escorer_paper_backup.';
+
+
+--
+-- Name: COLUMN games.escoring; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.games.escoring IS 'Scored on a tablet with OpenVolley by the holder of the scorer spot (needs scorer_vb + escorer_trained).';
 
 
 --
@@ -1486,16 +1494,16 @@ CREATE FUNCTION public.kscw_games_escorer_paper_backup() RETURNS trigger
 DECLARE
   v_teams integer[] := ARRAY[]::integer[];
 BEGIN
-  IF TG_OP <> 'INSERT' AND OLD.escorer_member IS NOT NULL THEN v_teams := v_teams || OLD.kscw_team; END IF;
-  IF TG_OP <> 'DELETE' AND NEW.escorer_member IS NOT NULL THEN v_teams := v_teams || NEW.kscw_team; END IF;
+  IF TG_OP <> 'INSERT' AND OLD.escoring THEN v_teams := v_teams || OLD.kscw_team; END IF;
+  IF TG_OP <> 'DELETE' AND NEW.escoring THEN v_teams := v_teams || NEW.kscw_team; END IF;
   IF cardinality(v_teams) > 0 THEN
     -- Sets escorer_paper_backup only, which is not in this trigger's column list.
     UPDATE games g SET escorer_paper_backup = x.first
       FROM (
         SELECT c.id,
-               c.escorer_member IS NOT NULL AND c.status IS DISTINCT FROM 'cancelled' AND NOT EXISTS (
+               c.escoring AND c.status IS DISTINCT FROM 'cancelled' AND NOT EXISTS (
                  SELECT 1 FROM games e
-                  WHERE e.kscw_team = c.kscw_team AND e.escorer_member IS NOT NULL AND e.id <> c.id
+                  WHERE e.kscw_team = c.kscw_team AND e.escoring AND e.id <> c.id
                     AND e.status IS DISTINCT FROM 'cancelled'
                     AND (e.date, COALESCE(e.time, '00:00'), e.id) < (c.date, COALESCE(c.time, '00:00'), c.id)
                ) AS first
@@ -1504,6 +1512,23 @@ BEGIN
      WHERE g.id = x.id AND g.escorer_paper_backup IS DISTINCT FROM x.first;
   END IF;
   RETURN NULL;
+END $$;
+
+
+--
+-- Name: kscw_games_escoring_reset(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.kscw_games_escoring_reset() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public'
+    AS $$
+BEGIN
+  IF COALESCE(NEW.scorer_member, NEW.scorer_scoreboard_member) IS DISTINCT FROM COALESCE(OLD.scorer_member, OLD.scorer_scoreboard_member)
+     AND NEW.escoring AND OLD.escoring THEN
+    NEW.escoring := false;
+  END IF;
+  RETURN NEW;
 END $$;
 
 
@@ -1746,35 +1771,36 @@ $_$;
 CREATE FUNCTION public.kscw_pv_refresh_participations() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
-DECLARE touched boolean := false;
+DECLARE ids integer[];
 BEGIN
+  -- Same relevance test as 429: a game answer, or any answer of a coach / TR.
   IF TG_OP = 'INSERT' THEN
-    SELECT EXISTS (
-      SELECT 1 FROM new_rows r
-       WHERE r.activity_type = 'game'
-          OR EXISTS (SELECT 1 FROM teams_coaches tc WHERE tc.members_id = r.member)
-          OR EXISTS (SELECT 1 FROM teams_responsibles tr WHERE tr.members_id = r.member)
-    ) INTO touched;
+    SELECT array_agg(r.id) INTO ids FROM new_rows r
+     WHERE r.activity_type = 'game'
+        OR EXISTS (SELECT 1 FROM teams_coaches tc WHERE tc.members_id = r.member)
+        OR EXISTS (SELECT 1 FROM teams_responsibles tr WHERE tr.members_id = r.member);
   ELSIF TG_OP = 'DELETE' THEN
-    SELECT EXISTS (
-      SELECT 1 FROM old_rows r
-       WHERE r.activity_type = 'game'
-          OR EXISTS (SELECT 1 FROM teams_coaches tc WHERE tc.members_id = r.member)
-          OR EXISTS (SELECT 1 FROM teams_responsibles tr WHERE tr.members_id = r.member)
-    ) INTO touched;
+    SELECT array_agg(r.id) INTO ids FROM old_rows r
+     WHERE r.activity_type = 'game'
+        OR EXISTS (SELECT 1 FROM teams_coaches tc WHERE tc.members_id = r.member)
+        OR EXISTS (SELECT 1 FROM teams_responsibles tr WHERE tr.members_id = r.member);
   ELSE
-    SELECT EXISTS (
-      SELECT 1 FROM (SELECT activity_type, member FROM new_rows
-                     UNION ALL
-                     SELECT activity_type, member FROM old_rows) r
-       WHERE r.activity_type = 'game'
-          OR EXISTS (SELECT 1 FROM teams_coaches tc WHERE tc.members_id = r.member)
-          OR EXISTS (SELECT 1 FROM teams_responsibles tr WHERE tr.members_id = r.member)
-    ) INTO touched;
+    -- Both sides of every row whose identity moved; EXCEPT compares NULL-safely.
+    SELECT array_agg(DISTINCT r.id) INTO ids
+      FROM ((SELECT id, member, activity_type, activity_id FROM new_rows
+             EXCEPT
+             SELECT id, member, activity_type, activity_id FROM old_rows)
+            UNION ALL
+            (SELECT id, member, activity_type, activity_id FROM old_rows
+             EXCEPT
+             SELECT id, member, activity_type, activity_id FROM new_rows)) r
+     WHERE r.activity_type = 'game'
+        OR EXISTS (SELECT 1 FROM teams_coaches tc WHERE tc.members_id = r.member)
+        OR EXISTS (SELECT 1 FROM teams_responsibles tr WHERE tr.members_id = r.member);
   END IF;
 
-  IF touched THEN
-    PERFORM refresh_participation_visibility();
+  IF ids IS NOT NULL THEN
+    PERFORM refresh_participation_visibility(ids);
   END IF;
   RETURN NULL;
 END $$;
@@ -2292,6 +2318,31 @@ BEGIN
   ), gone AS (
     DELETE FROM participation_visibility a
      WHERE NOT EXISTS (SELECT 1 FROM e
+                        WHERE e.participation = a.participation AND e.viewer_user = a.viewer_user)
+  )
+  INSERT INTO participation_visibility (participation, viewer_user)
+  SELECT e.participation, e.viewer_user FROM e
+   WHERE NOT EXISTS (SELECT 1 FROM participation_visibility a
+                      WHERE a.participation = e.participation AND a.viewer_user = e.viewer_user)
+  ON CONFLICT DO NOTHING;
+END $$;
+
+
+--
+-- Name: refresh_participation_visibility(integer[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.refresh_participation_visibility(p_participations integer[]) RETURNS void
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  WITH e AS MATERIALIZED (
+    SELECT participation, viewer_user FROM participation_visibility_expected
+     WHERE participation = ANY (p_participations)
+  ), gone AS (
+    DELETE FROM participation_visibility a
+     WHERE a.participation = ANY (p_participations)
+       AND NOT EXISTS (SELECT 1 FROM e
                         WHERE e.participation = a.participation AND e.viewer_user = a.viewer_user)
   )
   INSERT INTO participation_visibility (participation, viewer_user)
@@ -18630,6 +18681,13 @@ CREATE INDEX participation_visibility_viewer_idx ON public.participation_visibil
 
 
 --
+-- Name: participations_activity_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX participations_activity_idx ON public.participations USING btree (activity_type, activity_id);
+
+
+--
 -- Name: participations_activity_member_session_uq; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -19375,7 +19433,14 @@ CREATE TRIGGER trg_games_duty_recheck_delete BEFORE DELETE ON public.games FOR E
 -- Name: games trg_games_escorer_paper_backup; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER trg_games_escorer_paper_backup AFTER INSERT OR DELETE OR UPDATE OF escorer_member, date, "time", kscw_team, status ON public.games FOR EACH ROW EXECUTE FUNCTION public.kscw_games_escorer_paper_backup();
+CREATE TRIGGER trg_games_escorer_paper_backup AFTER INSERT OR DELETE OR UPDATE OF escoring, scorer_member, scorer_scoreboard_member, date, "time", kscw_team, status ON public.games FOR EACH ROW EXECUTE FUNCTION public.kscw_games_escorer_paper_backup();
+
+
+--
+-- Name: games trg_games_escoring_reset; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_games_escoring_reset BEFORE UPDATE OF scorer_member, scorer_scoreboard_member ON public.games FOR EACH ROW EXECUTE FUNCTION public.kscw_games_escoring_reset();
 
 
 --
@@ -22261,7 +22326,7 @@ ALTER TABLE public.volley_feedback ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict o28cJu5ryAVEVl5mOd9w5BcvYolHedoNYpSxe07zRtXD1ntWJcF0crid6V1IssO
+\unrestrict BiLisQdyrnwov3BjdRGUrqP0QdHDhR7M90f5e2JOI6cbQ2g3bcCFkV0bKt7aD3h
 
 
 
@@ -22279,7 +22344,7 @@ CREATE TRIGGER trg_directus_users_revoke_managed AFTER UPDATE OF email, status, 
 
 
 -- ============================================================================
--- Migration tracker seed — 471 migration(s) already in the schema above.
+-- Migration tracker seed — 474 migration(s) already in the schema above.
 -- GENERATED with the snapshot; do not hand-edit.
 -- ============================================================================
 -- Schema-qualified: pg_dump's header emptied search_path for this session.
@@ -22763,6 +22828,9 @@ FROM (VALUES
   ('464-personal-calendar.sql'),
   ('465-escorer-trained.sql'),
   ('466-games-escorer.sql'),
-  ('467-mailbox-group-send-status.sql')
+  ('467-games-escoring.sql'),
+  ('467-mailbox-group-send-status.sql'),
+  ('468-participations-activity-idx.sql'),
+  ('469-participation-visibility-scoped.sql')
 ) AS v(fname)
 ON CONFLICT (filename) DO NOTHING;
