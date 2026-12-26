@@ -8,6 +8,7 @@ import { useMutation } from '../hooks/useMutation'
 import { useMyCoveringAbsence } from '../hooks/useMyCoveringAbsence'
 import { useAbsenceNoteText } from '../hooks/useAbsenceNoteText'
 import type { Participation } from '../types'
+import { notifyRsvpFailed } from '../utils/rsvpError'
 import { optimisticPick, optimisticSaved, shownStatus, type OptimisticRsvp } from '../utils/optimisticRsvp'
 import RsvpAnswerButtons from './RsvpAnswerButtons'
 import { mayDeclineAfterDeadline } from '../utils/lateDecline'
@@ -167,8 +168,10 @@ export default function ActivityParticipation({
         if (savedStatus === 'waitlisted') toast.info(t('joinedWaitlist'))
       }
       onSaved?.()
-    } catch {
+    } catch (err) {
+      // Roll back the optimistic answer and say why: a refused tap must not fail silently.
       setOptimistic(null)
+      notifyRsvpFailed(err)
     }
   }, [user, existingParticipation, serverStatus, activityId, kind, isStaff, guestCount, noteText, create, update, onSaved, t])
 

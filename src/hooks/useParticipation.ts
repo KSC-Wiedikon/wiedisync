@@ -8,6 +8,7 @@ import { useAuth } from './useAuth'
 import { useRealtime } from './useRealtime'
 import { useMyCoveringAbsence } from './useMyCoveringAbsence'
 import type { Participation, VolleyPosition } from '../types'
+import { notifyRsvpFailed } from '../utils/rsvpError'
 import { optimisticPick, optimisticSaved, shownStatus, type OptimisticRsvp } from '../utils/optimisticRsvp'
 
 /** Stable, so a consumer's memo or effect doesn't re-run on every "no rows" render. */
@@ -35,7 +36,6 @@ export function useParticipation(
   prefetched?: Participation[],
 ) {
   const { user } = useAuth()
-  const { t } = useTranslation('common')
   const { t: tParticipation } = useTranslation('participation')
 
   const skipFetch = !!prefetched
@@ -190,12 +190,12 @@ export function useParticipation(
         if (savedStatus === 'waitlisted') toast.info(tParticipation('joinedWaitlist'))
       }
       // Skip explicit refetch — realtime subscription handles data sync
-    } catch {
+    } catch (err) {
       // Revert optimistic update on failure + let the user know the RSVP didn't save
       setOptimistic(null)
-      toast.error(t('error'))
+      notifyRsvpFailed(err)
     }
-  }, [user, participation, activityType, activityId, activityKey, isStaff, sessionId, create, update, refetch, t, tParticipation])
+  }, [user, participation, activityType, activityId, activityKey, isStaff, sessionId, create, update, refetch, tParticipation])
 
   const clearStatus = useCallback(async () => {
     // Same blind spot as setStatus: a just-created row is not in `participations`
@@ -210,13 +210,13 @@ export function useParticipation(
         await remove(existingId)
         writtenRef.current = null
         // Skip explicit refetch — realtime subscription handles data sync
-      } catch {
+      } catch (err) {
         // Revert — restore the original status + surface the failure to the user
         if (previous) setOptimistic({ key: activityKey, status: previous, accept: [previous] })
-        toast.error(t('error'))
+        notifyRsvpFailed(err)
       }
     }
-  }, [participation, activityKey, remove, t])
+  }, [participation, activityKey, remove])
 
   // Optimistic status only applies to the activity it was set for; once the
   // user switches activities its key no longer matches and we fall back to the

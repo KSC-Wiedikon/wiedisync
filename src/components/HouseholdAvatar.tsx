@@ -20,7 +20,7 @@ export default function HouseholdAvatar({ photo, name, accent, size = 'md', clas
   const dim = size === 'sm' ? 'h-7 w-7 text-xs' : 'h-9 w-9 text-sm'
   if (photo) {
     return (
-      <img
+      <img loading="lazy" decoding="async"
         src={assetUrl(photo)}
         alt=""
         className={cn(dim, 'shrink-0 rounded-full object-cover', accent && ['ring-2 ring-offset-1 ring-offset-background', accent.ring], className)}

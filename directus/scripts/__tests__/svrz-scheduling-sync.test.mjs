@@ -92,6 +92,34 @@ test('planUpsert matches on svrz_number, updates in place, creates the rest', ()
   assert.equal(toCreate[0].last_synced_at, now);
 });
 
+test('planUpsert writes only what differs, and stamps one row of a season with nothing to write', () => {
+  const now = '2026-11-28T04:30:00.000Z';
+  const stored = (g, over = {}) => ({
+    id: `row-${g.gameId}`, last_synced_at: '2026-11-27T04:30:00Z', ...gameCenterToRow(g),
+    // The items API's timestamp spelling, and a status the sync does not own.
+    starting_date_time: '2026-09-15T18:00:00.000Z', status: 'proposed', ...over,
+  });
+  const games = [1, 2, 3].map((n) => gcGame({ gameId: 400000 + n }));
+
+  const same = planUpsert(games.map((g) => stored(g)), games, now);
+  assert.deepEqual([same.toCreate.length, same.toUpdate.length, same.unchanged], [0, 0, 3]);
+  assert.deepEqual(same.stamp, [{ id: 'row-400003', patch: { last_synced_at: now } }]);
+
+  // One moved game, one column that is NULL in the row: both written, no stamp needed.
+  const moved = planUpsert([
+    stored(games[0], { starting_date_time: '2026-09-16T18:00:00.000Z' }),
+    stored(games[1], { league_short: null }),
+    stored(games[2]),
+  ], games, now);
+  assert.deepEqual(moved.toUpdate.map((u) => u.id), ['row-400001', 'row-400002']);
+  assert.ok(moved.toUpdate.every((u) => u.patch.last_synced_at === now));
+  assert.deepEqual([moved.unchanged, moved.stamp], [1, []]);
+
+  // Played: the status now differs, so the row is written.
+  const played = gcGame({ gameId: 400001, resultSummary: { winner: 'team_home' } });
+  assert.equal(planUpsert([stored(games[0])], [played], now).toUpdate[0].patch.status, 'approved');
+});
+
 test('fetchGames: next season too in June/July only, and a missing one is not fatal', async () => {
   const calls = [];
   const impl = async (clubId, { now }) => {

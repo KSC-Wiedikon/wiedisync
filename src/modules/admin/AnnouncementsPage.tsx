@@ -414,7 +414,7 @@ export default function AnnouncementsPage() {
                   <TableRow key={a.id} className="border-border align-top">
                     <TableCell className="hidden sm:table-cell">
                       {a.image ? (
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={assetUrl(a.image, 'width=160&height=160&fit=cover')}
                           alt=""
                           className="h-12 w-12 rounded-md object-cover"
@@ -505,7 +505,7 @@ export default function AnnouncementsPage() {
             </label>
             {form.image ? (
               <div className="relative inline-block">
-                <img
+                <img loading="lazy" decoding="async"
                   src={assetUrl(form.image, 'width=400&height=200&fit=cover')}
                   alt=""
                   className="h-32 w-auto rounded-md object-cover"

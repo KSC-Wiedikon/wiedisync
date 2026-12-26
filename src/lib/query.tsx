@@ -128,6 +128,21 @@ export const keys = {
 
 // ── Collection query hook ───────────────────────────────────────────
 
+/**
+ * Reference data that is edited a few times a year, by admins only, and that the
+ * app reads on most pages (15 call sites for halls, each with its own key). With
+ * the 30 s default every page change after half a minute refetched it. The longer
+ * time is only the default: an explicit `staleTime` on the call wins, and every
+ * write through `useMutation` / `useCreate` / `useUpdate` / `useDelete` or
+ * `invalidateForCollection` marks it stale at once, so an admin sees their own
+ * edit immediately. Other people see an edit after at most this long. The cache
+ * is per identity (`keys`) and `queryClient.clear()` empties it on sign-out.
+ */
+export const REFERENCE_STALE_MS: Record<string, number> = {
+  halls: 10 * 60_000,
+  rankings: 5 * 60_000, // written by the sync jobs, not by users
+}
+
 interface UseCollectionOptions {
   filter?: Record<string, unknown>
   sort?: string | string[]
@@ -157,6 +172,7 @@ export function useCollection<T = Record<string, unknown>>(
 
   const sortArr = sort ? (Array.isArray(sort) ? sort : sort.split(',').map(s => s.trim())) : undefined
   const queryOpts = { filter, sort: sortArr, fields, deep, search, limit: all ? -1 : limit, offset }
+  const effectiveStale = staleTime ?? REFERENCE_STALE_MS[collection]
 
   return useQuery<T[]>({
     queryKey: keys.list(collection, queryOpts as Record<string, unknown>),
@@ -164,7 +180,7 @@ export function useCollection<T = Record<string, unknown>>(
       ? fetchAllItems<T>(collection, { filter, sort: sortArr, fields, deep })
       : fetchItems<T>(collection, { filter, sort: sortArr, fields, limit, offset, deep, search }),
     enabled,
-    staleTime,
+    staleTime: effectiveStale,
   })
 }
 

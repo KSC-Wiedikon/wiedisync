@@ -2,6 +2,18 @@
 
 All notable changes to Wiedisync, the KSC Wiedikon members' platform. This file is the curated, user-facing release record (English, semver), mirrored in the in-app "What's New" (`src/modules/changelog/ChangelogPage.tsx`). For commit-level detail see `git log`; for the operator/deploy history see `docs/DEVLOG.md`.
 
+## v2.80.1 — 2026-12-26
+
+### Changed
+
+- Answering for a game saves faster.
+- Member and team photos load much faster, because the app now fetches them in the size it shows.
+
+### Fixed
+
+- If an answer can't be saved, the app now says so and puts your previous answer back.
+- "Mark all read" and clearing read notifications take one step, and undo themselves with a message if something goes wrong.
+
 ## v2.80.0 — 2026-12-20
 
 ### Added

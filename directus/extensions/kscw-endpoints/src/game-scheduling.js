@@ -13,6 +13,7 @@ import { VALID_LANGS, schedEmail, inviteEmail } from './terminplanung-emails.js'
 import { writeUserLog } from './activity-log.js'
 import { logCronRun } from './error-log.js'
 import { seasonStartYear } from './season.js'
+import { attachSlotInfo } from './scheduling-slot-attach.js'
 import { HALL_OVERRIDE_READ, hallSourceView, overrideAwareWrite } from './hall-override.js'
 
 const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET || ''
@@ -2481,38 +2482,9 @@ export function registerGameScheduling(router, { database, logger, services, get
         }
       }
 
-      // Attach the chosen home slot's date/time/hall so the opponent sees the
-      // decided home game (the slot itself is no longer in the available list).
-      for (const b of bookings) {
-        if (b.type === 'home_slot_pick' && b.slot) {
-          const sl = await database('game_scheduling_slots').where('id', b.slot).first()
-          if (sl) {
-            b.slot_date = ymd(sl.date)
-            b.slot_start = String(sl.start_time).slice(0, 5)
-            b.slot_end = String(sl.end_time).slice(0, 5)
-            b.slot_hall_name = hallNameById[sl.hall] || ''
-          }
-        }
-        // Pending home proposal: resolve the up-to-3 proposed slots so the
-        // opponent sees what they proposed + whether each is still available.
-        if (b.type === 'home_slot_pick' && b.status === 'pending') {
-          const ids = [b.proposed_slot_1, b.proposed_slot_2, b.proposed_slot_3].filter((x) => x != null)
-          const sls = ids.length ? await database('game_scheduling_slots').whereIn('id', ids).select('*') : []
-          const byId = new Map(sls.map((x) => [x.id, x]))
-          b.proposed_slots = ids.map((id) => {
-            const sl = byId.get(id)
-            if (!sl) return { slot_id: id, available: false }
-            return {
-              slot_id: id,
-              date: ymd(sl.date),
-              start: String(sl.start_time).slice(0, 5),
-              end: String(sl.end_time).slice(0, 5),
-              hall_name: hallNameById[sl.hall] || '',
-              available: sl.status === 'available',
-            }
-          })
-        }
-      }
+      // Attach the chosen home slot's date/time/hall + the proposed slots of a pending
+      // proposal (one batched read — scheduling-slot-attach.js).
+      await attachSlotInfo(database, bookings, hallNameById, ymd)
 
       // Blocked away-proposal dates for this team — team events, games (±1 day)
       // and one-off PLAYER absences (guests + weekly unavailabilities don't

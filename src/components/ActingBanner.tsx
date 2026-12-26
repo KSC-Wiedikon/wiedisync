@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ChevronsUpDown, RotateCcw } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { HouseholdSwitcherContext } from '../hooks/useHouseholdSwitcher'
-import { assetUrl } from '../lib/api'
+import { avatarUrl } from '../utils/fileUrl'
 import HouseholdSwitcher from './HouseholdSwitcher'
 import { accentOf } from './householdAccents'
 import { cn } from '@/lib/utils'
@@ -81,7 +81,7 @@ export default function ActingBanner({ topInset = false }: { topInset?: boolean 
           className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2.5 px-4 py-2 text-left text-sm font-semibold transition-opacity hover:opacity-95"
         >
           {photo
-            ? <img src={assetUrl(photo)} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-white/40" />
+            ? <img src={avatarUrl(photo, 24)} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-white/40" />
             : <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/25 text-[11px] font-bold">
                 {(name || '?').slice(0, 1).toUpperCase()}
               </span>}

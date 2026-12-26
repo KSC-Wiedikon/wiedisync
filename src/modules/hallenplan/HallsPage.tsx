@@ -11,7 +11,7 @@ import LocationCombobox from '@/components/LocationCombobox'
 import { cn } from '@/lib/utils'
 import { logActivity } from '../../utils/logActivity'
 import { useConfirm } from '../../components/ConfirmProvider'
-import { useCollection } from '../../lib/query'
+import { useCollection, invalidateForCollection } from '../../lib/query'
 import { useReportPageLoading } from '../../hooks/usePageReady'
 import type { Hall } from '../../types'
 import { createRecord, deleteRecord, updateRecord, countItems } from '../../lib/api'
@@ -44,10 +44,11 @@ export default function HallsPage() {
   const navigate = useNavigate()
   const confirm = useConfirm()
 
-  const { data: hallsRaw, isLoading, refetch } = useCollection<Hall>('halls', {
+  const { data: hallsRaw, isLoading } = useCollection<Hall>('halls', {
     sort: ['name'],
     limit: 200,
     fields: ['id', 'name', 'address', 'city', 'courts', 'maps_url', 'notes', 'homologation'],
+    staleTime: 0, // the admin editor always shows the current list (halls default to 10 min elsewhere)
   })
   const halls = hallsRaw ?? EMPTY_HALLS
 
@@ -125,7 +126,7 @@ export default function HallsPage() {
       }
       toast.success(t('hallSaved'))
       cancelEdit()
-      refetch()
+      invalidateForCollection('halls') // every cached halls list, not just this page's (10 min stale time)
     } catch (err: unknown) {
       setError(errorMessage(err))
     } finally {
@@ -170,7 +171,7 @@ export default function HallsPage() {
       logActivity('delete', 'halls', hall.id)
       toast.success(t('hallDeleted'))
       if (editingId === hall.id) cancelEdit()
-      refetch()
+      invalidateForCollection('halls')
     } catch (err: unknown) {
       toast.error(errorMessage(err))
     }

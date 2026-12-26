@@ -229,7 +229,7 @@ export default function TeamSponsorsEditor({ team }: { team: Team }) {
                   <TableRow key={sp.id} className="border-border">
                     <TableCell className="hidden sm:table-cell">
                       {sp.logo ? (
-                        <img src={getFileUrl('sponsors', sp.id, sp.logo)} alt={sp.name} className="h-12 w-12 shrink-0 rounded object-contain" />
+                        <img loading="lazy" decoding="async" src={getFileUrl('sponsors', sp.id, sp.logo)} alt={sp.name} className="h-12 w-12 shrink-0 rounded object-contain" />
                       ) : (
                         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded bg-muted text-muted-foreground/80">
                           <Upload className="h-5 w-5" />
