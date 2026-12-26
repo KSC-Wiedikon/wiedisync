@@ -18,7 +18,7 @@ import TeamSponsorsEditor from './TeamSponsorsEditor'
 import TrainingForm from '../trainings/TrainingForm'
 import FinesSettings from '../fines/FinesSettings'
 import EmptyState from '../../components/EmptyState'
-import { getFileUrl } from '../../utils/fileUrl'
+import { avatarUrl, pictureUrl } from '../../utils/fileUrl'
 import { downscaleImage } from '../../utils/imageResize'
 import { getCurrentSeason } from '../../utils/dateHelpers'
 import type { Team, Member, MemberPosition, MemberTeam, TeamSettings, NominationOfficialRole } from '../../types'
@@ -313,8 +313,8 @@ export default function RosterEditor() {
         <h2 className="text-lg font-semibold tracking-tight text-foreground">{t('teamPicture')}</h2>
         <div className="mt-3 flex items-center gap-4">
           {team?.team_picture ? (
-            <img
-              src={getFileUrl('teams', team.id, team.team_picture)}
+            <img loading="lazy" decoding="async"
+              src={pictureUrl(team.team_picture, 144)}
               alt={team.full_name}
               className="h-24 w-36 rounded-lg border border-border object-cover"
             />
@@ -511,7 +511,7 @@ export default function RosterEditor() {
                     <TableRow key={mt.id as string} className="border-border">
                       <TableCell className="hidden sm:table-cell">
                         {member.photo ? (
-                          <img src={getFileUrl('members', member.id, member.photo)} alt="" className="h-8 w-8 rounded-full object-cover" />
+                          <img loading="lazy" decoding="async" src={avatarUrl(member.photo, 32)} alt="" className="h-8 w-8 rounded-full object-cover" />
                         ) : (
                           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-200 text-xs font-medium text-muted-foreground dark:bg-gray-600">{initials}</div>
                         )}
@@ -572,8 +572,8 @@ export default function RosterEditor() {
                   className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-foreground hover:bg-accent disabled:opacity-50 disabled:pointer-events-none"
                 >
                   {m.photo ? (
-                    <img
-                      src={getFileUrl('members', m.id, m.photo)}
+                    <img loading="lazy" decoding="async"
+                      src={avatarUrl(m.photo, 24)}
                       alt=""
                       className="h-6 w-6 shrink-0 rounded-full object-cover"
                     />

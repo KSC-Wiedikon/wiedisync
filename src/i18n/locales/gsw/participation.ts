@@ -26,6 +26,7 @@ export default {
   respondBy: 'Antwort bis',
   respondByHint: 'Erinnerig 1 Tag vorher',
   deadlinePassed: 'Frischt abglaufe',
+  rsvpRefusedDeadline: 'Dini Antwort isch nöd gspeicheret worde: D Frischt isch abgloffe',
   viewRoster: 'Ufgebot aazeige',
   rosterTitle: 'Teilnahm',
   noResponses: 'No kei Antworte',

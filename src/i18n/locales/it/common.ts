@@ -118,6 +118,7 @@ export default {
   errorSaving: 'Errore durante il salvataggio',
   errorLoading: 'Errore durante il caricamento:',
   error: 'Si è verificato un errore',
+  rsvpNotSaved: 'La tua risposta non è stata salvata. Riprova, per favore',
   readOnlyImpersonation: 'Sola lettura durante la visualizzazione come membro',
   impersonationBanner: 'Visualizzazione come {{name}} (sola lettura)',
   impersonationExit: 'Esci',

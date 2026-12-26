@@ -6,7 +6,7 @@ import { X } from 'lucide-react'
 import Modal from '../../components/Modal'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { Button } from '../../components/ui/button'
-import { getFileUrl } from '../../utils/fileUrl'
+import { avatarUrl } from '../../utils/fileUrl'
 import { logActivity } from '../../utils/logActivity'
 import { updateRecord, m2mUpdatePayload } from '../../lib/api'
 import { useCollection } from '../../lib/query'
@@ -272,8 +272,8 @@ function Avatar({ member, pending }: { member: Member | undefined; pending?: boo
   }
   if (member?.photo) {
     return (
-      <img
-        src={getFileUrl('members', member.id, member.photo)}
+      <img loading="lazy" decoding="async"
+        src={avatarUrl(member.photo, 24)}
         alt=""
         className="h-6 w-6 shrink-0 rounded-full object-cover"
       />

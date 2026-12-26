@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 import { liveHref, useLiveNow } from '../modules/live/useLiveNow'
 import SwitchToggle from '@/components/SwitchToggle'
 import LanguageDropdown from '@/components/LanguageDropdown'
-import { getFileUrl } from '../utils/fileUrl'
+import { avatarUrl } from '../utils/fileUrl'
 import AdminToggle from './AdminToggle'
 import { Button } from '@/components/ui/button'
 import { Bell, LayoutGrid, UserX, PenSquare, PartyPopper, CalendarClock, LogIn, User, Users, Settings, ChevronDown, ScrollText, MessageSquare, Activity, GraduationCap, Newspaper, Coffee, Radio, ArrowLeftRight, Trophy, Globe, ExternalLink, Video } from 'lucide-react'
@@ -549,7 +549,7 @@ export default function MoreSheet({ onClose, unreadNotifications = 0, onOpenNoti
                   <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-muted-foreground', actingAccent && ['ring-2 ring-offset-2 ring-offset-background', actingAccent.ring])}>
                     {user.photo ? (
                       <img
-                        src={getFileUrl('members', user.id, user.photo)}
+                        src={avatarUrl(user.photo, 40)}
                         alt=""
                         className="h-10 w-10 rounded-full object-cover"
                       />

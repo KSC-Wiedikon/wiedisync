@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import TeamChip from '../../components/TeamChip'
 import { getTeamColor, trimBBTeamName } from '../../utils/teamColors'
-import { getFileUrl } from '../../utils/fileUrl'
+import { pictureUrl } from '../../utils/fileUrl'
 import type { Team } from '../../types'
 
 interface TeamCardProps {
@@ -25,8 +25,8 @@ export default function TeamCard({ team, playerCount, guestCount }: TeamCardProp
         const posY = !isNaN(parts[1]) ? parts[1] : 50
         const z = parts.length >= 3 && !isNaN(parts[2]) ? parts[2] : 1
         return (
-          <img
-            src={getFileUrl('teams', team.id, team.team_picture)}
+          <img loading="lazy" decoding="async"
+            src={pictureUrl(team.team_picture, 480)}
             alt=""
             className="absolute inset-0 h-full w-full object-cover opacity-10"
             style={{

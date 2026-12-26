@@ -118,6 +118,7 @@ export default {
   errorSaving: 'Fehler beim Speichern',
   errorLoading: 'Fehler beim Laden:',
   error: 'Ein Fehler ist aufgetreten',
+  rsvpNotSaved: 'Deine Antwort wurde nicht gespeichert. Bitte versuche es nochmals',
   readOnlyImpersonation: 'Nur-Lesen-Modus, während du als Mitglied schaust',
   impersonationBanner: 'Ansicht als {{name}} (nur Lesen)',
   impersonationExit: 'Beenden',

@@ -817,7 +817,7 @@ function TeamDetailView() {
             {teamSponsors.map((sp) => (
               <div key={sp.id} className="flex flex-col items-center gap-2">
                 {sp.logo && (
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={getFileUrl('sponsors', sp.id, sp.logo)}
                     alt={sp.name}
                     className="h-12 w-auto object-contain"

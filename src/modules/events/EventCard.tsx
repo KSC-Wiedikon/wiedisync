@@ -32,6 +32,7 @@ import { optimisticPick, optimisticSaved, shownStatus, type OptimisticRsvp } fro
 import { mayDeclineAfterDeadline } from '../../utils/lateDecline'
 import { BulkSelectCheck } from '../../components/BulkRsvp'
 import { useBulkRegister } from '../../hooks/useBulkRsvp'
+import { notifyRsvpFailed } from '../../utils/rsvpError'
 import { bulkKey, existingRowOf, type BulkRsvpItem } from '../../utils/bulkRsvp'
 
 interface EventCardProps {
@@ -346,8 +347,9 @@ function EventCardParticipation({ event, existingParticipation, participations, 
         if (savedStatus === 'waitlisted') toast.info(t('joinedWaitlist'))
       }
       onSaved?.()
-    } catch {
+    } catch (err) {
       setOptimistic(null)
+      notifyRsvpFailed(err)
     }
   }, [user, existingParticipation, serverStatus, event.id, event.require_note_if_absent, isStaff, noteText, create, update, onSaved, t])
 
@@ -538,8 +540,9 @@ function EventCardSessionParticipation({ event, participations, onSaved, onStatu
         refetch()
       }
       onSaved?.()
-    } catch {
+    } catch (err) {
       setOptimisticAll(null)
+      notifyRsvpFailed(err)
     } finally {
       setSavingAll(false)
     }
