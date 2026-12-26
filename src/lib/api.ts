@@ -7,7 +7,7 @@
 
 import {
   createDirectus, rest, authentication, realtime,
-  readItems, readItem, createItem, createItems, updateItem, deleteItem,
+  readItems, readItem, createItem, createItems, updateItem, updateItems, deleteItem, deleteItems,
   aggregate, readMe, withOptions,
 } from '@directus/sdk'
 import { toast } from 'sonner'
@@ -988,6 +988,37 @@ export async function updateRecord<T = Record<string, unknown>>(
     return stringifyId(item)
   } catch (err) {
     captureApiError(err, { operation: 'updateRecord', collection, recordId: id, payload: data })
+    throw err
+  }
+}
+
+/**
+ * Update several items to the SAME values in ONE request (`PATCH /items/:collection`
+ * with `keys`). All-or-nothing, so a failure leaves every row untouched.
+ */
+export async function updateRecords(
+  collection: string,
+  ids: (string | number)[],
+  data: Record<string, unknown>,
+): Promise<void> {
+  if (ids.length === 0) return
+  assertWritable()
+  try {
+    await client.request(updateItems(collection, ids as never, data as never))
+  } catch (err) {
+    captureApiError(err, { operation: 'updateRecords', collection, payload: { count: ids.length, ...data } })
+    throw err
+  }
+}
+
+/** Delete several items in ONE request (`DELETE /items/:collection` with `keys`). */
+export async function deleteRecords(collection: string, ids: (string | number)[]): Promise<void> {
+  if (ids.length === 0) return
+  assertWritable()
+  try {
+    await client.request(deleteItems(collection, ids as never))
+  } catch (err) {
+    captureApiError(err, { operation: 'deleteRecords', collection, payload: { count: ids.length } })
     throw err
   }
 }
