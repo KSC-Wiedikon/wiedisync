@@ -1,8 +1,13 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
-import { fetchItems, updateRecord, deleteRecord } from '../lib/api'
+import { toast } from 'sonner'
+import i18n from '../i18n'
+import { fetchItems, updateRecord, updateRecords, deleteRecord, deleteRecords } from '../lib/api'
 import { useAuth } from './useAuth'
 import { useRealtime } from './useRealtime'
 import type { Notification } from '../types'
+
+const withReadFlag = (ids: Set<string>, read: boolean) => (list: Notification[]) =>
+  list.map((n) => (ids.has(n.id) ? { ...n, read } : n))
 
 export function useNotifications() {
   const { user, isLoading: authLoading } = useAuth()
@@ -106,28 +111,29 @@ export function useNotifications() {
     }
   }, undefined, authLoading || !user?.id)
 
+  // Mark read: optimistic (the bell clears at the tap), rolled back + toast on failure.
   const markAsRead = useCallback(async (id: string) => {
+    const ids = new Set([id])
+    setNotifications(withReadFlag(ids, true))
     try {
       await updateRecord('notifications', id, { read: true })
-      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))
     } catch {
-      // silently fail (error already reported by updateRecord → captureApiError)
+      setNotifications(withReadFlag(ids, false))
+      toast.error(i18n.t('common:error'))
     }
   }, [])
 
   const markAllAsRead = useCallback(async () => {
     const unread = notifications.filter((n) => !n.read)
     if (unread.length === 0) return
-    // allSettled + reconcile: a partial failure must leave the failed rows unread
-    // instead of flipping the whole UI to "all read" on the first rejection.
-    const results = await Promise.allSettled(
-      unread.map((n) => updateRecord('notifications', n.id, { read: true })),
-    )
-    const succeeded = new Set(
-      unread.filter((_, i) => results[i]?.status === 'fulfilled').map((n) => n.id),
-    )
-    if (succeeded.size > 0) {
-      setNotifications((prev) => prev.map((n) => (succeeded.has(n.id) ? { ...n, read: true } : n)))
+    // One batch request (all-or-nothing) instead of one PATCH per row.
+    const ids = new Set(unread.map((n) => n.id))
+    setNotifications(withReadFlag(ids, true))
+    try {
+      await updateRecords('notifications', [...ids], { read: true })
+    } catch {
+      setNotifications(withReadFlag(ids, false))
+      toast.error(i18n.t('common:error'))
     }
   }, [notifications])
 
@@ -139,6 +145,7 @@ export function useNotifications() {
       await deleteRecord('notifications', id)
     } catch {
       setNotifications(prev)
+      toast.error(i18n.t('common:error'))
     }
   }, [notifications])
 
@@ -148,9 +155,10 @@ export function useNotifications() {
     const prev = notifications
     setNotifications((list) => list.filter((n) => !n.read))
     try {
-      await Promise.all(read.map((n) => deleteRecord('notifications', n.id)))
+      await deleteRecords('notifications', read.map((n) => n.id))
     } catch {
       setNotifications(prev)
+      toast.error(i18n.t('common:error'))
     }
   }, [notifications])
 
