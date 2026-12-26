@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { notifyRsvpFailed } from '../utils/rsvpError'
 import { Check, Hourglass, X } from 'lucide-react'
 import Modal from '@/components/Modal'
 import { useCollection } from '../lib/query'
@@ -185,6 +186,7 @@ export default function SessionParticipationSheet({ activityId, sessions, onClos
     } catch (err) {
       if (!/has to be unique/i.test(err instanceof Error ? err.message : String(err))) {
         revert()
+        notifyRsvpFailed(err)
         return
       }
     }
@@ -199,11 +201,13 @@ export default function SessionParticipationSheet({ activityId, sessions, onClos
       const row = fresh?.find((p) => (p.session_id ? String(p.session_id) : '') === sid)
       if (!row) {
         revert()
+        notifyRsvpFailed(null)
         return
       }
       showSaved(await update(row.id, { status }))
-    } catch {
+    } catch (err) {
       revert()
+      notifyRsvpFailed(err)
     }
   }, [user, bySession, activityId, isStaff, create, update, refetch, tParticipation])
 

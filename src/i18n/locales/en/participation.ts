@@ -26,6 +26,7 @@ export default {
   respondBy: 'Respond by',
   respondByHint: 'Reminder 1 day before',
   deadlinePassed: 'Deadline passed',
+  rsvpRefusedDeadline: 'Your answer was not saved: the deadline has passed',
   viewRoster: 'View roster',
   rosterTitle: 'Participation',
   noResponses: 'No responses yet',

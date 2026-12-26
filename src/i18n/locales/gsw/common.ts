@@ -118,6 +118,7 @@ export default {
   errorSaving: 'Bim Speichere isch öppis schief gange',
   errorLoading: 'Bim Lade isch öppis schief gange:',
   error: 'Es hät en Fähler gäh',
+  rsvpNotSaved: 'Dini Antwort isch nöd gspeicheret worde. Probier s bitte nomal',
   readOnlyImpersonation: 'Nur läse, wärend du als Mitglied luegsch',
   impersonationBanner: 'Aasicht als {{name}} (nur läse)',
   impersonationExit: 'Beände',

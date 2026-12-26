@@ -118,6 +118,7 @@ export default {
   errorSaving: 'Erreur lors de l\'enregistrement',
   errorLoading: 'Erreur de chargement :',
   error: 'Une erreur est survenue',
+  rsvpNotSaved: 'Ta réponse n’a pas été enregistrée. Réessaie, s’il te plaît',
   readOnlyImpersonation: 'Lecture seule pendant la vue en tant que membre',
   impersonationBanner: 'Vue en tant que {{name}} (lecture seule)',
   impersonationExit: 'Quitter',

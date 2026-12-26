@@ -10,7 +10,7 @@ import { useDonateVisible } from '../modules/support/donateConfig'
 import { useTheme } from '../hooks/useTheme'
 import { useNavItems, type NavItem } from '../hooks/useNavItems'
 import { navItemActive, navPathMatches } from '../lib/financeNav'
-import { getFileUrl } from '../utils/fileUrl'
+import { avatarUrl } from '../utils/fileUrl'
 import { memberDisplayName, memberFirstName } from '../utils/relations'
 import { openExternalApp, handlePWAExternalClick } from '../utils/pwa'
 // Not from ChangelogPage: that would pull all its release notes into the first load.
@@ -405,7 +405,7 @@ export default function TopNav({ unreadCount, onOpenNotifications, teamNames }: 
                 title={t('myProfile')}
               >
                 {user.photo ? (
-                  <img src={getFileUrl('members', user.id, user.photo)} alt=""
+                  <img src={avatarUrl(user.photo, 32)} alt=""
                     className={cn('h-8 w-8 shrink-0 rounded-full object-cover', actingAccent && ['ring-2 ring-offset-2 ring-offset-background', actingAccent.ring])} />
                 ) : (
                   <div className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold text-muted-foreground', actingAccent && ['ring-2 ring-offset-2 ring-offset-background', actingAccent.ring])}>
