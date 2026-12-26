@@ -87,10 +87,24 @@ export function patchForExisting(row) {
   return patch;
 }
 
+/** The columns a PATCH can touch, i.e. what planUpsert must be given to compare. */
+const PATCH_FIELDS = Object.keys(gameCenterToRow({})).filter((f) => !['svrz_persistence_id', 'raw'].includes(f));
+
+const sameValue = (field, a, b) => {
+  if (a == null || b == null) return a == null && b == null;
+  if (field === 'starting_date_time') return Date.parse(a) === Date.parse(b);
+  return String(a) === String(b);
+};
+
 /**
- * Pure planning. `existing`: [{ id, svrz_number, last_synced_at }]. A number
- * with several rows (a fixture VM once listed twice) updates the most recently
- * synced one. Games without a number are dropped.
+ * Pure planning. `existing`: rows with id, svrz_number, last_synced_at and
+ * PATCH_FIELDS. A number with several rows (a fixture VM once listed twice)
+ * updates the most recently synced one. Games without a number are dropped.
+ *
+ * A game whose row already says the same is not written: each PATCH is a request
+ * and a directus_activity row. Readers only take max(last_synced_at) per season
+ * ("last synced" in Terminplanung), so a season with nothing to write gets ONE
+ * row stamped (`stamp`).
  */
 export function planUpsert(existing, games, now = new Date().toISOString()) {
   const byNumber = new Map();
@@ -100,6 +114,8 @@ export function planUpsert(existing, games, now = new Date().toISOString()) {
     if (!cur || String(r.last_synced_at || '') > String(cur.last_synced_at || '')) byNumber.set(n, r);
   }
   const toCreate = [], toUpdate = [];
+  const unchangedBySeason = new Map(), writtenSeasons = new Set();
+  let unchanged = 0;
   const seen = new Set();
   for (const g of games) {
     const n = Number(g?.gameId);
@@ -107,10 +123,22 @@ export function planUpsert(existing, games, now = new Date().toISOString()) {
     seen.add(n);
     const row = gameCenterToRow(g);
     const hit = byNumber.get(n);
-    if (hit) toUpdate.push({ id: hit.id, patch: { ...patchForExisting(row), last_synced_at: now } });
-    else toCreate.push({ ...row, last_synced_at: now });
+    if (!hit) {
+      toCreate.push({ ...row, last_synced_at: now });
+    } else {
+      const patch = patchForExisting(row);
+      if (Object.keys(patch).every((f) => sameValue(f, patch[f], hit[f]))) {
+        unchanged++;
+        unchangedBySeason.set(row.season_name, hit.id);
+        continue;
+      }
+      toUpdate.push({ id: hit.id, patch: { ...patch, last_synced_at: now } });
+    }
+    writtenSeasons.add(row.season_name);
   }
-  return { toCreate, toUpdate };
+  const stamp = [...unchangedBySeason].filter(([season]) => !writtenSeasons.has(season))
+    .map(([, id]) => ({ id, patch: { last_synced_at: now } }));
+  return { toCreate, toUpdate, unchanged, stamp };
 }
 
 /** This season's games; in June and July also the coming season's (new fixtures appear then). */
@@ -180,7 +208,7 @@ export async function writeSyncSummary(result) {
 async function fetchExistingRows() {
   const rows = [];
   for (let page = 1; ; page++) {
-    const resp = await directusFetch(`/items/svrz_games?fields=id,svrz_number,last_synced_at&limit=200&page=${page}`);
+    const resp = await directusFetch(`/items/svrz_games?fields=id,last_synced_at,${PATCH_FIELDS.join(',')}&limit=200&page=${page}`);
     const data = resp?.data || [];
     rows.push(...data);
     if (data.length < 200) break;
@@ -189,15 +217,15 @@ async function fetchExistingRows() {
 }
 
 export async function upsertGames(games) {
-  const { toCreate, toUpdate } = planUpsert(await fetchExistingRows(), games);
+  const { toCreate, toUpdate, unchanged, stamp } = planUpsert(await fetchExistingRows(), games);
   // Creates in tens: each carries the full raw game.
   for (let i = 0; i < toCreate.length; i += 10) {
     await directusFetch('/items/svrz_games', { method: 'POST', body: JSON.stringify(toCreate.slice(i, i + 10)) });
   }
-  for (const { id, patch } of toUpdate) {
+  for (const { id, patch } of [...toUpdate, ...stamp]) {
     await directusFetch(`/items/svrz_games/${id}`, { method: 'PATCH', body: JSON.stringify(patch) });
   }
-  return { created: toCreate.length, updated: toUpdate.length };
+  return { created: toCreate.length, updated: toUpdate.length, unchanged };
 }
 
 // ─── Main ──────────────────────────────────────────────────────────────
@@ -211,7 +239,7 @@ export async function runSync(io = {}) {
   const games = await getGames();
   console.log(`[svrz-sync]   → ${games.length} games`);
   const up = await upsert(games);
-  console.log(`[svrz-sync]   games upsert: created=${up.created} updated=${up.updated}`);
+  console.log(`[svrz-sync]   games upsert: created=${up.created} updated=${up.updated} unchanged=${up.unchanged ?? 0}`);
 
   const result = { games: { ...up, total_fetched: games.length } };
   try {
