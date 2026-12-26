@@ -6,6 +6,7 @@
  */
 
 import { sweepGameAutoConfirm } from './game-auto-confirm-sweep.js'
+import { upsertRankings } from './ranking-upsert.js'
 import { HALL_OVERRIDE_READ, hallSourceView, overrideAwareWrite, isHallOverridden } from './hall-override.js'
 
 const BP_BASE = 'https://www.basketplan.ch'
@@ -774,8 +775,7 @@ export async function syncBpRankings(db, log, leagueHoldingIds = {}) {
   }
 
   log.info(`[BP Sync] Fetching rankings for ${lhIds.length} leagues...`)
-  const nowStr = new Date().toISOString()
-  let created = 0, updated = 0, errors = 0
+  const totals = { created: 0, updated: 0, unchanged: 0, errors: 0 }
 
   for (const lhId of lhIds) {
     try {
@@ -789,27 +789,22 @@ export async function syncBpRankings(db, log, leagueHoldingIds = {}) {
       const rankings = parseRankings(xml)
       if (!rankings.some(r => bpToPb[r.bpTeamId])) continue
 
-      for (const r of rankings) {
-        try {
-          const teamId = `bb_${r.bpTeamId}`
-          const data = {
-            team_id: teamId, team_name: r.teamName, league: r.league,
-            rank: r.rank, played: r.played, won: r.won, lost: r.lost,
-            sets_won: 0, sets_lost: 0,
-            points_won: r.pointsFor, points_lost: r.pointsAgainst,
-            points: r.totalPoints, season: normalizeSeason(r.season), updated_at: nowStr,
-          }
-          const pbTeamId = bpToPb[r.bpTeamId]
-          if (pbTeamId) data.team = pbTeamId
-
-          const existing = await db('rankings').where('team_id', teamId).where('league', r.league).where('season', data.season).first()
-          if (existing) { await db('rankings').where('id', existing.id).update({ ...data, date_updated: new Date() }); updated++ }
-          else { await db('rankings').insert({ ...data, date_created: new Date(), date_updated: new Date() }); created++ }
-        } catch (e) { errors++; log.warn(`[BP Sync] Ranking: ${e.message}`) }
-      }
+      const rows = rankings.map((r) => {
+        const pbTeamId = bpToPb[r.bpTeamId]
+        return {
+          team_id: `bb_${r.bpTeamId}`, team_name: r.teamName, league: r.league,
+          rank: r.rank, played: r.played, won: r.won, lost: r.lost,
+          sets_won: 0, sets_lost: 0,
+          points_won: r.pointsFor, points_lost: r.pointsAgainst,
+          points: r.totalPoints, season: normalizeSeason(r.season),
+          ...(pbTeamId ? { team: pbTeamId } : {}),
+        }
+      })
+      const counts = await upsertRankings(db, rows, (e) => log.warn(`[BP Sync] Ranking: ${e.message}`))
+      for (const k of Object.keys(totals)) totals[k] += counts[k]
     } catch (e) { log.warn(`[BP Sync] League ${lhId}: ${e.message}`) }
   }
 
-  log.info(`[BP Sync] Rankings: ${created} created, ${updated} updated, ${errors} errors`)
-  return { created, updated, errors }
+  log.info(`[BP Sync] Rankings: ${totals.created} created, ${totals.updated} updated, ${totals.unchanged} unchanged, ${totals.errors} errors`)
+  return totals
 }

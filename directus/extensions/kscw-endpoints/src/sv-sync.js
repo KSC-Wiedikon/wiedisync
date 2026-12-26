@@ -9,6 +9,7 @@ import { sweepGameAutoConfirm } from './game-auto-confirm-sweep.js'
 import { HALL_OVERRIDE_READ, hallSourceView, overrideAwareWrite, isHallOverridden } from './hall-override.js'
 
 import { fetchClubSeasonGames, fetchStandings } from './game-center.js'
+import { upsertRankings } from './ranking-upsert.js'
 
 // Since 27.11.2026 the feed is the public Swiss Volley Game Center (svrz.ch),
 // not the official API: api.volleyball.ch runs on VolleyManager's server, which
@@ -554,10 +555,8 @@ export async function syncSvRankings(db, log, feed) {
   // league.season from. Format a start-year int (2025) → short season ("2025/26").
   const fmtSeason = (startYear) => `${startYear}/${String(startYear + 1).slice(2)}`
   const fallbackSeason = mo < 8 ? `${yr - 1}/${String(yr).slice(2)}` : `${yr}/${String(yr + 1).slice(2)}`
-  const nowStr = now.toISOString()
 
-  let created = 0, updated = 0, errors = 0
-
+  const rows = []
   for (const grp of relevantGroups) {
     const leagueStr = captions.groups[grp.groupId] || captions.phases[grp.phaseId] ||
       captions.leagues[grp.leagueId] || `Group ${grp.groupId}`
@@ -565,49 +564,31 @@ export async function syncSvRankings(db, log, feed) {
     const season = typeof seasonYear === 'number' ? fmtSeason(seasonYear) : fallbackSeason
 
     for (const r of (grp.ranking || [])) {
-      try {
-        const teamId = `vb_${r.teamId || ''}`
-        const data = {
-          team_id: teamId,
-          team_name: r.teamCaption || '',
-          league: leagueStr,
-          rank: r.rank || 0,
-          played: r.games || 0,
-          won: r.wins || 0,
-          lost: r.defeats || 0,
-          wins_clear: r.winsClear || 0,
-          wins_narrow: r.winsNarrow || 0,
-          defeats_clear: r.defeatsClear || 0,
-          defeats_narrow: r.defeatsNarrow || 0,
-          sets_won: r.setsWon || 0,
-          sets_lost: r.setsLost || 0,
-          points_won: r.ballsWon || 0,
-          points_lost: r.ballsLost || 0,
-          points: r.points || 0,
-          season,
-          updated_at: nowStr,
-        }
-
-        const existing = await db('rankings')
-          .where('team_id', teamId)
-          .where('league', leagueStr)
-          .where('season', season)
-          .first()
-
-        if (existing) {
-          await db('rankings').where('id', existing.id).update({ ...data, date_updated: new Date() })
-          updated++
-        } else {
-          await db('rankings').insert({ ...data, date_created: new Date(), date_updated: new Date() })
-          created++
-        }
-      } catch (e) {
-        errors++
-        log.warn(`[SV Sync] Ranking error: ${e.message}`)
-      }
+      rows.push({
+        team_id: `vb_${r.teamId || ''}`,
+        team_name: r.teamCaption || '',
+        league: leagueStr,
+        rank: r.rank || 0,
+        played: r.games || 0,
+        won: r.wins || 0,
+        lost: r.defeats || 0,
+        wins_clear: r.winsClear || 0,
+        wins_narrow: r.winsNarrow || 0,
+        defeats_clear: r.defeatsClear || 0,
+        defeats_narrow: r.defeatsNarrow || 0,
+        sets_won: r.setsWon || 0,
+        sets_lost: r.setsLost || 0,
+        points_won: r.ballsWon || 0,
+        points_lost: r.ballsLost || 0,
+        points: r.points || 0,
+        season,
+      })
     }
   }
 
-  log.info(`[SV Sync] Rankings: ${created} created, ${updated} updated, ${errors} errors`)
-  return { created, updated, errors }
+  const { created, updated, unchanged, errors } = await upsertRankings(db, rows,
+    (e) => log.warn(`[SV Sync] Ranking error: ${e.message}`))
+
+  log.info(`[SV Sync] Rankings: ${created} created, ${updated} updated, ${unchanged} unchanged, ${errors} errors`)
+  return { created, updated, unchanged, errors }
 }
