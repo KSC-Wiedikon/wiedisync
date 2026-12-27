@@ -104,12 +104,14 @@ function getAttr(xml, attr) {
   return m ? m[1] : ''
 }
 
-function parseGames(teamXml, teamIdSet) {
+export function parseGames(teamXml, teamIdSet) {
   const games = []
   const gameBlocks = teamXml.split('<GameVO ').slice(1)
 
   for (const block of gameBlocks) {
-    const fullBlock = block.split('</GameVO>')[0] || block
+    // A cup game carries the next round's game inside it (<parentGame>), with its own
+    // result, ahead of its own: left in, a cup game got the NEXT game's score.
+    const fullBlock = (block.split('</GameVO>')[0] || block).replace(/<parentGame\b[\s\S]*?<\/parentGame>/g, '')
     const id = getAttr(fullBlock, ' id')
     if (!id) continue
 
