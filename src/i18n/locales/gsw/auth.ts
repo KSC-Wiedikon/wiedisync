@@ -394,6 +394,7 @@ export default {
   licenceStatusTitle: 'Lizänzstatus',
   licenceStatusHelp: 'Wird vom Club gsetzt und vom Verband bestätigt. Mäld di bim Trainer, wänn öppis nöd stimmt.',
   // Passkeys (lib/passkeys.ts) — keep passkeysTitle in step with the backend mail.
+  passkeyRequired: 'Das Konto mäldet sich mit Fingerabdruck oder Gsicht aa. Bitte nimm de Chnopf une.',
   passkeySignIn: 'Mit Fingerabdruck oder Gsicht aamälde',
   passkeyWaiting: 'Wart uf dis Grät...',
   passkeyOr: 'Oder',

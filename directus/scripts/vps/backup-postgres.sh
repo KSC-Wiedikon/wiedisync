@@ -85,12 +85,14 @@ find $BACKUP_DIR -name 'config_*.tar.gz.gpg' -mtime +14 -delete
 # Encrypt for offsite copies (recipient = public-key-only VPS keyring)
 # Encrypt every .sql.gz that doesn't yet have a .gpg twin (catches today's + last 7 days).
 for f in "$BACKUP_DIR"/*.sql.gz; do
-  [ -f "$f.gpg" ] && continue
+  [ -s "$f.gpg" ] && continue
   gpg --batch --yes --trust-model always --encrypt --recipient $GPG_RECIPIENT --output "$f.gpg" "$f"
 done
 
-# Keep only last 7 days of local backups (plaintext + encrypted)
-find $BACKUP_DIR -name '*.sql.gz' -mtime +7 -delete
+# Plaintext dumps stay one day (quick rollback after a deploy, and the weekly restore test
+# reads the newest one), then only the encrypted copy is left. Encrypted: 7 days.
+chmod 700 $BACKUP_DIR
+find $BACKUP_DIR -name '*.sql.gz' -mmin +1500 -exec sh -c '[ -s "$1.gpg" ] && rm -f -- "$1"' _ {} \;
 find $BACKUP_DIR -name '*.sql.gz.gpg' -mtime +7 -delete
 
 # Every offsite leg is checked. The closing log line used to claim "synced to

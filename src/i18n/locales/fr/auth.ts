@@ -384,6 +384,7 @@ export default {
   licenceStatusTitle: 'Statut de licence',
   licenceStatusHelp: 'Défini par le club et confirmé par ta fédération. Contacte ton entraîneur si quelque chose ne va pas.',
   // Passkeys (lib/passkeys.ts) — keep passkeysTitle in step with the backend mail.
+  passkeyRequired: 'Ce compte se connecte avec l\'empreinte ou le visage. Utilise le bouton ci-dessous.',
   passkeySignIn: 'Se connecter avec l\'empreinte ou le visage',
   passkeyWaiting: 'En attente de votre appareil...',
   passkeyOr: 'Ou',

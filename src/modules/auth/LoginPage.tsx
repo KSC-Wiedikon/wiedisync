@@ -99,6 +99,8 @@ export default function LoginPage() {
         setError(t('networkError'))
       } else if (msg.includes('429') || msg.includes('too many')) {
         setError(t('tooManyRequests'))
+      } else if (msg.includes('passkey')) {
+        setError(t('passkeyRequired'))
       } else {
         setError(t('invalidCredentials'))
       }
