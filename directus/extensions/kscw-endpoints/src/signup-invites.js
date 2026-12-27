@@ -329,7 +329,7 @@ export function registerSignupInvites(router, { database, logger, services, getS
       }
       const { token, password, language } = req.body || {}
       if (!token) return res.status(400).json({ error: 'token required' })
-      const pwError = validatePassword(password)
+      const pwError = await validatePassword(password)
       if (pwError) return res.status(400).json(pwError)
 
       // Single-use, claimed ATOMICALLY (DELETE … RETURNING): two concurrent

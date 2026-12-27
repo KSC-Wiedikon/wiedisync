@@ -39,6 +39,7 @@ import { sweepTrainingAutoConfirm } from '../../kscw-endpoints/src/training-auto
 import { currentSeasonShort, seasonStartYear } from '../../kscw-endpoints/src/season.js'
 import { resolveMemberSports, sportAdminScope, sportScopeAllows } from '../../kscw-endpoints/src/member-sport.js'
 import { createActingMemberMiddleware } from './acting-member.js'
+import { registerLoginGuard } from './login-guard.js'
 import { createEmailReminders, isWeeklyDigestTime } from './email-reminders.js'
 import { sendReminders as sendScorerReminders } from '../../kscw-endpoints/src/scorer-reminders.js'
 import { isLicenceStatus, notifyLicenceStatusChange, runLicenceStatusSweep } from '../../kscw-endpoints/src/licence-status.js'
@@ -57,6 +58,7 @@ import { snapshotSlot, cascadeSlotUpdate, generateInitialTrainings, topUpIndefin
 import { sweepGameTrainingShorten, sweepGameClashDeclines } from './game-training-shorten.js'
 import { sweepHallBookings } from './hall-bookings.js'
 import { refuseHallOverrideColumns, refuseHallEditWhileOverridden } from './hall-override-guard.js'
+import { usesPrivateMemberField } from './member-filter-guard.js'
 import { drainCapacityMoves, cleanupCapacityMoves } from './capacity-moves.js'
 import { drainDutyRechecks, sweepDutyRecheckFollowUps } from './duty-recheck.js'
 import { sendWaitlistEmail } from './waitlist-email.js'
@@ -358,6 +360,8 @@ export default ({ action, filter, init, schedule }, { services, database, logger
   init('middlewares.after', ({ app }) => {
     app.use(createActingMemberMiddleware(database, log))
   })
+
+  registerLoginGuard({ init, filter, action }, { env: process.env, log })
 
   // Anonymous callers may read a file by id but not LIST directus_files
   // (website audit 2026-09-28, F-03) — see files-guard.js.
@@ -4297,6 +4301,25 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     }
   })
 
+  // ── 2b. Cron: IBAN / AHV of approved registrations (03:20 UTC) ──
+  // The approval copies both onto the member. 30 days later the registration
+  // drops its copy; a value the member does not have stays.
+  schedule('20 3 * * *', async () => {
+    try {
+      const { rowCount } = await database.raw(`
+        UPDATE registrations r SET
+          iban = CASE WHEN m.iban IS NOT NULL THEN NULL ELSE r.iban END,
+          ahv_number = CASE WHEN m.ahv_number IS NOT NULL THEN NULL ELSE r.ahv_number END
+        FROM members m
+        WHERE m.id = r.member AND r.status = 'approved' AND r.approved_at < now() - interval '30 days'
+          AND ((r.iban IS NOT NULL AND m.iban IS NOT NULL) OR (r.ahv_number IS NOT NULL AND m.ahv_number IS NOT NULL))`)
+      if (rowCount > 0) log.info(`Registration clean-up: IBAN / AHV removed from ${rowCount} approved registrations`)
+    } catch (err) {
+      log.error({ msg: `Registration clean-up: ${err.message}`, event: 'cron.registration_private_data', stack: err.stack })
+      logCronError('registration_private_data', err)
+    }
+  })
+
   // ── 3. Cron: Invite Expiry (03:00 UTC) ─────────────────────────
   // Expire pending team_invites past their expiry date
 
@@ -5969,10 +5992,8 @@ export default ({ action, filter, init, schedule }, { services, database, logger
   // ItemsService calls — trusted, and unchanged from before), full admins, and
   // the root rows of a `members` read (the filter above owns those).
   //
-  // ⚠ Not covered here, by construction: `filter[...]` / `sort` oracles
-  // (`?filter[member][ahv_nummer][_starts_with]=756.1`) never return the value,
-  // so no read hook can see them. Those need the column out of the policy's
-  // field list (setup-permissions.mjs).
+  // `filter[...]` / `sort` on a private column never returns the value, so no read
+  // hook can see it: the `items.query` guard below refuses those (member-filter-guard.js).
   const relIndexBySchema = new WeakMap()
   function relationIndex(schema) {
     if (!schema || typeof schema !== 'object') return new Map()
@@ -6088,6 +6109,19 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     injectedIdPaths.set(next, added)
     return next
   })
+  // Staff whose job needs it (admins, sport admins, finance) may filter and sort
+  // on private member columns; everybody else is refused — see member-filter-guard.js.
+  filter('items.query', async (query, meta, context) => {
+    const accountability = context?.accountability
+    if (!accountability || accountability.admin || !meta?.collection) return query
+    if (!usesPrivateMemberField(relationIndex(context.schema), meta.collection, query)) return query
+    const db = context.database ?? database
+    if (await resolvePrivacyScope(db, accountability.user || null)) return query
+    const me = accountability.user ? await db('members').where('user', accountability.user).select('role').first() : null
+    if (Array.isArray(me?.role) && me.role.includes('finance')) return query
+    throw kscwScopeError('Filtering or sorting on private member data is not allowed', 403, 'MEMBER_PRIVATE_FILTER_REFUSED')
+  })
+
   /** Remove the `id` key the query filter added, at each member path. */
   function stripInjectedIds(payload, paths) {
     for (const p of paths) {

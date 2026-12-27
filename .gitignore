@@ -71,3 +71,4 @@ kscw-calendar-*.json
 
 # graphify knowledge graph output (~2MB, regenerable)
 graphify-out/
+SECURITY-OPEN.md

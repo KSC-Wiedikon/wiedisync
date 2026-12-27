@@ -34,6 +34,7 @@
  */
 
 import { writeUserLog } from './activity-log.js'
+import { passwordCheck } from './password-check.js'
 
 const MIN_PASSWORD_LENGTH = 8
 
@@ -79,7 +80,7 @@ export function registerChangePassword(router, { database, services, getSchema, 
       }
       // The same rules as every other password path (F56) — /set-password, the signup
       // invite and the OTP flow all run validatePassword; this one only checked length.
-      const pwError = checkPassword(String(next))
+      const pwError = await checkPassword(String(next))
       if (pwError) return res.status(400).json(pwError)
       if (String(current) === String(next)) {
         return res.status(400).json({ error: 'The new password must differ', code: 'unchanged' })
@@ -94,7 +95,7 @@ export function registerChangePassword(router, { database, services, getSchema, 
       const { AuthenticationService } = services
       const auth = new AuthenticationService({ schema: await getSchema(), accountability: null })
       try {
-        const check = await auth.login('default', { email: user.email, password: String(current) })
+        const check = await passwordCheck.run(true, () => auth.login('default', { email: user.email, password: String(current) }))
         // login() files a session for the check; nobody holds it — it would sit in
         // directus_sessions for REFRESH_TOKEN_TTL.
         if (check?.refreshToken) await database('directus_sessions').where('token', check.refreshToken).delete()
