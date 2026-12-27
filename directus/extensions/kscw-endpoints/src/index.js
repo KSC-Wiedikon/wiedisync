@@ -41,6 +41,7 @@ import { registerGameHallOverride } from './game-hall-override.js'
 import { registerLivestream } from './livestream.js'
 import { registerIdentityDocument } from './identity-document.js'
 import { registerChangePassword } from './change-password.js'
+import { isLeakedPassword } from './password-check.js'
 import { registerPasskeys } from './passkeys.js'
 import { registerPersonalCalendar } from './personal-calendar.js'
 import { registerImpersonate } from './impersonate.js'
@@ -153,7 +154,7 @@ const COMMON_PASSWORDS = new Set([
 // that mirror is what stops these from ever reaching the network. Only
 // COMMON_PASSWORDS is server-only (the list shouldn't ship to the browser), so
 // `password_too_common` is the one code the mirror can't pre-empt.
-function validatePassword(password) {
+async function validatePassword(password) {
   if (!password || password.length < 8) {
     return { error: 'Password must be at least 8 characters', code: 'password_too_short' }
   }
@@ -167,6 +168,9 @@ function validatePassword(password) {
       error: 'Password must contain at least one letter and one number or special character',
       code: 'password_weak',
     }
+  }
+  if (await isLeakedPassword(password)) {
+    return { error: 'This password has appeared in a data leak. Please choose another one.', code: 'password_too_common' }
   }
   return null // valid
 }
@@ -1638,7 +1642,7 @@ export default {
           return res.status(403).json({ error: 'Not available while using another account', code: 'acting_forbidden' })
         }
         const { password, email: rawEmail, token } = req.body
-        const pwError = validatePassword(password)
+        const pwError = await validatePassword(password)
         if (pwError) {
           return res.status(400).json(pwError)
         }
@@ -1843,7 +1847,7 @@ export default {
         if (!rawEmail || !password || !first_name || !last_name || !team) {
           return res.status(400).json({ error: 'email, password, first_name, last_name, team required' })
         }
-        const pwError = validatePassword(password)
+        const pwError = await validatePassword(password)
         if (pwError) {
           return res.status(400).json(pwError)
         }

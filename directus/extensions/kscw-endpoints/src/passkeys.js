@@ -42,6 +42,7 @@ import { randomBytes } from 'node:crypto'
 import { clientIp } from './client-ip.js'
 import { createLimiter } from './public-upload.js'
 import { writeUserLog } from './activity-log.js'
+import { passwordCheck } from './password-check.js'
 import { buildEmailLayout, escHtml, FRONTEND_URL } from './email-template.js'
 import {
   CREDENTIAL_ID_RE,
@@ -393,7 +394,7 @@ export function registerPasskeys(router, ctx) {
       const { AuthenticationService } = services
       const auth = new AuthenticationService({ knex: database, schema, accountability: null })
       try {
-        const check = await auth.login('default', { email: user.email, password: String(password) }, { otp: otp ? String(otp) : undefined })
+        const check = await passwordCheck.run(true, () => auth.login('default', { email: user.email, password: String(password) }, { otp: otp ? String(otp) : undefined }))
         if (check?.refreshToken) await database('directus_sessions').where('token', check.refreshToken).delete()
         // The address resolves case-insensitively: make sure it was THIS account's password.
         if (String(check?.id) !== String(userId)) {

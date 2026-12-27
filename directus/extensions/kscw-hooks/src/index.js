@@ -39,6 +39,7 @@ import { sweepTrainingAutoConfirm } from '../../kscw-endpoints/src/training-auto
 import { currentSeasonShort, seasonStartYear } from '../../kscw-endpoints/src/season.js'
 import { resolveMemberSports, sportAdminScope, sportScopeAllows } from '../../kscw-endpoints/src/member-sport.js'
 import { createActingMemberMiddleware } from './acting-member.js'
+import { registerLoginGuard } from './login-guard.js'
 import { createEmailReminders, isWeeklyDigestTime } from './email-reminders.js'
 import { sendReminders as sendScorerReminders } from '../../kscw-endpoints/src/scorer-reminders.js'
 import { isLicenceStatus, notifyLicenceStatusChange, runLicenceStatusSweep } from '../../kscw-endpoints/src/licence-status.js'
@@ -359,6 +360,8 @@ export default ({ action, filter, init, schedule }, { services, database, logger
   init('middlewares.after', ({ app }) => {
     app.use(createActingMemberMiddleware(database, log))
   })
+
+  registerLoginGuard({ init, filter, action }, { env: process.env, log })
 
   // Anonymous callers may read a file by id but not LIST directus_files
   // (website audit 2026-09-28, F-03) — see files-guard.js.
@@ -4295,6 +4298,25 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     } catch (err) {
       log.error({ msg: `Shell expiry: ${err.message}`, event: 'cron.shell_expiry', stack: err.stack })
       logCronError('shell_expiry', err)
+    }
+  })
+
+  // ── 2b. Cron: IBAN / AHV of approved registrations (03:20 UTC) ──
+  // The approval copies both onto the member. 30 days later the registration
+  // drops its copy; a value the member does not have stays.
+  schedule('20 3 * * *', async () => {
+    try {
+      const { rowCount } = await database.raw(`
+        UPDATE registrations r SET
+          iban = CASE WHEN m.iban IS NOT NULL THEN NULL ELSE r.iban END,
+          ahv_number = CASE WHEN m.ahv_number IS NOT NULL THEN NULL ELSE r.ahv_number END
+        FROM members m
+        WHERE m.id = r.member AND r.status = 'approved' AND r.approved_at < now() - interval '30 days'
+          AND ((r.iban IS NOT NULL AND m.iban IS NOT NULL) OR (r.ahv_number IS NOT NULL AND m.ahv_number IS NOT NULL))`)
+      if (rowCount > 0) log.info(`Registration clean-up: IBAN / AHV removed from ${rowCount} approved registrations`)
+    } catch (err) {
+      log.error({ msg: `Registration clean-up: ${err.message}`, event: 'cron.registration_private_data', stack: err.stack })
+      logCronError('registration_private_data', err)
     }
   })
 

@@ -395,6 +395,7 @@ export default {
   licenceStatusHelp: 'Set by the club and confirmed by your federation. Ask your coach if it looks wrong.',
   // Passkeys — sign in with fingerprint, face or PIN (lib/passkeys.ts). The backend's mail
   // (kscw-endpoints/src/passkeys.js) says "Profile → Passkeys": keep passkeysTitle in step.
+  passkeyRequired: 'This account signs in with fingerprint or face. Please use the button below.',
   passkeySignIn: 'Sign in with fingerprint or face',
   passkeyWaiting: 'Waiting for your device...',
   passkeyOr: 'Or',
