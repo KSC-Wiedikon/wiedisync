@@ -76,6 +76,12 @@ export function deriveLeagueLabel(g) {
   if (competition && CUP_RE.test(competition) && !CUP_RE.test(base)) {
     return base ? `${competition} — ${base}` : competition
   }
+  // From the 1. Liga up the group is only "D" or "Qualifikation" and names no league.
+  const code = /^(?:NL[AB]|(\d)L)$/.exec(competition)
+  const who = { f: 'Frauen', m: 'Männer' }[g?.gender]
+  if (code && who && base !== competition && !/Liga|NL[AB]/.test(base)) {
+    return [who, code[1] ? `${code[1]}. Liga` : competition, /^[A-Z]$/.test(base) ? `Gruppe ${base}` : base].join(' ')
+  }
   return base
 }
 
@@ -538,7 +544,7 @@ export async function syncSvRankings(db, log, feed) {
     }
     if (g.phase?.phaseId) captions.phases[g.phase.phaseId] = g.phase.caption || ''
     if (g.group?.groupId) {
-      captions.groups[g.group.groupId] = g.group.caption || ''
+      captions.groups[g.group.groupId] = deriveLeagueLabel(g)
       if (typeof g.league?.season === 'number') seasonYearByGroup[g.group.groupId] = g.league.season
     }
   }
