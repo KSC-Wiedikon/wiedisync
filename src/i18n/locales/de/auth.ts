@@ -390,6 +390,7 @@ export default {
   licenceStatusTitle: 'Lizenzstatus',
   licenceStatusHelp: 'Wird vom Club gesetzt und vom Verband bestätigt. Melde dich bei deinem Trainer, wenn etwas nicht stimmt.',
   // Passkeys (lib/passkeys.ts) — keep passkeysTitle in step with the backend mail.
+  passkeyRequired: 'Dieses Konto meldet sich mit Fingerabdruck oder Gesicht an. Bitte nutze den Knopf unten.',
   passkeySignIn: 'Mit Fingerabdruck oder Gesicht anmelden',
   passkeyWaiting: 'Warte auf dein Gerät...',
   passkeyOr: 'Oder',
