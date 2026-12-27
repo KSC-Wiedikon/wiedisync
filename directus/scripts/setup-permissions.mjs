@@ -2228,26 +2228,10 @@ async function main() {
     // licence stands; only staff and the sync write it.
     ...MEMBER_LICENCE_STATUS_READ_FIELDS,
   ])]
-  // ⚠ OPEN (audit 2026-09-28 F05 remainder) — this own-row grant carries
-  // `ahv_nummer` and `iban`, and Directus 11 (api 38) validates a `filter` /
-  // `sort` path against the UNION of a caller's read rows
-  // (validate-path-permissions.js) and then applies it to the RAW column
-  // (apply-query/filter: no CASE WHEN on filters, only on selected fields and on
-  // `search`). So any member can run `GET /items/members?filter[ahv_nummer]
-  // [_starts_with]=756.12&fields=id` — or the same path through any relation,
-  // e.g. `participations?filter[member][iban][_starts_with]=CH93` — and read
-  // the column bit by bit from which rows come back. The SELECTED value stays
-  // own-row only (CASE WHEN), so this is an oracle, not a dump.
-  // They cannot simply leave this list: ProfileEditForm fills the AHV/IBAN
-  // inputs from this read and re-sends both on every save, so without the read
-  // the next profile save would WIPE the member's stored AHV number and IBAN;
-  // HomePage's IBAN nudge and GuideStart read it too. Closing it needs either
-  // (a) a kscw-hooks `items.query` filter refusing non-admin filter/sort/deep
-  // paths that end in members.ahv_nummer / members.iban unless the caller holds
-  // an unconditional read of that column (Sport Admin, finance, Vorstand for
-  // iban), or (b) an own-sensitive-fields endpoint the profile reads instead,
-  // after which both columns leave MEMBER_OWN_READABLE (keep them in
-  // MEMBER_EDITABLE_FIELDS — a write needs no read).
+  // This own-row grant carries private columns (`ahv_number`, `iban`, address, …)
+  // and Directus applies filters and sorts to the raw column of EVERY row, not
+  // only the own one. kscw-hooks/src/member-filter-guard.js refuses those queries:
+  // a new private column added here belongs in its PRIVATE_MEMBER_FIELDS too.
   await setPermRead(MEMBER_POLICY, 'members', OWN_USER, MEMBER_OWN_READABLE)
 
   // Members — update own profile (limited fields)

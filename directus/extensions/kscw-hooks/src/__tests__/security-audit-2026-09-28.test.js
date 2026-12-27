@@ -281,6 +281,22 @@ describe('F05: nested member reads are redacted like root reads', () => {
     expect(system[0].member.phone).toBe('079')
   })
 
+  it('filtering on a private member column is refused below staff, on root and relations', async () => {
+    const run = (collection, query, accountability, role) =>
+      runFilters('items.query', query, { collection }, { database: ctxDb(role), schema, accountability })
+    const root = { filter: { iban: { _starts_with: 'x' } } }
+    const nested = { filter: { member: { iban: { _starts_with: 'x' } } } }
+    const member = { user: 'u', admin: false }
+    await expect(run('members', root, member)).rejects.toMatchObject({ status: 403, code: 'MEMBER_PRIVATE_FILTER_REFUSED' })
+    await expect(run('member_teams', nested, member)).rejects.toMatchObject({ status: 403 })
+    await expect(run('members', root, { user: null, admin: false })).rejects.toMatchObject({ status: 403 })
+    for (const role of ['finance', 'vb_admin', 'superuser']) {
+      expect(await run('members', root, member, [role])).toBe(root)
+    }
+    expect(await run('members', root, { user: 'a', admin: true })).toBe(root)
+    expect(await run('members', root, null)).toBe(root)
+  })
+
   // Blocker from review: aliases return a relation under a key that is not its field.
   it('REST alias at the root is resolved: teams?alias[c]=coach&fields=c.members_id.last_name', async () => {
     const payload = [{ c: [{ members_id: { last_name: 'Muster' } }] }]
