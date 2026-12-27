@@ -18,7 +18,7 @@
  * Hermetic — pure functions, no DB or network.
  */
 import { describe, it, expect } from 'vitest'
-import { applyLocalGuards, bigCourtExtraHalls, cmpVal, buildGameIntents, planManualSweep, resolveHomeHalls } from '../bp-sync.js'
+import { applyLocalGuards, bigCourtExtraHalls, cmpVal, buildGameIntents, parseGames, planManualSweep, resolveHomeHalls } from '../bp-sync.js'
 
 // bp-sync's COMPARE_FIELDS (module-internal; mirrored here as the contract).
 const COMPARE_FIELDS = [
@@ -440,5 +440,18 @@ describe('bigCourtExtraHalls — is a "2fach" game played across KWI A+B?', () =
 
   it('a KWI B kept from a row that was not at KWI A is not carried over', () => {
     expect(bigCourtExtraHalls([], { hall: 2, additional_halls: ['2'] }, '20:00', hallByName)).toEqual([])
+  })
+})
+
+describe('parseGames — cup games', () => {
+  it("reads a cup game's own result, not that of the next round inside it", () => {
+    const xml = `<GameVO date="2026-11-02 00:00" gameNumber="26-08139" id="1">
+      <guestTeam clubId="166" id="4935" name="KSC Wiedikon H-Classics 1LR"></guestTeam>
+      <homeTeam clubId="344" id="5520" name="Ikaros Zürich H-Classics 1LR"></homeTeam>
+      <parentGame gameNumber="26-10349"><result guestTeamScore="90" homeTeamScore="54"/></parentGame>
+      <result guestTeamScore="47" homeTeamScore="60"/>
+    </GameVO>`
+    const [game] = parseGames(xml, { 4935: true })
+    expect([game.scoreHome, game.scoreGuest].map(Number)).toEqual([60, 47])
   })
 })
