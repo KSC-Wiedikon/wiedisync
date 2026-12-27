@@ -4,7 +4,7 @@ import { Coffee, ScrollText } from 'lucide-react'
 import { Badge } from '../../components/ui/badge'
 import { useDonateVisible } from '../support/donateConfig'
 
-const APP_VERSION = '2.80.1'
+const APP_VERSION = '2.80.2'
 
 interface ChangelogEntry {
   version: string
@@ -13,6 +13,16 @@ interface ChangelogEntry {
 }
 
 const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.80.2',
+    date: '27.12.2026',
+    sections: [
+      {
+        title: 'Changed',
+        items: ["Security improvements."],
+      },
+    ],
+  },
   {
     version: '2.80.1',
     date: '26.12.2026',
