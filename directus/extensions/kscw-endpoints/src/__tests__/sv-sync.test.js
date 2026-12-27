@@ -129,6 +129,14 @@ describe('deriveLeagueLabel — cup fixtures keep the competition in the label',
     expect(deriveLeagueLabel({ league: { caption: 'Züri Cup' } })).toBe('Züri Cup')
     expect(deriveLeagueLabel({})).toBe('')
   })
+
+  it('names the league from the 1. Liga up, where the group is only a letter or a phase', () => {
+    const label = (gender, league, group) => deriveLeagueLabel({ gender, league: { caption: league }, group: { caption: group } })
+    expect(label('f', '1L', 'D')).toBe('Frauen 1. Liga Gruppe D')
+    expect(label('m', 'NLB', 'Qualifikation')).toBe('Männer NLB Qualifikation')
+    expect(label('f', '3L', 'Frauen 3. Liga Gruppe A')).toBe('Frauen 3. Liga Gruppe A')
+    expect(label('m', 'U23', 'Männer U23 1. Stärkeklasse')).toBe('Männer U23 1. Stärkeklasse')
+  })
 })
 
 describe('cmpVal — change-detection normalization', () => {
