@@ -57,6 +57,7 @@ import { snapshotSlot, cascadeSlotUpdate, generateInitialTrainings, topUpIndefin
 import { sweepGameTrainingShorten, sweepGameClashDeclines } from './game-training-shorten.js'
 import { sweepHallBookings } from './hall-bookings.js'
 import { refuseHallOverrideColumns, refuseHallEditWhileOverridden } from './hall-override-guard.js'
+import { usesPrivateMemberField } from './member-filter-guard.js'
 import { drainCapacityMoves, cleanupCapacityMoves } from './capacity-moves.js'
 import { drainDutyRechecks, sweepDutyRecheckFollowUps } from './duty-recheck.js'
 import { sendWaitlistEmail } from './waitlist-email.js'
@@ -5969,10 +5970,8 @@ export default ({ action, filter, init, schedule }, { services, database, logger
   // ItemsService calls — trusted, and unchanged from before), full admins, and
   // the root rows of a `members` read (the filter above owns those).
   //
-  // ⚠ Not covered here, by construction: `filter[...]` / `sort` oracles
-  // (`?filter[member][ahv_nummer][_starts_with]=756.1`) never return the value,
-  // so no read hook can see them. Those need the column out of the policy's
-  // field list (setup-permissions.mjs).
+  // `filter[...]` / `sort` on a private column never returns the value, so no read
+  // hook can see it: the `items.query` guard below refuses those (member-filter-guard.js).
   const relIndexBySchema = new WeakMap()
   function relationIndex(schema) {
     if (!schema || typeof schema !== 'object') return new Map()
@@ -6088,6 +6087,19 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     injectedIdPaths.set(next, added)
     return next
   })
+  // Staff whose job needs it (admins, sport admins, finance) may filter and sort
+  // on private member columns; everybody else is refused — see member-filter-guard.js.
+  filter('items.query', async (query, meta, context) => {
+    const accountability = context?.accountability
+    if (!accountability || accountability.admin || !meta?.collection) return query
+    if (!usesPrivateMemberField(relationIndex(context.schema), meta.collection, query)) return query
+    const db = context.database ?? database
+    if (await resolvePrivacyScope(db, accountability.user || null)) return query
+    const me = accountability.user ? await db('members').where('user', accountability.user).select('role').first() : null
+    if (Array.isArray(me?.role) && me.role.includes('finance')) return query
+    throw kscwScopeError('Filtering or sorting on private member data is not allowed', 403, 'MEMBER_PRIVATE_FILTER_REFUSED')
+  })
+
   /** Remove the `id` key the query filter added, at each member path. */
   function stripInjectedIds(payload, paths) {
     for (const p of paths) {
