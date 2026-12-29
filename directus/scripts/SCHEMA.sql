@@ -2,7 +2,7 @@
 -- KSCW SCHEMA baseline — GENERATED, DO NOT EDIT BY HAND
 -- ============================================================================
 --
--- Generated:   2026-12-26T14:44:00.800Z
+-- Generated:   2026-12-29T12:13:44.529Z
 -- Source:      prod (db=postgres)
 -- Generator:   directus/scripts/regenerate-baseline.mjs
 --
@@ -29,7 +29,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict BiLisQdyrnwov3BjdRGUrqP0QdHDhR7M90f5e2JOI6cbQ2g3bcCFkV0bKt7aD3h
+\restrict oUgAEGvwawnAaP9QqDL86WMQOKG6dWqywj2eMeCwo4Gq8p0Sxmgiyxt7jNVmyTe
 
 -- Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)
 -- Dumped by pg_dump version 16.16 (Debian 16.16-1.pgdg13+1)
@@ -941,6 +941,72 @@ $$;
 COMMENT ON FUNCTION public.kscw_compute_fine_amount(p_member integer, p_team integer, p_category text, p_activity_type text) IS 'Escalation engine. Picks the enabled fine_rules row for (team, category) — the activity_type override when one exists and is enabled, else the general (NULL) rule — counts the member''s prior non-waived fines in that rule''s window and scope, and returns the tier amount for the next offense. No rows when no enabled rule or no usable tier. Mirrored by computeFineAmount() in src/hooks/useFines.ts.';
 
 
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- Name: slot_claims; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.slot_claims (
+    id integer NOT NULL,
+    date date,
+    start_time time without time zone,
+    end_time time without time zone,
+    freed_reason character varying(255) DEFAULT NULL::character varying,
+    freed_source_id character varying(255) DEFAULT NULL::character varying,
+    notes text,
+    status character varying(255) DEFAULT NULL::character varying,
+    hall_slot integer,
+    hall integer,
+    claimed_by_team integer,
+    claimed_by_member integer,
+    date_created timestamp with time zone,
+    date_updated timestamp with time zone,
+    training integer
+);
+
+
+--
+-- Name: COLUMN slot_claims.training; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.slot_claims.training IS 'The training this claim created. Set only by trg_slot_claims_create_training.';
+
+
+--
+-- Name: kscw_create_claim_training(public.slot_claims); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.kscw_create_claim_training(c public.slot_claims) RETURNS integer
+    LANGUAGE plpgsql
+    SET search_path TO 'public'
+    AS $_$
+DECLARE
+  v_id integer;
+BEGIN
+  INSERT INTO trainings (team, date, start_time, end_time, hall, date_created,
+                         min_participants, auto_cancel_on_min, require_note_if_absent)
+  SELECT t.id, c.date, c.start_time, c.end_time, c.hall, now(),
+         -- Junk in the JSON means "no minimum", not "no claim" (as in 322).
+         CASE WHEN t.features_enabled->>'training_min_participants' ~ '^[0-9]{1,4}$'
+              THEN NULLIF((t.features_enabled->>'training_min_participants')::int, 0) END,
+         COALESCE(t.features_enabled->>'training_auto_cancel_on_min' = 'true', false),
+         COALESCE(t.features_enabled->>'training_require_note_if_absent' = 'true', false)
+    FROM teams t
+   WHERE t.id = c.claimed_by_team
+     AND c.start_time IS NOT NULL AND c.end_time IS NOT NULL
+     AND NOT EXISTS (
+       SELECT 1 FROM trainings o
+        WHERE o.team = t.id AND o.date = c.date AND NOT o.cancelled
+          AND (o.is_trial OR (o.start_time < c.end_time AND o.end_time > c.start_time))
+     )
+  RETURNING id INTO v_id;
+  RETURN v_id;
+END $_$;
+
+
 --
 -- Name: kscw_current_season_label(); Type: FUNCTION; Schema: public; Owner: -
 --
@@ -1023,10 +1089,6 @@ BEGIN
 END;
 $$;
 
-
-SET default_tablespace = '';
-
-SET default_table_access_method = heap;
 
 --
 -- Name: games; Type: TABLE; Schema: public; Owner: -
@@ -3815,6 +3877,41 @@ $$;
 
 
 --
+-- Name: trg_slot_claims_cancel_training(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.trg_slot_claims_cancel_training() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public'
+    AS $$
+BEGIN
+  UPDATE trainings SET cancelled = true
+   WHERE id = NEW.training AND NOT cancelled AND date >= CURRENT_DATE;
+  RETURN NULL;
+END $$;
+
+
+--
+-- Name: trg_slot_claims_create_training(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.trg_slot_claims_create_training() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public'
+    AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    NEW.training := CASE WHEN NEW.status = 'active' THEN kscw_create_claim_training(NEW) END;
+  ELSIF NEW.training IS NOT NULL THEN
+    -- A client could otherwise link another team's training and cancel it by
+    -- revoking its own claim. Clearing the link stays allowed (FK, unlink below).
+    NEW.training := OLD.training;
+  END IF;
+  RETURN NEW;
+END $$;
+
+
+--
 -- Name: trg_slot_claims_validate(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -3826,7 +3923,7 @@ BEGIN
   IF NEW.date IS NULL THEN
     RAISE EXCEPTION 'A slot claim requires a date';
   END IF;
-  IF NEW.date < CURRENT_DATE THEN
+  IF NEW.date < CURRENT_DATE AND (TG_OP = 'INSERT' OR NEW.date IS DISTINCT FROM OLD.date) THEN
     RAISE EXCEPTION 'Cannot claim slots in the past';
   END IF;
   IF NEW.status = 'active' AND EXISTS (
@@ -3837,8 +3934,7 @@ BEGIN
     RAISE EXCEPTION 'This slot is already claimed for this date';
   END IF;
   RETURN NEW;
-END;
-$$;
+END $$;
 
 
 --
@@ -4066,6 +4162,31 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+
+--
+-- Name: trg_trainings_sync_claim(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.trg_trainings_sync_claim() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public'
+    AS $$
+BEGIN
+  IF TG_OP = 'DELETE' OR NEW.date IS DISTINCT FROM OLD.date OR NEW.hall IS DISTINCT FROM OLD.hall THEN
+    UPDATE slot_claims SET status = 'revoked', training = NULL WHERE training = OLD.id;
+  ELSIF NEW.cancelled AND NOT OLD.cancelled THEN
+    UPDATE slot_claims SET status = 'revoked' WHERE training = NEW.id AND status = 'active';
+  ELSIF OLD.cancelled AND NOT NEW.cancelled AND NEW.date >= CURRENT_DATE THEN
+    UPDATE slot_claims c SET status = 'active'
+     WHERE c.training = NEW.id AND c.status = 'revoked'
+       AND NOT EXISTS (SELECT 1 FROM slot_claims o
+                        WHERE o.hall_slot = c.hall_slot AND o.date = c.date AND o.status = 'active')
+       AND NOT EXISTS (SELECT 1 FROM trainings t
+                        WHERE t.hall_slot = c.hall_slot AND t.date = c.date AND NOT t.cancelled);
+  END IF;
+  RETURN OLD;  -- BEFORE DELETE needs a row back; ignored AFTER UPDATE
+END $$;
 
 
 --
@@ -13189,28 +13310,6 @@ COMMENT ON COLUMN public.site_text.en IS 'English override. NULL = not overridde
 
 
 --
--- Name: slot_claims; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.slot_claims (
-    id integer NOT NULL,
-    date date,
-    start_time time without time zone,
-    end_time time without time zone,
-    freed_reason character varying(255) DEFAULT NULL::character varying,
-    freed_source_id character varying(255) DEFAULT NULL::character varying,
-    notes text,
-    status character varying(255) DEFAULT NULL::character varying,
-    hall_slot integer,
-    hall integer,
-    claimed_by_team integer,
-    claimed_by_member integer,
-    date_created timestamp with time zone,
-    date_updated timestamp with time zone
-);
-
-
---
 -- Name: slot_claims_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -18954,6 +19053,13 @@ CREATE INDEX slot_claims_hall_slot_index ON public.slot_claims USING btree (hall
 
 
 --
+-- Name: slot_claims_training_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX slot_claims_training_index ON public.slot_claims USING btree (training);
+
+
+--
 -- Name: svrz_games_svrz_number_uq; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -19738,6 +19844,20 @@ CREATE TRIGGER trg_scorer_delegation_validate BEFORE INSERT ON public.scorer_del
 
 
 --
+-- Name: slot_claims trg_slot_claims_cancel_training; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_slot_claims_cancel_training AFTER UPDATE ON public.slot_claims FOR EACH ROW WHEN ((((old.status)::text = 'active'::text) AND ((new.status)::text IS DISTINCT FROM 'active'::text) AND (new.training IS NOT NULL))) EXECUTE FUNCTION public.trg_slot_claims_cancel_training();
+
+
+--
+-- Name: slot_claims trg_slot_claims_create_training; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_slot_claims_create_training BEFORE INSERT OR UPDATE ON public.slot_claims FOR EACH ROW EXECUTE FUNCTION public.trg_slot_claims_create_training();
+
+
+--
 -- Name: slot_claims trg_slot_claims_validate; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -19931,6 +20051,20 @@ CREATE TRIGGER trg_trainings_notify AFTER INSERT OR DELETE OR UPDATE ON public.t
 --
 
 CREATE TRIGGER trg_trainings_revoke_claims AFTER UPDATE ON public.trainings FOR EACH ROW EXECUTE FUNCTION public.trg_trainings_revoke_claims();
+
+
+--
+-- Name: trainings trg_trainings_sync_claim; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_trainings_sync_claim AFTER UPDATE OF cancelled, date, hall ON public.trainings FOR EACH ROW EXECUTE FUNCTION public.trg_trainings_sync_claim();
+
+
+--
+-- Name: trainings trg_trainings_sync_claim_delete; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_trainings_sync_claim_delete BEFORE DELETE ON public.trainings FOR EACH ROW EXECUTE FUNCTION public.trg_trainings_sync_claim();
 
 
 --
@@ -21925,6 +22059,14 @@ ALTER TABLE ONLY public.slot_claims
 
 
 --
+-- Name: slot_claims slot_claims_training_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.slot_claims
+    ADD CONSTRAINT slot_claims_training_foreign FOREIGN KEY (training) REFERENCES public.trainings(id) ON DELETE SET NULL;
+
+
+--
 -- Name: team_requests team_requests_member_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -22326,7 +22468,7 @@ ALTER TABLE public.volley_feedback ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict BiLisQdyrnwov3BjdRGUrqP0QdHDhR7M90f5e2JOI6cbQ2g3bcCFkV0bKt7aD3h
+\unrestrict oUgAEGvwawnAaP9QqDL86WMQOKG6dWqywj2eMeCwo4Gq8p0Sxmgiyxt7jNVmyTe
 
 
 
@@ -22344,7 +22486,7 @@ CREATE TRIGGER trg_directus_users_revoke_managed AFTER UPDATE OF email, status, 
 
 
 -- ============================================================================
--- Migration tracker seed — 474 migration(s) already in the schema above.
+-- Migration tracker seed — 475 migration(s) already in the schema above.
 -- GENERATED with the snapshot; do not hand-edit.
 -- ============================================================================
 -- Schema-qualified: pg_dump's header emptied search_path for this session.
@@ -22831,6 +22973,7 @@ FROM (VALUES
   ('467-games-escoring.sql'),
   ('467-mailbox-group-send-status.sql'),
   ('468-participations-activity-idx.sql'),
-  ('469-participation-visibility-scoped.sql')
+  ('469-participation-visibility-scoped.sql'),
+  ('470-slot-claim-creates-training.sql')
 ) AS v(fname)
 ON CONFLICT (filename) DO NOTHING;
