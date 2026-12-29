@@ -1,4 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { X } from 'lucide-react'
+import IconButton from '@/components/IconButton'
 import { cn } from '@/lib/utils'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import {
@@ -49,6 +52,7 @@ const sizeClasses = {
 }
 
 export default function Modal({ open, onClose, title, children, size = 'md', hideClose, headerAction, disableAutoFocus }: ModalProps) {
+  const { t } = useTranslation('common')
   const isDesktop = useMediaQuery('(min-width: 640px)')
   const drawerRef = useRef<HTMLDivElement>(null)
   // Opt-in: keep focus on the trigger when the modal opens (no control gets the
@@ -133,7 +137,7 @@ export default function Modal({ open, onClose, title, children, size = 'md', hid
     <Drawer open={open} onOpenChange={(o) => !o && !hideClose && onClose()}>
       <DrawerContent ref={drawerRef} tabIndex={-1} {...drawerFocusProps} {...returnFocus}>
         <DrawerHeader
-          className={cn(headerAction && 'space-y-3 text-left')}
+          className={cn(headerAction && 'space-y-3 text-left', !hideClose && 'pr-14')}
         >
           <div className="min-w-0">
             <DrawerTitle className="break-words">{title}</DrawerTitle>
@@ -144,6 +148,12 @@ export default function Modal({ open, onClose, title, children, size = 'md', hid
         <div className="max-h-[calc(100dvh-11rem)] min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {children}
         </div>
+        {/* Last in the DOM, so Tab reaches the content first. Not everyone knows to swipe a sheet away. */}
+        {!hideClose && (
+          <IconButton label={t('close')} onClick={onClose} className="absolute right-2 top-2 rounded-full">
+            <X />
+          </IconButton>
+        )}
       </DrawerContent>
     </Drawer>
   )

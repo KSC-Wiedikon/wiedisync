@@ -19,6 +19,9 @@ export default {
 
   // Filter modal
   clubWideHint: 'Also show the games of all KSCW teams, and their club events',
+  followTeams: 'Follow other teams',
+  followTeamsHint: 'Adds their games to your calendar on this device',
+  followTeamsAdd: 'Add a team',
   filterTitle: 'Filter',
   filterCategories: 'Categories',
   showHiddenAbsences: 'Show unavailabilities & non-blocking absences',

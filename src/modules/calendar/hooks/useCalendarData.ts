@@ -373,6 +373,10 @@ export function useCalendarData({ filters, rangeStart, rangeEnd, enabled = true,
   // keep the selection. Events stay limited by the server to what the viewer may read.
   const clubWide = filters.clubWide === true
   const scopeTeamIds = clubWide ? NO_TEAMS : filters.selectedTeamIds
+  // Followed teams add their games only, for the same server-side reason. An empty
+  // scope already means every team, so there is nothing to add to it.
+  const followedTeamIds = filters.followedTeamIds ?? NO_TEAMS
+  const gameTeamIds = scopeTeamIds.length > 0 ? [...scopeTeamIds, ...followedTeamIds] : scopeTeamIds
 
   const authed = isAuthenticated()
   const wantHome = filters.sources.includes('game-home')
@@ -398,7 +402,7 @@ export function useCalendarData({ filters, rangeStart, rangeEnd, enabled = true,
     enabled: fetchGames,
     filter: addGameTeamFilter(
       [...buildDateFilter('date', fetchRange.start, fetchRange.end), { away_team: { _nnull: true } }, { time: { _nnull: true } }],
-      scopeTeamIds,
+      gameTeamIds,
       extraGameIds && extraGameIds.length > 0
         ? [...(includeViewerGuestGames ? guestGameIds : []), ...extraGameIds]
         : includeViewerGuestGames ? guestGameIds : [],
@@ -613,9 +617,10 @@ export function useCalendarData({ filters, rangeStart, rangeEnd, enabled = true,
 
     if (fetchGames) {
       const wanted = games.filter((g) => (wantHome && wantAway) || (g.type === 'home' ? wantHome : wantAway))
-      for (const g of clubWide ? onePerFixture(wanted, isOwnGame) : wanted) {
+      for (const g of clubWide || followedTeamIds.length > 0 ? onePerFixture(wanted, isOwnGame) : wanted) {
         const entry = gameToEntry(g)
-        all.push(clubWide && !isOwnGame(g) ? { ...entry, colorOverride: OTHER_TEAM_PAINT } : entry)
+        // A followed team was picked on purpose, so it keeps its colour.
+        all.push(clubWide && !isOwnGame(g) && !followedTeamIds.includes(relId(g.kscw_team)) ? { ...entry, colorOverride: OTHER_TEAM_PAINT } : entry)
       }
     }
     if (fetchTrainings) all.push(...trainings.map(trainingToEntry))
@@ -766,7 +771,7 @@ export function useCalendarData({ filters, rangeStart, rangeEnd, enabled = true,
     })
 
     return filtered
-  }, [games, trainings, events, closuresRaw, hallCount, hallEvents, absences, dutyGames, teamMemberLinks, teamStaffIds, birthdayLinks, fetchGames, fetchTrainings, fetchEvents, fetchClosures, fetchHallEvents, fetchAbsences, fetchScorerDuties, fetchBirthdays, wantHome, wantAway, rangeStart, rangeEnd, hasTeamFilter, filters.selectedTeamIds, filters.showHiddenAbsences, clubWide, memberTeamIds, coachTeamIds, guestGameIds, user?.id, t])
+  }, [games, trainings, events, closuresRaw, hallCount, hallEvents, absences, dutyGames, teamMemberLinks, teamStaffIds, birthdayLinks, fetchGames, fetchTrainings, fetchEvents, fetchClosures, fetchHallEvents, fetchAbsences, fetchScorerDuties, fetchBirthdays, wantHome, wantAway, rangeStart, rangeEnd, hasTeamFilter, filters.selectedTeamIds, filters.showHiddenAbsences, clubWide, followedTeamIds, memberTeamIds, coachTeamIds, guestGameIds, user?.id, t])
 
   const closedDates = useMemo(() => {
     const dates = new Set<string>()

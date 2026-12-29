@@ -19,6 +19,9 @@ export default {
 
   // Filter modal
   clubWideHint: 'Zeig au d Spiel vo allne KSCW-Teams und ihri Vereinsaaläss',
+  followTeams: 'Andere Teams folge',
+  followTeamsHint: 'Zeigt ihri Spiel i dim Kaländer uf dem Grät',
+  followTeamsAdd: 'Team dezuetue',
   filterTitle: 'Filter',
   filterCategories: 'Kategorie',
   showHiddenAbsences: 'Verhinderige & nöd-blockierendi Absänze aazeige',
