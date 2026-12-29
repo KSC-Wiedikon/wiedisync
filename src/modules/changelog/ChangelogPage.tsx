@@ -4,7 +4,7 @@ import { Coffee, ScrollText } from 'lucide-react'
 import { Badge } from '../../components/ui/badge'
 import { useDonateVisible } from '../support/donateConfig'
 
-const APP_VERSION = '2.80.2'
+const APP_VERSION = '2.81.0'
 
 interface ChangelogEntry {
   version: string
@@ -13,6 +13,18 @@ interface ChangelogEntry {
 }
 
 const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.81.0',
+    date: '29.12.2026',
+    sections: [
+      {
+        title: 'Changed',
+        items: [
+          "Claiming a free hall slot now creates your team's training right away, so everyone can answer. Releasing the claim cancels that training, and cancelling the training frees the hall again.",
+        ],
+      },
+    ],
+  },
   {
     version: '2.80.2',
     date: '27.12.2026',

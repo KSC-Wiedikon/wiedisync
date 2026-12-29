@@ -106,7 +106,8 @@ export default function TrainingForm({ open, training, editScope = 'this', defau
   // be able to clear it from render too.
   const [appliedDefaultsForTeam, setAppliedDefaultsForTeam] = useState<string | null>(null)
 
-  // The team's recurring training slots + its active claims. These were two
+  // The team's recurring training slots + its active claims that have no training
+  // yet (a claim normally creates its own, migration 470). These were two
   // `fetchAllItems` calls in an un-flagged effect writing `useState<[]>`, so an
   // empty list meant BOTH "not fetched yet" and "this team has no slot" — the
   // form asserted "No hall slot for this day" for the whole round-trip — and a
@@ -122,7 +123,7 @@ export default function TrainingForm({ open, training, editScope = 'this', defau
     enabled: !!teamId,
   })
   const { data: teamClaimsRaw, isFetching: claimsFetching, isPending: claimsPending, isPlaceholderData: claimsStale } = useCollection<SlotClaim>('slot_claims', {
-    filter: { _and: [{ claimed_by_team: { _eq: teamId } }, { status: { _eq: 'active' } }, { date: { _gte: todayLocal() } }] },
+    filter: { _and: [{ claimed_by_team: { _eq: teamId } }, { status: { _eq: 'active' } }, { date: { _gte: todayLocal() } }, { training: { _null: true } }] },
     sort: ['date', 'start_time'],
     all: true,
     enabled: !!teamId,

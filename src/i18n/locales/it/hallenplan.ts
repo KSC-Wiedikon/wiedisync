@@ -173,7 +173,7 @@ export default {
   claimSlotTitle: 'Richiedi fascia palestra',
   claimConfirm: 'Richiedi',
   claimRelease: 'Rilascia',
-  claimReleaseConfirm: 'Sei sicuro di voler rilasciare questa richiesta?',
+  claimReleaseConfirm: "Rilasciare la richiesta? Viene annullato anche l'allenamento.",
   claimAlreadyTaken: 'Questa fascia è già stata richiesta.',
   claimPastDate: 'Non è possibile richiedere fasce passate.',
   claimTeamLabel: 'Per la squadra',

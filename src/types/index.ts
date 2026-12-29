@@ -372,7 +372,8 @@ export interface SlotClaim extends BaseRecord {
   freed_source_id: string
   notes: string
   status: 'active' | 'revoked'
-
+  /** The training this claim created (migration 470); null when the team already had one then. */
+  training: string | null
 }
 
 export interface VirtualSlotMeta {

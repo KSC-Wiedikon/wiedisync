@@ -173,7 +173,7 @@ export default {
   claimSlotTitle: 'Halleziit beanspruche',
   claimConfirm: 'Beanspruche',
   claimRelease: 'Freigäh',
-  claimReleaseConfirm: 'Bisch sicher, dass du die Beanspruchig ufhebe wotsch?',
+  claimReleaseConfirm: 'Beanspruchig freigäh? S Training wird demit au abgseit.',
   claimAlreadyTaken: 'De Slot isch scho beansprucht worde.',
   claimPastDate: 'Vergangeni Slots chönd nöd beansprucht werde.',
   claimTeamLabel: 'Für Team',
