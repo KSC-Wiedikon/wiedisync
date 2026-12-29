@@ -9,6 +9,7 @@ import { formatDate, toISODate } from '../../../utils/dateHelpers'
 import { logActivity } from '../../../utils/logActivity'
 import type { HallSlot, Hall, Team, Training, Game } from '../../../types'
 import { createRecord } from '../../../lib/api'
+import { invalidateForCollection } from '../../../lib/query'
 
 interface Props {
   slot: HallSlot
@@ -116,6 +117,8 @@ export default function ClaimModal({ slot, halls, teams, rawSlots, weekDays, onC
         status: 'active',
       })
       logActivity('create', 'slot_claims', rec.id, { hall: slot.hall, date: dateStr, claimed_by_team: selectedTeamId })
+      // The claim created the team's training (migration 470).
+      invalidateForCollection('trainings')
       onClaimed()
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)

@@ -1804,7 +1804,7 @@ export default {
         },
         {
           "t": "tip",
-          "text": "Lorsque vous créez un entraînement à cette date, le formulaire d'entraînement propose l'horaire comme **Creneau reclame** (voir la section Gérer entraînements, matchs et événements)."
+          "text": "La réclamation crée automatiquement l'entraînement de votre équipe à cet horaire, et tout le monde peut répondre tout de suite. Les deux vont ensemble : libérer la réclamation annule l'entraînement, et annuler l'entraînement rend la salle de nouveau **Disponible**."
         },
         {
           "t": "h",

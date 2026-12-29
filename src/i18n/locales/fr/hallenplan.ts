@@ -173,7 +173,7 @@ export default {
   claimSlotTitle: 'Reclamer du temps de salle',
   claimConfirm: 'Reclamer',
   claimRelease: 'Liberer',
-  claimReleaseConfirm: 'Voulez-vous vraiment liberer cette reclamation ?',
+  claimReleaseConfirm: "Libérer cette réclamation ? L'entraînement sera aussi annulé.",
   claimAlreadyTaken: 'Ce creneau a deja ete reclame.',
   claimPastDate: 'Les creneaux passes ne peuvent pas etre reclames.',
   claimTeamLabel: 'Pour l\'equipe',

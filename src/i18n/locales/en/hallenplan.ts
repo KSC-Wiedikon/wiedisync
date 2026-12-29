@@ -173,7 +173,7 @@ export default {
   claimSlotTitle: 'Claim hall time',
   claimConfirm: 'Claim',
   claimRelease: 'Release',
-  claimReleaseConfirm: 'Are you sure you want to release this claim?',
+  claimReleaseConfirm: 'Release this claim? The training is cancelled too.',
   claimAlreadyTaken: 'This slot has already been claimed.',
   claimPastDate: 'Past slots cannot be claimed.',
   claimTeamLabel: 'For team',

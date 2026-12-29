@@ -1804,7 +1804,7 @@ export default {
         },
         {
           "t": "tip",
-          "text": "Wänn du a dem Datum es Training erstellsch, bietet s Trainingsformular d Ziit als **Beanspruchte Slot** aa (lueg de Abschnitt Trainings, Spiel und Aaläss verwalte)."
+          "text": "Mit de Beanspruchig wird s Training vo dim Team zu dere Ziit automatisch erstellt, und alli chönd grad antworte. Beides ghört zäme: Gisch d Beanspruchig frei, wird s Training abgseit. Seisch s Training ab, isch d Halle wieder **Frei**."
         },
         {
           "t": "h",

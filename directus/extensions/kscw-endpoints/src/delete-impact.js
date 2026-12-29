@@ -56,8 +56,8 @@ import { resolveMemberSport, sportAdminScope, sportScopeAllows } from './member-
 // update this block after any migration that adds an inbound FK.
 //
 // Counts as of 2026-08-06: members 70 edges (4 RESTRICT / 29 CASCADE / 37 SET
-// NULL), events 4, games 4, trainings 0 (trainings genuinely has no inbound FK
-// — its dependents are all polymorphic, handled below).
+// NULL), events 4, games 4, trainings 1 (slot_claims, migration 470 — its other
+// dependents are all polymorphic, handled below).
 
 /** @type {Record<string, Array<{ table: string, column: string, rule: 'RESTRICT'|'CASCADE'|'SET NULL' }>>} */
 const FK_MAP = {
@@ -143,7 +143,7 @@ const FK_MAP = {
   // No inbound FKs at all. That is correct, not an omission — everything that
   // depends on a training is polymorphic (participations / notifications),
   // handled by the block below.
-  trainings: [],
+  trainings: [{ table: 'slot_claims', column: 'training', rule: 'SET NULL' }],
 }
 
 /** The only `:collection` values the routes accept. Anything else → 400. */
