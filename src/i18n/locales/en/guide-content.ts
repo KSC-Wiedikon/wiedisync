@@ -1804,7 +1804,7 @@ export default {
         },
         {
           "t": "tip",
-          "text": "When you create a training on that date, the training form offers the time as **Claimed slot** (see the section Managing trainings, games and events)."
+          "text": "Claiming creates your team's training at that time, so everyone can answer straight away. The two stay together: releasing the claim cancels the training, and cancelling the training makes the hall **Available** again."
         },
         {
           "t": "h",

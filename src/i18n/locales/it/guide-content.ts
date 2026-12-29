@@ -1804,7 +1804,7 @@ export default {
         },
         {
           "t": "tip",
-          "text": "Quando crei un allenamento in quella data, il modulo dell'allenamento ti propone l'orario come **Fascia richiesta** (vedi la sezione Gestire allenamenti, partite ed eventi)."
+          "text": "Con la richiesta l'allenamento della tua squadra a quell'orario viene creato da solo e tutti possono rispondere subito. Le due cose vanno insieme: se rilasci la richiesta l'allenamento viene annullato, se annulli l'allenamento la palestra torna **Disponibile**."
         },
         {
           "t": "h",

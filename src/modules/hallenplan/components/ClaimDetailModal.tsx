@@ -8,6 +8,7 @@ import { formatDate } from '../../../utils/dateHelpers'
 import { logActivity } from '../../../utils/logActivity'
 import type { HallSlot, Hall, Team, SlotClaim } from '../../../types'
 import { updateRecord } from '../../../lib/api'
+import { invalidateForCollection } from '../../../lib/query'
 
 interface Props {
   slot: HallSlot
@@ -54,6 +55,8 @@ export default function ClaimDetailModal({ slot, claim, halls, teams, onClose, o
     try {
       await updateRecord('slot_claims', claim.id, { status: 'revoked' })
       logActivity('update', 'slot_claims', claim.id, { status: 'revoked' })
+      // Releasing cancelled the training with it (migration 470).
+      invalidateForCollection('trainings')
       onReleased()
     } catch {
       setReleasing(false)

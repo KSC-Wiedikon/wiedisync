@@ -1804,7 +1804,7 @@ export default {
         },
         {
           "t": "tip",
-          "text": "Wenn du an diesem Datum ein Training erstellst, bietet dir das Trainingsformular die Zeit als **Beanspruchter Slot** an (siehe Abschnitt Trainings, Spiele und Events verwalten)."
+          "text": "Mit der Beanspruchung wird das Training deines Teams zu dieser Zeit automatisch erstellt, und alle können sofort antworten. Beides gehört zusammen: Gibst du die Beanspruchung frei, wird das Training abgesagt. Sagst du das Training ab, ist die Halle wieder **Frei**."
         },
         {
           "t": "h",

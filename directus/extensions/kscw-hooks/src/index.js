@@ -2865,6 +2865,33 @@ export default ({ action, filter, init, schedule }, { services, database, logger
     await runGameTrainingSweeps()
   })
 
+  // Claiming a hall slot creates the team's training (migration 470). The trigger
+  // inserts it, so trainings.items.create above never fires for that row.
+  action('slot_claims.items.create', async ({ key }) => {
+    try {
+      const claim = await database('slot_claims').where('id', key).first('training')
+      if (!claim?.training) return
+      await applyTrainingAutoRSVP(claim.training)
+      await runGameTrainingSweeps()
+    } catch (err) {
+      log.error({ msg: `[slot-claim] RSVP pass for claim ${key} failed: ${err.message}`, event: 'slot_claim_training_failed', claim: key, stack: err.stack })
+    }
+  })
+
+  // Releasing a claim cancels its training by trigger, so trainings.items.update
+  // never fires: tell the team here, as for any training a coach cancels.
+  action('slot_claims.items.update', async ({ keys, payload }) => {
+    if (payload?.status !== 'revoked') return
+    for (const key of keys) {
+      try {
+        const claim = await database('slot_claims').where('id', key).first('training')
+        if (claim?.training) await notifyTrainingCancelled(claim.training)
+      } catch (err) {
+        log.error({ msg: `[slot-claim] cancel notice for claim ${key} failed: ${err.message}`, event: 'slot_claim_cancel_notify_failed', claim: key, stack: err.stack })
+      }
+    }
+  })
+
   action('games.items.create', async ({ key }) => {
     try {
       const game = await database('games').where('id', key).first()
@@ -8369,6 +8396,14 @@ export default ({ action, filter, init, schedule }, { services, database, logger
   filter('hall_slots_teams.items.create', async (payload, _meta, { database: db, accountability }) => {
     await assertLeadsTeamForCreate(db, accountability, toIdValue(payload?.teams_id),
       'You can only attach hall slots to teams you coach or are responsible for')
+    return payload
+  })
+
+  // slot_claims: a claim creates a training for its team (migration 470), so it
+  // needs the same guard as trainings.items.create below.
+  filter('slot_claims.items.create', async (payload, _meta, { database: db, accountability }) => {
+    await assertLeadsTeamForCreate(db, accountability, toIdValue(payload?.claimed_by_team),
+      'You can only claim hall slots for teams you coach or are responsible for')
     return payload
   })
 
