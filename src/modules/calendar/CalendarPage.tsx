@@ -13,6 +13,7 @@ import EntryDetailModals from './components/EntryDetailModals'
 import HallenplanView from './HallenplanView'
 import ICalModal from './ICalModal'
 import { useCalendarData } from './hooks/useCalendarData'
+import { useFollowedTeams } from './hooks/useFollowedTeams'
 import { useAuth } from '../../hooks/useAuth'
 import { useAdminMode } from '../../hooks/useAdminMode'
 import { useIsMobile } from '../../hooks/useMediaQuery'
@@ -86,6 +87,7 @@ export default function CalendarPage() {
     }
     prevUserRef.current = user
   }, [user]) // eslint-disable-line react-hooks/exhaustive-deps
+  const { followedTeamIds, setFollowedTeamIds } = useFollowedTeams()
   const [month, setMonth] = useState<Date>(() => startOfMonth(new Date()))
   const [weekStart, setWeekStart] = useState<Date>(() => startOfWeek(new Date()))
   const [mobileDay, setMobileDay] = useState<Date>(() => new Date())
@@ -114,11 +116,13 @@ export default function CalendarPage() {
     // back empty (the season-guard bug in AuthProvider), so a scope collapse
     // surfaced as a calendar quietly showing everyone's fixtures. `-1` matches
     // no team; server-side policies still scope trainings/events/absences.
-    if (!effectiveIsAdmin && !effectiveIsVorstand && filters.selectedTeamIds.length === 0) {
-      return { ...filters, selectedTeamIds: userTeamIds.length > 0 ? userTeamIds : ['-1'] }
+    // Admins and the board pick any team in the team filter, so following is for the rest.
+    if (!effectiveIsAdmin && !effectiveIsVorstand) {
+      const own = userTeamIds.length > 0 ? userTeamIds : ['-1']
+      return { ...filters, followedTeamIds, selectedTeamIds: filters.selectedTeamIds.length > 0 ? filters.selectedTeamIds : own }
     }
     return filters
-  }, [filters, user, effectiveIsAdmin, effectiveIsVorstand, userTeamIds])
+  }, [filters, followedTeamIds, user, effectiveIsAdmin, effectiveIsVorstand, userTeamIds])
 
   // Compute visible range based on view mode
   const { rangeStart, rangeEnd } = useMemo(() => {
@@ -252,6 +256,8 @@ export default function CalendarPage() {
           allowedSources={allowedSources}
           userTeamIds={userTeamIds}
           isAdmin={effectiveIsAdmin || effectiveIsVorstand}
+          followedTeamIds={followedTeamIds}
+          onFollowedChange={user ? setFollowedTeamIds : undefined}
         />
       )}
 

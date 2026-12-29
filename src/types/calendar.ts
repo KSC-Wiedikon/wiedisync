@@ -92,4 +92,6 @@ export interface CalendarFilterState {
    * top of the selected teams. Trainings, absences and birthdays keep the selection.
    */
   clubWide?: boolean
+  /** Other teams the member follows: only their games are added to the calendar. */
+  followedTeamIds?: string[]
 }
