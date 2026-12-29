@@ -19,6 +19,9 @@ export default {
 
   // Filter modal
   clubWideHint: 'Mostra anche le partite di tutte le squadre del KSCW e gli eventi del club',
+  followTeams: 'Segui altre squadre',
+  followTeamsHint: 'Aggiunge le loro partite al tuo calendario su questo dispositivo',
+  followTeamsAdd: 'Aggiungi una squadra',
   filterTitle: 'Filtro',
   filterCategories: 'Categorie',
   showHiddenAbsences: 'Mostra indisponibilità e assenze non bloccanti',

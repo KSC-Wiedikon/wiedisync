@@ -2,6 +2,16 @@
 
 All notable changes to Wiedisync, the KSC Wiedikon members' platform. This file is the curated, user-facing release record (English, semver), mirrored in the in-app "What's New" (`src/modules/changelog/ChangelogPage.tsx`). For commit-level detail see `git log`; for the operator/deploy history see `docs/DEVLOG.md`.
 
+## v2.82.0 — 2026-12-29
+
+### Added
+
+- In the calendar you can follow other KSCW teams: open the filter and add a team, and its games appear in your calendar on that device.
+
+### Changed
+
+- Panels that slide up on the phone now have a close button.
+
 ## v2.81.0 — 2026-12-29
 
 ### Changed
