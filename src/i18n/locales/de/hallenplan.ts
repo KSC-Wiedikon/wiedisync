@@ -173,7 +173,7 @@ export default {
   claimSlotTitle: 'Hallenzeit beanspruchen',
   claimConfirm: 'Beanspruchen',
   claimRelease: 'Freigeben',
-  claimReleaseConfirm: 'Bist du sicher, dass du diese Beanspruchung aufheben willst?',
+  claimReleaseConfirm: 'Beanspruchung freigeben? Das Training wird damit auch abgesagt.',
   claimAlreadyTaken: 'Dieser Slot wurde bereits beansprucht.',
   claimPastDate: 'Vergangene Slots können nicht beansprucht werden.',
   claimTeamLabel: 'Für Team',
