@@ -27,8 +27,7 @@ export default {
   selectTeams: 'Teams',
   selectRoles: 'Rollen und Funktionen',
   noTeams: 'Keine aktiven Teams gefunden',
-  teamsHint: 'Erreicht Spieler, Trainer, Teamverantwortliche und Captains der ausgewählten Teams.',
-  rolesHint: 'Erreicht alle Mitglieder mit einer der ausgewählten Rollen.',
+  teamsHint: 'Geht an Spieler*innen und Staff',
   audienceTeamsCount_one: '{{count}} Team',
   audienceTeamsCount_other: '{{count}} Teams',
   audienceRolesCount_one: '{{count}} Rolle',
@@ -74,9 +73,9 @@ export default {
   emailLayout: 'E-Mail-Layout',
   emailLayoutStandard: 'Standard',
   emailLayoutNewsletter: 'Newsletter',
-  emailLayoutHint: 'Newsletter nutzt ein breites Masthead-Layout und zeigt das Bild der Mitteilung als Hero.',
+  emailLayoutHint: 'Newsletter: breiter Kopf mit dem Bild',
   emailReplyTo: 'Antwortadresse',
-  emailReplyToHint: 'Antworten gehen an diese Adresse. Leer lassen für No-Reply.',
+  emailReplyToHint: 'Leer = no-reply',
 
   // Status badges
   statusPublished: 'Veröffentlicht',
@@ -90,7 +89,7 @@ export default {
   teamsRequired: 'Mindestens ein Team auswählen',
   rolesRequired: 'Mindestens eine Rolle auswählen',
   linkInvalid: 'Link muss mit https:// oder / beginnen',
-  confirmMassEmail: 'Diese Vereinsnews wird per E-Mail versendet an: {{audience}}. Fortfahren?',
+  confirmMassEmail: 'Diese News per E-Mail an {{audience}} senden?',
   imageType: 'Nur PNG, JPEG oder WebP erlaubt',
   imageSize: 'Bild ist zu gross (max 5 MB)',
   imageUploaded: 'Bild hochgeladen',
@@ -111,7 +110,7 @@ export default {
 
   // Detail modal + archive
   openLink: 'Mehr erfahren',
-  linkHint: 'Link zum vergünstigten Ticket – der Rabatt sollte bereits angewendet sein.',
+  linkHint: 'Der Rabatt ist schon abgezogen.',
   loadMore: 'Mehr anzeigen',
   signInRequired: 'Bitte einloggen, um Neuigkeiten zu sehen.',
 

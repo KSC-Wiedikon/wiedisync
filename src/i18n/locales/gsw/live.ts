@@ -1,6 +1,5 @@
 export default {
   title: 'Live',
-  subtitle: 'Verfolg s Spiel live us de Halle.',
 
   // Verbindigs- / Spielstatus
   statusLive: 'Live',
@@ -11,7 +10,7 @@ export default {
 
   // Leere Zuestand
   noMatch: 'Momentan kei Live-Spiel',
-  noMatchHint: 'Die Siite aktualisiert sich automatisch, sobald d Aazeigetafele es Spiel startet.',
+  noMatchHint: 'Aktualisiert sich automatisch.',
 
   // Sportart uf de Aazeigtafle
   sport_volleyball: 'Volleyball',
@@ -82,7 +81,7 @@ export default {
   nextSet: "Nächschte Satz",
   finishMatch: "Spiel beände",
   reopenMatch: "Spiel wieder ufmache",
-  finishEarlyConfirm: "No kei Team hät drü Sätz gwunne. Spiel glich beände?",
+  finishEarlyConfirm: 'Spiel beände? No kei Team hät drü Sätz gwunne.',
   switchSides: "Siite wächsle",
   switchDue: "8 Pünkt — Siitewächsel.",
   notNow: "Jetzt nöd",

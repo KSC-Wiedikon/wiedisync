@@ -21,18 +21,17 @@ export default {
   overviewDownloadError: 'Could not build the Excel file.',
 
   title: 'Scorer assignment',
-  subtitle: 'Automatically assign scorer and scoreboard duty teams to home games.',
 
   // Actions
   runAlgorithm: 'Run algorithm',
   rerun: 'Recompute',
-  rerunHint: 'Recompute the assignment from scratch. Games already rolled out are kept; any unsaved manual changes here are discarded.',
-  rerunConfirm: 'Recompute the whole assignment? Games you already rolled out stay, but unsaved manual changes here will be lost.',
-  runLockedHint: 'An assignment is already loaded. Use Recompute to run it again.',
+  rerunHint: 'Rolled-out games stay',
+  rerunConfirm: 'Recompute everything? Unsaved changes are lost.',
+  runLockedHint: 'Use Recompute',
   saveAll: 'Save all',
   downloadXlsx: 'Download Excel',
   uploadCorrected: 'Upload corrected',
-  uploadHint: 'Apply a corrected Excel back to the draft. Rows are matched by game number.',
+  uploadHint: 'Matched by game number',
   uploadApplied: '{{count}} assignments updated from the file.',
   uploadUnmatched: '{{count}} row(s) had no matching game number.',
   uploadUnknownTeams: 'Unknown team(s): {{names}}.',
@@ -44,7 +43,7 @@ export default {
   uploadStale: 'The app was updated. Please refresh the page and try again.',
   rollOut: 'Roll out',
   rollingOut: 'Rolling out...',
-  rollOutHint: 'Write these duties to the games (makes them official)',
+  rollOutHint: 'Writes the duties to the games',
   draftSaved: 'Draft saved',
   saving: 'Saving...',
   running: 'Computing...',
@@ -79,11 +78,11 @@ export default {
   ownGames: 'Games',
   totalCount: 'Total',
   refereesCount: 'Referees',
-  refereesHint: 'Referee licences on the team. Each counts as a duty already done (capped at 2), so referee-heavy teams do fewer scorer duties.',
+  refereesHint: 'Each licence counts as one duty (max. 2)',
   refereesCapped: '{{count}} referee licences → credited as {{credit}} (capped)',
   creditCount: 'Credit',
-  creditHint: 'Manual duty credit: duties this team is excused from (higher = fewer duties).',
-  creditFootnote: 'Referees and Credit both reduce how often a team is picked (−10 points each). The referee credit is automatic (capped at 2); Credit is your manual adjustment on top. After changing a credit, run the algorithm again to apply it.',
+  creditHint: 'Higher = fewer duties',
+  creditFootnote: 'Changed a credit? Run the algorithm again.',
   creditSaveError: 'Could not save the credit.',
 
   // Status
@@ -96,7 +95,7 @@ export default {
   liveOfficials: 'Officials',
   liveStarted: 'Started (locked)',
   discardDraft: 'Discard draft',
-  discardDraftConfirm: 'Discard this draft? The duties already saved on the games stay as they are.',
+  discardDraftConfirm: 'Discard this draft? Saved duties stay.',
   assignmentsDone: 'Assignment complete. {{assigned}} of {{total}} games assigned.',
   saveSuccess: '{{count}} games updated.',
   saveError: 'Error saving.',
@@ -128,7 +127,6 @@ export default {
   reason_weekendFree: 'Weekend free (+{{points}})',
 
   // Basketball
-  subtitleBb: 'Automatically assign a duty team to each basketball home game.',
   autoDutyTeam: 'Duty team',
   bbScorer: 'Scorer (OTR1)',
   bbTimekeeper: 'Timekeeper (OTR1)',

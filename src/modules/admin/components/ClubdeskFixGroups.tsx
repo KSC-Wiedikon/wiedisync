@@ -250,7 +250,7 @@ export default function ClubdeskFixGroups({
       step={step}
       total={total}
       title={title}
-      description={description || t('cdFixDescription')}
+      description={description}
       icon={Wrench}
       // ⚠ Only while a run is in flight or has just finished. A bar over the class
       // checkboxes would be a progress claim about a person choosing what to fix.

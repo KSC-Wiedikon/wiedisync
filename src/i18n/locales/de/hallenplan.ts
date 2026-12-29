@@ -1,7 +1,5 @@
 export default {
   title: 'Hallenplan',
-  subtitleDay: 'Tagesansicht der Hallenbelegung',
-  subtitleWeek: 'Wochenansicht der Hallenbelegung',
 
   // Slot form
   hall: 'Halle',
@@ -41,13 +39,13 @@ export default {
   editSlot: 'Slot bearbeiten',
   editSlotTitle: 'Slot bearbeiten',
   newSlotTitle: 'Neuer Slot',
-  deleteSlotConfirm: 'Bist du sicher, dass du diesen Slot löschen willst?',
+  deleteSlotConfirm: 'Diesen Slot löschen?',
   extraHalls: 'Zusätzliche Hallen',
   addExtraHall: 'Halle hinzufügen',
   removeExtraHall: 'Halle entfernen',
   extraHallFrom: 'Ab',
   extraHallUntil: 'Bis',
-  extraHallsHint: 'Ein Slot, ein Training. Zeiten leer lassen, um die Halle für den ganzen Slot zu nutzen.',
+  extraHallsHint: 'Leere Zeiten = ganzer Slot',
   extraHallWindowInvalid: 'Die Zeit einer zusätzlichen Halle muss innerhalb der Slot-Zeit liegen',
   selectPlaceholder: '-- Auswählen --',
 
@@ -63,8 +61,8 @@ export default {
   addNewClosure: 'Neue Sperrung',
   editClosure: 'Sperrung bearbeiten',
   noClosures: 'Keine aktiven Sperrungen',
-  deleteClosureConfirm: 'Bist du sicher, dass du diese Hallensperrung löschen willst?',
-  closuresSubtitle: 'Tage, an denen eine Halle geschlossen ist. Eine Sperrung blendet die Halle im Hallenplan aus, erscheint im Kalender und im iCal-Feed, sperrt dort Heimspiele und sagt Trainings an diesen Tagen ab.',
+  deleteClosureConfirm: 'Diese Hallensperrung löschen?',
+  closuresSubtitle: 'Sperrt Heimspiele und sagt Trainings an diesen Tagen ab.',
   closuresScopeUpcoming: 'Bevorstehend',
   closuresScopeAll: 'Alle',
   closuresColDates: 'Daten',
@@ -73,11 +71,11 @@ export default {
   closureUpdatedToast_one: 'Sperrung aktualisiert: {{range}}, 1 Halle',
   closureUpdatedToast_other: 'Sperrung aktualisiert: {{range}}, {{count}} Hallen',
   closureDeletedToast: 'Sperrung gelöscht',
-  closureSyncOwnedWarning: 'Diese Quelle wird von einem automatischen Sync verwaltet: Eine hier gespeicherte Sperrung wird beim nächsten Lauf wieder gelöscht. Nimm «Admin» oder «Hauswart» für eine manuelle Sperrung.',
+  closureSyncOwnedWarning: 'Der nächste Sync löscht sie wieder. Nimm «Admin» oder «Hauswart».',
 
   // Hall-administration calendar (gcal) — per-entry closure override
   gcalEntriesTitle: 'Kalender der Hallenverwaltung',
-  gcalEntriesSubtitle: 'Was die Hallenverwaltung in diesen Kalender stellt, gilt erst, wenn du es freigibst. Ein freigegebener Eintrag sperrt die genannten Hallen ganztägig. Hat er an einem Tag eine Start- und Endzeit, reserviert er nur diese Hallen für diese Zeit und kürzt oder streicht nur die betroffenen Trainings. Lehnst du ihn ab, passiert nichts. Verschiebt die Hallenverwaltung einen Eintrag, landet er wieder hier.',
+  gcalEntriesSubtitle: 'Ohne deine Freigabe passiert nichts. Freigeben kürzt Trainings oder sagt sie ab.',
   gcalEntriesEmpty: 'Keine bevorstehenden Einträge der Hallenverwaltung',
   gcalColEntry: 'Eintrag',
   gcalColStatus: 'Status',
@@ -109,7 +107,7 @@ export default {
   gcalPushNotEligible: '—',
   gcalPushAction: 'Publizieren',
   gcalPushRemoveAction: 'Entfernen',
-  gcalPushConfirm: 'Diese Sperrung im Kalender der Hallenverwaltung publizieren? Sie sehen sie als KSCW-Belegung.',
+  gcalPushConfirm: 'Diese Sperrung im Kalender der Hallenverwaltung veröffentlichen?',
   gcalPushRemoveConfirm: 'Diese Sperrung aus dem Kalender der Hallenverwaltung entfernen?',
   gcalPushedToast: 'Im Hallenkalender publiziert',
   gcalPushRemovedToast: 'Aus dem Hallenkalender entfernt',
@@ -173,7 +171,7 @@ export default {
   claimSlotTitle: 'Hallenzeit beanspruchen',
   claimConfirm: 'Beanspruchen',
   claimRelease: 'Freigeben',
-  claimReleaseConfirm: 'Beanspruchung freigeben? Das Training wird damit auch abgesagt.',
+  claimReleaseConfirm: 'Slot freigeben und Training absagen?',
   claimAlreadyTaken: 'Dieser Slot wurde bereits beansprucht.',
   claimPastDate: 'Vergangene Slots können nicht beansprucht werden.',
   claimTeamLabel: 'Für Team',
@@ -197,7 +195,7 @@ export default {
   goToTrainings: 'Zu Trainings',
   goToGames: 'Zu Spiele',
   goToEvents: 'Zu den Events',
-  clubEventBookingHint: 'Von einem Vereinsevent gebucht. Trainings in dieser Halle während dieser Zeit werden automatisch gekürzt oder abgesagt.',
+  clubEventBookingHint: 'Trainings in dieser Zeit werden gekürzt oder abgesagt.',
 
   // Available slots
   slotsAvailable: '{{count}} Halle(n) frei',
@@ -226,11 +224,10 @@ export default {
   // Hallenverzeichnis (/admin/hallenplan/halls)
   hallsNav: 'Hallen',
   hallsTitle: 'Hallen verwalten',
-  hallsSubtitle: 'Die Orte, auf die jeder Hallenslot, jedes Training und jedes Heimspiel zeigt. Eine Halle muss hier existieren, bevor ein Team einen Slot darin bekommen kann.',
   addNewHall: 'Halle hinzufügen',
   editHall: 'Halle bearbeiten',
   hallName: 'Name',
-  hallNameHint: 'Bekannten Ort auswählen, um die Adresse zu übernehmen, oder einfach einen Namen eingeben.',
+  hallNameHint: 'Ein bekannter Ort füllt die Adresse aus.',
   hallNamePlaceholder: 'z.B. KWI A',
   hallAddress: 'Adresse',
   hallCity: 'Ort',

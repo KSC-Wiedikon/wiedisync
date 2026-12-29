@@ -265,7 +265,7 @@ export default function HouseholdsPage() {
   }
 
   const deleteHousehold = async (h: Household) => {
-    if (!(await confirm({ message: t('admin:householdDeleteConfirm', { name: h.name }), danger: true }))) return
+    if (!(await confirm({ message: t('admin:householdDeleteConfirm', { name: h.name }), confirmLabel: t('common:delete'), danger: true }))) return
     await run(async () => {
       await kscwApi(`/household/${h.id}`, { method: 'DELETE' })
       toast.success(t('admin:householdDeleted'))

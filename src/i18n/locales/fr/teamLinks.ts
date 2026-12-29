@@ -1,6 +1,6 @@
 export default {
   title: 'Liens d’équipes',
-  hint: 'Liez les équipes qui partagent des entraîneurs/joueurs. « Même heure » les garde ensemble ; « Heure différente » alerte en cas de chevauchement ; « Adjacent » les garde séparées mais à la suite.',
+  hint: 'Même heure : ensemble. Heure différente : pas de chevauchement. Adjacent : l\'un après l\'autre.',
   add: 'Ajouter un lien',
   teamA: 'Équipe',
   teamB: 'Équipe liée',

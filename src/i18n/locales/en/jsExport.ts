@@ -1,15 +1,14 @@
 export default {
   title: 'J+S export',
-  intro: 'Download the two Jugend+Sport CSV files (activities and attendance) for a team and season, ready to import into the Nationale Datenbank Sport.',
   howtoTitle: 'How to use',
-  howto1: 'Pick a season and a team, then download both CSV files.',
-  howto2: 'In the NDS, import the activities file first, then the attendance file. Importing activities replaces all activities and attendance already in that course.',
-  howto3: 'Everyone needs a J+S Personennummer. People without one are skipped and listed in a warning.',
-  formatNote: 'Files are semicolon-separated, UTF-8, with Swiss dot dates (dd.mm.yyyy). Per J+S rules, games carry no time, duration or location, and every training is reported as 90 minutes (J+S only accepts 60, 75 or 90).',
+  howto1: 'Pick season and team, download both files.',
+  howto2: 'Import activities first, then attendance. This replaces everything already in that course.',
+  howto3: 'People without a J+S number are skipped.',
+  formatNote: 'Every training counts as 90 minutes. Games have no time or location.',
   season: 'Season',
   from: 'From',
   to: 'To',
-  dateRangeHint: 'Defaults to the whole season. Narrow the range to control which activities and events are included.',
+  dateRangeHint: 'Default: the whole season',
   team: 'Team',
   sport: 'Sport',
   files: 'Files',
@@ -28,6 +27,5 @@ export default {
   exportError: 'Export failed. Please try again.',
   // EventForm toggle
   eventJsInScope: 'In scope for J+S',
-  eventJsInScopeHint: 'Include this event in the J+S activity and attendance export.',
   eventJsType: 'J+S activity type',
 } as const

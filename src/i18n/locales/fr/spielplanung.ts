@@ -27,7 +27,7 @@ export default {
   crossTeamBadge: {
     title: 'Conflits inter-équipes : {{count}}',
     aria: 'Conflits inter-équipes : {{count}}',
-    hint: 'Une équipe partageant des joueurs joue ce jour-là — cela bloque un créneau à domicile ici.',
+    hint: 'Une équipe avec des joueur·euses en commun joue ce jour-là.',
     kind: {
       game: 'Match',
       home: 'Match à domicile',
@@ -39,7 +39,6 @@ export default {
   },
   assignments: {
     title: 'Attributions Spielplaner',
-    hint: 'Assigne des membres à des équipes spécifiques pour qu’ils puissent gérer les matchs manuels de ces équipes. Les membres marqués comme Spielplaner pour tout le club (★) ont déjà accès à toutes les équipes.',
     member: 'Membre',
     memberPlaceholder: 'Choisir un membre',
     team: 'Équipe',
@@ -52,7 +51,7 @@ export default {
   },
   import: {
     title: 'Import en masse',
-    hint: 'Télécharge le modèle, saisis un match par ligne, puis téléverse le fichier pour l’aperçu. Les lignes avec des données manquantes ou inconnues seront ignorées.',
+    hint: 'Un match par ligne. Les lignes incomplètes sont ignorées.',
     downloadTemplate: 'Télécharger le modèle Excel',
     importing: 'Import en cours…',
     importNValid: 'Importer {{count}} match(s) valide(s)',
@@ -78,7 +77,6 @@ export default {
   },
   manualGame: {
     title: 'Ajouter un match manuel',
-    subtitle: 'Contourne le flux d\'invitation — l\'admin / Spielplaner saisit tout.',
     sport: 'Sport',
     team: 'Equipe',
     teamPlaceholder: 'Choisir une equipe',
@@ -101,7 +99,7 @@ export default {
     leaguePlaceholder: 'Optionnel',
     round: 'Tour',
     autoConfirmRsvp: 'Confirmation automatique',
-    autoConfirmRsvpHint: 'Remplace la valeur par défaut de l’équipe ({{def}}). Tous les membres éligibles démarrent confirmés ; ils doivent se désinscrire.',
+    autoConfirmRsvpHint: 'Réglage de l\'équipe : {{def}}',
     useTeamDefault: 'Valeur par défaut de l’équipe',
     on: 'Activé',
     off: 'Désactivé',
@@ -141,7 +139,7 @@ export default {
     deleteConfirmBody: 'Cette action est irréversible.',
     confirmDelete: 'Supprimer',
     cancel: 'Annuler',
-    svrzReadOnlyHint: 'Les détails officiels proviennent du SVRZ Game Center et ne peuvent pas être modifiés ici.',
+    svrzReadOnlyHint: 'Depuis le SVRZ Game Center, lecture seule',
     markAsComboAB: 'Marquer comme KWI A + B',
     unmarkCombo: 'Revenir à une seule salle',
   },

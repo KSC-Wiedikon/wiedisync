@@ -27,7 +27,7 @@ export default {
   crossTeamBadge: {
     title: 'Conflitti tra squadre: {{count}}',
     aria: 'Conflitti tra squadre: {{count}}',
-    hint: 'Una squadra con giocatori in comune gioca questo giorno — blocca uno slot casalingo qui.',
+    hint: 'Una squadra con giocatori/trici in comune gioca quel giorno.',
     kind: {
       game: 'Partita',
       home: 'Partita in casa',
@@ -39,7 +39,6 @@ export default {
   },
   assignments: {
     title: 'Assegnazioni Spielplaner',
-    hint: 'Assegna i membri a squadre specifiche perché possano gestire le partite manuali di quelle squadre. I membri contrassegnati come Spielplaner per tutto il club (★) hanno già accesso a tutte le squadre.',
     member: 'Membro',
     memberPlaceholder: 'Seleziona membro',
     team: 'Squadra',
@@ -52,7 +51,7 @@ export default {
   },
   import: {
     title: 'Importazione in blocco',
-    hint: 'Scarica il modello, inserisci una partita per riga, poi caricalo per l\'anteprima. Le righe con dati mancanti o sconosciuti verranno saltate.',
+    hint: 'Una partita per riga. Le righe incomplete vengono saltate.',
     downloadTemplate: 'Scarica il modello Excel',
     importing: 'Importazione…',
     importNValid: 'Importa {{count}} partite valide',
@@ -78,7 +77,6 @@ export default {
   },
   manualGame: {
     title: 'Aggiungi partita manuale',
-    subtitle: 'Salta il flusso di invito — admin / Spielplaner imposta tutto.',
     sport: 'Sport',
     team: 'Squadra',
     teamPlaceholder: 'Seleziona squadra',
@@ -101,7 +99,7 @@ export default {
     leaguePlaceholder: 'Opzionale',
     round: 'Turno',
     autoConfirmRsvp: 'Conferma automatica',
-    autoConfirmRsvpHint: 'Sovrascrivi il valore predefinito della squadra ({{def}}). Tutti i membri idonei partono come confermati; devono annullare se non possono venire.',
+    autoConfirmRsvpHint: 'Impostazione squadra: {{def}}',
     useTeamDefault: 'Predefinito della squadra',
     on: 'Attivata',
     off: 'Disattivata',
@@ -141,7 +139,7 @@ export default {
     deleteConfirmBody: 'Questa azione non può essere annullata.',
     confirmDelete: 'Elimina',
     cancel: 'Annulla',
-    svrzReadOnlyHint: 'I dettagli ufficiali provengono dal SVRZ Game Center e non possono essere modificati qui.',
+    svrzReadOnlyHint: 'Dal SVRZ Game Center, sola lettura',
     markAsComboAB: 'Contrassegna come KWI A + B',
     unmarkCombo: 'Torna alla palestra singola',
   },

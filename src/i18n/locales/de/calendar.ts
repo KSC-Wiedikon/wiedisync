@@ -12,10 +12,6 @@ export default {
 
   // Subtitles
   subtitleHall: 'Hallenbelegungsplan',
-  subtitleWeek: 'Wochenübersicht aller Termine',
-  subtitleMonth: 'Monatsübersicht aller Termine',
-  subtitleSchedule: 'Geplante & bestätigte Spiele deiner Teams',
-  subtitleList: 'Alle Termine in chronologischer Reihenfolge',
 
   // Filter modal
   clubWideHint: 'Zeige ausserdem die Spiele aller KSCW-Teams sowie deren Vereinsveranstaltungen an',
@@ -25,7 +21,6 @@ export default {
   filterTitle: 'Filter',
   filterCategories: 'Kategorien',
   showHiddenAbsences: 'Nicht-Verfügbarkeiten & nicht-blockierende Absenzen anzeigen',
-  showHiddenAbsencesHint: 'Standardmässig aus, weil sie den Kalender überladen und das übrige Team nicht betreffen.',
 
   // Filter groups
   filterGroupGames: 'Spiele',
@@ -69,10 +64,10 @@ export default {
   icalTeamFilter: 'Nach Team filtern',
   icalTeamHint: 'Leer = alle Teams',
   icalScopeMine: 'Mein Kalender',
-  icalScopeMineHint: 'Deine Teams, Aufgebote und Einsätze. Er passt sich an, wenn sich deine Teams ändern – du brauchst nie einen neuen Link.',
+  icalScopeMineHint: 'Deine Teams, Aufgebote und Einsätze',
   icalScopeTeams: 'Teams auswählen',
-  icalScopeTeamsHint: 'Nur die Teams, die du auswählst. Der Link bleibt gleich, wenn sich deine Teams ändern.',
-  icalMinePrivacyHint: 'Persönlicher Link – bitte privat halten. Er passt sich selbst an, wenn sich deine Teams ändern.',
+  icalScopeTeamsHint: 'Nur die Teams, die du auswählst',
+  icalMinePrivacyHint: 'Persönlicher Link: nicht weitergeben.',
   icalGenerateLink: 'Abo-Link erstellen',
   icalLinkReadyLabel: 'Abo-Link (in deine Kalender-App kopieren):',
   icalCopyLink: 'Kopieren',
@@ -80,7 +75,7 @@ export default {
   icalCopyFailed: 'Kopieren fehlgeschlagen – Link markieren und manuell kopieren',
   icalOpenInApp: 'Oder direkt in deiner Kalender-App öffnen',
   icalSubscribeHint:
-    'Füge diesen Link in deine Kalender-App ein, um zu abonnieren. Er bleibt automatisch aktuell. Google Kalender: Weitere Kalender → Per URL. Apple Kalender: Ablage → Kalenderabo hinzufügen.',
+    'Google: Weitere Kalender → Per URL. Apple: Ablage → Neues Kalenderabonnement.',
   // Table columns
   colType: 'Typ',
   colTitle: 'Titel',
@@ -92,10 +87,9 @@ export default {
   sourceScorerDuty: 'Meine Einsätze',
   typeScorerDuty: 'Schreibereinsatz',
   icalDutiesTitle: 'Deine Schreibereinsätze',
-  icalDutiesHint: 'Abonniere einen persönlichen Kalender, der deine Schreiber- und Täfeler-Einsätze automatisch einträgt.',
   icalDutiesGenerate: 'Persönlichen Link erstellen',
-  icalDutiesIncludedHint: 'Deine eigenen Schreiber-/Offiziellen-Einsätze sind in diesem Abo immer enthalten.',
-  icalDutiesPrivacyHint: 'Persönlicher Link – bitte privat halten. Er zeigt nur deinen Einsatzplan (keine persönlichen Daten).',
+  icalDutiesIncludedHint: 'Deine Einsätze sind immer dabei.',
+  icalDutiesPrivacyHint: 'Persönlicher Link: nicht weitergeben.',
   icalDutiesError: 'Persönlicher Link konnte nicht erstellt werden.',
 
   // Detailmodal + Rasterüberlagerungen

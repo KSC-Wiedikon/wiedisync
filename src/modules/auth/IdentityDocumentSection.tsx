@@ -274,7 +274,7 @@ export default function IdentityDocumentSection() {
 
   const handleDelete = async () => {
     if (memberId == null) return
-    if (!(await confirm({ message: t('idDeleteConfirm'), danger: true, hold: true }))) return
+    if (!(await confirm({ message: t('idDeleteConfirm'), confirmLabel: t('common:delete'), danger: true, hold: true }))) return
     setBusy(true)
     try {
       await kscwApi(`/identity/document/${memberId}`, { method: 'DELETE' })

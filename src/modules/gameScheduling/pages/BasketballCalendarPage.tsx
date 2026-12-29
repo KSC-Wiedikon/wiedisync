@@ -164,7 +164,7 @@ export function BasketballCalendarPanel({
    * so leaving it up would show the row that no longer exists.
    */
   async function handleDelete(fx: BbFixture) {
-    if (!(await confirm({ message: t('deleteFixtureConfirm', { opponent: fx.opponent || '—' }), danger: true }))) return
+    if (!(await confirm({ message: t('deleteFixtureConfirm', { opponent: fx.opponent || '—' }), confirmLabel: t('common:delete'), danger: true }))) return
     setDeletingId(fx.id)
     try {
       await removeGame(fx.id)

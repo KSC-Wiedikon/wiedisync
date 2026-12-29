@@ -12,10 +12,6 @@ export default {
 
   // Subtitles
   subtitleHall: 'Hallebelegigsplan',
-  subtitleWeek: 'Wucheübersicht vo allne Termin',
-  subtitleMonth: 'Monetsübersicht vo allne Termin',
-  subtitleSchedule: 'Vorgschlageni & bestätigti Spiel vo dine Teams',
-  subtitleList: 'Alli Termin i chronologischer Reihefolg',
 
   // Filter modal
   clubWideHint: 'Zeig au d Spiel vo allne KSCW-Teams und ihri Vereinsaaläss',
@@ -25,7 +21,6 @@ export default {
   filterTitle: 'Filter',
   filterCategories: 'Kategorie',
   showHiddenAbsences: 'Verhinderige & nöd-blockierendi Absänze aazeige',
-  showHiddenAbsencesHint: 'Standardmässig us — si überladed de Kaländer und betreffed s restliche Team nöd.',
 
   // Filter groups
   filterGroupGames: 'Spiel',
@@ -69,10 +64,10 @@ export default {
   icalTeamFilter: 'Nach Team filtere',
   icalTeamHint: 'Leer = alli Teams',
   icalScopeMine: 'Min Kaländer',
-  icalScopeMineHint: 'Dini Teams, Ufgebot und Iisätz. Er passt sich aa, wänn sich dini Teams ändered — du bruuchsch nie en neue Link.',
+  icalScopeMineHint: 'Dini Teams, Ufgebot und Iisätz',
   icalScopeTeams: 'Teams uswähle',
-  icalScopeTeamsHint: 'Nur d Teams, wo du uswählsch. De Link bliibt gliich, wänn sich dini Teams ändered.',
-  icalMinePrivacyHint: 'Persönliche Link — bitte privat halte. Er passt sich sälber aa, wänn sich dini Teams ändered.',
+  icalScopeTeamsHint: 'Nur d Teams, wo du uswählsch',
+  icalMinePrivacyHint: 'Persönliche Link: nöd wiitergäh.',
   icalGenerateLink: 'Abo-Link erstelle',
   icalLinkReadyLabel: 'Abo-Link (i dini Kaländer-App kopiere):',
   icalCopyLink: 'Kopiere',
@@ -80,7 +75,7 @@ export default {
   icalCopyFailed: 'Kopiere hät nöd klappt — Link markiere und vo Hand kopiere',
   icalOpenInApp: 'Oder direkt i dinere Kaländer-App ufmache',
   icalSubscribeHint:
-    'Füeg de Link i dini Kaländer-App ii, zum abonniere — er bliibt automatisch aktuell. Google Kalender: Weitere Kalender → Per URL. Apple Kalender: Ablage → Neues Kalenderabonnement.',
+    'Google: Weiteri Kaländer → Per URL. Apple: Ablage → Neus Kaländerabo.',
   colType: 'Typ',
   colTitle: 'Titel',
   colTime: 'Ziit',
@@ -89,10 +84,9 @@ export default {
   sourceScorerDuty: 'Mini Iisätz',
   typeScorerDuty: 'Schriiberiisatz',
   icalDutiesTitle: 'Dini Schriiberiisätz',
-  icalDutiesHint: 'Abonnier en persönliche Kaländer, wo dini Schriiber- und Täfeler-Iisätz automatisch iiträit.',
   icalDutiesGenerate: 'Persönliche Link erstelle',
-  icalDutiesIncludedHint: 'Dini eigete Schriiber-/Offizielle-Iisätz sind i dem Abo immer debii.',
-  icalDutiesPrivacyHint: 'Persönliche Link — bitte privat halte. Er zeigt nur din Iisatzplan (kei persönliche Date).',
+  icalDutiesIncludedHint: 'Dini Iisätz sind immer debii.',
+  icalDutiesPrivacyHint: 'Persönliche Link: nöd wiitergäh.',
   icalDutiesError: 'Din persönliche Link hät nöd chöne erstellt werde.',
 
   // Detailmodal + Raster

@@ -238,7 +238,7 @@ function RulesPanel({ accounts, canWrite }: { accounts: LedgerAccount[]; canWrit
   const [editing, setEditing] = useState<Partial<BankRule> | null>(null)
   const refresh = () => qc.invalidateQueries({ queryKey: ['finance'] })
   async function remove(r: BankRule) {
-    if (!(await confirm({ message: t('bkRuleDeleteSure', { name: r.name }), danger: true }))) return
+    if (!(await confirm({ message: t('bkRuleDeleteSure', { name: r.name }), confirmLabel: t('common:delete'), danger: true }))) return
     try { await deleteBankRule(r.id); refresh() } catch (e) { toast.error(apiErr(e, t('ledActionError'))) }
   }
   const dirLabel = (d: string) => t(`bkDir_${d}`)

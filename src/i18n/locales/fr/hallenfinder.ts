@@ -1,7 +1,7 @@
 export default {
   title: 'Recherche de salles',
   subtitle: 'Salles de sport libres de la ville de Zurich pour la saison',
-  intro: 'Salles municipales avec un créneau récurrent libre sur toute la saison d\'hiver. La disponibilité est mise en cache chaque nuit depuis l\'outil de réservation de la ville ; les semaines de vacances scolaires sont exclues.',
+  intro: 'Libres tout l\'hiver, hors vacances scolaires. Mis à jour chaque nuit.',
   filters: {
     weekday: 'Jour de la semaine',
     startFrom: 'Dès',
@@ -59,7 +59,7 @@ export default {
   lastUpdated: 'Données actualisées {{ago}}',
   neverUpdated: 'Pas encore synchronisé',
   noData: 'Pas encore de données de disponibilité — la synchronisation nocturne n\'a pas encore eu lieu.',
-  noResults: 'Avec ces filtres, aucune salle n\'est libre toute la saison. Essaie une durée plus courte ou un début plus tardif.',
+  noResults: 'Rien de libre. Essaie plus court ou plus tard.',
   loading: 'Chargement des disponibilités…',
   error: 'Impossible de charger les disponibilités.',
   resultCount_one: '{{count}} salle',

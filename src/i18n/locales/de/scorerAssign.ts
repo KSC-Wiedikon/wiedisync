@@ -21,18 +21,17 @@ export default {
   overviewDownloadError: 'Die Excel-Datei konnte nicht erstellt werden.',
 
   title: 'Schreiber-Zuteilung',
-  subtitle: 'Automatische Zuteilung von Schreiber- und Täfeler-Teams zu Heimspielen.',
 
   // Actions
   runAlgorithm: 'Algorithmus starten',
   rerun: 'Neu berechnen',
-  rerunHint: 'Die Zuteilung von Grund auf neu berechnen. Bereits ausgerollte Spiele bleiben; nicht gespeicherte manuelle Änderungen hier gehen verloren.',
-  rerunConfirm: 'Die ganze Zuteilung neu berechnen? Bereits ausgerollte Spiele bleiben, nicht gespeicherte manuelle Änderungen hier gehen verloren.',
-  runLockedHint: 'Es ist bereits eine Zuteilung geladen – mit «Neu berechnen» erneut ausführen.',
+  rerunHint: 'Ausgerollte Spiele bleiben',
+  rerunConfirm: 'Alles neu berechnen? Nicht gespeicherte Änderungen gehen verloren.',
+  runLockedHint: 'Nimm «Neu berechnen»',
   saveAll: 'Alle speichern',
   downloadXlsx: 'Excel herunterladen',
   uploadCorrected: 'Korrigierte hochladen',
-  uploadHint: 'Eine korrigierte Excel zurück in den Entwurf übernehmen – Zeilen werden über die Spielnummer zugeordnet.',
+  uploadHint: 'Zuordnung über die Spielnummer',
   uploadApplied: '{{count}} Zuteilungen aus der Datei übernommen.',
   uploadUnmatched: '{{count}} Zeile(n) ohne passende Spielnummer.',
   uploadUnknownTeams: 'Unbekannte(s) Team(s): {{names}}.',
@@ -44,7 +43,7 @@ export default {
   uploadStale: 'Die App wurde aktualisiert – bitte Seite neu laden und erneut versuchen.',
   rollOut: 'Ausrollen',
   rollingOut: 'Wird ausgerollt...',
-  rollOutHint: 'Diese Dienste definitiv in die Spiele schreiben',
+  rollOutHint: 'Schreibt die Einsätze in die Spiele',
   draftSaved: 'Entwurf gespeichert',
   saving: 'Speichern...',
   running: 'Berechne...',
@@ -79,11 +78,11 @@ export default {
   ownGames: 'Spiele',
   totalCount: 'Total',
   refereesCount: 'Schiris',
-  refereesHint: 'Schiedsrichter-Lizenzen im Team. Jede zählt als bereits geleisteter Dienst (max. 2), daher machen schiri-starke Teams weniger Schreiber-Dienste.',
+  refereesHint: 'Jede Lizenz zählt als ein Einsatz (max. 2)',
   refereesCapped: '{{count}} Schiri-Lizenzen → als {{credit}} angerechnet (begrenzt)',
   creditCount: 'Gutschrift',
-  creditHint: 'Manuelle Dienst-Gutschrift: Dienste, von denen das Team befreit ist (höher = weniger Dienste).',
-  creditFootnote: 'Schiris und Gutschrift verringern beide, wie oft ein Team gewählt wird (je −10 Punkte). Die Schiri-Gutschrift ist automatisch (max. 2); die Gutschrift ist deine manuelle Ergänzung. Nach einer Änderung den Algorithmus erneut starten.',
+  creditHint: 'Höher = weniger Einsätze',
+  creditFootnote: 'Credit geändert? Algorithmus neu starten.',
   creditSaveError: 'Gutschrift konnte nicht gespeichert werden.',
 
   // Status
@@ -96,7 +95,7 @@ export default {
   liveOfficials: 'Offizielle',
   liveStarted: 'Begonnen – gesperrt',
   discardDraft: 'Entwurf verwerfen',
-  discardDraftConfirm: 'Diesen Entwurf verwerfen? Die auf den Spielen gespeicherten Einsätze bleiben unverändert.',
+  discardDraftConfirm: 'Entwurf verwerfen? Gespeicherte Einsätze bleiben.',
   assignmentsDone: 'Zuteilung abgeschlossen. {{assigned}} von {{total}} Spielen zugewiesen.',
   saveSuccess: '{{count}} Spiele aktualisiert.',
   saveError: 'Fehler beim Speichern.',
@@ -128,7 +127,6 @@ export default {
   reason_weekendFree: 'Wochenende frei (+{{points}})',
 
   // Basketball
-  subtitleBb: 'Automatische Zuteilung eines Einsatzteams zu jedem Basketball-Heimspiel.',
   autoDutyTeam: 'Einsatzteam',
   bbScorer: 'Anschreiber/in (OTR1)',
   bbTimekeeper: 'Zeitnehmer/in (OTR1)',

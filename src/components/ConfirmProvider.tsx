@@ -20,10 +20,10 @@ import { createContext, useContext } from 'react'
  */
 
 export interface ConfirmOptions {
-  /** Optional heading; falls back to a generic "Please confirm". */
+  /** Optional heading; without it the question in `message` is the heading. */
   title?: string
   message: string
-  /** Override the confirm button label (defaults to "Confirm"). */
+  /** Name the action on the confirm button. Without title and label the answers are Yes / No. */
   confirmLabel?: string
   /** Red confirm button for destructive actions. */
   danger?: boolean
@@ -40,6 +40,12 @@ export interface PromptOptions {
   /** Ask for a numeric PIN of this many digits: masked, digits only, and the
    *  confirm button stays disabled until it is complete. */
   pin?: number
+}
+
+/** A message without its own title: the question becomes the title, the rest stays the message. */
+export function splitQuestion(text: string): { title?: string; message: string } {
+  const end = text.indexOf('?') + 1
+  return end ? { title: text.slice(0, end), message: text.slice(end).trim() } : { message: text }
 }
 
 export type ConfirmFn = (opts: ConfirmOptions) => Promise<boolean>

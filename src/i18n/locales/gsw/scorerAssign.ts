@@ -21,18 +21,17 @@ export default {
   overviewDownloadError: 'D Excel-Datei hät nöd chöne erstellt werde.',
 
   title: 'Schriiber-Zueteilig',
-  subtitle: 'Automatischi Zueteilig vo Schriiber- und Täfeler-Teams zu Heimspiel.',
 
   // Actions
   runAlgorithm: 'Algorithmus starte',
   rerun: 'Neu rächne',
-  rerunHint: 'D Zueteilig vo Grund uf neu rächne. Scho usgrollti Spiel bliibed; nöd gspeicherti manuelli Änderige da gönd verlore.',
-  rerunConfirm: 'Di ganz Zueteilig neu rächne? Scho usgrollti Spiel bliibed, nöd gspeicherti manuelli Änderige da gönd verlore.',
-  runLockedHint: 'Es isch scho e Zueteilig glade — mit «Neu rächne» nomal laufe laa.',
+  rerunHint: 'Usgrollti Spiel bliibed',
+  rerunConfirm: 'Alles neu rächne? Nöd gspeicherti Änderige gönd verlore.',
+  runLockedHint: 'Nimm «Neu rächne»',
   saveAll: 'Alli speichere',
   downloadXlsx: 'Excel abelade',
   uploadCorrected: 'Korrigierti ufelade',
-  uploadHint: 'E korrigierti Excel zrugg i de Entwurf übernäh — d Ziile werded über d Spielnummere zuegordnet.',
+  uploadHint: 'Zueordnig über d Spielnummere',
   uploadApplied: '{{count}} Zueteilige us de Datei übernoh.',
   uploadUnmatched: '{{count}} Ziile ohni passendi Spielnummere.',
   uploadUnknownTeams: 'Unbekannti Team(s): {{names}}.',
@@ -44,7 +43,7 @@ export default {
   uploadStale: 'D App isch aktualisiert worde — bitte d Siite neu lade und nomal probiere.',
   rollOut: 'Usrolle',
   rollingOut: 'Wird usgrollt...',
-  rollOutHint: 'Die Dienst definitiv i d Spiel schriibe',
+  rollOutHint: 'Schriibt d Iisätz i d Spiel',
   draftSaved: 'Entwurf gspeicheret',
   saving: 'Speichere...',
   running: 'Rächne...',
@@ -79,11 +78,11 @@ export default {
   ownGames: 'Spiel',
   totalCount: 'Total',
   refereesCount: 'Schiris',
-  refereesHint: 'Schiri-Lizänze im Team. Jedi zellt als scho gleischtete Dienst (max. 2), drum mached schiri-starchi Teams weniger Schriiberdienst.',
+  refereesHint: 'Jedi Lizänz zellt als ein Iisatz (max. 2)',
   refereesCapped: '{{count}} Schiri-Lizänze → als {{credit}} aagrechnet (begränzt)',
   creditCount: 'Guetschrift',
-  creditHint: 'Manuelli Dienst-Guetschrift: Dienst, vo dene s Team befreit isch (höcher = weniger Dienst).',
-  creditFootnote: 'Schiris und Guetschrift verchliinered beidi, wie oft es Team gwählt wird (je −10 Pünkt). D Schiri-Guetschrift isch automatisch (max. 2); d Guetschrift isch dini manuelli Ergänzig. Nach ere Änderig de Algorithmus nomal starte.',
+  creditHint: 'Höcher = weniger Iisätz',
+  creditFootnote: 'Credit gänderet? Algorithmus neu starte.',
   creditSaveError: 'D Guetschrift hät nöd chöne gspeicheret werde.',
 
   // Status
@@ -96,7 +95,7 @@ export default {
   liveOfficials: 'Offizielli',
   liveStarted: 'Aagfange – gsperrt',
   discardDraft: 'Entwurf verwerfe',
-  discardDraftConfirm: 'Dä Entwurf verwerfe? D Iisätz, wo uf de Spiel gspeicheret sind, bliibed wie si sind.',
+  discardDraftConfirm: 'Entwurf verwärfe? Gspeicherti Iisätz bliibed.',
   assignmentsDone: 'Zueteilig abgschlosse. {{assigned}} vo {{total}} Spiel zuegwiese.',
   saveSuccess: '{{count}} Spiel aktualisiert.',
   saveError: 'Fähler bim Speichere.',
@@ -128,7 +127,6 @@ export default {
   reason_weekendFree: 'Wuchenänd frei (+{{points}})',
 
   // Basketball
-  subtitleBb: 'Automatischi Zueteilig vomene Iisatz-Team zu jedem Basketball-Heimspiel.',
   autoDutyTeam: 'Iisatz-Team',
   bbScorer: 'Aaschriiber/in (OTR1)',
   bbTimekeeper: 'Ziitnehmer/in (OTR1)',

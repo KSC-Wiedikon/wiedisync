@@ -141,7 +141,6 @@ export default function BasketballSettingsPage() {
       <header className="flex flex-wrap items-end gap-4">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('settingsTitle')}</h1>
-          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{t('settingsSubtitle')}</p>
         </div>
         <label className="ml-auto flex flex-col gap-1 text-sm">
           <span className="font-medium text-muted-foreground">{t('season')}</span>

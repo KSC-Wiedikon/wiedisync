@@ -21,18 +21,17 @@ export default {
   overviewDownloadError: 'Impossibile creare il file Excel.',
 
   title: 'Assegnazione segnapunti',
-  subtitle: 'Assegna automaticamente le squadre di segnapunti e tabellone alle partite in casa.',
 
   // Actions
   runAlgorithm: 'Esegui algoritmo',
   rerun: 'Ricalcola',
-  rerunHint: 'Ricalcola l\'assegnazione da zero. Le partite già distribuite restano; le modifiche manuali non salvate qui vengono perse.',
-  rerunConfirm: 'Ricalcolare tutta l\'assegnazione? Le partite già distribuite restano, ma le modifiche manuali non salvate qui andranno perse.',
-  runLockedHint: 'È già caricata un\'assegnazione — usa «Ricalcola» per rieseguirla.',
+  rerunHint: 'Le partite distribuite restano',
+  rerunConfirm: 'Ricalcolare tutto? Le modifiche non salvate vanno perse.',
+  runLockedHint: 'Usa "Ricalcola"',
   saveAll: 'Salva tutto',
   downloadXlsx: 'Scarica Excel',
   uploadCorrected: 'Carica corretto',
-  uploadHint: 'Riapplica un Excel corretto alla bozza — le righe sono abbinate tramite il numero partita.',
+  uploadHint: 'Abbinato per numero di partita',
   uploadApplied: '{{count}} assegnazioni aggiornate dal file.',
   uploadUnmatched: '{{count}} riga/righe senza numero partita corrispondente.',
   uploadUnknownTeams: 'Squadra/e sconosciuta/e: {{names}}.',
@@ -44,7 +43,7 @@ export default {
   uploadStale: 'L\'app è stata aggiornata — aggiorna la pagina e riprova.',
   rollOut: 'Distribuisci',
   rollingOut: 'Distribuzione...',
-  rollOutHint: 'Inserisci i compiti nelle partite (ufficializza)',
+  rollOutHint: 'Scrive le mansioni nelle partite',
   draftSaved: 'Bozza salvata',
   saving: 'Salvataggio...',
   running: 'Calcolo...',
@@ -79,11 +78,11 @@ export default {
   ownGames: 'Partite',
   totalCount: 'Totale',
   refereesCount: 'Arbitri',
-  refereesHint: 'Licenze da arbitro nella squadra. Ognuna conta come un servizio già svolto (max. 2), quindi le squadre con molti arbitri fanno meno servizi di refertazione.',
+  refereesHint: 'Ogni licenza conta come una mansione (max. 2)',
   refereesCapped: '{{count}} licenze da arbitro → accreditate come {{credit}} (limitato)',
   creditCount: 'Credito',
-  creditHint: 'Credito servizi manuale: servizi da cui la squadra è esonerata (più alto = meno servizi).',
-  creditFootnote: 'Arbitri e Credito riducono entrambi la frequenza di selezione di una squadra (−10 punti ciascuno). Il credito arbitri è automatico (max. 2); il Credito è la tua regolazione manuale. Dopo una modifica, riavvia l\'algoritmo.',
+  creditHint: 'Più alto = meno mansioni',
+  creditFootnote: 'Credito modificato? Riavvia l\'algoritmo.',
   creditSaveError: 'Impossibile salvare il credito.',
 
   // Status
@@ -96,7 +95,7 @@ export default {
   liveOfficials: 'Ufficiali',
   liveStarted: 'Iniziata – bloccata',
   discardDraft: 'Scarta bozza',
-  discardDraftConfirm: 'Scartare questa bozza? I servizi già salvati sulle partite restano invariati.',
+  discardDraftConfirm: 'Scartare questa bozza? Le mansioni salvate restano.',
   assignmentsDone: 'Assegnazione completata. {{assigned}} di {{total}} partite assegnate.',
   saveSuccess: '{{count}} partite aggiornate.',
   saveError: 'Errore durante il salvataggio.',
@@ -128,7 +127,6 @@ export default {
   reason_weekendFree: 'Fine settimana libero (+{{points}})',
 
   // Basketball
-  subtitleBb: 'Assegna automaticamente una squadra di servizio a ogni partita di basket in casa.',
   autoDutyTeam: 'Squadra di servizio',
   bbScorer: 'Segnapunti (OTR1)',
   bbTimekeeper: 'Cronometrista (OTR1)',

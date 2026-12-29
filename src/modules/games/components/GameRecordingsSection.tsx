@@ -188,7 +188,6 @@ export default function GameRecordingsSection({ gameId, canManage, upcoming = fa
             </Button>
           )}
           <p className="text-xs text-muted-foreground">{t('recordingsHint')}</p>
-          {upcoming && <p className="text-xs text-muted-foreground">{t('recordingsLivestreamHint')}</p>}
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setEditing(false)} disabled={saving}>
               {t('recordingsCancel')}

@@ -355,7 +355,6 @@ export default function EventsPage() {
           <EmptyState
             icon={<PartyPopper className="h-10 w-10" />}
             title={t('noEvents')}
-            description={t('noEventsDescription')}
           />
         ) : shownRows.length === 0 ? (
           <EmptyState icon={<PartyPopper className="h-10 w-10" />} title={t('noSearchResults')} />
@@ -414,8 +413,7 @@ export default function EventsPage() {
         open={deletingId !== null}
         onClose={() => setDeletingId(null)}
         onConfirm={handleDelete}
-        title={t('deleteEvent')}
-        message={t('deleteConfirm')}
+        title={t('deleteConfirm')}
         confirmLabel={t('deleteEvent')}
         danger
       />

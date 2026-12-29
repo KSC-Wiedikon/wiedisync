@@ -1,6 +1,5 @@
 export default {
   title: 'Live',
-  subtitle: 'Suivez le match en direct depuis la salle.',
 
   // Statut de connexion / du match
   statusLive: 'En direct',
@@ -11,7 +10,7 @@ export default {
 
   // État vide
   noMatch: 'Aucun match en direct pour le moment',
-  noMatchHint: 'Cette page se met à jour automatiquement dès que le tableau d’affichage démarre un match.',
+  noMatchHint: 'Se met à jour automatiquement.',
 
   // Sport affiché
   sport_volleyball: 'Volleyball',
@@ -82,7 +81,7 @@ export default {
   nextSet: "Set suivant",
   finishMatch: "Terminer le match",
   reopenMatch: "Rouvrir le match",
-  finishEarlyConfirm: "Aucune équipe n’a encore gagné trois sets. Terminer quand même le match ?",
+  finishEarlyConfirm: 'Terminer le match ? Aucune équipe n’a encore gagné trois sets.',
   switchSides: "Changer de côté",
   switchDue: "8 points — changement de côté.",
   notNow: "Pas maintenant",

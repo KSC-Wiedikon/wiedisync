@@ -204,10 +204,10 @@ export default {
   cancelGameAction: 'Spiel absagen',
   cancelShortAction: 'Absagen',
   reinstateAction: 'Wiederherstellen',
-  cancelTrainingConfirm: 'Dieses Training absagen? Das Team wird benachrichtigt und der Hallenplatz für andere Teams freigegeben.',
-  cancelEventConfirm: 'Diesen Anlass absagen? Das Team wird benachrichtigt.',
-  cancelGameConfirm: 'Dieses Spiel absagen? Das Team wird benachrichtigt.',
-  reinstateTrainingConfirm: 'Dieses Training wiederherstellen? Es wird wieder aktiv und beansprucht den Hallenplatz erneut.',
+  cancelTrainingConfirm: 'Dieses Training absagen?',
+  cancelEventConfirm: 'Diesen Anlass absagen?',
+  cancelGameConfirm: 'Dieses Spiel absagen?',
+  reinstateTrainingConfirm: 'Dieses Training wieder ansetzen?',
   reinstateEventConfirm: 'Diesen Anlass wiederherstellen?',
   reinstateGameConfirm: 'Dieses Spiel wiederherstellen?',
   cancelReasonLabel: 'Grund (optional)',
@@ -236,7 +236,7 @@ export default {
 
   // Not found (catch-all route)
   notFoundTitle: 'Seite nicht gefunden',
-  notFoundText: 'Diese Seite gibt es nicht – oder nicht mehr. Vielleicht hat sich die Adresse geändert.',
+  notFoundText: 'Diese Seite gibt es nicht.',
   notFoundHome: 'Zur Startseite',
   notFoundBack: 'Zurück',
 
@@ -244,7 +244,7 @@ export default {
   sessionExpiredTitle: 'Sitzung abgelaufen',
   sessionExpiredText: 'Du wurdest abgemeldet. Melde dich neu an, um weiterzuarbeiten.',
   sessionExpiredAction: 'Neu anmelden',
-  appUpdatedRepeatAction: 'Wiedisync wurde auf die neueste Version aktualisiert – bitte die letzte Aktion wiederholen.',
+  appUpdatedRepeatAction: 'App aktualisiert. Bitte wiederhole die letzte Aktion.',
   householdAnsweringFor: 'Antwort für {{name}}',
   householdNotSetUp: 'Dieses Profil ist noch nicht eingerichtet – du bist wieder in deinem eigenen Konto',
   householdNotWhileActing: 'Nicht verfügbar, während du ein anderes Konto verwendest',
