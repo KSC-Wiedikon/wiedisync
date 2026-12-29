@@ -3,6 +3,7 @@ import Modal from '@/components/Modal'
 import { Switch } from '@/components/ui/switch'
 import CategoryMultiSelect from '../../components/CategoryMultiSelect'
 import TeamMultiSelect from '../../components/TeamMultiSelect'
+import { TeamPickerMulti } from '../../components/ui/TeamPicker'
 import { useTeams } from '../../hooks/useTeams'
 import { teamNameToColorKey } from '../../utils/teamColors'
 import { sourceColors } from './entryStyle'
@@ -23,9 +24,12 @@ interface CalendarFiltersProps {
    * saying it explicitly stops a future default from growing a picker there.
    */
   showTeamFilter?: boolean
+  followedTeamIds?: string[]
+  /** Set to offer "follow other teams". Admins never see it: they can pick any team. */
+  onFollowedChange?: (teamIds: string[]) => void
 }
 
-export default function CalendarFilters({ open, onClose, filters, onChange, allowedSources, userTeamIds, isAdmin, showTeamFilter }: CalendarFiltersProps) {
+export default function CalendarFilters({ open, onClose, filters, onChange, allowedSources, userTeamIds, isAdmin, showTeamFilter, followedTeamIds = [], onFollowedChange }: CalendarFiltersProps) {
   const { t } = useTranslation('calendar')
   const { t: tc } = useTranslation('common')
 
@@ -61,6 +65,10 @@ export default function CalendarFilters({ open, onClose, filters, onChange, allo
       return { value: team.id, label, colorKey, group: showGroups ? sportLabel : undefined }
     })
 
+  const followableTeams = teams
+    .filter((team) => !userTeamIds?.includes(team.id))
+    .map((team) => ({ id: team.id, label: team.name, sport: team.sport }))
+
   return (
     <Modal open={open} onClose={onClose} title={t('filterTitle')} size="sm">
       <div className="min-h-[14rem] space-y-5">
@@ -89,6 +97,19 @@ export default function CalendarFilters({ open, onClose, filters, onChange, allo
               selected={filters.selectedTeamIds}
               onChange={(ids) => onChange({ ...filters, selectedTeamIds: ids })}
               placeholder={tc('allTeams')}
+            />
+          </div>
+        )}
+
+        {onFollowedChange && !isAdmin && followableTeams.length > 0 && (
+          <div>
+            <p className="mb-1 text-xs font-medium text-muted-foreground">{t('followTeams')}</p>
+            <p className="mb-2 text-xs text-muted-foreground">{t('followTeamsHint')}</p>
+            <TeamPickerMulti
+              teams={followableTeams}
+              value={followedTeamIds.filter((id) => followableTeams.some((team) => team.id === id))}
+              onChange={onFollowedChange}
+              placeholder={t('followTeamsAdd')}
             />
           </div>
         )}
