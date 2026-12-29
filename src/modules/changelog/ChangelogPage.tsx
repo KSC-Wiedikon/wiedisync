@@ -4,7 +4,7 @@ import { Coffee, ScrollText } from 'lucide-react'
 import { Badge } from '../../components/ui/badge'
 import { useDonateVisible } from '../support/donateConfig'
 
-const APP_VERSION = '2.81.0'
+const APP_VERSION = '2.82.0'
 
 interface ChangelogEntry {
   version: string
@@ -13,6 +13,14 @@ interface ChangelogEntry {
 }
 
 const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.82.0',
+    date: '29.12.2026',
+    sections: [
+      { title: 'Added', items: ['In the calendar you can follow other KSCW teams: open the filter and add a team, and its games appear in your calendar on that device.'] },
+      { title: 'Changed', items: ['Panels that slide up on the phone now have a close button.'] },
+    ],
+  },
   {
     version: '2.81.0',
     date: '29.12.2026',
