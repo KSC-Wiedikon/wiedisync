@@ -219,8 +219,6 @@ export default function ClubdeskNeedsSync({
               <RefreshCw className="h-4 w-4" />{t('cdNeedsSyncTitle')}
             </CardTitle>
             <CardDescription>
-              {t('cdNeedsSyncDescription')}
-              {' '}
               {/* One nowrap span per timestamp, not one around both: a date must
                   never split across lines, but the pair together is wider than a
                   phone and clipped the description at the card edge. */}

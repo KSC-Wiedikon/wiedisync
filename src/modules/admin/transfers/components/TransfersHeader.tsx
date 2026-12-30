@@ -52,7 +52,6 @@ export function TransfersHeader({ isFetching, onRefresh, hidden, u20Count }: {
     <div className="mb-4 flex flex-wrap items-start gap-3">
       <div className="min-w-0 flex-[1_1_16rem]">
         <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('trTitle')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('trDescription')}</p>
         {hiddenTotal > 0 && (
           <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground/80">
             {t('trHiddenSummary', { count: hiddenTotal })}

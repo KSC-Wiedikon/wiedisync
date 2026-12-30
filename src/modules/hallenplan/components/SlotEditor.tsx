@@ -209,7 +209,7 @@ export default function SlotEditor({
   }
 
   async function handleDelete() {
-    if (!slot || !(await confirm({ message: t('deleteSlotConfirm'), danger: true }))) return
+    if (!slot || !(await confirm({ message: t('deleteSlotConfirm'), confirmLabel: t('common:delete'), danger: true }))) return
     setIsSaving(true)
     try {
       await deleteRecord('hall_slots', slot.id)

@@ -229,7 +229,6 @@ export default function BasketballPrepPage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('prepTitle')}</h1>
-        <p className="max-w-3xl text-sm text-muted-foreground">{t('subtitle')}</p>
       </header>
 
       {/* The 17-Aug submission deadline + where the workbook goes (document D). */}
@@ -261,7 +260,6 @@ export default function BasketballPrepPage() {
               <option key={tm.id} value={tm.id}>{tm.name}</option>
             ))}
           </select>
-          <span className="max-w-xs text-xs text-muted-foreground">{t('teamDrivesWindow')}</span>
         </label>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => doExport('team')} disabled={exporting || !teamId}>

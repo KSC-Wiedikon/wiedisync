@@ -1,6 +1,6 @@
 export default {
   title: 'Team links',
-  hint: 'Link teams that share coaches/players. “Same time” keeps them together; “Different time” warns if they overlap; “Adjacent” keeps them apart but back-to-back.',
+  hint: 'Same time: together. Different time: no overlap. Adjacent: back-to-back.',
   add: 'Add link',
   teamA: 'Team',
   teamB: 'Linked team',

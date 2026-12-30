@@ -115,7 +115,7 @@ export default function TeamsPage() {
         <EmptyState
           icon={<Users className="h-10 w-10" />}
           title={hasElevatedAccess ? t('noTeams') : t('noTeamMembership')}
-          description={hasElevatedAccess ? t('noTeamsDescription') : t('noTeamMembershipDescription')}
+          description={hasElevatedAccess ? t('noTeamsDescription') : undefined}
           action={
             !hasElevatedAccess ? (
               <Button onClick={() => setJoinOpen(true)}>

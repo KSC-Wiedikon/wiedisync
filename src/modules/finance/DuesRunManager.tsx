@@ -105,7 +105,7 @@ export default function DuesRunManager({ fiscalYearId, fiscalYearLabel }: { fisc
     } catch (e) { setRErr(apiErr(e, t('duesRateSaveError'))) } finally { setRBusy(false) }
   }
   async function removeRate(id: number) {
-    if (!(await confirm({ message: t('duesRateDeleteSure'), danger: true }))) return
+    if (!(await confirm({ message: t('duesRateDeleteSure'), confirmLabel: t('common:delete'), danger: true }))) return
     setRErr('')
     try { await deleteDuesRate(id); await refetchRates() } catch (e) { setRErr(apiErr(e, t('ledActionError'))) }
   }

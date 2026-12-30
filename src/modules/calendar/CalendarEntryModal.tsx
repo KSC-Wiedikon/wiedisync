@@ -503,7 +503,7 @@ function CalendarRsvp({
       {pendingStatus && (!deadlinePassed || lateDecline) && (
         <div className="space-y-2 rounded-xl border border-hairline bg-surface-sunken p-3">
           <p className="text-xs font-medium text-foreground/85">
-            {statusLabels[pendingStatus]} — {t('requireNoteIfAbsentHint')}
+            {statusLabels[pendingStatus]} — {t('noteRequiredError')}
           </p>
           <textarea
             value={noteText}

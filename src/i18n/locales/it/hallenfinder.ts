@@ -1,7 +1,7 @@
 export default {
   title: 'Trova palestre',
   subtitle: 'Palestre libere della città di Zurigo per la stagione',
-  intro: 'Palestre comunali con una fascia ricorrente libera per tutta la stagione invernale. La disponibilità viene aggiornata ogni notte dal sistema di prenotazione della città; le settimane di vacanze scolastiche sono escluse.',
+  intro: 'Libere tutto l\'inverno, senza le vacanze scolastiche. Aggiornato ogni notte.',
   filters: {
     weekday: 'Giorno della settimana',
     startFrom: 'Dalle',
@@ -59,7 +59,7 @@ export default {
   lastUpdated: 'Dati aggiornati {{ago}}',
   neverUpdated: 'Non ancora sincronizzato',
   noData: 'Ancora nessun dato di disponibilità — la sincronizzazione notturna non è ancora stata eseguita.',
-  noResults: 'Con questi filtri nessuna palestra è libera per l\'intera stagione. Prova con una durata più breve o un inizio più tardi.',
+  noResults: 'Niente di libero. Prova una durata più breve o un inizio più tardi.',
   loading: 'Caricamento disponibilità…',
   error: 'Impossibile caricare la disponibilità.',
   resultCount_one: '{{count}} palestra',

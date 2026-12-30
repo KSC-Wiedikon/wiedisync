@@ -10,7 +10,7 @@ export default {
     sendTo_other: 'Invia a {{count}} persone',
     sending: 'Invio…',
     confirmTitle: 'Inviare il broadcast?',
-    confirm: 'Stai inviando a {{count}} persona/e. Continuare?',
+    confirm: 'Inviare a {{count}} persona/e?',
     confirmCta: 'Invia',
   },
   channels: {

@@ -1,7 +1,7 @@
 export default {
   title: 'Hallenfinder',
   subtitle: 'Freie Sporthallen der Stadt Zürich für die Saison',
-  intro: 'Städtische Hallen mit einem freien wiederkehrenden Termin über die Wintersaison. Die Verfügbarkeit wird nächtlich aus dem städtischen Buchungstool zwischengespeichert; Schulferienwochen sind ausgenommen.',
+  intro: 'Den ganzen Winter frei, ohne Schulferien. Jede Nacht aktualisiert.',
   filters: {
     weekday: 'Wochentag',
     startFrom: 'Ab',
@@ -36,7 +36,7 @@ export default {
   lastUpdated: 'Daten aktualisiert {{ago}}',
   neverUpdated: 'Noch nicht synchronisiert',
   noData: 'Noch keine Verfügbarkeitsdaten – die nächtliche Synchronisation ist noch nicht gelaufen.',
-  noResults: 'Mit diesen Filtern ist keine Halle die ganze Saison frei. Versuche eine kürzere Dauer oder einen späteren Start.',
+  noResults: 'Nichts frei. Versuch es kürzer oder mit späterem Start.',
   loading: 'Verfügbarkeit wird geladen…',
   error: 'Verfügbarkeit konnte nicht geladen werden.',
   resultCount_one: '{{count}} Halle',

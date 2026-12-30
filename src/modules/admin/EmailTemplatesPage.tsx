@@ -161,7 +161,6 @@ export default function EmailTemplatesPage() {
         <Mail className="h-6 w-6 text-primary" />
         <div className="flex-1">
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('etTitle')}</h1>
-          <p className="text-sm text-muted-foreground">{t('etSubtitle')}</p>
         </div>
       </div>
 
@@ -313,7 +312,6 @@ function SentTab({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">{t('etSentNote')}</p>
       <div className="overflow-x-auto rounded-2xl border border-hairline bg-card shadow-card">
         <Table>
           <TableHeader>

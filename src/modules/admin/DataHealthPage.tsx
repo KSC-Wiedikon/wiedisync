@@ -854,9 +854,6 @@ export default function DataHealthPage() {
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             {t('dhTitle')}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t('dhDescription')}
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {lastCheck && (
@@ -1041,9 +1038,6 @@ export default function DataHealthPage() {
                     </div>
                     <p className="mb-2 text-sm font-medium text-foreground/85">
                       {t('dhEmptyTitle')}
-                    </p>
-                    <p className="mb-6 text-xs text-muted-foreground">
-                      {t('dhEmptyDescription')}
                     </p>
                     <Button type="button" onClick={runChecks} disabled={loading}>
                       {t('dhScan')}

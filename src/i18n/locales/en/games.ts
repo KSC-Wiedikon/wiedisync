@@ -1,7 +1,6 @@
 export default {
   searchPlaceholder: 'Search games: team, hall, date, game no.…',
   title: 'Games & results',
-  subtitle: 'Swiss Volley data: upcoming games, results, rankings.',
 
   // Tabs
   tabUpcoming: 'Upcoming',
@@ -40,9 +39,8 @@ export default {
   lossesClear: '0:3 / 1:3 losses',
   lossesNarrow: '2:3 losses',
   breakdownTotal: 'Total',
-  breakdownUnavailable: 'Detailed split will appear after rankings are synced again.',
+  breakdownUnavailable: 'Not available yet',
   scoreboardTitle: 'KSCW scoreboard',
-  scoreboardSubtitle: 'Best KSCW teams by season stats',
   scoreboardVolleyball: 'Volleyball',
   scoreboardBasketball: 'Basketball',
   scoreboardSeason: 'Season {{season}}',
@@ -116,7 +114,7 @@ export default {
   // "Duty is late" alarm (coach/TR only, near kickoff)
   dutyLateButton: '{{role}} is late: contact them',
   dutyLateConfirmTitle: 'Report {{role}} as late?',
-  dutyLateConfirmMessage: 'This emails {{name}}, the {{sport}} TK and the admin that they haven\'t arrived. Their contact details will stay visible here until the game starts.',
+  dutyLateConfirmMessage: '{{name}}, the {{sport}} TK and the admin get an email.',
   dutyLateConfirmCta: 'Report late & notify',
   dutyLateReported: 'Reported. {{name}} and the TK have been notified.',
   dutyLateBanner: 'Flagged late at {{time}} by {{name}}',
@@ -160,7 +158,7 @@ export default {
   // Game card actions
   editGame: 'Edit game',
   deleteGame: 'Delete game',
-  deleteConfirm: 'Are you sure you want to delete this game?',
+  deleteConfirm: 'Delete this game?',
   viewRoster: 'View roster',
 
   // Referee expenses
@@ -174,7 +172,7 @@ export default {
   refereeExpensesSaved: 'Saved',
   refereeExpensesEdit: 'Edit',
   refereeExpensesNotRecorded: 'Not recorded yet',
-  refereeExpensesReimbursed: 'Reimbursed by the club, so it can no longer be edited.',
+  refereeExpensesReimbursed: 'Reimbursed by the club',
   refereeExpensesTotal: 'Total (CHF)',
   refereeExpensesGboHint_one: 'GBO: {{count}} referee × (CHF {{fee}} fee + CHF {{travel}} travel) = CHF {{total}}',
   refereeExpensesGboHint_other: 'GBO: {{count}} referees × (CHF {{fee}} fee + CHF {{travel}} travel) = CHF {{total}}',
@@ -184,7 +182,7 @@ export default {
   refereeExpensesPerson: 'Person {{n}}',
   refereeExpensesShare: 'Share (CHF)',
   refereeExpensesRemovePerson: 'Remove person',
-  refereeExpensesChangedElsewhere: 'Someone else changed this fee in the meantime. The latest values are shown. Please check them.',
+  refereeExpensesChangedElsewhere: 'Someone else changed this fee. Please check it.',
 
 
   // Pre-game match sheet (coach / team responsible)
@@ -243,17 +241,17 @@ export default {
   // Show IDs (end-to-end encrypted identity documents)
   backToGame: 'Back to the game',
   idsTitle: 'Show IDs',
-  idsWindow: 'Identity documents can be shown from {{time}} until kickoff. They are decrypted on this device; the club cannot read them.',
+  idsWindow: 'From {{time}} until kickoff. Decrypted only on this device.',
   idsNoKickoff: 'This game has no kickoff time, so identity documents cannot be shown.',
-  idsUnlockHint: 'Enter your password to unlock your key on this device. You only need to do this once per device.',
+  idsUnlockHint: 'Enter your password (once per device).',
   idsPasswordPlaceholder: 'Your password',
   idsUnlock: 'Unlock',
   idsWrongPassword: 'Wrong password.',
   idsNoKey: 'You have no encryption key yet. Create one in your profile first.',
   idsPreload: 'Download for offline',
-  idsPreloadHint: 'Download the documents while you still have signal. Halls often have none.',
+  idsPreloadHint: 'Download now: halls often have no signal.',
   idsSheetSaved: 'No connection. Showing the match roster saved on {{time}}.',
-  idsSheetUnavailable: 'The match roster could not be loaded, and none is saved on this device. Press Download for offline before the game, while you have signal.',
+  idsSheetUnavailable: 'Match roster not loaded and not saved here. Download it before the game.',
   idsDownloaded_one: '{{count}} document downloaded and ready offline.',
   idsDownloaded_other: '{{count}} documents downloaded and ready offline.',
   idsNoEnvelope_one: '{{count}} player\'s ID cannot be opened by you. Ask a colleague to restore your access from the team page.',
@@ -278,14 +276,14 @@ export default {
   // Game guest invitations (migration 271) — opening a fixture to players from
   // outside the team's own roster.
   guestSectionTitle: 'Called up',
-  guestSectionHint: 'Open this game to another team or to individual players. They see it on their home page and calendar, and can reply here.',
+  guestSectionHint: 'Call up another team or single players.',
   guestCount_one: '{{count}} player',
   guestCount_other: '{{count}} players',
   guestStaffCount_one: '{{count}} staff',
   guestStaffCount_other: '{{count}} staff',
   guestOpenTo: 'Call up players',
   guestOpenToTeam: 'Open to a whole team',
-  guestOpenToTeamHint: 'Calls up the team\'s core roster with its coaches and team responsibles. Guest players (G1–G3) are left out; pick them individually below if you need them.',
+  guestOpenToTeamHint: 'Core roster and staff, no guest players',
   guestOpenToMembers: 'Or pick individual players',
   guestSearchPlaceholder: 'Search players',
   guestInvite: 'Call up',
@@ -293,7 +291,7 @@ export default {
   guestInvited_other: '{{count}} players called up',
   guestTeamOpened: 'Team called up',
   guestTeamClose: 'Remove {{team}}',
-  guestTeamCloseConfirm: 'Remove {{team}} from this game? Players called up individually stay.',
+  guestTeamCloseConfirm: 'Remove {{team}} from this game?',
   guestRemove: 'Remove {{name}}',
   guestRemoveConfirm: 'Remove {{name}} from this game?',
   guestSaveFailed: 'Could not save the call-up',
@@ -307,7 +305,6 @@ export default {
   // The game's video in WiePlay, the club's video analysis app (teams that use it)
   wieplayVideo: "Video",
   wieplayVideoTitle: "Watch the game's video in WiePlay (opens in a new tab)",
-  recordingsLivestreamHint: "A livestream link with \"Show on website\" is highlighted on kscw.ch until the game is played, then it stays as the recording.",
   recordingsAdd: "Add video",
   recordingsEdit: "Edit",
   recordingsAddAnother: "Add another link",
@@ -319,7 +316,7 @@ export default {
   recordingsShowOnWebsite: "Show on website",
   recordingsOnWebsite: "Also shown on kscw.ch",
   recordingsWebsiteBadge: "Website",
-  recordingsHint: "Links without \"Show on website\" are only visible in Wiedisync.",
+  recordingsHint: 'Without "Show on website": Wiedisync only',
   recordingsSave: "Save",
   recordingsCancel: "Cancel",
   recordingsSaved: "Recordings saved",
@@ -337,8 +334,8 @@ export default {
   hallSourceOverwrittenBy: "Overwritten by {{name}}, {{date}}",
   hallSourcePlaceholder: "Choose a hall",
   hallSourceComboAB: "KWI A + B",
-  hallSourceOverrideHint: "The app, kscw.ch and the KWI hall calendar show this hall. {{source}} is not changed.",
-  hallSourceSyncHint: "The app, kscw.ch and the KWI hall calendar show the hall from {{source}}.",
+  hallSourceOverrideHint: '{{source}} is not changed.',
+  hallSourceSyncHint: 'Hall from {{source}}',
   hallSourceSaved: "Hall saved",
   hallSourceSavedCalendar: "Hall saved. The KWI hall calendar is updated.",
   hallSourceSavedCalendarLater: "Hall saved. The KWI hall calendar follows in a minute.",

@@ -1,6 +1,5 @@
 export default {
   title: 'Live',
-  subtitle: 'Segui la partita in diretta dalla palestra.',
 
   // Stato della connessione / della partita
   statusLive: 'In diretta',
@@ -11,7 +10,7 @@ export default {
 
   // Stato vuoto
   noMatch: 'Al momento nessuna partita in diretta',
-  noMatchHint: 'Questa pagina si aggiorna automaticamente non appena il tabellone avvia una partita.',
+  noMatchHint: 'Si aggiorna automaticamente.',
 
   // Sport sul tabellone
   sport_volleyball: 'Pallavolo',
@@ -82,7 +81,7 @@ export default {
   nextSet: "Set successivo",
   finishMatch: "Termina partita",
   reopenMatch: "Riapri partita",
-  finishEarlyConfirm: "Nessuna squadra ha ancora vinto tre set. Terminare comunque la partita?",
+  finishEarlyConfirm: 'Terminare la partita? Nessuna squadra ha ancora vinto tre set.',
   switchSides: "Cambia lato",
   switchDue: "8 punti — cambio campo.",
   notNow: "Non ora",

@@ -1,6 +1,5 @@
 export default {
   title: 'Live',
-  subtitle: 'Follow the match live from the hall.',
 
   // Connection / match status
   statusLive: 'Watching live',
@@ -11,7 +10,7 @@ export default {
 
   // Empty state
   noMatch: 'No live match right now',
-  noMatchHint: 'This page updates automatically when the scoreboard starts a match.',
+  noMatchHint: 'Updates automatically.',
 
   // Sport on the board
   sport_volleyball: 'Volleyball',
@@ -82,7 +81,7 @@ export default {
   nextSet: "Next set",
   finishMatch: "End match",
   reopenMatch: "Reopen match",
-  finishEarlyConfirm: "No team has won three sets yet. End the match anyway?",
+  finishEarlyConfirm: 'End the match? No team has won three sets yet.',
   switchSides: "Switch sides",
   switchDue: "8 points: change of ends.",
   notNow: "Not now",

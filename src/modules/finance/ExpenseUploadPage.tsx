@@ -367,7 +367,6 @@ export default function ExpenseUploadPage() {
                 />
                 <span>
                   {t('expenseAlreadyPaid')}
-                  <span className="mt-0.5 block text-xs text-muted-foreground/80">{t('expenseAlreadyPaidHint')}</span>
                 </span>
               </label>
             </div>

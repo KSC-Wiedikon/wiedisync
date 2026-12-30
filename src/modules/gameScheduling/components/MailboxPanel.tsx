@@ -315,7 +315,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
   }
 
   const deleteDraft = async (d: MailboxDraft) => {
-    if (!(await confirm({ message: t('mailboxDraftDeleteConfirm'), danger: true }))) return
+    if (!(await confirm({ message: t('mailboxDraftDeleteConfirm'), confirmLabel: t('common:delete'), danger: true }))) return
     drafts.remove(d.id)
   }
 

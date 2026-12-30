@@ -92,7 +92,6 @@ export default function AdminHubPage() {
         <LayoutGrid className="h-6 w-6 text-primary" />
         <div className="flex-1">
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('hubTitle')}</h1>
-          <p className="text-sm text-muted-foreground">{t('hubSubtitle')}</p>
         </div>
       </div>
 

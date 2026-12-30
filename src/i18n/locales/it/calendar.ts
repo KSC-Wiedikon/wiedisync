@@ -12,10 +12,6 @@ export default {
 
   // Subtitles
   subtitleHall: 'Piano di occupazione della palestra',
-  subtitleWeek: 'Panoramica settimanale di tutti gli eventi',
-  subtitleMonth: 'Panoramica mensile di tutti gli eventi',
-  subtitleSchedule: 'Partite proposte e confermate delle tue squadre',
-  subtitleList: 'Tutti gli eventi in ordine cronologico',
 
   // Filter modal
   clubWideHint: 'Mostra anche le partite di tutte le squadre del KSCW e gli eventi del club',
@@ -25,7 +21,6 @@ export default {
   filterTitle: 'Filtro',
   filterCategories: 'Categorie',
   showHiddenAbsences: 'Mostra indisponibilità e assenze non bloccanti',
-  showHiddenAbsencesHint: 'Disattivato di default — ingombrano il calendario e non influiscono sul resto della squadra.',
 
   // Filter groups
   filterGroupGames: 'Partite',
@@ -69,10 +64,10 @@ export default {
   icalTeamFilter: 'Filtra per squadra',
   icalTeamHint: 'Vuoto = tutte le squadre',
   icalScopeMine: 'Il mio calendario',
-  icalScopeMineHint: 'Le tue squadre, convocazioni e turni. Segue le tue squadre quando cambiano: non ti servirà mai un nuovo link.',
+  icalScopeMineHint: 'Le tue squadre, convocazioni e mansioni',
   icalScopeTeams: 'Scegli squadre',
-  icalScopeTeamsHint: 'Solo le squadre che scegli. Il link resta uguale quando cambiano le tue squadre.',
-  icalMinePrivacyHint: 'Link personale — tienilo privato. Si aggiorna da solo quando cambiano le tue squadre.',
+  icalScopeTeamsHint: 'Solo le squadre scelte',
+  icalMinePrivacyHint: 'Link personale: non condividerlo.',
   icalGenerateLink: 'Genera link di abbonamento',
   icalLinkReadyLabel: 'Link di abbonamento (copialo nella tua app calendario):',
   icalCopyLink: 'Copia',
@@ -80,16 +75,15 @@ export default {
   icalCopyFailed: 'Impossibile copiare — seleziona il link e copialo manualmente',
   icalOpenInApp: 'Oppure apri direttamente nella tua app calendario',
   icalSubscribeHint:
-    'Incolla questo link nella tua app calendario per abbonarti — si aggiorna automaticamente. Google Calendar: Altri calendari → Da URL. Apple Calendario: Archivio → Nuovo abbonamento calendario.',
+    'Google: Altri calendari → Da URL. Apple: File → Nuova iscrizione calendario.',
 
   // Turni di segnapunti (personali)
   sourceScorerDuty: 'I miei turni',
   typeScorerDuty: 'Turno di segnapunti',
   icalDutiesTitle: 'I tuoi turni di segnapunti',
-  icalDutiesHint: 'Abbonati a un calendario personale che aggiunge automaticamente i tuoi turni da segnapunti e tabellone.',
   icalDutiesGenerate: 'Genera il mio link dei turni',
-  icalDutiesIncludedHint: 'I tuoi turni da segnapunti / ufficiale sono sempre inclusi in questo abbonamento.',
-  icalDutiesPrivacyHint: 'Link personale — tienilo privato. Mostra solo il tuo calendario dei turni (nessun dato personale).',
+  icalDutiesIncludedHint: 'Le tue mansioni sono sempre incluse.',
+  icalDutiesPrivacyHint: 'Link personale: non condividerlo.',
   icalDutiesError: 'Impossibile creare il tuo link personale.',
 
   // Modale dettagli + sovrapposizioni

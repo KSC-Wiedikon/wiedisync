@@ -1,7 +1,7 @@
 export default {
   title: 'Hallefinder',
   subtitle: 'Freii Sporthalle vo de Stadt Züri für d Saison',
-  intro: 'Städtischi Halle mit eme freie, regelmässige Slot über di ganz Wintersaison. D Verfüegbarkeit wird jedi Nacht us em Buechigstool vo de Stadt übernoh; Wuche mit Schuelferie zelled nöd.',
+  intro: 'De ganz Winter frei, ohni Schuelferie. Jedi Nacht aktualisiert.',
   filters: {
     weekday: 'Wuchetag',
     startFrom: 'Ab',
@@ -36,7 +36,7 @@ export default {
   lastUpdated: 'Date aktualisiert {{ago}}',
   neverUpdated: 'No nöd synchronisiert',
   noData: 'No kei Verfüegbarkeitsdate — de nächtlich Sync isch no nöd gloffe.',
-  noResults: 'Mit dene Filter isch kei Halle di ganz Saison frei. Probier e chürzeri Dauer oder en spötere Start.',
+  noResults: 'Nüt frei. Probier s chürzer oder mit spöterem Start.',
   loading: 'Verfüegbarkeit wird glade…',
   error: 'D Verfüegbarkeit hät nöd chöne glade werde.',
   resultCount_one: '{{count}} Halle',

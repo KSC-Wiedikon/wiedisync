@@ -1,6 +1,5 @@
 export default {
   title: 'Absänze',
-  subtitle: 'Zentrali Absänzverwaltig',
 
   // Tabs
   tabMyAbsences: 'Mini Absänze',
@@ -50,7 +49,6 @@ export default {
 
   // Delete dialog
   deleteTitle: 'Absänz lösche',
-  deleteMessage: 'Bisch sicher, dass du die Absänz lösche wotsch?',
 
   // Empty states
   noAbsences: 'Kei Absänze',
@@ -58,7 +56,6 @@ export default {
   noUpcomingAbsences: 'Kei aastehendi Absänze.',
   showOlderAbsences: 'Älteri Absänze aazeige ({{count}})',
   noTeamAbsences: 'Kei Absänze',
-  noTeamAbsencesDescription: 'Kei gmäldeti Absänze i dem Ziitruum.',
 
   // Team absence view
   fromTo: 'Vo',
@@ -67,7 +64,7 @@ export default {
   // Import
   importAbsences: 'Importiere',
   importTitle: 'Absänze importiere',
-  importDescription: 'Lad e CSV- oder Excel-Datei mit mehrere Absänze ufe.',
+  importDescription: 'CSV oder Excel',
   importDownloadTemplate: 'Vorlag abelade',
   importPreview: 'Vorschau',
   importValidRows: '{{valid}} gültig vo {{total}}',
@@ -86,7 +83,7 @@ export default {
 
   // Blocking (game-scheduling relevance)
   blocking: 'Blockiert d Spielplanig',
-  blockingHint: 'Wänn das aa isch, sind die Täg für d Spielplanig nöd verfüegbar. Schalts ab bi Absänze, wo du sowieso nöd spielsch (z. B. Verletztig, Mutterschaftsurlaub), damit de Rescht vom Team trotzdem cha iiteilt werde.',
+  blockingHint: 'Us: Spiel chönd a dene Date trotzdem aagsetzt werde',
 
   // Weekly unavailability
   tabWeeklyUnavailability: 'Wöchentlichi Verhinderig',
@@ -100,13 +97,11 @@ export default {
   editedByTeamResponsibleOn: 'Bearbeitet vo de Teamverantwortliche ({{name}}) am {{at}}',
   editedByAdminOn: 'Bearbeitet vom Admin ({{name}}) am {{at}}',
   detailsOnBehalfPlaceholder: 'Worum treisch du das für d Spielerin/de Spieler ii?',
-  noteOnBehalfHint: 'Du bearbeitisch für e anderi Person — bitte hinterlass e Notiz mit em Grund. D Notiz isch für d betroffeni Person sichtbar.',
+  noteOnBehalfHint: 'D Person gseht die Notiz.',
   notePlaceholder: 'Zusätzlichi Infos...',
   atLeastOneDay: 'Mindestens en Tag uswähle',
   noWeeklyAbsences: 'Kei wöchentliche Verhinderige',
-  noWeeklyAbsencesDescription: 'Richt regelmässigi wöchentlichi Verhinderige ii.',
   deleteWeeklyTitle: 'Wöchentlichi Verhinderig lösche',
-  deleteWeeklyMessage: 'Bisch sicher, dass du die wöchentlichi Verhinderig lösche wotsch?',
 
   // Day abbreviations
   dayMon: 'Mä',
@@ -126,7 +121,6 @@ export default {
   scopeMine: 'Mini',
   scopeTeam: 'Team',
   noTeamWeeklies: 'Kei wöchentliche Verhinderige im Team',
-  noTeamWeekliesDescription: 'Im Team hät no niemert e regelmässigi wöchentlichi Verhinderig iigrichtet.',
   // Member filter
   filterByMember: 'Nach Mitglied filtere',
   allMembers: 'Alli Mitglieder',
@@ -149,16 +143,14 @@ export default {
   hallClosed: 'Halle gschlosse',
   // Team blocking (migration 085) — coach/TR scheduling blackouts
   teamBlocks: 'Team-Sperre',
-  teamBlocksHint: 'Sperrt d Spielplanig für es Team a dene Täg — e harti Sperre, au wänn nur wenig Spieler fähle.',
   addTeamBlock: 'Team-Sperre hinzuefüege',
   noTeamBlocks: 'Kei bevorstehendi Team-Sperre.',
   teamBlocking: 'Team-Sperre',
   teamBlockTitle: 'Neui Team-Sperre',
-  teamBlockHint: 'Für das Team werded a de gwählte Täg kei Spiel aagsetzt (Heim oder Uswärts).',
+  teamBlockHint: 'Kei Heim- und Uswärtsspiel a dene Date',
   blockTeam: 'Team',
   blockTeamRequired: 'Bitte wähl es Team',
   blockReason: 'Grund (optional)',
   blockReasonPlaceholder: 'z. B. Prüefigsziit, Turniervorbereitig',
   deleteTeamBlockTitle: 'Team-Sperre lösche',
-  deleteTeamBlockMessage: 'Bisch sicher, dass du die Team-Sperre lösche wotsch?',
 } as const

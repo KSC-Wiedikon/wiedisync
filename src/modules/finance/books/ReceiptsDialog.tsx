@@ -53,7 +53,7 @@ export default function ReceiptsDialog({ entry, closedYear, onClose }: {
   }
 
   async function remove(d: EntryDocument) {
-    if (!(await confirm({ message: t('bkReceiptDeleteSure'), danger: true }))) return
+    if (!(await confirm({ message: t('bkReceiptDeleteSure'), confirmLabel: t('common:delete'), danger: true }))) return
     try { await deleteDocument(d.id); refresh() } catch (e) { toast.error((e as { body?: { error?: string } })?.body?.error || t('ledActionError')) }
   }
 

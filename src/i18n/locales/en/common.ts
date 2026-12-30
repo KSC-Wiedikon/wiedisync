@@ -204,10 +204,10 @@ export default {
   cancelGameAction: 'Cancel game',
   cancelShortAction: 'Cancel',
   reinstateAction: 'Reinstate',
-  cancelTrainingConfirm: 'Cancel this training? The team is notified and the hall slot is freed for other teams.',
-  cancelEventConfirm: 'Cancel this event? The team is notified.',
-  cancelGameConfirm: 'Cancel this game? The team is notified.',
-  reinstateTrainingConfirm: 'Reinstate this training? It becomes active again and reclaims its hall slot.',
+  cancelTrainingConfirm: 'Cancel this training?',
+  cancelEventConfirm: 'Cancel this event?',
+  cancelGameConfirm: 'Cancel this game?',
+  reinstateTrainingConfirm: 'Reinstate this training?',
   reinstateEventConfirm: 'Reinstate this event?',
   reinstateGameConfirm: 'Reinstate this game?',
   cancelReasonLabel: 'Reason (optional)',
@@ -238,7 +238,7 @@ export default {
 
   // Not found (catch-all route)
   notFoundTitle: 'Page not found',
-  notFoundText: 'This page does not exist or no longer exists. The address may have changed.',
+  notFoundText: 'This page does not exist.',
   notFoundHome: 'Go to home',
   notFoundBack: 'Back',
 
@@ -246,7 +246,7 @@ export default {
   sessionExpiredTitle: 'Session expired',
   sessionExpiredText: 'You have been signed out. Sign in again to continue.',
   sessionExpiredAction: 'Sign in again',
-  appUpdatedRepeatAction: 'Wiedisync was updated to the latest version. Please repeat your last action.',
+  appUpdatedRepeatAction: 'App updated. Please repeat your last action.',
   householdAnsweringFor: 'Answering for {{name}}',
   householdNotSetUp: 'This profile isn\'t set up yet, so you\'re back on your own account',
   householdNotWhileActing: 'Not available while using another account',

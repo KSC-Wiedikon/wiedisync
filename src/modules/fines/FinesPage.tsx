@@ -225,7 +225,6 @@ export default function FinesPage() {
             <Gavel className="h-6 w-6 shrink-0 text-amber-600 dark:text-amber-500" />
             {t('fines:title')}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t('fines:subtitle')}</p>
         </div>
         {isLeader && (
           <Button onClick={() => setPickerOpen(true)} className="shrink-0 gap-1.5">

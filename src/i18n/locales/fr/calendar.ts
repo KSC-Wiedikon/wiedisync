@@ -12,10 +12,6 @@ export default {
 
   // Subtitles
   subtitleHall: 'Plan d\'occupation de la salle',
-  subtitleWeek: 'Apercu hebdomadaire de tous les evenements',
-  subtitleMonth: 'Apercu mensuel de tous les evenements',
-  subtitleSchedule: 'Matchs proposés et confirmés de vos équipes',
-  subtitleList: 'Tous les evenements par ordre chronologique',
 
   // Filter modal
   clubWideHint: 'Afficher également les matchs de toutes les équipes du KSCW, ainsi que les événements organisés par le club',
@@ -25,7 +21,6 @@ export default {
   filterTitle: 'Filtrer',
   filterCategories: 'Categories',
   showHiddenAbsences: 'Afficher les indisponibilités et absences non bloquantes',
-  showHiddenAbsencesHint: 'Désactivé par défaut — elles encombrent le calendrier et n\'affectent pas le reste de l\'équipe.',
 
   // Filter groups
   filterGroupGames: 'Matchs',
@@ -69,10 +64,10 @@ export default {
   icalTeamFilter: 'Filtrer par equipe',
   icalTeamHint: 'Vide = toutes les equipes',
   icalScopeMine: 'Mon calendrier',
-  icalScopeMineHint: 'Vos équipes, convocations et engagements. Il suit vos équipes quand elles changent : vous n\'aurez jamais besoin d\'un nouveau lien.',
+  icalScopeMineHint: 'Tes équipes, convocations et tâches',
   icalScopeTeams: 'Choisir des équipes',
-  icalScopeTeamsHint: 'Uniquement les équipes choisies. Le lien ne change pas quand vos équipes changent.',
-  icalMinePrivacyHint: 'Lien personnel — gardez-le privé. Il se met à jour tout seul quand vos équipes changent.',
+  icalScopeTeamsHint: 'Seulement les équipes choisies',
+  icalMinePrivacyHint: 'Lien personnel : ne le partage pas.',
   icalGenerateLink: 'Generer le lien d\'abonnement',
   icalLinkReadyLabel: 'Lien d\'abonnement (a copier dans votre app de calendrier) :',
   icalCopyLink: 'Copier',
@@ -80,16 +75,15 @@ export default {
   icalCopyFailed: 'Impossible de copier — selectionnez le lien et copiez-le manuellement',
   icalOpenInApp: 'Ou ouvrir directement dans votre app de calendrier',
   icalSubscribeHint:
-    'Collez ce lien dans votre application de calendrier pour vous abonner — il se met a jour automatiquement. Google Agenda : Autres agendas → A partir de l\'URL. Apple Calendrier : Fichier → Nouvel abonnement a un calendrier.',
+    'Google : Autres agendas → À partir de l\'URL. Apple : Fichier → Nouvel abonnement à un calendrier.',
 
   // Engagements au marquage (personnels)
   sourceScorerDuty: 'Mes engagements',
   typeScorerDuty: 'Engagement au marquage',
   icalDutiesTitle: 'Vos engagements au marquage',
-  icalDutiesHint: 'Abonnez-vous a un calendrier personnel qui ajoute automatiquement vos engagements de marqueur et de tableau.',
   icalDutiesGenerate: 'Generer mon lien d\'engagements',
-  icalDutiesIncludedHint: 'Tes propres services de marqueur / officiel sont toujours inclus dans cet abonnement.',
-  icalDutiesPrivacyHint: 'Lien personnel — gardez-le prive. Il n\'affiche que votre planning d\'engagements (aucune donnee personnelle).',
+  icalDutiesIncludedHint: 'Tes tâches sont toujours incluses.',
+  icalDutiesPrivacyHint: 'Lien personnel : ne le partage pas.',
   icalDutiesError: 'Impossible de creer votre lien personnel.',
 
   // Modale de detail + superpositions

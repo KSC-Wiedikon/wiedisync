@@ -1,7 +1,5 @@
 export default {
   title: 'Hall plan',
-  subtitleDay: 'Daily view of hall occupancy',
-  subtitleWeek: 'Weekly view of hall occupancy',
 
   // Slot form
   hall: 'Hall',
@@ -41,13 +39,13 @@ export default {
   editSlot: 'Edit slot',
   editSlotTitle: 'Edit slot',
   newSlotTitle: 'New slot',
-  deleteSlotConfirm: 'Are you sure you want to delete this slot?',
+  deleteSlotConfirm: 'Delete this slot?',
   extraHalls: 'Additional halls',
   addExtraHall: 'Add hall',
   removeExtraHall: 'Remove hall',
   extraHallFrom: 'From',
   extraHallUntil: 'Until',
-  extraHallsHint: 'One slot, one training. Leave the times empty to use the hall for the whole slot.',
+  extraHallsHint: 'Empty times = whole slot',
   extraHallWindowInvalid: 'The time of an additional hall must lie inside the slot time',
   selectPlaceholder: '-- Select --',
 
@@ -63,8 +61,8 @@ export default {
   addNewClosure: 'Add new closure',
   editClosure: 'Edit closure',
   noClosures: 'No active closures',
-  deleteClosureConfirm: 'Are you sure you want to delete this hall closure?',
-  closuresSubtitle: 'Days a hall is shut. A closure hides the hall in the Hallenplan, shows up in the calendar and the iCal feed, blocks home games there and cancels trainings on those days.',
+  deleteClosureConfirm: 'Delete this hall closure?',
+  closuresSubtitle: 'Blocks home games and cancels trainings on these days.',
   closuresScopeUpcoming: 'Upcoming',
   closuresScopeAll: 'All',
   closuresColDates: 'Dates',
@@ -73,11 +71,11 @@ export default {
   closureUpdatedToast_one: 'Closure updated: {{range}}, 1 hall',
   closureUpdatedToast_other: 'Closure updated: {{range}}, {{count}} halls',
   closureDeletedToast: 'Closure deleted',
-  closureSyncOwnedWarning: 'This source is managed by an automatic sync: a closure saved here is deleted again on the next run. Use "Admin" or "Caretaker" for a manual closure.',
+  closureSyncOwnedWarning: 'The next sync deletes it again. Use "Admin" or "Caretaker".',
 
   // Hall-administration calendar (gcal) — per-entry closure override
   gcalEntriesTitle: 'Hall administration calendar',
-  gcalEntriesSubtitle: 'Nothing the hall administration puts on this calendar takes effect until you approve it. Approve an entry and it closes the halls it names for whole days. If it has a start and end time on one day, it books just those halls for that time and shortens or cancels only the trainings it overlaps. Refuse it and nothing happens. If they move an entry, it comes back here for a new decision.',
+  gcalEntriesSubtitle: 'Nothing happens until you approve. Approving shortens or cancels trainings.',
   gcalEntriesEmpty: 'No upcoming entries from the hall administration',
   gcalColEntry: 'Entry',
   gcalColStatus: 'Status',
@@ -109,7 +107,7 @@ export default {
   gcalPushNotEligible: '—',
   gcalPushAction: 'Publish',
   gcalPushRemoveAction: 'Remove',
-  gcalPushConfirm: 'Publish this closure to the hall administration\'s calendar? They will see it as a KSCW booking.',
+  gcalPushConfirm: 'Publish this closure to the hall administration\'s calendar?',
   gcalPushRemoveConfirm: 'Remove this closure from the hall administration\'s calendar?',
   gcalPushedToast: 'Published to the hall calendar',
   gcalPushRemovedToast: 'Removed from the hall calendar',
@@ -173,7 +171,7 @@ export default {
   claimSlotTitle: 'Claim hall time',
   claimConfirm: 'Claim',
   claimRelease: 'Release',
-  claimReleaseConfirm: 'Release this claim? The training is cancelled too.',
+  claimReleaseConfirm: 'Release the slot and cancel the training?',
   claimAlreadyTaken: 'This slot has already been claimed.',
   claimPastDate: 'Past slots cannot be claimed.',
   claimTeamLabel: 'For team',
@@ -197,7 +195,7 @@ export default {
   goToTrainings: 'Go to trainings',
   goToGames: 'Go to games',
   goToEvents: 'Go to events',
-  clubEventBookingHint: 'Booked by a club event. Trainings in this hall during that time are shortened or cancelled automatically.',
+  clubEventBookingHint: 'Trainings at this time are shortened or cancelled.',
 
   // Available slots
   slotsAvailable: '{{count}} slot(s) available',
@@ -226,11 +224,10 @@ export default {
   // Halls register (/admin/hallenplan/halls)
   hallsNav: 'Halls',
   hallsTitle: 'Manage halls',
-  hallsSubtitle: 'The venues every hall slot, training and home game points at. A hall has to exist here before a team can be given a slot in it.',
   addNewHall: 'Add hall',
   editHall: 'Edit hall',
   hallName: 'Name',
-  hallNameHint: 'Pick a known venue to fill in the address, or type a name.',
+  hallNameHint: 'A known venue fills in the address.',
   hallNamePlaceholder: 'e.g. KWI A',
   hallAddress: 'Address',
   hallCity: 'City',

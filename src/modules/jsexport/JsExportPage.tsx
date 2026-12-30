@@ -135,7 +135,6 @@ export default function JsExportPage() {
     <div className="mx-auto w-full max-w-4xl px-4 py-6 space-y-6">
       <header className="space-y-1">
         <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('intro')}</p>
       </header>
 
       <div className="rounded-xl border border-hairline bg-surface-sunken p-4 text-sm text-muted-foreground space-y-2">

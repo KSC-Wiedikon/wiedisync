@@ -1,6 +1,5 @@
 export default {
   title: 'Buesse',
-  subtitle: 'Offeni, zahlti und erlasseni Buesse',
   empty: 'No kei Buesse',
   emptyMember: 'Kei Buesse für di',
   emptyTeam: 'Kei Teambuesse.',
@@ -59,7 +58,7 @@ export default {
   targetLabel: 'Wär wird büesst?',
   targetMember: 'Es Mitglied',
   targetTeam: 'S ganze Team',
-  targetTeamHint: 'Die Buess schuldet s Team — kei persönliche Saldo ändert sich. Eskalationsstufe gälted nöd, gib de Betrag sälber ii.',
+  targetTeamHint: 'Die Buess schuldet s Team: gib de Betrag sälber ii.',
   issueFineForTeam: 'Buess vergäh — {{name}} (Team)',
   teamFineRow: 'Ganzes Team',
   amountPlaceholderTeam: 'Betrag iigäh',
@@ -91,7 +90,7 @@ export default {
 
   // Engine preview
   previewLine: '{{ordinal}} {{categoryLabel}} {{window}} → {{amount}}',
-  previewNoRule: 'Kei Regle für die Kategorie iigrichtet. Gib de Betrag manuell ii.',
+  previewNoRule: 'Kei Regle: gib de Betrag ii.',
   previewError: 'Betrag hät nöd chöne berechnet werde — gib en manuell ii.',
 
   // Profile strip
@@ -103,15 +102,13 @@ export default {
 
   // Late-confirm prompt
   lateConfirmTitle: 'Späti Bestätigig',
-  lateConfirmBody: '{{name}} hät erscht nach de Frist bestätigt. Buess vergäh?',
   lateConfirmApply: '{{amount}} vergäh',
   lateConfirmSkip: 'Überspringe',
 
   // Settings
   settingsTitle: 'Buesse',
-  settingsDescription: 'Eskalationsstufe und Reset-Fenster pro Kategorie – mit ere eigene Staffle für Trainings, Spiel oder Events, wo du eini wotsch.',
   settingsEnabled: 'Aktiviert',
-  settingsLateSigninSweep: 'Solang das aktiv isch, wird jede, wo bis zur Frist nöd gantwortet hät, am nächschte Morge automatisch als nöd debi iitreit und büesst.',
+  settingsLateSigninSweep: 'Kei Antwort bis zur Frischt: abgmäldet und büesst.',
   settingsResetWindow: 'Reset-Fenster',
   settingsTiers: 'Eskalationsstufe',
   settingsAddTier: 'Stufe hinzuefüege',
@@ -129,12 +126,12 @@ export default {
   settingsTierAndAbove: 'Und alli wiitere',
   settingsTierAndAboveShort: 'Ab da',
   settingsPerType: 'Pro Aktivitätstyp',
-  settingsPerTypeHint: 'Us: ei Staffle für alli Aktivitäte. Aa: Trainings, Spiel und Events händ je eigeni Stufe und es eigets Reset-Fenster und zelled ihri Vergehen separat.',
+  settingsPerTypeHint: 'Aa: eigeti Stufe für Trainings, Spiel und Aalässe',
   settingsTypeTraining: 'Trainings',
   settingsTypeGame: 'Spiel',
   settingsTypeEvent: 'Events',
   settingsOverrideOff: 'Us – kei Buesse für dä Aktivitätstyp.',
-  settingsPerTypeOffConfirm: 'Zrugg zu einere Staffle für alli Aktivitäte? D Stufe pro Aktivitätstyp werded glöscht.',
+  settingsPerTypeOffConfirm: 'Ei Leitere für alles? Di separate Stufe werded glöscht.',
   settingsDownloadPdf: 'Zämefassig abelade (PDF)',
   settingsPdfError: 'PDF hät nöd chöne erstellt werde: {{error}}',
   // PDF summary labels — exports are always English (i18n.getFixedT('en')), so

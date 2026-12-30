@@ -114,7 +114,6 @@ export default function LivePage() {
       <header className="mb-4 flex flex-wrap items-center gap-3">
         <div className="min-w-0">
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('title')}</h1>
-          <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
         </div>
         <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
           {/* Which game is on the board — the layout differs per sport, so name it. */}

@@ -216,13 +216,12 @@ function PageHeader({ pageKey, icon: Icon, usesFiscalYear }: { pageKey: string; 
   const { years, fyId, setFyId } = useAccountingFy()
   return (
     <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start">
-      <div className="flex min-w-0 flex-1 items-start gap-3">
-        <span className="mt-0.5 hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-sunken text-muted-foreground sm:flex">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-sunken text-muted-foreground sm:flex">
           <Icon className="h-5 w-5" />
         </span>
         <div className="min-w-0">
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t(`accNav_${pageKey}`)}</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">{t(`accNavDesc_${pageKey}`)}</p>
         </div>
       </div>
       {usesFiscalYear && years.length > 0 && (

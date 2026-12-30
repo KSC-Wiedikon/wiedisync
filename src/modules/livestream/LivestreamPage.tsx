@@ -342,7 +342,6 @@ export default function LivestreamPage() {
             <label className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-hairline bg-surface-sunken px-3 py-2">
               <span className="min-w-0">
                 <span className="block text-sm font-medium text-foreground">{t('showOnWebsite')}</span>
-                <span className="block text-xs text-muted-foreground">{t('showOnWebsiteHint')}</span>
               </span>
               <Switch checked={showOnWebsite} onCheckedChange={setShowOnWebsite} aria-label={t('showOnWebsite')} />
             </label>

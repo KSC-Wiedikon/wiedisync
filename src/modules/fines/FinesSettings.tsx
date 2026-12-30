@@ -161,10 +161,7 @@ export default function FinesSettings({ teamId, teamName, season }: FinesSetting
       </button>
       {open && (
         <div className="divide-y divide-border/60 border-t border-border">
-          <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <p className="text-xs italic text-muted-foreground">
-              {t('fines:settingsDescription')}
-            </p>
+          <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
             <Button
               type="button"
               size="sm"
@@ -403,7 +400,7 @@ function RuleEditor({ teamId, category, activityType, rule, seed, onChange }: Ru
 
   async function handleDelete() {
     if (!rule) return
-    if (!(await confirm({ message: t('common:confirmDelete') as string, danger: true }))) return
+    if (!(await confirm({ message: t('common:confirmDelete') as string, confirmLabel: t('common:delete'), danger: true }))) return
     await deleteRecord('fine_rules', rule.id)
     onChange()
   }

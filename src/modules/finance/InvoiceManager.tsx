@@ -486,7 +486,6 @@ export default function InvoiceManager({ fiscalYearId, fiscalYearLabel }: { fisc
             </Button>
           </div>
         </div>
-        <p className="mb-3 text-xs text-muted-foreground">{t('allInvoicesHint')}</p>
         {inYear.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-border py-8 text-center text-sm text-muted-foreground">
             {fiscalYearLabel ? t('noInvoicesInYear', { year: fiscalYearLabel }) : t('noNativeInvoices')}
