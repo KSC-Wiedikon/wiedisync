@@ -2,7 +2,7 @@
 -- KSCW SCHEMA baseline — GENERATED, DO NOT EDIT BY HAND
 -- ============================================================================
 --
--- Generated:   2026-12-29T12:13:44.529Z
+-- Generated:   2026-12-30T08:04:29.656Z
 -- Source:      prod (db=postgres)
 -- Generator:   directus/scripts/regenerate-baseline.mjs
 --
@@ -29,7 +29,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict oUgAEGvwawnAaP9QqDL86WMQOKG6dWqywj2eMeCwo4Gq8p0Sxmgiyxt7jNVmyTe
+\restrict 5rVj3kMc3XOxcykKPKZqvb5TXWFAoKOiHv1kKt2MkW1E76CUT71V8omfsjAJn7o
 
 -- Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)
 -- Dumped by pg_dump version 16.16 (Debian 16.16-1.pgdg13+1)
@@ -11684,7 +11684,7 @@ CREATE TABLE public.mailbox_drafts (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_by integer,
     updated_by_name text,
-    CONSTRAINT mailbox_drafts_account_check CHECK ((account = ANY (ARRAY['volleyball'::text, 'basketball'::text, 'admin'::text, 'vis_transfers'::text])))
+    CONSTRAINT mailbox_drafts_account_check CHECK ((account = ANY (ARRAY['volleyball'::text, 'basketball'::text, 'admin'::text, 'vis_transfers'::text, 'board'::text, 'finance'::text, 'contact_volleyball'::text, 'scorer'::text, 'contact_basketball'::text, 'waitlist'::text, 'finance_basketball'::text])))
 );
 
 
@@ -12962,11 +12962,11 @@ CREATE TABLE public.scheduling_emails (
     read_at timestamp with time zone,
     date_created timestamp with time zone DEFAULT now() NOT NULL,
     assigned_opponent integer,
-    account character varying(16) DEFAULT 'volleyball'::character varying NOT NULL,
+    account character varying(40) DEFAULT 'volleyball'::character varying NOT NULL,
     group_reposted_at timestamp with time zone,
     recipients jsonb,
     send_status jsonb,
-    CONSTRAINT scheduling_emails_account_check CHECK (((account)::text = ANY ((ARRAY['volleyball'::character varying, 'basketball'::character varying, 'admin'::character varying, 'vis_transfers'::character varying])::text[]))),
+    CONSTRAINT scheduling_emails_account_check CHECK (((account)::text = ANY (ARRAY[('volleyball'::character varying)::text, ('basketball'::character varying)::text, ('admin'::character varying)::text, ('vis_transfers'::character varying)::text, ('board'::character varying)::text, ('finance'::character varying)::text, ('contact_volleyball'::character varying)::text, ('scorer'::character varying)::text, ('contact_basketball'::character varying)::text, ('waitlist'::character varying)::text, ('finance_basketball'::character varying)::text]))),
     CONSTRAINT scheduling_emails_direction_check CHECK (((direction)::text = ANY (ARRAY[('in'::character varying)::text, ('out'::character varying)::text])))
 );
 
@@ -13010,7 +13010,7 @@ COMMENT ON COLUMN public.scheduling_emails.assigned_opponent IS 'Manual override
 -- Name: COLUMN scheduling_emails.account; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON COLUMN public.scheduling_emails.account IS 'Mailbox partition (migrations 144/222/267): volleyball|basketball = the Spielplanung mailboxes at *@spielplanung.kscw.ch; admin = the club-admin mailbox at admin@wiedisync.kscw.ch; vis_transfers = the VIS transfer-letters mailbox at vis_transfers@mail.kscw.ch. Deduped per-account by UNIQUE (account, message_id). NB this is an account key, not a sport — the name predates the admin mailbox.';
+COMMENT ON COLUMN public.scheduling_emails.account IS 'Mailbox partition key (migrations 144/222/267/471), one per entry of ACCOUNTS in scheduling-mailbox.js. Deduped per account by UNIQUE (account, message_id). NB this is an account key, not a sport.';
 
 
 --
@@ -22468,7 +22468,7 @@ ALTER TABLE public.volley_feedback ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict oUgAEGvwawnAaP9QqDL86WMQOKG6dWqywj2eMeCwo4Gq8p0Sxmgiyxt7jNVmyTe
+\unrestrict 5rVj3kMc3XOxcykKPKZqvb5TXWFAoKOiHv1kKt2MkW1E76CUT71V8omfsjAJn7o
 
 
 
@@ -22486,7 +22486,7 @@ CREATE TRIGGER trg_directus_users_revoke_managed AFTER UPDATE OF email, status, 
 
 
 -- ============================================================================
--- Migration tracker seed — 475 migration(s) already in the schema above.
+-- Migration tracker seed — 477 migration(s) already in the schema above.
 -- GENERATED with the snapshot; do not hand-edit.
 -- ============================================================================
 -- Schema-qualified: pg_dump's header emptied search_path for this session.
@@ -22974,6 +22974,8 @@ FROM (VALUES
   ('467-mailbox-group-send-status.sql'),
   ('468-participations-activity-idx.sql'),
   ('469-participation-visibility-scoped.sql'),
-  ('470-slot-claim-creates-training.sql')
+  ('470-slot-claim-creates-training.sql'),
+  ('471-club-mailbox-accounts.sql'),
+  ('472-mailbox-account-length.sql')
 ) AS v(fname)
 ON CONFLICT (filename) DO NOTHING;
