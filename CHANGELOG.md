@@ -2,6 +2,12 @@
 
 All notable changes to Wiedisync, the KSC Wiedikon members' platform. This file is the curated, user-facing release record (English, semver), mirrored in the in-app "What's New" (`src/modules/changelog/ChangelogPage.tsx`). For commit-level detail see `git log`; for the operator/deploy history see `docs/DEVLOG.md`.
 
+## v2.83.0 — 2026-12-30
+
+### Added
+
+- All club mailboxes are now in one place. Under Admin, open Mailboxes and choose an address at the top: read, answer, write and send group emails from it. You see the addresses your role may use. A red dot in the menu shows new mail.
+
 ## v2.82.0 — 2026-12-29
 
 ### Added

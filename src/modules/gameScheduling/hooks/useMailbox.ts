@@ -198,28 +198,35 @@ export interface MailboxBulkPayload extends MailboxRecipientSelection {
   bcc?: string
 }
 
-/**
- * A mailbox account a hook/call targets — one Migadu mailbox each. `admin` is
- * the club-admin box (admin@wiedisync.kscw.ch,
- * migration 222) — not a sport, and served from its own route family, because
- * the Spielplanung gate grants `is_spielplaner` and that must never imply access
- * to the club's general inbox.
- */
-export type MailboxAccount = 'volleyball' | 'basketball' | 'admin'
+/** A mailbox account a hook/call targets — a key of ACCOUNTS in scheduling-mailbox.js. */
+export type MailboxAccount =
+  | 'volleyball' | 'basketball' | 'admin' | 'vis_transfers' | 'board' | 'finance'
+  | 'contact_volleyball' | 'scorer' | 'contact_basketball' | 'waitlist' | 'finance_basketball'
 
-/** @deprecated Use MailboxAccount — kept so the Spielplanung callers still typecheck. */
+/** One row of the mailbox selector (GET /admin/mailbox/accounts). */
+export interface MailboxAccountInfo {
+  key: MailboxAccount
+  address: string
+  configured: boolean
+  can_group: boolean
+  /** Unread mail of the last 14 days. */
+  unread: number
+}
+
 export type MailboxSport = 'volleyball' | 'basketball'
 
+const GROUP_ROUTE = /^\/(groups|group-counts|expand|lookup|bulk)/
+
 /**
- * Build a mailbox route. The admin account has its own path and takes no
- * `sport` param; the Spielplanung accounts stay on the terminplanung path and
- * pass `?sport=`, which the server reads BEFORE parsing any multipart body so
- * auth runs first.
+ * Build a mailbox route. The account is in the query, which the server reads BEFORE
+ * parsing any multipart body so auth runs first. The two scheduling boxes keep the
+ * Spielplanung path (it also carries /assign); group mail exists on /admin/mailbox only.
  */
 export function mailboxUrl(account: MailboxAccount, suffix = '', extra = ''): string {
-  const base = account === 'admin' ? '/admin/mailbox' : '/admin/terminplanung/mailbox'
-  const qs = [account === 'admin' ? '' : `sport=${account}`, extra].filter(Boolean).join('&')
-  return `${base}${suffix}${qs ? `?${qs}` : ''}`
+  const scheduling = (account === 'volleyball' || account === 'basketball') && !GROUP_ROUTE.test(suffix)
+  const base = scheduling ? '/admin/terminplanung/mailbox' : '/admin/mailbox'
+  const qs = [`${scheduling ? 'sport' : 'box'}=${account}`, extra].filter(Boolean).join('&')
+  return `${base}${suffix}?${qs}`
 }
 
 /** Lower-cased bare addresses from a comma/semicolon-joined contact_email. */
@@ -793,9 +800,7 @@ export function useMailbox(enabled: boolean = true, sport: MailboxAccount = 'vol
     await refetch()
   }, [refetch, sport])
 
-  // ── Group send (club mailbox only) ────────────────────────────────────
-  // The server registers these on the /admin/mailbox family only, so calling
-  // them from a Spielplanung account 404s rather than mailing the club.
+  // ── Group send ────────────────────────────────────────────────────────
 
   const fetchGroups = useCallback(async () => {
     return await kscwApi<MailboxGroupsResponse>(mailboxUrl(sport, '/groups'))

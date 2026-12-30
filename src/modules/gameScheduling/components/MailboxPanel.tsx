@@ -234,9 +234,12 @@ const blankCompose = (mode: 'new' | 'group'): ComposeState => fresh(mode === 'gr
 interface Props {
   mailbox: UseMailboxReturn
   /** Which mailbox account this panel is showing — passed through to attachment
-   *  downloads so they hit the right account, and used to derive our own address
-   *  (kept out of reply-all recipients). Includes the non-sport `admin` account. */
+   *  downloads so they hit the right account. */
   sport?: MailboxAccount
+  /** This mailbox's own address, kept out of reply-all recipients. */
+  address?: string
+  /** Offer "Email a group" (from /admin/mailbox/accounts). */
+  canGroup?: boolean
   /** All opponents + their contact sets (and KSCW-pairing aliases), built once
    *  by the page so the chip and the per-opponent thread disambiguate
    *  identically across opponent rows that share a club's contacts. Empty for
@@ -256,7 +259,7 @@ interface Props {
  * spielplanung@volleyball.kscw.ch inbox + sent mail, with reply/compose.
  * Messages are matched to opponents client-side by contact-address overlap.
  */
-export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentContacts, focusOpponent, onClearFocus, seasonName, kscwTeamLabelFor }: Props) {
+export default function MailboxPanel({ mailbox, sport = 'volleyball', address, canGroup = false, opponentContacts, focusOpponent, onClearFocus, seasonName, kscwTeamLabelFor }: Props) {
   const { t, i18n } = useTranslation('gameScheduling')
   const { configured, messages, unread, lastSync, syncing, sending } = mailbox
   const [showAll, setShowAll] = useState(false)
@@ -277,7 +280,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
   // survives a refresh and can be linked; the mailbox itself keeps the URL clean.
   const [compose, setCompose] = useState<ComposeState | null>(() => {
     const tab = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('tab')
-    return tab === 'new' || (tab === 'group' && sport === 'admin') ? blankCompose(tab) : null
+    return tab === 'new' || (tab === 'group' && canGroup) ? blankCompose(tab) : null
   })
   const confirm = useConfirm()
 
@@ -292,8 +295,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
 
   const openDraft = (d: MailboxDraft) => {
     const data = d.data
-    // Same rule as the group tab itself: a group send exists only on the club mailbox.
-    if (data.mode === 'group' && sport !== 'admin') return
+    if (data.mode === 'group' && !canGroup) return
     setCompose(fresh({
       mode: data.mode, to: data.to ?? '', cc: data.cc ?? '', bcc: data.bcc, subject: data.subject ?? '', html: data.html ?? '',
       replyToId: data.replyToId, forwardFromId: data.forwardFromId, forwardAttachCount: data.forwardAttachCount,
@@ -319,17 +321,16 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
     drafts.remove(d.id)
   }
 
-  // ── Group send (club mailbox only) ────────────────────────────────────
+  // ── Group send ────────────────────────────────────────────────────────
   // Catalogue is fetched lazily the first time a group compose is opened —
   // every entry costs an audience resolution server-side, so there is no point
   // paying for it on a panel the operator only uses to read mail.
-  const isClubMailbox = sport === 'admin'
   // Team names for the archived group-send audience ("team:80" → "H1"). Every
   // season's teams, since an old send names last season's rosters.
   const { data: allTeams } = useCollection<{ id: number | string; name: string; sport?: string }>('teams', {
     fields: ['id', 'name', 'sport'],
     all: true,
-    enabled: isClubMailbox,
+    enabled: canGroup,
   })
   const teamNameById = useMemo(
     () => new Map((allTeams ?? []).map((tm) => [String(tm.id), tm.name])),
@@ -804,11 +805,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
 
   // Our own mailbox address for this account — kept out of reply-all recipients
   // (the server also strips it, but the compose form shouldn't show it either).
-  // Mirrors the fromAddress of each account in scheduling-mailbox.js.
-  const selfAddress =
-    sport === 'basketball' ? 'spielplanung@basketball.kscw.ch'
-      : sport === 'admin' ? 'admin@wiedisync.kscw.ch'
-        : 'spielplanung@volleyball.kscw.ch'
+  const selfAddress = address ?? `spielplanung@${sport}.kscw.ch`
 
   const splitAddrs = (s: string | null | undefined) =>
     String(s || '').split(',').map((a) => a.trim()).filter(Boolean)
@@ -976,7 +973,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
     <Table>
       <TableBody>
         {list.map((d) => {
-          const groupOnly = d.data.mode === 'group' && !isClubMailbox
+          const groupOnly = d.data.mode === 'group' && !canGroup
           const to = d.data.mode === 'group'
             ? t('mailboxGroupSend')
             : (d.data.to || '').split(',')[0]?.trim() || '—'
@@ -1080,7 +1077,7 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', opponentCo
       tabs={[
         { key: 'inbox', label: t('mailboxTitle') },
         { key: 'new', label: t('mailboxNew') },
-        ...(isClubMailbox ? [{ key: 'group' as const, label: t('mailboxGroupSend') }] : []),
+        ...(canGroup ? [{ key: 'group' as const, label: t('mailboxGroupSend') }] : []),
       ]}
       active={activeTab}
       onChange={switchTab}

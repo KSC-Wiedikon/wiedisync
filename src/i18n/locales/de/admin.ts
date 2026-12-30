@@ -1946,7 +1946,6 @@ export default {
   hubColSection: 'Bereich',
   hubColAccess: 'Zugriff',
   hubAccessAdmin: 'Admin',
-  hubAccessGlobal: 'Vereinsadmin',
   hubAccessSuper: 'Superadmin',
   hubNone: 'Keine Tools gefunden.',
   householdCandidateIneligible: 'Kann in dieser Rolle nicht verknüpft werden',

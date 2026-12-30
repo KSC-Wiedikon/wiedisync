@@ -46,6 +46,10 @@ Tracked (must stay clean of secrets):
 
 ## Hardening completed (audit log)
 
+### 2026-12-30 — Club mailboxes in the app (migration 471)
+
+Not a fix; it widens who reads mail in the app, so the rules are recorded here. `/admin/mailbox?box=` serves every club mailbox. `mailboxAccountAllowed` (scheduling-mailbox.js) decides per box: `board@` for `board`, both `finance@` for `finance`, a section's `contact@` / `scorer@` / `waitlist@` / `vis_transfers@` for that section's admin, everything for admin / superuser. The club inbox stays admin / superuser only. Group mail follows the same rule, never `is_scheduler`; a caller holding a box only as sport admin reaches their own section (`mailboxGroupScope`: picker, counts, expand, paste lookup and send) and gets no fee merge fields. `board@` joined the global-only password tier of the Emails Garage.
+
 Treat this as a deduplication shield: if a future audit finds something on this list, it's either a regression or a misunderstanding — verify before re-flagging.
 
 The full dated ledger of completed hardening (2026-05-06 → 2026-07-05) is archived in [`SECURITY-archive.md`](SECURITY-archive.md) to keep this doc lean. Append new post-audit `### YYYY-MM-DD` remediation blocks there; move newly-open items into the "Open / accepted" table below.
