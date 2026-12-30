@@ -4,7 +4,7 @@ import { Coffee, ScrollText } from 'lucide-react'
 import { Badge } from '../../components/ui/badge'
 import { useDonateVisible } from '../support/donateConfig'
 
-const APP_VERSION = '2.82.0'
+const APP_VERSION = '2.83.0'
 
 interface ChangelogEntry {
   version: string
@@ -13,6 +13,11 @@ interface ChangelogEntry {
 }
 
 const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.83.0',
+    date: '30.12.2026',
+    sections: [{ title: 'Added', items: ['All club mailboxes are now in one place. Under Admin, open Mailboxes and choose an address at the top: read, answer, write and send group emails from it. You see the addresses your role may use.'] }],
+  },
   {
     version: '2.82.0',
     date: '29.12.2026',

@@ -2018,7 +2018,6 @@ export default {
   hubColSection: 'Section',
   hubColAccess: 'Access',
   hubAccessAdmin: 'Admin',
-  hubAccessGlobal: 'Club admin',
   hubAccessSuper: 'Superadmin',
   hubNone: 'No tools match your search.',
   householdCandidateIneligible: 'Can\'t be linked in this role',

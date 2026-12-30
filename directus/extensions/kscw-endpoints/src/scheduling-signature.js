@@ -97,6 +97,14 @@ export const ADMIN_SIGNATURE_BRANDED_HTML =
 export const ADMIN_SIGNATURE_TEXT =
   sigText({ role: 'Vereinsadministration', email: SIG_EMAIL_ADMIN })
 
+/** Signature pair for any other club mailbox: the club card with its own role and address. */
+export function boxSignature(role, email) {
+  return {
+    signatureHtml: lightCard({ role, email, people: null, waLabel: null, crest: false }),
+    signatureText: sigText({ role, email }),
+  }
+}
+
 // Localised role + WhatsApp label for the dark automated footer (gsw → de).
 const DARK_I18N = {
   de: { role: 'Spielplanung Volleyball', wa: 'WhatsApp (Notfall, Luca)' },

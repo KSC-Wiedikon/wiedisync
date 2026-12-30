@@ -6,6 +6,7 @@ import { useAuth } from './useAuth'
 import { useAdminMode } from './useAdminMode'
 import { SCHEDULING_ORIGIN, externalAccountingOrigin } from '../lib/api'
 import { buildAdminGroups, buildSuperadminItems, type AdminNavEntry } from '../lib/adminNav'
+import { canOpenMailbox } from '../lib/mailboxAccess'
 import { buildFinanceGroups, type FinanceNavEntry } from '../lib/financeNav'
 import {
   Home, Calendar, UserX, PenSquare, PartyPopper, Users, Radio,
@@ -30,7 +31,7 @@ export interface NavItem {
  */
 export function useNavItems(isLoggedIn: boolean, isApproved: boolean) {
   const { t } = useTranslation('nav')
-  const { memberTeamIds, is_spielplaner, spielplanerTeamIds, isAdmin, isGlobalAdmin, isSuperAdmin, isVorstand, canAccessFinance, isVbAdmin, isBbAdmin, coachTeamIds, teamResponsibleIds, captainTeamIds, canUseLivestream } = useAuth()
+  const { memberTeamIds, is_spielplaner, spielplanerTeamIds, isAdmin, isGlobalAdmin, isSuperAdmin, isVorstand, isFinance, canAccessFinance, isVbAdmin, isBbAdmin, coachTeamIds, teamResponsibleIds, captainTeamIds, canUseLivestream } = useAuth()
   const { effectiveIsAdmin, effectiveIsVorstand } = useAdminMode()
   // Forms authoring is a leadership tool — gated on ROLE (not the admin-mode
   // toggle), like the Spielplaner items below. Members reach forms-to-fill via
@@ -155,7 +156,7 @@ export function useNavItems(isLoggedIn: boolean, isApproved: boolean) {
     // Spielplaner get the standalone top-level button in TopNav instead.
     adminGroups: buildAdminGroups({
       isAdmin,
-      isGlobalAdmin,
+      mailbox: canOpenMailbox({ isAdmin, isVorstand, isFinance }),
       isSuperAdmin,
       volleyballAdmin: isGlobalAdmin || isVbAdmin,
       scheduling: isAdmin ? schedulingEntry : null,

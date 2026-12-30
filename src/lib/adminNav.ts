@@ -13,16 +13,13 @@ import {
  * module exists to prevent: add an admin page HERE and all three surfaces get it.
  *
  * Items are gated INDIVIDUALLY, not by one section-wide isAdmin: every entry is
- * AdminRoute-guarded (isAdmin) except the club mailbox, which is
- * GlobalAdminRoute-guarded (isGlobalAdmin = admin || superuser) to mirror the
- * server's authForAccount('admin'). isAdmin is the WIDER set — it also holds
- * vb_admin / bb_admin, whom the server 403s on the mailbox — so the two cannot
- * share a gate. Empty groups are dropped so a sport admin never sees a section
+ * AdminRoute-guarded (isAdmin) except the mailbox page, which the board and the
+ * treasurer open too (canOpenMailbox). Empty groups are dropped so a sport admin never sees a section
  * whose only entry would bounce them back to '/'.
  */
 
 /** Which route guard the entry sits behind — rendered as the hub's Access column. */
-export type AdminAccess = 'admin' | 'globalAdmin' | 'superadmin'
+export type AdminAccess = 'admin' | 'superadmin'
 
 export interface AdminNavEntry {
   to: string
@@ -43,8 +40,9 @@ export interface AdminNavGroup {
 
 export interface AdminNavFlags {
   isAdmin: boolean
-  isGlobalAdmin: boolean
   isSuperAdmin: boolean
+  /** `canOpenMailbox` — the mailbox page is wider than isAdmin. */
+  mailbox: boolean
   /**
    * Volleyball admin access (`hasAdminAccessToSport('volleyball')`). `false`
    * hides the volleyball-only pages whose data a basketball admin can no longer
@@ -60,7 +58,7 @@ export interface AdminNavFlags {
 }
 
 /** The admin sections, minus superadmin (which renders as its own block). */
-export function buildAdminGroups({ isAdmin, isGlobalAdmin, volleyballAdmin, scheduling }: AdminNavFlags): AdminNavGroup[] {
+export function buildAdminGroups({ isAdmin, mailbox, volleyballAdmin, scheduling }: AdminNavFlags): AdminNavGroup[] {
   return [
     {
       labelKey: 'adminGroupPlanning',
@@ -104,9 +102,7 @@ export function buildAdminGroups({ isAdmin, isGlobalAdmin, volleyballAdmin, sche
       // only, it does not unify access. See the module header.
       labelKey: 'adminGroupEmail',
       items: [
-        // Club mailbox: admin || superuser only. NOT isAdmin (that includes vb/bb
-        // admins, whom the server 403s) and NOT isVorstand (board was rejected).
-        ...(isGlobalAdmin ? [{ to: '/admin/mailbox', labelKey: 'clubMailbox', icon: Mail, access: 'globalAdmin' as const }] : []),
+        ...(mailbox ? [{ to: '/admin/mailbox', labelKey: 'clubMailbox', icon: Mail, access: 'admin' as const }] : []),
         ...(isAdmin ? [
           // Editable transactional email copy (migration 287). isAdmin, matching
           // the route's AdminRoute guard and the policy grants (Sport Admin +

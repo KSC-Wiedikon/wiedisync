@@ -1656,7 +1656,6 @@ export default {
   hubColSection: 'Sezione',
   hubColAccess: 'Accesso',
   hubAccessAdmin: 'Admin',
-  hubAccessGlobal: 'Admin del club',
   hubAccessSuper: 'Superadmin',
   hubNone: 'Nessuno strumento corrisponde alla ricerca.',
   householdCandidateIneligible: 'Non può essere collegato in questo ruolo',

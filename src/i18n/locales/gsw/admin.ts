@@ -1688,7 +1688,6 @@ export default {
   hubColSection: 'Bereich',
   hubColAccess: 'Zuegriff',
   hubAccessAdmin: 'Admin',
-  hubAccessGlobal: 'Vereinsadmin',
   hubAccessSuper: 'Superadmin',
   hubNone: 'Kei Tools gfunde.',
   householdCandidateIneligible: 'Cha i dere Rolle nöd verknüpft werde',
