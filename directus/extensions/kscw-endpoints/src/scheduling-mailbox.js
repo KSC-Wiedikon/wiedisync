@@ -48,6 +48,8 @@
  *   ADMIN_MAILBOX_IMAP_PASSWORD  required to activate the club-admin account
  *   VIS_MAILBOX_IMAP_USER        default vis_transfers@mail.kscw.ch
  *   VIS_MAILBOX_IMAP_PASSWORD    required to activate the VIS-transfers account
+ *   MAILBOX_MEMBER_GRANTS        one person's access to one mailbox beyond their role,
+ *                                as `<account>:<member id>`, comma separated
  *
  * NB env-file changes need a container RECREATE, not `docker restart` — a
  * restart silently keeps the old env and the account just reports
@@ -721,9 +723,10 @@ export async function runMailboxSync(database, log, onlySport = null) {
  * The per-account rule behind authForAccount (below), for a caller who is not a
  * Directus admin. Pure; exported for the test.
  */
-export function mailboxAccountAllowed(key, roles, { isSpielplaner = false } = {}) {
+export function mailboxAccountAllowed(key, roles, { isSpielplaner = false, granted = [] } = {}) {
   const list = Array.isArray(roles) ? roles : []
   if (list.includes('admin') || list.includes('superuser')) return true
+  if (granted.includes(key)) return true
   if (key === 'volleyball') return list.includes('vb_admin') || isSpielplaner
   if (key === 'basketball') return list.includes('bb_admin')
   // Transfer casework belongs to the volleyball TK: VIS is FIVB's apparatus and
@@ -741,6 +744,12 @@ export function mailboxAccountAllowed(key, roles, { isSpielplaner = false } = {}
   return false
 }
 
+/** The mailboxes MAILBOX_MEMBER_GRANTS opens to this member. Pure; exported for the test. */
+export function mailboxGrants(memberId, raw = process.env.MAILBOX_MEMBER_GRANTS) {
+  return String(raw || '').split(',').map((g) => g.trim().split(':'))
+    .filter(([key, id]) => key && id && id === String(memberId)).map(([key]) => key)
+}
+
 /**
  * Whose members a group mail from this box may reach: null = the whole club, else
  * one section. A caller who holds the box only as a sport admin is kept to their own
@@ -751,6 +760,8 @@ export function mailboxGroupScope(key, roles) {
   if (list.includes('admin') || list.includes('superuser')) return null
   if (['volleyball', 'vis_transfers', 'contact_volleyball', 'scorer'].includes(key)) return 'volleyball'
   if (['basketball', 'contact_basketball', 'waitlist'].includes(key)) return 'basketball'
+  // Held by a personal grant rather than as treasurer.
+  if (key === 'finance_basketball' && !list.includes('finance')) return 'basketball'
   return null
 }
 
@@ -775,19 +786,19 @@ export function registerSchedulingMailbox(router, { database, logger }) {
   // `canOpenMailbox` (src/lib/mailboxAccess.ts) in the same commit, or people miss
   // the menu entry for a mailbox they may open.
   async function callerRoles(req) {
-    if (req.accountability?.admin) return { roles: ['admin'], isSpielplaner: false }
+    if (req.accountability?.admin) return { roles: ['admin'], isSpielplaner: false, granted: [] }
     const userId = req.accountability?.user
     const member = userId
-      ? await database('members').where('user', userId).select('role', 'is_scheduler').first()
+      ? await database('members').where('user', userId).select('id', 'role', 'is_scheduler').first()
       : null
-    if (!member) return { roles: [], isSpielplaner: false }
+    if (!member) return { roles: [], isSpielplaner: false, granted: [] }
     const roles = member.role ? (typeof member.role === 'string' ? JSON.parse(member.role) : member.role) : []
-    return { roles, isSpielplaner: member.is_scheduler === true }
+    return { roles, isSpielplaner: member.is_scheduler === true, granted: mailboxGrants(member.id) }
   }
 
   async function authForAccount(req, key) {
-    const { roles, isSpielplaner } = await callerRoles(req)
-    if (!mailboxAccountAllowed(key, roles, { isSpielplaner })) return false
+    const { roles, isSpielplaner, granted } = await callerRoles(req)
+    if (!mailboxAccountAllowed(key, roles, { isSpielplaner, granted })) return false
     await loadGaragePasswords(database, log)
     return true
   }
@@ -800,8 +811,8 @@ export function registerSchedulingMailbox(router, { database, logger }) {
   async function groupAccess(req, res) {
     const acct = boxAccount(req)
     if (!acct) { res.status(400).json({ error: 'Unknown mailbox' }); return null }
-    const { roles } = await callerRoles(req)
-    if (!mailboxAccountAllowed(acct.sport, roles)) { res.status(403).json({ error: 'Admin only' }); return null }
+    const { roles, granted } = await callerRoles(req)
+    if (!mailboxAccountAllowed(acct.sport, roles, { granted })) { res.status(403).json({ error: 'Admin only' }); return null }
     await loadGaragePasswords(database, log)
     const section = mailboxGroupScope(acct.sport, roles)
     if (!section) return { acct, section: null, reach: null }
@@ -905,8 +916,8 @@ export function registerSchedulingMailbox(router, { database, logger }) {
   // GET /kscw/admin/mailbox/accounts — the mailboxes this caller may open, for the selector.
   router.get('/admin/mailbox/accounts', async (req, res) => {
     try {
-      const { roles, isSpielplaner } = await callerRoles(req)
-      const allowed = Object.values(ACCOUNTS).filter((a) => mailboxAccountAllowed(a.sport, roles, { isSpielplaner }))
+      const { roles, isSpielplaner, granted } = await callerRoles(req)
+      const allowed = Object.values(ACCOUNTS).filter((a) => mailboxAccountAllowed(a.sport, roles, { isSpielplaner, granted }))
       if (allowed.length === 0) return res.status(403).json({ error: 'Admin only' })
       await loadGaragePasswords(database, log)
       const memberId = await callerMemberId(req)
@@ -918,7 +929,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
           key: a.sport,
           address: a.fromAddress,
           configured: accountConfigured(a),
-          can_group: mailboxAccountAllowed(a.sport, roles),
+          can_group: mailboxAccountAllowed(a.sport, roles, { granted }),
           unread: await unreadCount(a, memberId, newSince),
         }))),
       })
