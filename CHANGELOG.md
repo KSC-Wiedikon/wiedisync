@@ -2,6 +2,17 @@
 
 All notable changes to Wiedisync, the KSC Wiedikon members' platform. This file is the curated, user-facing release record (English, semver), mirrored in the in-app "What's New" (`src/modules/changelog/ChangelogPage.tsx`). For commit-level detail see `git log`; for the operator/deploy history see `docs/DEVLOG.md`.
 
+## v2.84.0 — 2026-12-30
+
+### Added
+
+- Mailboxes have a toolbar: select mails to mark them as read or unread, or to delete them. Mark all as read clears the whole inbox.
+- New mailbox finance@volleyball.kscw.ch.
+
+### Changed
+
+- Mails from every mailbox have the same look and signature, with the first name of the person who sends them.
+
 ## v2.83.0 — 2026-12-30
 
 ### Added

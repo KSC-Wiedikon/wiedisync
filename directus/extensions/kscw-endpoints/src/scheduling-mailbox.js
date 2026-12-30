@@ -72,9 +72,7 @@ import { deriveMitgliederbeitrag, guestMemberIdSet, dutyFreeMemberIdSet, FEE_OVE
 import { currentSeasonShort } from './season.js'
 import { applyMergeFields, mergeValues, usedMergeFields } from './merge-fields.js'
 import {
-  SCHEDULING_SIGNATURE_LIGHT_HTML, SCHEDULING_SIGNATURE_TEXT,
-  SCHEDULING_SIGNATURE_BASKETBALL_LIGHT_HTML, SCHEDULING_SIGNATURE_BASKETBALL_TEXT,
-  ADMIN_SIGNATURE_LIGHT_HTML, ADMIN_SIGNATURE_BRANDED_HTML, ADMIN_SIGNATURE_TEXT, boxSignature,
+  SCHEDULING_WHATSAPP, boxSignature,
 } from './scheduling-signature.js'
 import { decryptSecret, vaultKey } from './email-accounts.js'
 import { sanitizeOutgoingHtml } from './mail-html-sanitize.js'
@@ -104,8 +102,7 @@ const garageBox = (key, address, fromName, role, extra = {}) => ({
   fromAddress: address,
   fromName,
   msgIdDomain: address.split('@')[1],
-  branded: true,
-  ...boxSignature(role, address),
+  signature: boxSignature(role, address),
   groupAddress: '',
   ...extra,
 })
@@ -118,8 +115,7 @@ export const ACCOUNTS = {
     fromAddress: 'spielplanung@volleyball.kscw.ch',
     fromName: 'KSCW VB Spielplanung',
     msgIdDomain: 'volleyball.kscw.ch',
-    signatureHtml: SCHEDULING_SIGNATURE_LIGHT_HTML,
-    signatureText: SCHEDULING_SIGNATURE_TEXT,
+    signature: boxSignature('Spielplanung Volleyball', 'spielplanung@volleyball.kscw.ch', SCHEDULING_WHATSAPP),
     // Google Group the mailbox re-mails inbound correspondence to (option 4:
     // repost AS the mailbox so it authenticates, replacing Migadu's transparent
     // forward that Google spoof-rejects for -all senders). Empty = disabled.
@@ -132,8 +128,7 @@ export const ACCOUNTS = {
     fromAddress: 'spielplanung@basketball.kscw.ch',
     fromName: 'KSCW BB Spielplanung',
     msgIdDomain: 'basketball.kscw.ch',
-    signatureHtml: SCHEDULING_SIGNATURE_BASKETBALL_LIGHT_HTML,
-    signatureText: SCHEDULING_SIGNATURE_BASKETBALL_TEXT,
+    signature: boxSignature('Spielplanung Basketball', 'spielplanung@basketball.kscw.ch'),
     groupAddress: (process.env.SCHEDULING_GROUP_ADDRESS_BASKETBALL || '').trim().toLowerCase(),
   },
   // Club-admin mailbox (migration 222). Not a sport — `sport` here is the
@@ -152,12 +147,7 @@ export const ACCOUNTS = {
     fromAddress: 'admin@wiedisync.kscw.ch',
     fromName: 'KSC Wiedikon',
     msgIdDomain: 'wiedisync.kscw.ch',
-    // Everything this box sends goes out in the branded layout (outgoingHtml).
-    // The signature is the crest-less card because the masthead has the crest;
-    // the composer shows this same card, so the preview matches the send.
-    branded: true,
-    signatureHtml: ADMIN_SIGNATURE_BRANDED_HTML,
-    signatureText: ADMIN_SIGNATURE_TEXT,
+    signature: boxSignature('Vereinsadministration', 'admin@wiedisync.kscw.ch'),
     // No group repost — that exists to work around Google Groups spoof-rejecting
     // Migadu's transparent forward for the VB scheduling list. Nothing analogous here.
     groupAddress: '',
@@ -185,8 +175,7 @@ export const ACCOUNTS = {
     fromAddress: 'vis_transfers@mail.kscw.ch',
     fromName: 'KSCW VIS transfers',
     msgIdDomain: 'mail.kscw.ch',
-    signatureHtml: ADMIN_SIGNATURE_LIGHT_HTML,
-    signatureText: ADMIN_SIGNATURE_TEXT,
+    signature: boxSignature('Internationale Transfers', 'vis_transfers@mail.kscw.ch'),
     groupAddress: '',
     // Same reasoning as the admin box: several people work transfers, so one
     // opening a mail must not mark it read for everyone.
@@ -197,6 +186,7 @@ export const ACCOUNTS = {
   contact_volleyball: garageBox('contact_volleyball', 'contact@volleyball.kscw.ch', 'KSC Wiedikon Volleyball', 'Volleyball'),
   scorer: garageBox('scorer', 'scorer@volleyball.kscw.ch', 'KSC Wiedikon Schreiberausbildung', 'Schreiberausbildung Volleyball'),
   contact_basketball: garageBox('contact_basketball', 'contact@basketball.kscw.ch', 'KSC Wiedikon Basketball', 'Basketball'),
+  finance_volleyball: garageBox('finance_volleyball', 'finance@volleyball.kscw.ch', 'KSC Wiedikon Volleyball Finanzen', 'Finanzen Volleyball'),
   waitlist: garageBox('waitlist', 'waitlist@basketball.kscw.ch', 'KSC Wiedikon Basketball', 'Warteliste Basketball'),
   finance_basketball: garageBox('finance_basketball', 'finance@basketball.kscw.ch', 'KSC Wiedikon Basketball Finanzen', 'Finanzen Basketball'),
 }
@@ -252,11 +242,9 @@ function resolveAccount(raw) {
   return ['volleyball', 'basketball'].includes(sport) ? ACCOUNTS[sport] : null
 }
 
-/** The HTML part of everything a mailbox sends: the club box in the branded
- *  layout, the Spielplanung boxes as the plain white mail they have always been. */
-function outgoingHtml(acct, contentHtml) {
-  if (acct.branded) return buildMailboxEmail(contentHtml, acct.signatureHtml)
-  return `<div style="font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;font-size:14px;line-height:1.5">${contentHtml}</div><br>${acct.signatureHtml}`
+/** The HTML part of everything a mailbox sends. One layout for all of them. */
+function outgoingHtml(signature, contentHtml) {
+  return buildMailboxEmail(contentHtml, signature.html)
 }
 
 /** The mailbox a /admin/mailbox request names in ?box= (default: the club mailbox). Null when unknown. */
@@ -738,7 +726,7 @@ export function mailboxAccountAllowed(key, roles, { isSpielplaner = false, grant
   if (key === 'contact_volleyball' || key === 'scorer') return list.includes('vb_admin')
   if (key === 'contact_basketball' || key === 'waitlist') return list.includes('bb_admin')
   if (key === 'board') return list.includes('board')
-  if (key === 'finance' || key === 'finance_basketball') return list.includes('finance')
+  if (['finance', 'finance_volleyball', 'finance_basketball'].includes(key)) return list.includes('finance')
   // No `admin` branch by design — admin/superuser already returned true above,
   // and nothing below that tier may read the club inbox.
   return false
@@ -762,6 +750,7 @@ export function mailboxGroupScope(key, roles) {
   if (['basketball', 'contact_basketball', 'waitlist'].includes(key)) return 'basketball'
   // Held by a personal grant rather than as treasurer.
   if (key === 'finance_basketball' && !list.includes('finance')) return 'basketball'
+  if (key === 'finance_volleyball' && !list.includes('finance')) return 'volleyball'
   return null
 }
 
@@ -819,6 +808,13 @@ export function registerSchedulingMailbox(router, { database, logger }) {
     const sets = await Promise.all([`sektion:${section}`, `sport:${section}`].map((key) => resolveMemberAudience(
       database, log, MAILBOX_GROUPS.find((g) => g.key === key).spec, `mailbox/scope/${key}`)))
     return { acct, section, reach: new Set(sets.flat()) }
+  }
+
+  /** The mailbox's signature with the caller's first name on it. */
+  async function callerSignature(req, acct) {
+    const userId = req.accountability?.user
+    const m = userId ? await database('members').where('user', userId).first('first_name') : null
+    return acct.signature((m?.first_name || '').trim())
   }
 
   /** members.id for the caller — the per-user read state keys on it. */
@@ -974,7 +970,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       // account. Returned here — on the call every panel already makes — so the
       // composer can SHOW it in all modes (reply included) without a second
       // request, and without paying for /groups, which resolves ~45 audiences.
-      res.json({ configured: true, unread, messages: rows, last_sync: sync?.last_run_at || null, signature_html: acct.signatureHtml })
+      res.json({ configured: true, unread, messages: rows, last_sync: sync?.last_run_at || null, signature_html: (await callerSignature(req, acct)).html })
     } catch (err) { fail(res, 'mailbox/list', err, req) }
   }
   router.get('/admin/terminplanung/mailbox', listHandler(schedulingAccount))
@@ -1001,6 +997,84 @@ export function registerSchedulingMailbox(router, { database, logger }) {
   }
   router.get('/admin/terminplanung/mailbox/message/:id', messageHandler(schedulingAccount))
   router.get('/admin/mailbox/message/:id', messageHandler(boxAccount))
+
+  // POST .../mailbox/messages — the list toolbar. Body: { action, ids } with action
+  // read | unread | delete, or { action: 'read', all: true } for the whole inbox.
+  // Read state is per person where the box keeps it that way, shared elsewhere.
+  const messagesHandler = (getAcct) => async (req, res) => {
+    const acct = getAcct(req)
+    if (!acct) return res.status(400).json({ error: 'Unknown mailbox' })
+    if (!(await authForAccount(req, acct.sport))) return res.status(403).json({ error: 'Admin only' })
+    const { action, all } = req.body || {}
+    const ids = [...new Set((Array.isArray(req.body?.ids) ? req.body.ids : []).map(Number).filter((n) => Number.isInteger(n) && n > 0))]
+    if (!['read', 'unread', 'delete'].includes(action)) return res.status(400).json({ error: 'Unknown action' })
+    const everything = all === true && action === 'read'
+    if (!everything && (ids.length === 0 || ids.length > LIST_LIMIT)) return res.status(400).json({ error: 'No messages selected' })
+    try {
+      if (action === 'delete') return await deleteMessages(req, res, acct, ids)
+      const inbound = database('scheduling_emails').where({ account: acct.sport, direction: 'in' })
+        .modify((q) => { if (!everything) q.whereIn('id', ids) })
+      if (usesPerUserReads(acct)) {
+        const memberId = await callerMemberId(req)
+        if (!memberId) return res.status(409).json({ error: 'No member profile' })
+        const emails = await inbound.pluck('id')
+        if (action === 'unread') await database('scheduling_email_reads').where({ member: memberId }).whereIn('email', emails).del()
+        else if (emails.length) {
+          await database('scheduling_email_reads').insert(emails.map((email) => ({ email, member: memberId })))
+            .onConflict(['email', 'member']).ignore()
+        }
+      } else if (action === 'unread') await inbound.update({ read_at: null })
+      else await inbound.whereNull('read_at').update({ read_at: new Date().toISOString() })
+      res.json({ ok: true })
+    } catch (err) { fail(res, 'mailbox/messages', err, req) }
+  }
+
+  /** Move the mails to the mailbox's Trash, then drop our copies. Shared: gone for everyone. */
+  async function deleteMessages(req, res, acct, ids) {
+    if (!accountConfigured(acct)) return res.status(409).json({ error: 'Mailbox not configured' })
+    const rows = (await database('scheduling_emails').where({ account: acct.sport }).whereIn('id', ids)
+      .select('id', 'folder', 'imap_uid', 'message_id', 'subject', 'send_status'))
+      .filter((r) => r.send_status?.state !== 'sending')
+    if (rows.length === 0) return res.status(404).json({ error: 'Message not found' })
+    const byFolder = new Map()
+    for (const r of rows) if (r.folder && r.imap_uid) byFolder.set(r.folder, [...(byFolder.get(r.folder) ?? []), r])
+    const client = imapClient(acct)
+    try {
+      await client.connect()
+      const trash = (await client.list()).find((f) => f.specialUse === '\\Trash')?.path
+      if (!trash) return res.status(502).json({ error: 'This mailbox has no trash folder' })
+      for (const [folder, inFolder] of byFolder) {
+        const lock = await client.getMailboxLock(folder)
+        try {
+          // A UID can be reused, so only move what still is the mail we stored.
+          const expected = new Map(inFolder.map((r) => [Number(r.imap_uid), r.message_id]))
+          const uids = []
+          for await (const m of client.fetch([...expected.keys()].join(','), { uid: true, envelope: true }, { uid: true })) {
+            const id = stripBrackets(m.envelope?.messageId)
+            const want = expected.get(Number(m.uid))
+            if (id ? id === want : String(want).endsWith('@sync.local')) uids.push(m.uid)
+          }
+          if (uids.length && !(await client.messageMove(uids.join(','), trash, { uid: true }))) throw new Error('move to trash failed')
+        } finally { lock.release() }
+      }
+    } catch (err) {
+      log.warn(`Mailbox delete (${acct.sport}) failed: ${err.message}`)
+      return res.status(502).json({ error: 'The mail server did not accept the deletion' })
+    } finally {
+      await client.logout().catch(() => {})
+    }
+    await database('scheduling_emails').whereIn('id', rows.map((r) => r.id)).del()
+    await writeUserLog(database, log, {
+      accountability: req.accountability,
+      action: 'delete',
+      collection: 'scheduling_emails',
+      recordId: rows.length === 1 ? rows[0].id : null,
+      data: { kind: 'mailbox_delete', account: acct.sport, count: rows.length, messages: rows.map((r) => ({ id: r.id, subject: r.subject })) },
+    })
+    return res.json({ ok: true, deleted: rows.length })
+  }
+  router.post('/admin/terminplanung/mailbox/messages', messagesHandler(schedulingAccount))
+  router.post('/admin/mailbox/messages', messagesHandler(boxAccount))
 
   // POST /kscw/admin/terminplanung/mailbox/assign — manual opponent override.
   // Body: { ids: number[], opponent_id: number|null }. Pins a whole email chain
@@ -1171,10 +1245,9 @@ export function registerSchedulingMailbox(router, { database, logger }) {
         }
       }
 
-      // Append the account's Spielplanung signature: plain-text on the text part,
-      // and a light HTML part (rich body → HTML + branded signature card).
-      const textWithSig = `${plainContent}\n\n${acct.signatureText}`
-      const htmlBody = outgoingHtml(acct, bodyContentHtml)
+      const signature = await callerSignature(req, acct)
+      const textWithSig = `${plainContent}\n\n${signature.text}`
+      const htmlBody = outgoingHtml(signature, bodyContentHtml)
 
       const attachments = [
         ...uploads.map((u) => ({ filename: u.filename, content: u.content, contentType: u.contentType })),
@@ -1635,7 +1708,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
         // composer can SHOW it: it has always been added, but an operator
         // writing into an empty editor had no way to know that, and would
         // reasonably type their own sign-off underneath the one they cannot see.
-        signature_html: acct.signatureHtml,
+        signature_html: (await callerSignature(req, acct)).html,
       })
     } catch (err) { fail(res, 'mailbox/groups', err, req) }
   })
@@ -2082,7 +2155,8 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       // operator to press Send again, so the row goes in before the first
       // message does.
       const messageId = `<${crypto.randomUUID()}@${acct.msgIdDomain}>`
-      const archiveHtml = outgoingHtml(acct, bodyContentHtml)
+      const signature = await callerSignature(req, acct)
+      const archiveHtml = outgoingHtml(signature, bodyContentHtml)
       const pendingSummary = `Group send: ${groupKey} (sending to ${recipients.length} recipients…)`
       // No .onConflict(...).ignore() here: message_id is a fresh UUID so the
       // clause could never fire, and knex's .ignore() DROPS RETURNING — which
@@ -2160,8 +2234,8 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       // the real send exactly as they did in the preview.
       for (const r of merged) {
         try {
-          const html = outgoingHtml(acct, applyMergeFields(bodyContentHtml, r, true))
-          const text = `${applyMergeFields(plainContent, r, false)}\n\n${acct.signatureText}`
+          const html = outgoingHtml(signature, applyMergeFields(bodyContentHtml, r, true))
+          const text = `${applyMergeFields(plainContent, r, false)}\n\n${signature.text}`
           await transport.sendMail({
             from: { name: acct.fromName, address: acct.fromAddress },
             to: r.email,
@@ -2198,8 +2272,8 @@ export function registerSchedulingMailbox(router, { database, logger }) {
             cc: ccOnce.length ? ccOnce : undefined,
             bcc: bccOnce.length ? bccOnce : undefined,
             subject: applyMergeFields(subject, blank, false),
-            text: `[Group send: ${groupKey} (${sent} recipients)]\n\n${applyMergeFields(plainContent, blank, false)}\n\n${acct.signatureText}`,
-            html: outgoingHtml(acct, applyMergeFields(bodyContentHtml, blank, true)),
+            text: `[Group send: ${groupKey} (${sent} recipients)]\n\n${applyMergeFields(plainContent, blank, false)}\n\n${signature.text}`,
+            html: outgoingHtml(signature, applyMergeFields(bodyContentHtml, blank, true)),
             attachments: attachments.length ? attachments : undefined,
             headers: { 'List-Unsubscribe': unsubscribe },
           })
@@ -2223,7 +2297,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
           from: { name: acct.fromName, address: acct.fromAddress },
           to: acct.fromAddress,
           subject,
-          text: `${toSummary}\n\n${plainContent}\n\n${acct.signatureText}`,
+          text: `${toSummary}\n\n${plainContent}\n\n${signature.text}`,
           html: archiveHtml,
           attachments: attachments.length ? attachments : undefined,
           messageId,
