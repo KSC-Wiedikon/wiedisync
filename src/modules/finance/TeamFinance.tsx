@@ -58,7 +58,7 @@ function TeamEntries({ teamId, fiscalYearId, onChanged }: { teamId: number; fisc
   const [delErr, setDelErr] = useState('')
   const kindLabel = (k: string) => ({ sponsoring: t('teamKindSponsoring'), income: t('teamKindIncome'), expense: t('teamKindExpense') }[k] ?? k)
   async function remove(id: number) {
-    if (!(await confirm({ message: t('teamEntryDeleteSure'), danger: true }))) return
+    if (!(await confirm({ message: t('teamEntryDeleteSure'), confirmLabel: t('common:delete'), danger: true }))) return
     setBusyDel(id); setDelErr('')
     try { await deleteTeamEntry(id); await refetch(); onChanged() }
     catch (e) { setDelErr(apiErr(e, t('ledActionError'))) }
@@ -269,8 +269,7 @@ export default function TeamFinance({ fiscalYearId, fiscalYearLabel }: { fiscalY
       {/* Season-end referee reimbursement — the fiscal-year label IS the season label ("2026/27"). */}
       {fiscalYearLabel && <RefereeReimbursementCard season={fiscalYearLabel} />}
 
-      <div className="flex items-center gap-3">
-        <p className="min-w-0 flex-1 text-xs text-muted-foreground">{t('teamFinanceHint', { year: fiscalYearLabel })}</p>
+      <div className="flex justify-end">
         <Button type="button" className="shrink-0" onClick={() => setShowAdd(true)}>
           <Plus className="h-4 w-4" />{t('teamAddEntry')}
         </Button>

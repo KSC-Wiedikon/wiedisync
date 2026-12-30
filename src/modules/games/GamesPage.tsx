@@ -731,8 +731,7 @@ export default function GamesPage() {
         open={deletingGameId !== null}
         onClose={() => setDeletingGameId(null)}
         onConfirm={confirmDelete}
-        title={t('deleteGame')}
-        message={t('deleteConfirm')}
+        title={t('deleteConfirm')}
         confirmLabel={t('deleteGame')}
         danger
       />

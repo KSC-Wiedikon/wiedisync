@@ -58,7 +58,7 @@ export default function PaymentLedgerModal({ invoice, onClose, onChanged }: {
     } catch (e) { setError(apiErr(e, t('payAddError'))) } finally { setBusy(false) }
   }
   async function remove(pid: number) {
-    if (!invoice || !(await confirm({ message: t('payDeleteSure'), danger: true }))) return
+    if (!invoice || !(await confirm({ message: t('payDeleteSure'), confirmLabel: t('common:delete'), danger: true }))) return
     setBusyDel(pid); setError('')
     try { await deleteInvoicePayment(invoice.id, pid); await refetch(); onChanged() }
     catch (e) { setError(apiErr(e, t('payDeleteError'))) } finally { setBusyDel(null) }

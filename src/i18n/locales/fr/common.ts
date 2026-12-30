@@ -200,10 +200,10 @@ export default {
   cancelGameAction: 'Annuler le match',
   cancelShortAction: 'Annuler',
   reinstateAction: 'Rétablir',
-  cancelTrainingConfirm: 'Annuler cet entraînement ? L’équipe est notifiée et le créneau de salle est libéré pour d’autres équipes.',
-  cancelEventConfirm: 'Annuler cet événement ? L’équipe est notifiée.',
-  cancelGameConfirm: 'Annuler ce match ? L’équipe est notifiée.',
-  reinstateTrainingConfirm: 'Rétablir cet entraînement ? Il redevient actif et reprend son créneau de salle.',
+  cancelTrainingConfirm: 'Annuler cet entraînement ?',
+  cancelEventConfirm: 'Annuler cet événement ?',
+  cancelGameConfirm: 'Annuler ce match ?',
+  reinstateTrainingConfirm: 'Rétablir cet entraînement ?',
   reinstateEventConfirm: 'Rétablir cet événement ?',
   reinstateGameConfirm: 'Rétablir ce match ?',
   cancelReasonLabel: 'Motif (facultatif)',
@@ -238,7 +238,7 @@ export default {
 
   // Not found (catch-all route)
   notFoundTitle: 'Page introuvable',
-  notFoundText: 'Cette page n\'existe pas — ou n\'existe plus. L\'adresse a peut-être changé.',
+  notFoundText: 'Cette page n\'existe pas.',
   notFoundHome: 'Aller à l\'accueil',
   notFoundBack: 'Retour',
 
@@ -246,7 +246,7 @@ export default {
   sessionExpiredTitle: 'Session expirée',
   sessionExpiredText: 'Vous avez été déconnecté. Reconnectez-vous pour continuer.',
   sessionExpiredAction: 'Se reconnecter',
-  appUpdatedRepeatAction: 'Wiedisync a été mis à jour vers la dernière version — merci de répéter votre dernière action.',
+  appUpdatedRepeatAction: 'Application mise à jour. Répète ta dernière action.',
   householdAnsweringFor: 'Réponse pour {{name}}',
   householdNotSetUp: 'Ce profil n\'est pas encore configuré — tu es de retour sur ton propre compte',
   householdNotWhileActing: 'Non disponible lorsque tu utilises un autre compte',

@@ -1,7 +1,7 @@
 export default {
   banner: {
     title: 'Wiedisync zum Startbildschirm hinzuefüege',
-    body: 'Installier d App für schnällere Zuegriff, e Vollbild-Aasicht und Benachrichtigige (ufem iPhone nur so).',
+    body: 'Vollbild, schnäller, mit Mitteilige',
     showHow: 'Zeig mer wie',
     remindLater: 'Spöter erinnere',
     understood: 'Verstande',
@@ -28,7 +28,7 @@ export default {
       step3: 'Tippe obe rächts uf «Hinzufügen».',
     },
     iosOther: {
-      notice: 'S Hinzuefüege zum Startbildschirm gaht nur i Safari uf iPhone und iPad. Mach die Siite zerscht i Safari uf und folg dänn de Schritt unde.',
+      notice: 'Mach die Siite zerscht i Safari uf.',
     },
   },
 }

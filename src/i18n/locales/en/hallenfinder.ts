@@ -1,7 +1,7 @@
 export default {
   title: 'Hall finder',
   subtitle: 'Free City of Zürich sport halls for the season',
-  intro: 'City halls with a free recurring slot across the winter season. Availability is cached nightly from the city booking tool; school-holiday weeks are excluded.',
+  intro: 'Free all winter, without the school holidays. Updated nightly.',
   filters: {
     weekday: 'Weekday',
     startFrom: 'From',
@@ -36,7 +36,7 @@ export default {
   lastUpdated: 'Data updated {{ago}}',
   neverUpdated: 'Not yet synced',
   noData: 'No availability data yet. The nightly sync has not run.',
-  noResults: 'No halls are free for the whole season with these filters. Try a shorter duration or a later start.',
+  noResults: 'Nothing free. Try a shorter duration or a later start.',
   loading: 'Loading availability…',
   error: 'Could not load availability.',
   resultCount_one: '{{count}} hall',

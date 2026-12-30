@@ -538,7 +538,7 @@ export default function EventForm({ open, event, onSave, onCancel, onDelete }: E
 
   async function handleUnlinkSignupForm() {
     if (!event) return
-    if (!(await confirm({ message: t('signupFormUnlinkConfirm'), danger: true }))) return
+    if (!(await confirm({ message: t('signupFormUnlinkConfirm'), confirmLabel: t('common:remove'), danger: true }))) return
     setSignupBusy(true)
     try {
       await kscwApi(`/events/${event.id}/signup-form`, { method: 'DELETE' })
@@ -896,7 +896,6 @@ export default function EventForm({ open, event, onSave, onCancel, onDelete }: E
           <Switch checked={requireNoteIfAbsent} onCheckedChange={setRequireNoteIfAbsent} />
           <div>
             <span>{t('requireNoteIfAbsent', { ns: 'participation' })}</span>
-            <p className="text-xs text-muted-foreground">{t('requireNoteIfAbsentHint', { ns: 'participation' })}</p>
           </div>
         </div>
 
@@ -912,7 +911,6 @@ export default function EventForm({ open, event, onSave, onCancel, onDelete }: E
           <Switch checked={carpoolEnabled} onCheckedChange={setCarpoolEnabled} />
           <div>
             <span>{t('toggleLabel', { ns: 'carpool' })}</span>
-            <p className="text-xs text-muted-foreground">{t('toggleHint', { ns: 'carpool' })}</p>
           </div>
         </div>
         {carpoolEnabled && (
@@ -925,7 +923,6 @@ export default function EventForm({ open, event, onSave, onCancel, onDelete }: E
             <Switch checked={jsRelevant} onCheckedChange={setJsRelevant} />
             <div>
               <span>{t('eventJsInScope', { ns: 'jsExport' })}</span>
-              <p className="text-xs text-muted-foreground">{t('eventJsInScopeHint', { ns: 'jsExport' })}</p>
             </div>
           </div>
           {jsRelevant && (
@@ -1122,7 +1119,6 @@ export default function EventForm({ open, event, onSave, onCancel, onDelete }: E
           <Switch checked={wholeClub} onCheckedChange={setWholeClub} />
           <div>
             <span>{t('wholeClub')}</span>
-            <p className="text-xs text-muted-foreground">{t('wholeClubHint')}</p>
           </div>
         </div>
 
@@ -1201,7 +1197,6 @@ export default function EventForm({ open, event, onSave, onCancel, onDelete }: E
             <Switch checked={pinned} onCheckedChange={setPinned} />
             <div>
               <span>{t('pinnedToggle')}</span>
-              <p className="text-xs text-muted-foreground">{t('pinnedToggleHint')}</p>
             </div>
           </div>
         )}

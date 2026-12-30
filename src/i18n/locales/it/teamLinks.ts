@@ -1,6 +1,6 @@
 export default {
   title: 'Collegamenti squadre',
-  hint: 'Collega le squadre che condividono allenatori/giocatori. «Stessa ora» le tiene insieme; «Ora diversa» avvisa in caso di sovrapposizione; «Adiacente» le tiene separate ma una dopo l’altra.',
+  hint: 'Stesso orario: insieme. Orario diverso: nessuna sovrapposizione. Adiacente: uno dopo l\'altro.',
   add: 'Aggiungi collegamento',
   teamA: 'Squadra',
   teamB: 'Squadra collegata',

@@ -10,7 +10,7 @@ export default {
     sendTo_other: 'An {{count}} Personen senden',
     sending: 'Wird gesendet…',
     confirmTitle: 'Broadcast senden?',
-    confirm: 'Du sendest an {{count}} Person(en). Fortfahren?',
+    confirm: 'An {{count}} Person(en) senden?',
     confirmCta: 'Senden',
   },
   channels: {

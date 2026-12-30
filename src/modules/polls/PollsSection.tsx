@@ -50,7 +50,6 @@ export default function PollsSection({ teamId, canManage }: PollsSectionProps) {
       {!isLoading && polls.length === 0 && (
         <div className="rounded-2xl border border-dashed border-input bg-surface-sunken py-8 text-center">
           <p className="text-sm font-medium text-muted-foreground">{t('noPolls')}</p>
-          <p className="mt-1 text-xs text-muted-foreground/80">{t('noPollsDescription')}</p>
         </div>
       )}
 

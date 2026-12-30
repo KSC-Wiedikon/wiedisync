@@ -110,7 +110,7 @@ export default function TeamLinksEditor({ teams, links, addLink, updateLink, rem
                 size="sm"
                 className="ml-auto px-0 text-xs text-rose-600 dark:text-rose-400"
                 onClick={async () => {
-                  if (!(await confirm({ message: `${teamName(l.team_a)} ↔ ${teamName(l.team_b)}`, danger: true }))) return
+                  if (!(await confirm({ title: t('remove'), message: `${teamName(l.team_a)} ↔ ${teamName(l.team_b)}`, confirmLabel: t('remove'), danger: true }))) return
                   await removeLink(l.id)
                 }}
               >

@@ -307,7 +307,6 @@ export default function AbsencesPage() {
             <EmptyState
               icon={<CalendarClock className="h-10 w-10" />}
               title={t('noWeeklyAbsences')}
-              description={t('noWeeklyAbsencesDescription')}
             />
           ) : (
             <div className="overflow-hidden rounded-2xl border border-hairline bg-card shadow-card">
@@ -411,7 +410,6 @@ export default function AbsencesPage() {
         onClose={() => setDeletingId(null)}
         onConfirm={handleDelete}
         title={viewType === 'weekly' ? t('deleteWeeklyTitle') : t('deleteTitle')}
-        message={viewType === 'weekly' ? t('deleteWeeklyMessage') : t('deleteMessage')}
         confirmLabel={t('common:delete')}
         danger
       />
@@ -468,7 +466,6 @@ function TeamWeeklySection({
       <EmptyState
         icon={<CalendarClock className="h-10 w-10" />}
         title={t('noTeamWeeklies')}
-        description={t('noTeamWeekliesDescription')}
       />
     )
   }

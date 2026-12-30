@@ -12,10 +12,6 @@ export default {
 
   // Subtitles
   subtitleHall: 'Hall occupancy plan',
-  subtitleWeek: 'Weekly overview of all events',
-  subtitleMonth: 'Monthly overview of all events',
-  subtitleSchedule: 'Proposed & confirmed games for your teams',
-  subtitleList: 'All events in chronological order',
 
   // Filter modal
   clubWideHint: 'Also show the games of all KSCW teams, and their club events',
@@ -25,7 +21,6 @@ export default {
   filterTitle: 'Filter',
   filterCategories: 'Categories',
   showHiddenAbsences: 'Show unavailabilities & non-blocking absences',
-  showHiddenAbsencesHint: 'Off by default, because these clutter the calendar and don\'t affect the rest of the team.',
 
   // Filter groups
   filterGroupGames: 'Games',
@@ -69,10 +64,10 @@ export default {
   icalTeamFilter: 'Filter by team',
   icalTeamHint: 'Empty = all teams',
   icalScopeMine: 'My calendar',
-  icalScopeMineHint: 'Your teams, call-ups and duties. It follows your teams as they change, so you never need a new link.',
+  icalScopeMineHint: 'Your teams, call-ups and duties',
   icalScopeTeams: 'Choose teams',
-  icalScopeTeamsHint: 'Only the teams you pick. The link stays as it is when your teams change.',
-  icalMinePrivacyHint: 'Personal link: keep it private. It updates itself when your teams change.',
+  icalScopeTeamsHint: 'Only the teams you pick',
+  icalMinePrivacyHint: 'Personal link: keep it private.',
   icalGenerateLink: 'Generate subscription link',
   icalLinkReadyLabel: 'Subscription link (copy into your calendar app):',
   icalCopyLink: 'Copy',
@@ -80,7 +75,7 @@ export default {
   icalCopyFailed: 'Could not copy. Select the link and copy it by hand',
   icalOpenInApp: 'Or open directly in your calendar app',
   icalSubscribeHint:
-    'Paste this link into your calendar app to subscribe. It stays up to date. Google Calendar: Other calendars → From URL. Apple Calendar: File → New Calendar Subscription.',
+    'Google: Other calendars → From URL. Apple: File → New Calendar Subscription.',
   // Table columns
   colType: 'Type',
   colTitle: 'Title',
@@ -92,10 +87,9 @@ export default {
   sourceScorerDuty: 'My duties',
   typeScorerDuty: 'Scoring duty',
   icalDutiesTitle: 'Your scoring duties',
-  icalDutiesHint: 'Subscribe to a personal calendar that auto-fills your scorer and scoreboard duties.',
   icalDutiesGenerate: 'Generate my duties link',
-  icalDutiesIncludedHint: 'Your own scorer / officials duties are always included in this subscription.',
-  icalDutiesPrivacyHint: 'Personal link: keep it private. It only shows your duty schedule (no personal data).',
+  icalDutiesIncludedHint: 'Your duties are always included.',
+  icalDutiesPrivacyHint: 'Personal link: keep it private.',
   icalDutiesError: 'Could not create your personal link.',
 
   // Entry detail modal + grid overlays

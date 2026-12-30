@@ -1,6 +1,5 @@
 export default {
   title: 'Absences',
-  subtitle: 'Gestion centralisee des absences',
 
   // Tabs
   tabMyAbsences: 'Mes absences',
@@ -50,7 +49,6 @@ export default {
 
   // Delete dialog
   deleteTitle: 'Supprimer l\'absence',
-  deleteMessage: 'Voulez-vous vraiment supprimer cette absence ?',
 
   // Empty states
   noAbsences: 'Aucune absence',
@@ -58,7 +56,6 @@ export default {
   noUpcomingAbsences: 'Aucune absence en cours.',
   showOlderAbsences: 'Afficher les absences passees ({{count}})',
   noTeamAbsences: 'Aucune absence',
-  noTeamAbsencesDescription: 'Aucune absence signalee pour cette periode.',
 
   // Team absence view
   fromTo: 'Du',
@@ -67,7 +64,7 @@ export default {
   // Import
   importAbsences: 'Importer',
   importTitle: 'Importer des absences',
-  importDescription: 'Telecharger un fichier CSV ou Excel avec plusieurs absences.',
+  importDescription: 'CSV ou Excel',
   importDownloadTemplate: 'Telecharger le modele',
   importPreview: 'Apercu',
   importValidRows: '{{valid}} valides sur {{total}}',
@@ -86,7 +83,7 @@ export default {
 
   // Blocking (game-scheduling relevance)
   blocking: 'Bloque la planification des matchs',
-  blockingHint: 'Quand actif, ces dates deviennent indisponibles pour planifier des matchs. Désactive-le pour les absences où tu ne joueras pas de toute façon (p. ex. blessure, congé maternité), afin que le reste de l\'équipe puisse quand même être planifié.',
+  blockingHint: 'Désactivé : des matchs restent possibles à ces dates',
 
   // Weekly unavailability
   tabWeeklyUnavailability: 'Indisponibilite hebdomadaire',
@@ -100,13 +97,11 @@ export default {
   editedByTeamResponsibleOn: 'Modifié par le ou la responsable d\'équipe ({{name}}) le {{at}}',
   editedByAdminOn: 'Modifié par l\'admin ({{name}}) le {{at}}',
   detailsOnBehalfPlaceholder: 'Pourquoi enregistres-tu ceci au nom de la joueuse / du joueur ?',
-  noteOnBehalfHint: 'Tu modifies au nom d\'une autre personne — merci de laisser une note expliquant pourquoi. La note est visible par la personne concernée.',
+  noteOnBehalfHint: 'La personne voit cette note.',
   notePlaceholder: 'Informations supplementaires...',
   atLeastOneDay: 'Selectionnez au moins un jour',
   noWeeklyAbsences: 'Aucune indisponibilite hebdomadaire',
-  noWeeklyAbsencesDescription: 'Configurez des indisponibilites hebdomadaires recurrentes.',
   deleteWeeklyTitle: 'Supprimer l\'indisponibilite hebdomadaire',
-  deleteWeeklyMessage: 'Voulez-vous vraiment supprimer cette indisponibilite hebdomadaire ?',
 
   // Day abbreviations
   dayMon: 'Lun',
@@ -138,18 +133,16 @@ export default {
   hallClosed: 'Salle fermée',
   // Team blocking (migration 085) — coach/TR scheduling blackouts
   teamBlocks: 'Blocages d\'équipe',
-  teamBlocksHint: 'Bloque toute planification de match pour une équipe à ces dates — un blocage strict, même si seuls quelques joueurs sont absents.',
   addTeamBlock: 'Ajouter un blocage',
   noTeamBlocks: 'Aucun blocage à venir.',
   teamBlocking: 'Blocage d\'équipe',
   teamBlockTitle: 'Nouveau blocage d\'équipe',
-  teamBlockHint: 'Aucun match ne sera planifié pour cette équipe aux dates choisies (domicile ou extérieur).',
+  teamBlockHint: 'Aucun match à domicile ni à l\'extérieur à ces dates',
   blockTeam: 'Équipe',
   blockTeamRequired: 'Veuillez sélectionner une équipe',
   blockReason: 'Motif (optionnel)',
   blockReasonPlaceholder: 'p. ex. période d\'examens, préparation de tournoi',
   deleteTeamBlockTitle: 'Supprimer le blocage',
-  deleteTeamBlockMessage: 'Voulez-vous vraiment supprimer ce blocage d\'équipe ?',
 
   // ── Backfilled 2026-07-27 — fr/it catch-up (was rendering in English) ──
   colReason: 'Motif',
@@ -162,5 +155,4 @@ export default {
   scopeMine: 'Les miennes',
   scopeTeam: 'Équipe',
   noTeamWeeklies: 'Aucune indisponibilité hebdomadaire dans l\'équipe',
-  noTeamWeekliesDescription: 'Personne dans cette équipe n\'a encore enregistré d\'indisponibilité hebdomadaire.',
 } as const

@@ -926,7 +926,7 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
                 ⚠ NOT a ClubDesk field, unlike its neighbours in this block: it
                 is saved with the ordinary profile write and is deliberately
                 absent from the /clubdesk-update diff. */}
-            <FormField label={`${t('kantonsschule')} ${t('optionalSuffix')}`} helperText={t('kantonsschuleHint')}>
+            <FormField label={`${t('kantonsschule')} ${t('optionalSuffix')}`}>
               <SearchableSelect
                 options={kantonsschuleOptions}
                 value={kantonsschule}
@@ -998,14 +998,12 @@ export default function ProfileEditForm({ onSaved, onCancel, onboarding, verify,
               <Switch checked={hidePhone} onCheckedChange={setHidePhone} />
               <div>
                 <span className="text-sm text-foreground/85">{t('hidePhone')}</span>
-                <p className="text-xs text-muted-foreground">{t('hidePhoneHint')}</p>
               </div>
             </label>
             <label className="flex items-center gap-3 cursor-pointer">
               <Switch checked={hideEmail} onCheckedChange={setHideEmail} />
               <div>
                 <span className="text-sm text-foreground/85">{t('hideEmail')}</span>
-                <p className="text-xs text-muted-foreground">{t('hideEmailHint')}</p>
               </div>
             </label>
             <FormField label={t('birthdateVisibility')}>

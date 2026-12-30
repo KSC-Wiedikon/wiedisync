@@ -204,10 +204,10 @@ export default {
   cancelGameAction: 'Spiel absäge',
   cancelShortAction: 'Absäge',
   reinstateAction: 'Wiederhärstelle',
-  cancelTrainingConfirm: 'Das Training absäge? S Team wird benachrichtigt und de Halleplatz für anderi Teams freigäh.',
-  cancelEventConfirm: 'De Aalass absäge? S Team wird benachrichtigt.',
-  cancelGameConfirm: 'S Spiel absäge? S Team wird benachrichtigt.',
-  reinstateTrainingConfirm: 'Das Training wiederhärstelle? Es wird wieder aktiv und beansprucht de Halleplatz wieder.',
+  cancelTrainingConfirm: 'Das Training absäge?',
+  cancelEventConfirm: 'De Aalass absäge?',
+  cancelGameConfirm: 'Das Spiel absäge?',
+  reinstateTrainingConfirm: 'Das Training wider aasetze?',
   reinstateEventConfirm: 'De Aalass wiederhärstelle?',
   reinstateGameConfirm: 'S Spiel wiederhärstelle?',
   cancelReasonLabel: 'Grund (optional)',
@@ -236,7 +236,7 @@ export default {
 
   // Not found (catch-all route)
   notFoundTitle: 'Siite nöd gfunde',
-  notFoundText: 'Die Siite gits nöd — oder nüme. Villicht hät sich d Adrässe gänderet.',
+  notFoundText: 'Die Siite gits nöd.',
   notFoundHome: 'Zur Startsiite',
   notFoundBack: 'Zrugg',
 
@@ -244,7 +244,7 @@ export default {
   sessionExpiredTitle: 'Sitzig abglaufe',
   sessionExpiredText: 'Du bisch abgmäldet worde. Mäld di nomal aa, zum wiiterschaffe.',
   sessionExpiredAction: 'Nomal aamälde',
-  appUpdatedRepeatAction: 'Wiedisync isch uf di neuschti Version aktualisiert worde — bitte d letschti Aktion nomal mache.',
+  appUpdatedRepeatAction: 'App aktualisiert. Bitte mach di letschti Aktion nomal.',
   householdAnsweringFor: 'Antwort für {{name}}',
   householdNotSetUp: 'Das Profil isch no nöd iigrichtet — du bisch wieder uf dim eigete Konto',
   householdNotWhileActing: 'Nöd verfüegbar, solang du es anders Konto bruuchsch',

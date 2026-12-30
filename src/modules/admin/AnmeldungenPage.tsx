@@ -658,7 +658,6 @@ export default function AnmeldungenPage() {
           reach the register", which is registration context, not a sync control. */}
       <div>
         <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('anmeldungenTitle')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('anmeldungenDescription')}</p>
       </div>
 
       {/* Filters */}

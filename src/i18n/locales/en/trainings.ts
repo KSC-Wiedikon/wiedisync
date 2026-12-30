@@ -1,8 +1,7 @@
 export default {
   /** Migration 354: trainings_hall_slot_date_uq rejected a concurrent create. */
-  duplicateSlotDate: 'A training already exists for this hall slot on that date. Refresh and try again. Someone may have just created it.',
+  duplicateSlotDate: 'There is already a training in this slot on that date. Please refresh.',
   title: 'Trainings',
-  subtitle: 'Training overview with attendance tracking',
 
   // Tabs
   tabTrainings: 'Trainings',
@@ -16,7 +15,6 @@ export default {
   attendanceTitle: 'Attendance: {{date}}',
   attendanceTitleShort: 'Attendance',
   noPlayers: 'No players',
-  noPlayersAssigned: 'No players have been assigned to this team yet.',
 
   // Coach dashboard
   seasonLabel: 'Season',
@@ -50,7 +48,7 @@ export default {
   newRecurringTraining: 'Recurring trainings',
   editTraining: 'Edit training',
   deleteTraining: 'Delete training',
-  deleteConfirm: 'Are you sure you want to delete this training?',
+  deleteConfirm: 'Delete this training?',
   cancelTraining: 'Cancel training',
   trainingCancelled: 'Training cancelled',
   cancelReason: 'Cancellation reason',
@@ -74,14 +72,14 @@ export default {
   participation: 'Participation',
   minParticipants: 'Min. participants',
   maxParticipants: 'Max. participants',
-  maxParticipantsHint: 'When full, further sign-ups go to the waiting list. Maybe counts as a sign-up and turns into No at the deadline. Guest players give way to team players.',
+  maxParticipantsHint: 'Then the waiting list starts.',
   untilSeasonEnd: 'Indefinitely',
   slotFrom: 'from',
   slotUntil: 'until',
 
   // Recurring edit
   editRecurringTitle: 'Edit recurring training',
-  editRecurringDescription: 'This training is part of a recurring series. What do you want to edit?',
+  editRecurringDescription: 'What do you want to edit?',
   editThisOnly: 'This training only',
   editSameDay: 'All trainings on the same weekday',
   editAllRecurring: 'All recurring trainings',
@@ -97,28 +95,28 @@ export default {
   slotModeAuto: 'Auto hall slot',
   slotModeManual: 'Manual',
   autoCancelOnMin: 'Auto-cancel',
-  autoCancelOnMinHint: 'The training is automatically cancelled at the deadline if fewer people than the minimum have confirmed',
+  autoCancelOnMinHint: 'At the deadline, if below the minimum',
   excludedGuestLevels: 'Excluded guests',
-  excludedGuestLevelsHint: 'Guests at the selected tiers cannot confirm or mark themselves as tentative',
+  excludedGuestLevelsHint: 'They can\'t sign up.',
   excludeAllGuests: 'All guests',
   guestExcluded: 'Your guest tier is excluded from this training',
   autoConfirmRsvp: 'Auto-confirm RSVP',
-  autoConfirmRsvpHint: 'Override team default ({{default}}). All eligible members start as confirmed; they must opt out.',
+  autoConfirmRsvpHint: 'Team default: {{default}}',
   useTeamDefault: 'Use team default',
   on: 'On',
   off: 'Off',
   isTrialTraining: 'Trial training (Probetraining)',
-  isTrialTrainingHint: 'Publicly visible on the team page when the team is open for new players.',
+  isTrialTrainingHint: 'Shown on the public team page',
   trialBadge: 'Probetraining',
   shortenedBadge: 'Shortened',
   shortenedHint: 'Ends earlier: home game in this hall afterwards',
-  shortenedHallHint: 'Shorter than usual ({{usual}}): the hall is booked for part of the time',
+  shortenedHallHint: 'Shorter than usual ({{usual}})',
 
   // Recurring — manual (no hall slot)
   weekday: 'Weekday',
   manualStartTime: 'Start time',
   manualEndTime: 'End time',
-  manualHint: 'No hall slot is used. Pick the weekday, times and hall yourself. The series is not tied to a slot, so cancelling a training does not free hall time for other teams.',
+  manualHint: 'Not tied to a hall slot',
   manualEndAfterStart: 'The end time has to be after the start time.',
-  noSlotsForTeam: 'This team has no hall slots. Switch to manual entry to generate a series anyway.',
+  noSlotsForTeam: 'No hall slots. Switch to manual entry.',
 } as const

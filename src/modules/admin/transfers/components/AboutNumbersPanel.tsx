@@ -8,8 +8,8 @@ import {
 /**
  * The caveats the numbers on this page cannot be read correctly without.
  *
- * ⚠ Every sentence here is preserved VERBATIM from the always-on prose block
- * this replaces, because each one is a ONE-WAY implication an admin will
+ * ⚠ The sentences are short on purpose, but keep the ONE-WAY implication when you
+ * edit them, because each one is something an admin will
  * otherwise get backwards: "not found in VIS" is a lead and not a verdict,
  * "not validated" says we have no confirmation and never why, the settled tally
  * counts BOTH settled cohorts, and the two derived pills are computed rather

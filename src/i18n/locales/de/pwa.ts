@@ -1,7 +1,7 @@
 export default {
   banner: {
     title: 'Wiedisync zum Startbildschirm hinzufügen',
-    body: 'Installiere die App für schnelleren Zugriff, eine Vollbild-Ansicht und Benachrichtigungen (auf dem iPhone nur so).',
+    body: 'Vollbild, schneller, mit Mitteilungen',
     showHow: "So geht's",
     remindLater: 'Später erinnern',
     understood: 'Verstanden',
@@ -28,7 +28,7 @@ export default {
       step3: 'Tippe oben rechts auf «Hinzufügen».',
     },
     iosOther: {
-      notice: 'Das Hinzufügen zum Startbildschirm funktioniert nur in Safari auf iPhone und iPad. Öffne diese Seite zuerst in Safari und folge dann den Schritten unten.',
+      notice: 'Öffne diese Seite zuerst in Safari.',
     },
   },
 }

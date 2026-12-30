@@ -36,7 +36,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { AlertTriangle, Check, ChevronRight, Download, Loader2, RefreshCw, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { toXlsx, downloadBlob } from '../utils/exportResults'
 import LastBillCell from './LastBillCell'
@@ -74,7 +74,7 @@ function Section({
   title, hint, count, tone = 'warn', children,
 }: {
   title: string
-  hint: string
+  hint?: string
   count: number
   tone?: 'warn' | 'danger'
   children: ReactNode
@@ -104,7 +104,7 @@ function Section({
       </button>
       {open && (
         <div className="border-t border-border px-3 py-2">
-          <p className="mb-2 text-xs text-muted-foreground">{hint}</p>
+          {hint && <p className="mb-2 text-xs text-muted-foreground">{hint}</p>}
           <div className="max-h-96 overflow-y-auto">{children}</div>
         </div>
       )}
@@ -241,7 +241,6 @@ export default function ClubdeskGroupCheck({ data, loading, error, onRefresh, ta
             <CardTitle className="flex items-center gap-2 text-base">
               <ShieldCheck className="h-4 w-4" />{t('clubdeskGroupCheckTitle')}
             </CardTitle>
-            <CardDescription>{t('clubdeskGroupCheckDescription')}</CardDescription>
           </div>
           <div className="flex items-center gap-1.5">
             <Button type="button" variant="outline" size="sm" onClick={onRefresh} disabled={loading} className="gap-1.5">
@@ -375,7 +374,7 @@ export default function ClubdeskGroupCheck({ data, loading, error, onRefresh, ta
             </Section>
 
             {/* Missing a group */}
-            <Section title={t('clubdeskGroupMissingTitle')} hint={t('clubdeskGroupMissingHint')} count={view.missing.length}>
+            <Section title={t('clubdeskGroupMissingTitle')} count={view.missing.length}>
               <GroupTable rows={view.missing} t={t} billOf={billOf} />
             </Section>
 

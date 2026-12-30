@@ -1,7 +1,5 @@
 export default {
   title: 'Piano palestra',
-  subtitleDay: 'Vista giornaliera dell\'occupazione palestra',
-  subtitleWeek: 'Vista settimanale dell\'occupazione palestra',
 
   // Slot form
   hall: 'Palestra',
@@ -41,13 +39,13 @@ export default {
   editSlot: 'Modifica fascia',
   editSlotTitle: 'Modifica fascia',
   newSlotTitle: 'Nuova fascia',
-  deleteSlotConfirm: 'Sei sicuro di voler eliminare questa fascia?',
+  deleteSlotConfirm: 'Eliminare questo slot?',
   extraHalls: 'Palestre aggiuntive',
   addExtraHall: 'Aggiungi palestra',
   removeExtraHall: 'Rimuovi palestra',
   extraHallFrom: 'Dalle',
   extraHallUntil: 'Fino alle',
-  extraHallsHint: 'Una fascia, un allenamento. Lascia vuoti gli orari per usare la palestra per tutta la fascia.',
+  extraHallsHint: 'Orari vuoti = tutto lo slot',
   extraHallWindowInvalid: "L'orario di una palestra aggiuntiva deve rientrare in quello della fascia",
   selectPlaceholder: '-- Seleziona --',
 
@@ -63,8 +61,8 @@ export default {
   addNewClosure: 'Aggiungi nuova chiusura',
   editClosure: 'Modifica chiusura',
   noClosures: 'Nessuna chiusura attiva',
-  deleteClosureConfirm: 'Sei sicuro di voler eliminare questa chiusura della palestra?',
-  closuresSubtitle: 'Giorni in cui una palestra e chiusa. Una chiusura nasconde la palestra nel piano palestre, appare nel calendario e nel feed iCal, blocca le partite in casa e annulla gli allenamenti in quei giorni.',
+  deleteClosureConfirm: 'Eliminare questa chiusura della palestra?',
+  closuresSubtitle: 'Blocca le partite in casa e annulla gli allenamenti in quei giorni.',
   closuresScopeUpcoming: 'In arrivo',
   closuresScopeAll: 'Tutte',
   closuresColDates: 'Date',
@@ -73,11 +71,11 @@ export default {
   closureUpdatedToast_one: 'Chiusura aggiornata: {{range}}, 1 palestra',
   closureUpdatedToast_other: 'Chiusura aggiornata: {{range}}, {{count}} palestre',
   closureDeletedToast: 'Chiusura eliminata',
-  closureSyncOwnedWarning: 'Questa origine e gestita da una sincronizzazione automatica — una chiusura salvata qui viene eliminata alla prossima esecuzione. Usa "Admin" o "Custode" per una chiusura manuale.',
+  closureSyncOwnedWarning: 'La prossima sync la elimina. Usa "Admin" o "Custode".',
 
   // Hall-administration calendar (gcal) — per-entry closure override
   gcalEntriesTitle: 'Calendario della gestione palestre',
-  gcalEntriesSubtitle: 'Nulla di ciò che la gestione palestre inserisce in questo calendario vale prima della tua approvazione. Una voce approvata chiude le palestre che nomina per tutto il giorno — oppure, se ha un orario di inizio e fine in un solo giorno, prenota solo quelle palestre per quella fascia e accorcia o annulla solo gli allenamenti interessati. Se la rifiuti non succede nulla. Se una voce viene spostata, torna qui per una nuova decisione.',
+  gcalEntriesSubtitle: 'Senza la tua approvazione non succede nulla. Approvare accorcia o annulla allenamenti.',
   gcalEntriesEmpty: 'Nessuna voce imminente dalla gestione palestre',
   gcalColEntry: 'Voce',
   gcalColStatus: 'Stato',
@@ -109,7 +107,7 @@ export default {
   gcalPushNotEligible: '—',
   gcalPushAction: 'Pubblica',
   gcalPushRemoveAction: 'Rimuovi',
-  gcalPushConfirm: 'Pubblicare questa chiusura nel calendario della gestione palestre? La vedranno come una prenotazione del KSCW.',
+  gcalPushConfirm: 'Pubblicare questa chiusura nel calendario dell\'amministrazione palestre?',
   gcalPushRemoveConfirm: 'Rimuovere questa chiusura dal calendario della gestione palestre?',
   gcalPushedToast: 'Pubblicato nel calendario palestre',
   gcalPushRemovedToast: 'Rimosso dal calendario palestre',
@@ -173,7 +171,7 @@ export default {
   claimSlotTitle: 'Richiedi fascia palestra',
   claimConfirm: 'Richiedi',
   claimRelease: 'Rilascia',
-  claimReleaseConfirm: "Rilasciare la richiesta? Viene annullato anche l'allenamento.",
+  claimReleaseConfirm: "Liberare lo slot e annullare l'allenamento?",
   claimAlreadyTaken: 'Questa fascia è già stata richiesta.',
   claimPastDate: 'Non è possibile richiedere fasce passate.',
   claimTeamLabel: 'Per la squadra',
@@ -197,7 +195,7 @@ export default {
   goToTrainings: 'Vai agli allenamenti',
   goToGames: 'Vai alle partite',
   goToEvents: 'Vai agli eventi',
-  clubEventBookingHint: 'Prenotata da un evento del club. Gli allenamenti in questa palestra in quell\'orario vengono accorciati o annullati automaticamente.',
+  clubEventBookingHint: 'Gli allenamenti in quell\'orario vengono accorciati o annullati.',
 
   // Available slots
   slotsAvailable: '{{count}} fascia/e disponibile/i',
@@ -226,11 +224,10 @@ export default {
   // Registro palestre (/admin/hallenplan/halls)
   hallsNav: 'Palestre',
   hallsTitle: 'Gestisci palestre',
-  hallsSubtitle: 'I luoghi a cui puntano ogni fascia oraria, allenamento e partita in casa. Una palestra deve esistere qui prima che una squadra possa ricevervi una fascia.',
   addNewHall: 'Aggiungi palestra',
   editHall: 'Modifica palestra',
   hallName: 'Nome',
-  hallNameHint: 'Scegli un luogo noto per riprendere l\'indirizzo, oppure digita semplicemente un nome.',
+  hallNameHint: 'Un luogo noto compila l\'indirizzo.',
   hallNamePlaceholder: 'es. KWI A',
   hallAddress: 'Indirizzo',
   hallCity: 'Località',
