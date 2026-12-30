@@ -408,7 +408,7 @@ export default function BasketballTeamRulesPanel({
                         blockedLabel={blockedLabel}
                         onPatch={(p) => patch(team, p)}
                         onDelete={async () => {
-                          if (!(await confirm({ message: t('deleteRulesConfirm', { team: team.name }), danger: true }))) {
+                          if (!(await confirm({ message: t('deleteRulesConfirm', { team: team.name }), confirmLabel: t('common:delete'), danger: true }))) {
                             return
                           }
                           setExpanded(null)

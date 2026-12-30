@@ -636,7 +636,6 @@ export default function ScorerPage() {
         <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('title')}</h1>
         <GuideHelpButton />
       </div>
-      <p className="mt-1 text-muted-foreground">{t(sportTab === 'basketball' ? 'subtitleBb' : 'subtitle')}</p>
 
       {/* Expandable info panel (volleyball only) */}
       {sportTab === 'volleyball' && (

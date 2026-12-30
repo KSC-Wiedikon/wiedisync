@@ -123,7 +123,6 @@ export default function PublicTerminplanungPage() {
         {/* Logo / Header */}
         <div className="mb-6 text-center">
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('publicTitle')}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{t('publicSubtitle')}</p>
         </div>
 
         {sentTo ? (

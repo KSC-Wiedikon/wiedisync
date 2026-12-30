@@ -36,7 +36,7 @@ export default {
   crossTeamBadge: {
     title: 'Team-Konflikte: {{count}}',
     aria: 'Team-Konflikte: {{count}}',
-    hint: 'Ein Team mit gemeinsamen Spielern spielt an diesem Tag – das blockiert hier einen Heimslot.',
+    hint: 'Ein Team mit gemeinsamen Spieler*innen spielt an diesem Tag.',
     kind: {
       game: 'Spiel',
       home: 'Heimspiel',
@@ -52,7 +52,6 @@ export default {
   // Admin-only Spielplaner assignments accordion
   assignments: {
     title: 'Spielplaner-Zuweisungen',
-    hint: 'Weise Mitglieder spezifischen Teams zu, damit sie für diese Teams manuelle Spiele verwalten können. Mitglieder mit Club-weitem Spielplaner-Flag (★) haben bereits Zugriff auf alle Teams.',
     member: 'Mitglied',
     memberPlaceholder: 'Mitglied auswählen',
     team: 'Team',
@@ -67,7 +66,7 @@ export default {
   // Bulk import panel
   import: {
     title: 'Massen-Import',
-    hint: 'Vorlage herunterladen, pro Zeile ein Spiel erfassen, dann hochladen zur Vorschau. Zeilen mit fehlenden / unbekannten Daten werden übersprungen.',
+    hint: 'Ein Spiel pro Zeile. Zeilen mit fehlenden Daten werden übersprungen.',
     downloadTemplate: 'Excel-Vorlage herunterladen',
     importing: 'Importiere…',
     importNValid: '{{count}} gültige Spiel(e) importieren',
@@ -95,7 +94,6 @@ export default {
   // Manual game creation modal
   manualGame: {
     title: 'Manuelles Spiel erfassen',
-    subtitle: 'Überspringt den Einlade-Flow – Admin / Spielplaner setzt alle Details selbst.',
     sport: 'Sportart',
     team: 'Team',
     teamPlaceholder: 'Team auswählen',
@@ -118,7 +116,7 @@ export default {
     leaguePlaceholder: 'Optional',
     round: 'Runde',
     autoConfirmRsvp: 'Automatisch bestätigen',
-    autoConfirmRsvpHint: 'Team-Standard überschreiben ({{def}}). Alle berechtigten Mitglieder starten als bestätigt; sie müssen sich aktiv abmelden.',
+    autoConfirmRsvpHint: 'Team-Standard: {{def}}',
     useTeamDefault: 'Team-Standard',
     on: 'An',
     off: 'Aus',
@@ -162,7 +160,7 @@ export default {
     deleteConfirmBody: 'Dies kann nicht rückgängig gemacht werden.',
     confirmDelete: 'Löschen',
     cancel: 'Abbrechen',
-    svrzReadOnlyHint: 'Offizielle Details stammen aus dem SVRZ Game Center und können hier nicht geändert werden.',
+    svrzReadOnlyHint: 'Aus dem SVRZ Game Center, nur lesen',
     markAsComboAB: 'Als KWI A + B markieren',
     unmarkCombo: 'Auf Einzelhalle zurücksetzen',
   },

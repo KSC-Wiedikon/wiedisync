@@ -1,7 +1,7 @@
 export default {
   banner: {
     title: "Ajoutez Wiedisync à votre écran d'accueil",
-    body: "Installez l'application pour un accès plus rapide, un affichage plein écran et les notifications (sur iPhone, c'est la seule façon de les recevoir).",
+    body: 'Plein écran, plus rapide, avec notifications',
     showHow: 'Montrez-moi comment',
     remindLater: 'Me le rappeler plus tard',
     understood: "J'ai compris",
@@ -28,7 +28,7 @@ export default {
       step3: 'Touchez « Ajouter » en haut à droite.',
     },
     iosOther: {
-      notice: "L'ajout à l'écran d'accueil ne fonctionne que dans Safari sur iPhone et iPad. Ouvrez d'abord cette page dans Safari, puis suivez les étapes ci-dessous.",
+      notice: "Ouvre d'abord cette page dans Safari.",
     },
   },
 }

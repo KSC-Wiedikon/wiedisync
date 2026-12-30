@@ -1,7 +1,7 @@
 export default {
   banner: {
     title: 'Aggiungi Wiedisync alla schermata Home',
-    body: "Installa l'app per un accesso più rapido, lo schermo intero e le notifiche (su iPhone è l'unico modo per riceverle).",
+    body: 'Schermo intero, più veloce, con notifiche',
     showHow: 'Mostrami come',
     remindLater: 'Ricordamelo più tardi',
     understood: 'Ho capito',
@@ -28,7 +28,7 @@ export default {
       step3: 'Tocca «Aggiungi» in alto a destra.',
     },
     iosOther: {
-      notice: "L'aggiunta alla schermata Home funziona solo in Safari su iPhone e iPad. Apri prima questa pagina in Safari, poi segui i passaggi qui sotto.",
+      notice: 'Apri prima questa pagina in Safari.',
     },
   },
 }

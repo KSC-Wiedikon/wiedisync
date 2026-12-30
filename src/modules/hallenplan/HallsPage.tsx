@@ -191,7 +191,6 @@ export default function HallsPage() {
           {t('common:back')}
         </Button>
         <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('hallsTitle')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('hallsSubtitle')}</p>
       </div>
 
       {/* Add / edit form */}

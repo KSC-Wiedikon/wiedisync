@@ -533,7 +533,6 @@ export default function TeamAbsenceView({ teamIds, onEdit, onDelete, canEdit, re
               {t('addTeamBlock')}
             </Button>
           </div>
-          <p className="mb-2 text-xs text-muted-foreground">{t('teamBlocksHint')}</p>
           {upcomingBlocks.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t('noTeamBlocks')}</p>
           ) : (
@@ -571,7 +570,6 @@ export default function TeamAbsenceView({ teamIds, onEdit, onDelete, canEdit, re
           <EmptyState
             icon={<CheckCircle className="h-10 w-10" />}
             title={t('noTeamAbsences')}
-            description={t('noTeamAbsencesDescription')}
           />
         ) : (
           <div className="overflow-hidden rounded-2xl border border-hairline bg-card shadow-card">
@@ -670,7 +668,6 @@ export default function TeamAbsenceView({ teamIds, onEdit, onDelete, canEdit, re
         onClose={() => setDeletingBlockId(null)}
         onConfirm={handleDeleteBlock}
         title={t('deleteTeamBlockTitle')}
-        message={t('deleteTeamBlockMessage')}
         confirmLabel={t('common:delete')}
         danger
       />

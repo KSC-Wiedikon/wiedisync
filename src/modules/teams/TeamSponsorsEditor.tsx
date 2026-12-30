@@ -271,8 +271,7 @@ export default function TeamSponsorsEditor({ team }: { team: Team }) {
         open={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
-        title={t('deleteSponsor')}
-        message={t('deleteSponsorConfirm', { name: deleteTarget?.name ?? '' })}
+        title={t('deleteSponsorConfirm', { name: deleteTarget?.name ?? '' })}
         confirmLabel={t('common:remove')}
         danger
       />

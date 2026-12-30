@@ -81,7 +81,6 @@ describe('HallenplanPage', () => {
       await render()
       expect(dayButtons()).toHaveLength(7)
       expect(pressedDays()).toBe(0)
-      expect(host.textContent).toContain('subtitleWeek')
       expect(buttonNamed('wholeWeek')).toBeUndefined()
     })
 
@@ -91,11 +90,9 @@ describe('HallenplanPage', () => {
       expect(daysShown()).toEqual([3])
       expect(hasWeekGrid()).toBe(false)
       expect(pressedDays()).toBe(1)
-      expect(host.textContent).toContain('subtitleDay')
 
       await clickDay(3)
       expect(pressedDays()).toBe(0)
-      expect(host.textContent).toContain('subtitleWeek')
     })
 
     it('goes back with "Whole week" too', async () => {

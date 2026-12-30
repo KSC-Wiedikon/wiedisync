@@ -792,7 +792,6 @@ export default function TrainingForm({ open, training, editScope = 'this', defau
           )}
           <div>
             <span>{t('requireNoteIfAbsent', { ns: 'participation' })}</span>
-            <p className="text-xs text-muted-foreground">{t('requireNoteIfAbsentHint', { ns: 'participation' })}</p>
           </div>
         </div>
 
@@ -808,7 +807,6 @@ export default function TrainingForm({ open, training, editScope = 'this', defau
           <Switch checked={carpoolEnabled} onCheckedChange={setCarpoolEnabled} />
           <div>
             <span>{t('toggleLabel', { ns: 'carpool' })}</span>
-            <p className="text-xs text-muted-foreground">{t('toggleHint', { ns: 'carpool' })}</p>
           </div>
         </div>
 

@@ -10,7 +10,7 @@ export default {
     sendTo_other: 'A {{count}} Persone schicke',
     sending: 'Wird gschickt…',
     confirmTitle: 'Broadcast schicke?',
-    confirm: 'Du schicksch das a {{count}} Person(e). Wiiter?',
+    confirm: 'A {{count}} Person(e) schicke?',
     confirmCta: 'Schicke',
   },
   channels: {

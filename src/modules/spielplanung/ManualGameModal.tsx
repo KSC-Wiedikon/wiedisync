@@ -418,7 +418,6 @@ export default function ManualGameModal({
       size="md"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {!isEditMode && <p className="text-sm text-muted-foreground">{t('manualGame.subtitle')}</p>}
 
         {/* Sport — gates the team dropdown */}
         <div>

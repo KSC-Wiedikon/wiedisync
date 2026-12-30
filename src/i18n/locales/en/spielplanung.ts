@@ -38,7 +38,7 @@ export default {
   crossTeamBadge: {
     title: 'Cross-team conflicts: {{count}}',
     aria: 'Cross-team conflicts: {{count}}',
-    hint: 'A team sharing players plays this day. That blocks a home slot here.',
+    hint: 'A team sharing players plays this day.',
     kind: {
       game: 'Game',
       home: 'Home game',
@@ -54,7 +54,6 @@ export default {
   // Admin-only Spielplaner assignments accordion
   assignments: {
     title: 'Spielplaner assignments',
-    hint: 'Assign members to specific teams so they can manage those teams\' manual games. Members flagged as club-wide Spielplaner (★) already have access to all teams.',
     member: 'Member',
     memberPlaceholder: 'Select member',
     team: 'Team',
@@ -69,7 +68,7 @@ export default {
   // Bulk import panel
   import: {
     title: 'Bulk import',
-    hint: 'Download the template, fill in one game per row, then upload to preview. Rows with missing / unknown data will be skipped.',
+    hint: 'One game per row. Rows with missing data are skipped.',
     downloadTemplate: 'Download Excel template',
     importing: 'Importing…',
     importNValid: 'Import {{count}} valid game(s)',
@@ -97,7 +96,6 @@ export default {
   // Manual game creation modal
   manualGame: {
     title: 'Add manual game',
-    subtitle: 'Skips the opponent-invite flow: admin / Spielplaner sets all details.',
     sport: 'Sport',
     team: 'Team',
     teamPlaceholder: 'Select team',
@@ -120,7 +118,7 @@ export default {
     leaguePlaceholder: 'Optional',
     round: 'Round',
     autoConfirmRsvp: 'Auto-confirm RSVP',
-    autoConfirmRsvpHint: 'Override team default ({{def}}). All eligible members start as confirmed; they must opt out.',
+    autoConfirmRsvpHint: 'Team default: {{def}}',
     useTeamDefault: 'Use team default',
     on: 'On',
     off: 'Off',
@@ -164,7 +162,7 @@ export default {
     deleteConfirmBody: 'This cannot be undone.',
     confirmDelete: 'Delete',
     cancel: 'Cancel',
-    svrzReadOnlyHint: 'Official details come from the SVRZ Game Center and cannot be edited here.',
+    svrzReadOnlyHint: 'From the SVRZ Game Center, read-only',
     markAsComboAB: 'Mark as KWI A + B',
     unmarkCombo: 'Back to single hall',
   },

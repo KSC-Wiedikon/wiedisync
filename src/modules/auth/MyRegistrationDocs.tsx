@@ -57,9 +57,7 @@ export default function MyRegistrationDocs() {
   return (
     <div className="mt-6 rounded-2xl border border-hairline bg-card p-5 shadow-card">
       <h2 className="text-base font-semibold tracking-tight text-foreground">{t('auth:myDocsTitle')}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {t('auth:myDocsSubtitle')}{reference ? ` · ${reference}` : ''}
-      </p>
+      {reference && <p className="mt-1 text-sm text-muted-foreground">{reference}</p>}
       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {docs.map((d) => {
           const label = DOC_LABEL_KEY[d.field] ? t(`admin:${DOC_LABEL_KEY[d.field]}`) : d.field

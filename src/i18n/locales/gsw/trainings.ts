@@ -1,8 +1,7 @@
 export default {
   /** Migration 354: trainings_hall_slot_date_uq rejected a concurrent create. */
-  duplicateSlotDate: 'Für dä Halleslot gits a dem Datum scho es Training. Aktualisier und probiers nomal — öpper häts villicht grad erstellt.',
+  duplicateSlotDate: 'I dem Slot gits a dem Datum scho es Training. Bitte neu lade.',
   title: 'Trainings',
-  subtitle: 'Trainingsübersicht mit Aawäseheitskontrolle',
 
   // Tabs
   tabTrainings: 'Trainings',
@@ -16,7 +15,6 @@ export default {
   attendanceTitle: 'Aawäseheit — {{date}}',
   attendanceTitleShort: 'Aawäseheit',
   noPlayers: 'Kei Spieler',
-  noPlayersAssigned: 'Dem Team sind no kei Spieler zuegwise worde.',
 
   // Coach dashboard
   seasonLabel: 'Saison',
@@ -50,7 +48,7 @@ export default {
   newRecurringTraining: 'Wiederkehrendi Trainings',
   editTraining: 'Training bearbeite',
   deleteTraining: 'Training lösche',
-  deleteConfirm: 'Bisch sicher, dass du das Training lösche wotsch?',
+  deleteConfirm: 'Das Training lösche?',
   cancelTraining: 'Training absäge',
   trainingCancelled: 'Training abgseit',
   cancelReason: 'Grund für d Absag',
@@ -74,14 +72,14 @@ export default {
   participation: 'Teilnahm',
   minParticipants: 'Min. Teilnehmer',
   maxParticipants: 'Max. Teilnehmer',
-  maxParticipantsHint: 'Wänn voll, chömed wiiteri Aamäldige uf d Wartelischte. Villicht zellt als Aamäldig und wird bim Aamäldeschluss zu Nei. Gastspieler mached Teamspieler Platz.',
+  maxParticipantsHint: 'Dänn fangt d Warteliste aa.',
   untilSeasonEnd: 'Unbefristet',
   slotFrom: 'ab',
   slotUntil: 'bis',
 
   // Recurring edit
   editRecurringTitle: 'Wiederkehrends Training bearbeite',
-  editRecurringDescription: 'Das Training ghört zu einere wiederkehrende Serie. Was wotsch bearbeite?',
+  editRecurringDescription: 'Was wotsch bearbeite?',
   editThisOnly: 'Nur das Training',
   editSameDay: 'Alli Trainings am gliiche Wuchetag',
   editAllRecurring: 'Alli wiederkehrende Trainings',
@@ -97,28 +95,28 @@ export default {
   slotModeAuto: 'Auto Halleslot',
   slotModeManual: 'Manuell',
   autoCancelOnMin: 'Automatisch absäge',
-  autoCancelOnMinHint: 'Training wird bim Frischtablauf automatisch abgseit, wänn weniger Zuesage als s Minimum vorlieged',
+  autoCancelOnMinHint: 'Bi Ablauf vo de Frischt, wänn s Minimum fählt',
   excludedGuestLevels: 'Usgschlosseni Gäscht',
-  excludedGuestLevelsHint: 'Gäscht vo de gwählte Stufe chönd nöd zuesäge oder sich als unsicher markiere',
+  excludedGuestLevelsHint: 'Si chönd sich nöd aamälde.',
   excludeAllGuests: 'Alli Gäscht',
   guestExcluded: 'Dini Gascht-Stufe isch vo dem Training usgschlosse',
   autoConfirmRsvp: 'Automatisch bestätige',
-  autoConfirmRsvpHint: 'Team-Standard überschriibe ({{default}}). Alli berächtigte Mitglieder started als zuegseit; si müend sich aktiv abmälde.',
+  autoConfirmRsvpHint: 'Team-Standard: {{default}}',
   useTeamDefault: 'Team-Standard',
   on: 'Aa',
   off: 'Us',
   isTrialTraining: 'Probetraining',
-  isTrialTrainingHint: 'Uf de Teamsiite öffentlich sichtbar, wänn s Team für neui Spieler offe isch.',
+  isTrialTrainingHint: 'Uf de öffentliche Teamsiite sichtbar',
   trialBadge: 'Probetraining',
   shortenedBadge: 'Verchürzt',
   shortenedHint: 'Ändet früener — nachane isch es Heimspiel i de Halle',
-  shortenedHallHint: 'Chürzer als suscht ({{usual}}) — d Halle isch teilwiis bsetzt',
+  shortenedHallHint: 'Chürzer als susch ({{usual}})',
 
   // Serie — manuell (ohni Halleslot)
   weekday: 'Wuchetag',
   manualStartTime: 'Startziit',
   manualEndTime: 'Ändziit',
-  manualHint: 'Es wird kei Halleslot bruucht. Wuchetag, Ziite und Halle sälber wähle — d Serie hanget a keim Slot, drum git es Absäge kei Halleziit für anderi Teams frei.',
+  manualHint: 'Nöd an en Halleslot bunde',
   manualEndAfterStart: 'D Ändziit mues nach de Startziit sii.',
-  noSlotsForTeam: 'Das Team hät kei Halleslots. Uf manuelli Iigab wächsle, zum trotzdem e Serie z mache.',
+  noSlotsForTeam: 'Kei Halleslots. Wächsle zur manuelle Iigab.',
 } as const

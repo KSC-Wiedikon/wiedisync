@@ -1,6 +1,5 @@
 export default {
   title: 'Multe',
-  subtitle: 'Multe aperte, pagate e annullate',
   empty: 'Ancora nessuna multa',
   emptyMember: 'Nessuna multa per te',
   emptyTeam: 'Nessuna multa di squadra.',
@@ -53,7 +52,7 @@ export default {
   targetLabel: 'Chi riceve la multa?',
   targetMember: 'Un membro',
   targetTeam: 'Tutta la squadra',
-  targetTeamHint: 'Questa multa la deve la squadra — nessun saldo personale cambia. I livelli di escalation non si applicano, inserisci tu l\'importo.',
+  targetTeamHint: 'Multa a carico della squadra: inserisci tu l\'importo.',
   issueFineForTeam: 'Emetti multa — {{name}} (squadra)',
   teamFineRow: 'Tutta la squadra',
   amountPlaceholderTeam: 'Inserisci l\'importo',
@@ -83,7 +82,7 @@ export default {
   payToClubKasse: 'Cassa del club',
 
   previewLine: '{{ordinal}} {{categoryLabel}} {{window}} → {{amount}}',
-  previewNoRule: 'Nessuna regola per questa categoria. Inserisci un importo manualmente.',
+  previewNoRule: 'Nessuna regola: inserisci l\'importo.',
   previewError: 'Impossibile calcolare l’importo — inseriscilo manualmente.',
 
   outstanding: 'Aperto: {{amount}}',
@@ -93,14 +92,12 @@ export default {
   outstandingView: 'Visualizza',
 
   lateConfirmTitle: 'Conferma tardiva',
-  lateConfirmBody: '{{name}} è stato confermato oltre il termine. Emettere una multa?',
   lateConfirmApply: 'Emetti {{amount}}',
   lateConfirmSkip: 'Salta',
 
   settingsTitle: 'Multe',
-  settingsDescription: 'Scaglioni di escalation e finestre di reset per categoria – con una scala propria per allenamenti, partite o eventi dove serve.',
   settingsEnabled: 'Attivato',
-  settingsLateSigninSweep: 'Finché è attivo, chi non ha risposto entro la scadenza viene registrato come assente e multato automaticamente la mattina successiva.',
+  settingsLateSigninSweep: 'Nessuna risposta entro la scadenza: assente e multa.',
   settingsResetWindow: 'Finestra di reset',
   settingsTiers: 'Scaglioni di escalation',
   settingsAddTier: 'Aggiungi scaglione',
@@ -118,12 +115,12 @@ export default {
   settingsTierAndAbove: 'E tutte le successive',
   settingsTierAndAboveShort: 'E oltre',
   settingsPerType: 'Per tipo di attività',
-  settingsPerTypeHint: 'Off: una sola scala per tutte le attività. On: allenamenti, partite ed eventi hanno ciascuno i propri scaglioni e la propria finestra di reset e contano le infrazioni separatamente.',
+  settingsPerTypeHint: 'Attivo: livelli separati per allenamenti, partite ed eventi',
   settingsTypeTraining: 'Allenamenti',
   settingsTypeGame: 'Partite',
   settingsTypeEvent: 'Eventi',
   settingsOverrideOff: 'Off – nessuna multa per questo tipo di attività.',
-  settingsPerTypeOffConfirm: 'Tornare a una sola scala per tutte le attività? Gli scaglioni per tipo di attività verranno eliminati.',
+  settingsPerTypeOffConfirm: 'Una sola scala per tutto? I livelli separati vengono eliminati.',
   settingsDownloadPdf: 'Scarica il riepilogo (PDF)',
   settingsPdfError: 'Impossibile creare il PDF: {{error}}',
 

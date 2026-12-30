@@ -321,7 +321,6 @@ export default function AuditLogPage() {
             <ScrollText className="h-5 w-5" />
             {t('auditTitle')}
           </h1>
-          <p className="text-xs text-muted-foreground">{t('auditDescription')}</p>
         </div>
         <Button
           onClick={() => { fetchLogs(page); fetchStats() }}

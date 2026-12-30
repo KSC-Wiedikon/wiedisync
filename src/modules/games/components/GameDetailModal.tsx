@@ -1084,7 +1084,6 @@ export default function GameDetailModal({ game, onClose, readOnly, participation
                 />
                 <div>
                   <span>{t('toggleLabel', { ns: 'carpool' })}</span>
-                  <p className="text-xs text-muted-foreground">{t('toggleHint', { ns: 'carpool' })}</p>
                 </div>
               </div>
             )}

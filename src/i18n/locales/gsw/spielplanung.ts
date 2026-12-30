@@ -36,7 +36,7 @@ export default {
   crossTeamBadge: {
     title: 'Team-Konflikt: {{count}}',
     aria: 'Team-Konflikt: {{count}}',
-    hint: 'Es Team mit gmeinsame Spieler spielt a dem Tag — das blockiert da en Heimslot.',
+    hint: 'Es Team mit gmeinsame Spieler*inne spielt a dem Tag.',
     kind: {
       game: 'Spiel',
       home: 'Heimspiel',
@@ -52,7 +52,6 @@ export default {
   // Admin-only Spielplaner assignments accordion
   assignments: {
     title: 'Spielplaner-Zueteilige',
-    hint: 'Teil Mitglieder bestimmte Teams zue, damit si für die Teams manuelli Spiel verwalte chönd. Mitglieder mit em vereinswiite Spielplaner-Flag (★) händ scho Zuegriff uf alli Teams.',
     member: 'Mitglied',
     memberPlaceholder: 'Mitglied uswähle',
     team: 'Team',
@@ -67,7 +66,6 @@ export default {
   // Manual game creation modal
   manualGame: {
     title: 'Manuells Spiel erfasse',
-    subtitle: 'Überspringt de Iilade-Flow — Admin / Spielplaner setzt alli Details sälber.',
     sport: 'Sportart',
     team: 'Team',
     teamPlaceholder: 'Team uswähle',
@@ -90,7 +88,7 @@ export default {
     leaguePlaceholder: 'Optional',
     round: 'Rundi',
     autoConfirmRsvp: 'Automatisch zuesäge',
-    autoConfirmRsvpHint: 'Team-Standard überschriibe ({{def}}). Alli berächtigte Mitglieder started als zuegseit; si müend sich aktiv abmälde.',
+    autoConfirmRsvpHint: 'Team-Standard: {{def}}',
     useTeamDefault: 'Team-Standard',
     on: 'Aa',
     off: 'Us',
@@ -134,13 +132,13 @@ export default {
     deleteConfirmBody: 'Das cha nöd rückgängig gmacht werde.',
     confirmDelete: 'Lösche',
     cancel: 'Abbräche',
-    svrzReadOnlyHint: 'D offizielle Details chömed us em SVRZ Game Center und chönd da nöd gänderet werde.',
+    svrzReadOnlyHint: 'Us em SVRZ Game Center, nur läse',
     markAsComboAB: 'Als KWI A + B markiere',
     unmarkCombo: 'Zrugg uf Einzelhalle',
   },
   import: {
     title: 'Masse-Import',
-    hint: 'Vorlag abelade, pro Ziile es Spiel erfasse, dänn ufelade für d Vorschau. Ziile mit fählende / unbekannte Date werded übersprunge.',
+    hint: 'Eis Spiel pro Ziile. Ziile mit fählende Date werded übersprunge.',
     downloadTemplate: 'Excel-Vorlag abelade',
     importing: 'Importiere…',
     importNValid: '{{count}} gültigi Spiel importiere',

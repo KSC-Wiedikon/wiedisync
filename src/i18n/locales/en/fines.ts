@@ -1,6 +1,5 @@
 export default {
   title: 'Fines',
-  subtitle: 'Open, paid and waived fines',
   empty: 'No fines yet',
   emptyMember: 'No fines for you',
   emptyTeam: 'No team fines.',
@@ -59,7 +58,7 @@ export default {
   targetLabel: 'Who is being fined?',
   targetMember: 'A member',
   targetTeam: 'The whole team',
-  targetTeamHint: 'The team owes this one; nobody\'s personal balance changes. Escalation tiers do not apply, so enter the amount yourself.',
+  targetTeamHint: 'The team owes this one: enter the amount yourself.',
   issueFineForTeam: 'Issue fine: {{name}} (team)',
   teamFineRow: 'Whole team',
   amountPlaceholderTeam: 'Enter the amount',
@@ -91,7 +90,7 @@ export default {
 
   // Engine preview
   previewLine: '{{ordinal}} {{categoryLabel}} {{window}} → {{amount}}',
-  previewNoRule: 'No rule configured for this category. Enter an amount manually.',
+  previewNoRule: 'No rule: enter the amount.',
   previewError: 'Could not compute the amount. Enter it manually.',
 
   // Profile strip
@@ -103,15 +102,13 @@ export default {
 
   // Late-confirm prompt
   lateConfirmTitle: 'Late confirmation',
-  lateConfirmBody: '{{name}} confirmed past the deadline. Issue a fine?',
   lateConfirmApply: 'Issue {{amount}}',
   lateConfirmSkip: 'Skip',
 
   // Settings
   settingsTitle: 'Fines',
-  settingsDescription: 'Escalation tiers and reset windows per category, with their own ladder for trainings, games or events where you want one.',
   settingsEnabled: 'Enabled',
-  settingsLateSigninSweep: 'While this is on, anyone who has not answered by the deadline is marked as not coming and fined automatically the next morning.',
+  settingsLateSigninSweep: 'No answer by the deadline: marked as not coming and fined.',
   settingsResetWindow: 'Reset window',
   settingsTiers: 'Escalation tiers',
   settingsAddTier: 'Add tier',
@@ -129,12 +126,12 @@ export default {
   settingsTierAndAbove: 'And all higher',
   settingsTierAndAboveShort: 'And up',
   settingsPerType: 'Per activity type',
-  settingsPerTypeHint: 'Off: one ladder for every activity. On: trainings, games and events each get their own tiers and reset window, and each counts its own offenses.',
+  settingsPerTypeHint: 'On: own tiers for trainings, games and events',
   settingsTypeTraining: 'Trainings',
   settingsTypeGame: 'Games',
   settingsTypeEvent: 'Events',
   settingsOverrideOff: 'Off: no fines for this activity type.',
-  settingsPerTypeOffConfirm: 'Switch back to one ladder for every activity? The per-type tiers are deleted.',
+  settingsPerTypeOffConfirm: 'Use one ladder for everything? The separate tiers are deleted.',
   settingsDownloadPdf: 'Download summary (PDF)',
   settingsPdfError: 'Could not create the PDF: {{error}}',
   // PDF summary labels — exports are always English (i18n.getFixedT('en')), so

@@ -60,7 +60,7 @@ function CheckRow({ item, tab }: { item: TabCheck; tab: SeasonTab }) {
       <span className="mt-0.5">{severityIcon(check.severity)}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium text-foreground">{title}</span>
-        {description && (
+        {count > 0 && description && (
           <span className="mt-0.5 block text-xs text-muted-foreground">{description}</span>
         )}
       </span>

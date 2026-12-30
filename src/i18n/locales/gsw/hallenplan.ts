@@ -1,7 +1,5 @@
 export default {
   title: 'Halleplan',
-  subtitleDay: 'Tagesaasicht vo de Hallebelegig',
-  subtitleWeek: 'Wuchenaasicht vo de Hallebelegig',
 
   // Slot form
   hall: 'Halle',
@@ -41,13 +39,13 @@ export default {
   editSlot: 'Slot bearbeite',
   editSlotTitle: 'Slot bearbeite',
   newSlotTitle: 'Neue Slot',
-  deleteSlotConfirm: 'Bisch sicher, dass du de Slot lösche wotsch?',
+  deleteSlotConfirm: 'De Slot lösche?',
   extraHalls: 'Zuesätzlichi Halle',
   addExtraHall: 'Halle hinzuefüege',
   removeExtraHall: 'Halle entferne',
   extraHallFrom: 'Ab',
   extraHallUntil: 'Bis',
-  extraHallsHint: 'Ein Slot, eis Training. Ziite leer lah, zum d Halle für de ganz Slot z bruuche.',
+  extraHallsHint: 'Lääri Ziite = ganze Slot',
   extraHallWindowInvalid: 'D Ziit vonere zuesätzliche Halle mues innerhalb vo de Slot-Ziit sii',
   selectPlaceholder: '-- Uswähle --',
 
@@ -63,8 +61,8 @@ export default {
   addNewClosure: 'Neui Sperrig',
   editClosure: 'Sperrig bearbeite',
   noClosures: 'Kei aktivi Sperrige',
-  deleteClosureConfirm: 'Bisch sicher, dass du die Hallesperrig lösche wotsch?',
-  closuresSubtitle: 'Täg, wo e Halle zue isch. E Sperrig blendet d Halle im Halleplan us, chunnt im Kaländer und im iCal-Feed vor, sperrt det Heimspiel und seit Trainings a dene Täg ab.',
+  deleteClosureConfirm: 'Die Hallesperrig lösche?',
+  closuresSubtitle: 'Sperrt Heimspiel und seit Trainings a dene Täg ab.',
   closuresScopeUpcoming: 'Chunnt no',
   closuresScopeAll: 'Alli',
   closuresColDates: 'Date',
@@ -73,11 +71,11 @@ export default {
   closureUpdatedToast_one: 'Sperrig aktualisiert: {{range}}, 1 Halle',
   closureUpdatedToast_other: 'Sperrig aktualisiert: {{range}}, {{count}} Halle',
   closureDeletedToast: 'Sperrig glöscht',
-  closureSyncOwnedWarning: 'Die Quelle wird vomene automatische Sync verwaltet — e Sperrig, wo du da speichersch, wird bim nächschte Lauf wieder glöscht. Nimm «Admin» oder «Huuswart» für e manuelli Sperrig.',
+  closureSyncOwnedWarning: 'De nächscht Sync löscht si wider. Nimm «Admin» oder «Huuswart».',
 
   // Hall-administration calendar (gcal) — per-entry closure override
   gcalEntriesTitle: 'Kaländer vo de Halleverwaltig',
-  gcalEntriesSubtitle: 'Was d Halleverwaltig i dä Kaländer stellt, gilt erscht, wänn du s freigisch. En freigäbne Iitrag sperrt di gnännte Halle dä ganz Tag — oder, wänn er a eim Tag e Start- und Ändziit hät, reserviert er nur die Halle für die Ziit und verchürzt oder streicht nur di betroffne Trainings. Lehnsch en ab, passiert nüt. Verschiebt d Halleverwaltig en Iitrag, landet er für en neue Entscheid wider da.',
+  gcalEntriesSubtitle: 'Ohni dini Friigab passiert nüt. Friigäh kürzt Trainings oder seit si ab.',
   gcalEntriesEmpty: 'Kei aastehendi Iiträg vo de Halleverwaltig',
   gcalColEntry: 'Iitrag',
   gcalColStatus: 'Status',
@@ -109,7 +107,7 @@ export default {
   gcalPushNotEligible: '—',
   gcalPushAction: 'Publiziere',
   gcalPushRemoveAction: 'Entferne',
-  gcalPushConfirm: 'Die Sperrig im Kaländer vo de Halleverwaltig publiziere? Si gsehnd si als KSCW-Belegig.',
+  gcalPushConfirm: 'Die Sperrig im Kaländer vo de Halleverwaltig veröffentliche?',
   gcalPushRemoveConfirm: 'Die Sperrig us em Kaländer vo de Halleverwaltig entferne?',
   gcalPushedToast: 'Im Hallekaländer publiziert',
   gcalPushRemovedToast: 'Us em Hallekaländer entfernt',
@@ -173,7 +171,7 @@ export default {
   claimSlotTitle: 'Halleziit beanspruche',
   claimConfirm: 'Beanspruche',
   claimRelease: 'Freigäh',
-  claimReleaseConfirm: 'Beanspruchig freigäh? S Training wird demit au abgseit.',
+  claimReleaseConfirm: 'Slot friigäh und Training absäge?',
   claimAlreadyTaken: 'De Slot isch scho beansprucht worde.',
   claimPastDate: 'Vergangeni Slots chönd nöd beansprucht werde.',
   claimTeamLabel: 'Für Team',
@@ -197,7 +195,7 @@ export default {
   goToTrainings: 'Zu Trainings',
   goToGames: 'Zu de Spiel',
   goToEvents: 'Zu de Aaläss',
-  clubEventBookingHint: 'Vomene Vereinsaalass buechet. Trainings i dere Halle während dere Ziit werded automatisch verchürzt oder abgseit.',
+  clubEventBookingHint: 'Trainings i dere Ziit werded kürzt oder abgseit.',
 
   // Available slots
   slotsAvailable: '{{count}} Slot(s) frei',
@@ -226,11 +224,10 @@ export default {
   // Hallenverzeichnis (/admin/hallenplan/halls)
   hallsNav: 'Halle',
   hallsTitle: 'Halle verwalte',
-  hallsSubtitle: 'D Ort, wo jede Halleslot, jedes Training und jedes Heimspiel druuf zeigt. E Halle mues da existiere, bevor es Team en Slot drin überchunnt.',
   addNewHall: 'Halle hinzuefüege',
   editHall: 'Halle bearbeite',
   hallName: 'Name',
-  hallNameHint: 'Bekannte Ort uswähle, damit d Adrässe übernoh wird, oder eifach en Name iigäh.',
+  hallNameHint: 'En bekannte Ort füllt d Adrässe uus.',
   hallNamePlaceholder: 'z.B. KWI A',
   hallAddress: 'Adrässe',
   hallCity: 'Ort',

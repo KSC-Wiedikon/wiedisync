@@ -216,7 +216,6 @@ export default function TrainingsPage() {
             <GuideHelpButton />
             <BulkRsvpToggle />
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
         </div>
         {(isCoach || effectiveIsAdmin) && (
           <DropdownMenu>
@@ -364,8 +363,7 @@ export default function TrainingsPage() {
         open={deletingId !== null}
         onClose={() => setDeletingId(null)}
         onConfirm={handleDelete}
-        title={t('deleteTraining')}
-        message={t('deleteConfirm')}
+        title={t('deleteConfirm')}
         confirmLabel={t('deleteTraining')}
         danger
       />

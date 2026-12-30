@@ -160,7 +160,7 @@ export default function EmailsGaragePage() {
   }, [t])
 
   const remove = useCallback(async (account: EmailAccount) => {
-    if (!(await confirm({ message: t('egDeleteConfirm', { address: account.address }), danger: true }))) return
+    if (!(await confirm({ message: t('egDeleteConfirm', { address: account.address }), confirmLabel: t('common:delete'), danger: true }))) return
     try {
       await kscwApi(`/email-accounts/${account.id}`, { method: 'DELETE' })
       toast.success(t('egDeleted'))
