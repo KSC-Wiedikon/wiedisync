@@ -46,11 +46,11 @@ const SPORTS = ['volleyball', 'basketball', 'club']
  * Local parts that are GLOBAL-admin only, whatever `sport` the row is filed
  * under. admin@ is the club inbox (general correspondence — scheduling-mailbox.js
  * gates it to admin/superuser) and finance@ is the treasurer's box; both sit in
- * 'club', which a sport admin's scope includes. Without this tier a vb_admin
+ * 'club', which a sport admin's scope includes. board@ is the board's own box. Without this tier a vb_admin
  * could reveal either password (2026-09-28 audit). Matched on the local part so
  * a new domain alias (admin@kscw.ch, finance@kscw.ch) is covered by default.
  */
-const GLOBAL_ONLY_LOCAL_PARTS = ['admin', 'finance']
+const GLOBAL_ONLY_LOCAL_PARTS = ['admin', 'finance', 'board']
 
 /**
  * Mailboxes on a club-wide domain that belong to ONE section. vis_transfers@ is

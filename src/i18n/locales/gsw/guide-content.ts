@@ -2276,7 +2276,7 @@ export default {
       "body": [
         {
           "t": "p",
-          "text": "Vereinsnews erreiched d Mitglieder i de App (News-Charte, Glogge) und uf Wunsch au per Push oder E-Mail. **Gruppe aaschriibe** schickt personalisierti Massemails us em gmeinsame Vereinsposchtfach."
+          "text": "Vereinsnews erreiched d Mitglieder i de App (News-Charte, Glogge) und uf Wunsch au per Push oder E-Mail. **Gruppe aaschriibe** schickt personalisierti Massemails us em Poschtfach, wo du grad offe häsch. Sport-Admins erreiched ihri eigeni Abteilig."
         },
         {
           "t": "h",
@@ -2302,11 +2302,11 @@ export default {
         },
         {
           "t": "h",
-          "text": "Vereinsposchtfach"
+          "text": "Poschtfächer"
         },
         {
           "t": "p",
-          "text": "**Admin → Vereins-E-Mail → Vereinsposchtfach** isch s gmeinsame Poschtfach, nur für d Rolle Admin und Superuser. Lies **Iigang** und **Gschickt**, druck **Mails abrüefe** und bruuch **Neui E-Mail**, **Antworte**, **Allne antworte** oder **Wiiterleite**. D **Signatur** vom Verein wird automatisch aaghänkt. E normali E-Mail (**A** plus **Cc**) isch ei gmeinsami Kopie a höchschtens 50 Adrässe; für grösseri Lischte bruuchsch **Gruppe aaschriibe**."
+          "text": "**Admin → Vereins-E-Mail → Poschtfächer** hät di gmeinsame Poschtfächer vom Verein. Wähl obe en Adrässe; du gsehsch die, wo dini Rolle dörf bruuche: Vereinsadmins alli, de Vorstand **board@**, Sport-Admins die vo ihrer Abteilig, de Kassier **finance@**. Lies **Iigang** und **Gschickt**, druck **Mails abrüefe** und bruuch **Neui E-Mail**, **Antworte**, **Allne antworte** oder **Wiiterleite**. D **Signatur** vom Verein wird automatisch aaghänkt. E normali E-Mail (**A** plus **Cc**) isch ei gmeinsami Kopie a höchschtens 50 Adrässe; für grösseri Lischte bruuchsch **Gruppe aaschriibe**."
         },
         {
           "t": "h",
@@ -2470,7 +2470,7 @@ export default {
             "**Planig & Halle**: **Spielplanig** (lueg de Abschnitt Spielplanig), **Halleplan** mit Halle und Sperrige (lueg de Abschnitt Halleplan-Verwaltig) und **Hallefinder** (freii städtischi Halle).",
             "**Spielbetriib**: **Schriiber-Zueteilig** (lueg de Abschnitt Schriiber-Iisätz zueteile); **Volley-Schiedsrichter** ordnet d Schiedsrichter de Teams zue, wo si abdecked (de wüchentlich Sync füegt lizenzierti wieder dezue); **Schiedsrichterchöschte** (nur zum Läse).",
             "**Mitglieder & Kommunikation**: **Aamäldige** und **Mitteilige** (lueg d Abschnitt Aamäldige und Vereinskommunikation); **Transfers** für internationali Transfers (**VIS jetzt prüefe** fragt bi de FIVB nach); **Volley-Feedback**, d Resultat vo de Umfrag.",
-            "**Vereins-E-Mail**: **Vereinsposchtfach** (nur Vereinsadmins), **E-Mail-Vorlage**, **E-Mail-Garage** mit jedem Vereinsposchtfach und Passwort.",
+            "**Vereins-E-Mail**: **Poschtfächer** (d Adrässe, wo dini Rolle dörf bruuche), **E-Mail-Vorlage**, **E-Mail-Garage** mit jedem Vereinsposchtfach und Passwort.",
             "**Date & Uswertige**: **Datebank** (lueg de Abschnitt Datebank und SQL-Workspace) und **Vereinsstatistik** (Kader, Lizänze, Schriiber-Abdeckig)."
           ]
         },

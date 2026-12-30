@@ -79,7 +79,7 @@ export default {
   hostedBy: 'Hosted by',
   adminExplorer: 'Banca dati',
   announcements: 'Annunci',
-  clubMailbox: 'Posta del club',
+  clubMailbox: 'Caselle di posta',
   news: 'Notizie',
 
   // ── Backfilled 2026-07-27 — fr/it catch-up (was rendering in English) ──

@@ -82,7 +82,7 @@ export default {
   hostedBy: 'Hosted by',
   adminExplorer: 'Database',
   announcements: 'Announcements',
-  clubMailbox: 'Club mailbox',
+  clubMailbox: 'Mailboxes',
   news: 'News',
   allAdminTools: 'All admin tools',
 } as const

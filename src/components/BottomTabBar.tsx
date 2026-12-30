@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import { Home, Calendar, Menu } from 'lucide-react'
 import WhistleIcon from './WhistleIcon'
+import NewMailDot from './NewMailDot'
+import { useNewMailCount } from '../hooks/useMailboxAccounts'
 
 interface TabItem {
   to: string
@@ -43,6 +45,7 @@ export default function BottomTabBar({ onMoreTap, moreActive, unreadNotification
   const { t } = useTranslation('nav')
   const { t: tn } = useTranslation('notifications')
   const { user, isApproved } = useAuth()
+  const newMail = useNewMailCount()
   const visibleTabs = primaryTabs.filter((tab) => !tab.requiresAuth || (user && isApproved))
   return (
     <nav data-system-bar="bottom" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur">
@@ -75,11 +78,11 @@ export default function BottomTabBar({ onMoreTap, moreActive, unreadNotification
           }`}
         >
           <Menu className={iconClass} />
-          {unreadNotifications > 0 && (
+          {unreadNotifications > 0 ? (
             <span className="absolute left-1/2 top-2 ml-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-card">
               <span className="sr-only">{tn('unreadBadge', { count: unreadNotifications })}</span>
             </span>
-          )}
+          ) : <NewMailDot count={newMail} className="absolute left-1/2 top-2 ml-2 ring-2 ring-card" />}
           {t('more')}
         </button>
       </div>

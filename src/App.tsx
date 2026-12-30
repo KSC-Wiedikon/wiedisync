@@ -18,7 +18,7 @@ import { NotificationsProvider } from './components/NotificationsStoreProvider'
 import BootOverlay from './components/BootOverlay'
 import AdminRoute from './components/AdminRoute'
 import RoleGuard from './components/RoleGuard'
-import GlobalAdminRoute from './components/GlobalAdminRoute'
+import ClubMailboxRoute from './components/ClubMailboxRoute'
 import SuperAdminRoute from './components/SuperAdminRoute'
 import GamesPage from './modules/games/GamesPage'
 // Eager, not lazy(): both are opened at the hall, often with no signal (see ShowIdsPage).
@@ -317,11 +317,8 @@ export default function App() {
             <Route path="admin/emails-garage" element={<AdminRoute><Suspense fallback={null}><EmailsGaragePage /></Suspense></AdminRoute>} />
             <Route path="admin/explore" element={<AdminRoute><ExplorePage /></AdminRoute>} />
             <Route path="admin/announcements" element={<AdminRoute><AnnouncementsPage /></AdminRoute>} />
-            {/* Club mailbox. GlobalAdminRoute (admin || superuser) mirrors the
-                server's authForAccount('admin') exactly — notably NOT vorstand,
-                is_spielplaner, vb_admin or bb_admin, so neither AdminRoute nor
-                VorstandRoute is correct here. Widen both sides together. */}
-            <Route path="admin/mailbox" element={<GlobalAdminRoute><Suspense fallback={null}><AdminMailboxPage /></Suspense></GlobalAdminRoute>} />
+            {/* Club mailboxes. The server decides which ones; see src/lib/mailboxAccess.ts. */}
+            <Route path="admin/mailbox" element={<ClubMailboxRoute><Suspense fallback={null}><AdminMailboxPage /></Suspense></ClubMailboxRoute>} />
             <Route path="news" element={<AuthRoute><NewsArchivePage /></AuthRoute>} />
             <Route path="admin/infra" element={<SuperAdminRoute><InfraHealthPage /></SuperAdminRoute>} />
             <Route path="admin/data-health" element={<SuperAdminRoute><DataHealthPage /></SuperAdminRoute>} />

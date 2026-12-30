@@ -2276,7 +2276,7 @@ export default {
       "body": [
         {
           "t": "p",
-          "text": "Les actualités du club atteignent les membres dans l'application (carte Actualités, cloche) et, en option, par notification push ou par e-mail. **Écrire à un groupe** envoie un envoi groupé personnalisé depuis la messagerie partagée du club."
+          "text": "Les actualités du club atteignent les membres dans l'application (carte Actualités, cloche) et, en option, par notification push ou par e-mail. **Écrire à un groupe** envoie un envoi groupé personnalisé depuis la boîte mail ouverte. Les admins sport atteignent leur propre section."
         },
         {
           "t": "h",
@@ -2302,11 +2302,11 @@ export default {
         },
         {
           "t": "h",
-          "text": "Messagerie du club"
+          "text": "Boîtes mail"
         },
         {
           "t": "p",
-          "text": "**Admin → E-mail du club → Messagerie du club** est la boîte partagée, réservée aux rôles admin et superutilisateur. Lisez la **Boîte de réception** et les **Envoyés**, touchez **Relever le courrier**, et utilisez **Nouvel e-mail**, **Répondre**, **Répondre à tous** ou **Transférer**. La **Signature** du club est ajoutée automatiquement. Un e-mail simple (**À** plus **Cc**) est une seule copie partagée de 50 adresses au maximum ; pour des listes plus longues, utilisez **Écrire à un groupe**."
+          "text": "**Admin → E-mail du club → Boîtes mail** contient les boîtes partagées du club. Choisissez une adresse en haut ; vous voyez celles que votre rôle peut utiliser : toutes pour les admins du club, **board@** pour le comité, celles de leur section pour les admins sport, **finance@** pour le caissier. Lisez la **Boîte de réception** et les **Envoyés**, touchez **Relever le courrier**, et utilisez **Nouvel e-mail**, **Répondre**, **Répondre à tous** ou **Transférer**. La **Signature** du club est ajoutée automatiquement. Un e-mail simple (**À** plus **Cc**) est une seule copie partagée de 50 adresses au maximum ; pour des listes plus longues, utilisez **Écrire à un groupe**."
         },
         {
           "t": "h",
@@ -2470,7 +2470,7 @@ export default {
             "**Planification & salles** : **Planification** (voir la section Planification des matchs), **Plan de salle** avec les salles et les fermetures (voir la section Administration du plan de salle) et **Recherche de salles** (salles libres de la ville).",
             "**Opérations de match** : **Attribution des marqueurs** (voir la section Attribuer les services de marqueur) ; **Arbitres volley** associe les arbitres aux équipes qu'ils couvrent (la synchronisation hebdomadaire réajoute les arbitres licenciés) ; **Frais d'arbitrage** (lecture seule).",
             "**Membres & communication** : **Inscriptions** et **Annonces** (sections dédiées) ; **Transferts** pour les transferts internationaux (**Vérifier VIS maintenant** interroge la FIVB) ; **Feedback volley**, les résultats des sondages.",
-            "**E-mail du club** : **Messagerie du club** (admins du club uniquement), **Modèles d'e-mail**, **Garage des e-mails** avec chaque boîte e-mail du club et son mot de passe.",
+            "**E-mail du club** : **Boîtes mail** (les adresses que votre rôle peut utiliser), **Modèles d'e-mail**, **Garage des e-mails** avec chaque boîte e-mail du club et son mot de passe.",
             "**Données & analyses** : **Base de données** (voir la section Base de données et atelier SQL) et **Statistiques** (effectifs, licences, couverture des marqueurs)."
           ]
         },

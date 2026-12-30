@@ -2276,7 +2276,7 @@ export default {
       "body": [
         {
           "t": "p",
-          "text": "Club news reaches members in the app (News card, bell) and optionally by push or email. **Email a group** sends personalised mass mail from the shared club mailbox."
+          "text": "Club news reaches members in the app (News card, bell) and optionally by push or email. **Email a group** sends personalised mass mail from the mailbox you have open. Sport admins reach their own section."
         },
         {
           "t": "h",
@@ -2302,11 +2302,11 @@ export default {
         },
         {
           "t": "h",
-          "text": "Club mailbox"
+          "text": "Mailboxes"
         },
         {
           "t": "p",
-          "text": "**Admin → Club email → Club mailbox** is the shared inbox, for the admin and superuser roles only. Read **Inbox** and **Sent**, press **Check mail**, and use **New email**, **Reply**, **Reply all** or **Forward**. The club **Signature** is added automatically. A plain email (**To** plus **Cc**) is one shared copy of at most 50 addresses; larger lists need **Email a group**."
+          "text": "**Admin → Club email → Mailboxes** holds the club's shared mailboxes. Choose an address at the top; you see the ones your role may use: club admins all of them, the board **board@**, sport admins their section's, the treasurer **finance@**. Read **Inbox** and **Sent**, press **Check mail**, and use **New email**, **Reply**, **Reply all** or **Forward**. The club **Signature** is added automatically. A plain email (**To** plus **Cc**) is one shared copy of at most 50 addresses; larger lists need **Email a group**."
         },
         {
           "t": "h",
@@ -2470,7 +2470,7 @@ export default {
             "**Planning & halls**: **Planning** (see the section Spielplanung), **Hall slots** with halls and closures (see the section Hallenplan administration) and **Hall finder** (free city halls).",
             "**Game operations**: **Scorer assignment** (see the section Assigning scorer duties); **Volley referees** maps referees to the teams they cover (the weekly sync re-adds licensed ones); **Referee expenses** (read-only).",
             "**Members & communication**: **Registrations** and **Announcements** (see the sections Registrations and Club communication); **Transfers** for international transfers (**Check VIS now** asks FIVB); **Volley feedback**, survey results.",
-            "**Club email**: **Club mailbox** (club admins only), **Email templates**, **Emails garage** with every club mailbox and password.",
+            "**Club email**: **Mailboxes** (the addresses your role may use), **Email templates**, **Emails garage** with every club mailbox and password.",
             "**Data & insights**: **Database** (see the section Database and SQL workspace) and **Club stats** (rosters, licences, scorer coverage)."
           ]
         },

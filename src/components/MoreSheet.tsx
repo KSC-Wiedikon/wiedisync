@@ -17,6 +17,9 @@ import { Bell, LayoutGrid, UserX, PenSquare, PartyPopper, CalendarClock, LogIn, 
 import { memberDisplayName } from '../utils/relations'
 import { SCHEDULING_ORIGIN, externalAccountingOrigin } from '../lib/api'
 import { buildAdminGroups, buildSuperadminItems, type AdminNavEntry } from '../lib/adminNav'
+import NewMailDot from './NewMailDot'
+import { useNewMailCount } from '../hooks/useMailboxAccounts'
+import { canOpenMailbox } from '../lib/mailboxAccess'
 import { buildFinanceGroups, navItemActive, type FinanceNavEntry } from '../lib/financeNav'
 import { handlePWAExternalClick } from '../utils/pwa'
 // Not from ChangelogPage: that would pull all its release notes into the first load.
@@ -233,7 +236,7 @@ interface MoreSheetProps {
 }
 
 export default function MoreSheet({ onClose, unreadNotifications = 0, onOpenNotifications, teamNames = [] }: MoreSheetProps) {
-  const { user, isApproved, isAdmin, isGlobalAdmin, isSuperAdmin, isVorstand, canAccessFinance, isVbAdmin, isBbAdmin, is_spielplaner, spielplanerTeamIds, coachTeamIds, teamResponsibleIds, memberTeamIds, captainTeamIds, canUseLivestream, logout, householdMembers, actingMember } = useAuth()
+  const { user, isApproved, isAdmin, isGlobalAdmin, isSuperAdmin, isVorstand, isFinance, canAccessFinance, isVbAdmin, isBbAdmin, is_spielplaner, spielplanerTeamIds, coachTeamIds, teamResponsibleIds, memberTeamIds, captainTeamIds, canUseLivestream, logout, householdMembers, actingMember } = useAuth()
   // While on a linked account the avatar wears that member's accent ring.
   const actingAccent = actingMember
     ? accentOf(householdMembers.find((m) => Number(m.id) === Number(actingMember.id))?.accent)
@@ -254,7 +257,7 @@ export default function MoreSheet({ onClose, unreadNotifications = 0, onOpenNoti
   // scheduling: null — on mobile the Spielplanung entry keeps its own section
   // below (see buildSecondaryItems), it does not lead the Planning group.
   // isSuperAdmin: false — the superadmin block renders separately, below.
-  const adminGroups = buildAdminGroups({ isAdmin, isGlobalAdmin, isSuperAdmin: false, volleyballAdmin: isGlobalAdmin || isVbAdmin, scheduling: null })
+  const adminGroups = buildAdminGroups({ isAdmin, mailbox: canOpenMailbox({ isAdmin, isVorstand, isFinance }), isSuperAdmin: false, volleyballAdmin: isGlobalAdmin || isVbAdmin, scheduling: null })
     .map((g) => ({ labelKey: g.labelKey, items: g.items.map(toSheetItem) }))
   const { theme, toggleTheme } = useTheme()
   const { t } = useTranslation('nav')
@@ -265,6 +268,7 @@ export default function MoreSheet({ onClose, unreadNotifications = 0, onOpenNoti
 
   // Shared renderer for the internal admin/superadmin NavLinks — identical markup
   // per item, so drive both sections off their arrays instead of copy-pasting.
+  const newMail = useNewMailCount()
   const renderNavItem = (item: NavItem) => (
     <NavLink
       key={item.to}
@@ -280,6 +284,7 @@ export default function MoreSheet({ onClose, unreadNotifications = 0, onOpenNoti
     >
       {item.icon}
       {t(item.labelKey)}
+      {item.to === '/admin/mailbox' && <NewMailDot count={newMail} className="ml-auto" />}
     </NavLink>
   )
 

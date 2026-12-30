@@ -82,7 +82,7 @@ export default {
   hostedBy: 'Hosted by',
   adminExplorer: 'Datebank',
   announcements: 'Mitteilige',
-  clubMailbox: 'Vereinsposchtfach',
+  clubMailbox: 'Poschtfächer',
   news: 'News',
   allAdminTools: 'Alli Admin-Tools',
 } as const

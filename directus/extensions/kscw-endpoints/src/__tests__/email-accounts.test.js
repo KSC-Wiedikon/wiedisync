@@ -26,7 +26,7 @@ describe('isGlobalOnlyAddress', () => {
   it('holds the club inbox and finance box back from sport admins', () => {
     // Both are filed under 'club', which vb_admin/bb_admin scope includes —
     // this tier is what keeps their passwords global-admin only.
-    for (const a of ['admin@wiedisync.kscw.ch', 'finance@mail.kscw.ch', 'Admin@kscw.ch']) {
+    for (const a of ['admin@wiedisync.kscw.ch', 'finance@mail.kscw.ch', 'board@mail.kscw.ch', 'Admin@kscw.ch']) {
       expect(isGlobalOnlyAddress(a)).toBe(true)
     }
   })
