@@ -319,7 +319,7 @@ describe('mailboxAccountAllowed — the VIS transfers box is volleyball casework
     const boxes = (roles) => Object.keys(ACCOUNTS).filter((key) => mailboxAccountAllowed(key, roles)).sort()
     expect(boxes(['admin'])).toEqual(Object.keys(ACCOUNTS).sort())
     expect(boxes(['board'])).toEqual(['board'])
-    expect(boxes(['finance'])).toEqual(['finance', 'finance_basketball'])
+    expect(boxes(['finance'])).toEqual(['finance', 'finance_basketball', 'finance_volleyball'])
     expect(boxes(['vb_admin'])).toEqual(['contact_volleyball', 'scorer', 'vis_transfers', 'volleyball'])
     expect(boxes(['bb_admin'])).toEqual(['basketball', 'contact_basketball', 'waitlist'])
     expect(boxes(['user'])).toEqual([])

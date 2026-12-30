@@ -201,7 +201,9 @@ export interface MailboxBulkPayload extends MailboxRecipientSelection {
 /** A mailbox account a hook/call targets — a key of ACCOUNTS in scheduling-mailbox.js. */
 export type MailboxAccount =
   | 'volleyball' | 'basketball' | 'admin' | 'vis_transfers' | 'board' | 'finance'
-  | 'contact_volleyball' | 'scorer' | 'contact_basketball' | 'waitlist' | 'finance_basketball'
+  | 'contact_volleyball' | 'scorer' | 'contact_basketball' | 'waitlist' | 'finance_basketball' | 'finance_volleyball'
+
+export type MailboxListAction = 'read' | 'unread' | 'delete'
 
 /** One row of the mailbox selector (GET /admin/mailbox/accounts). */
 export interface MailboxAccountInfo {
@@ -619,6 +621,7 @@ export interface UseMailboxReturn {
   sync: () => Promise<void>
   /** Load full body; the backend stamps read_at, mirrored locally. */
   loadMessage: (id: number) => Promise<MailboxMessageFull>
+  updateMessages: (action: MailboxListAction, ids: number[] | 'all') => Promise<void>
   sendReply: (payload: MailboxReplyPayload) => Promise<void>
   /** Full-text search across stored mail (subject, sender/recipient AND body),
    *  server-side — returns matches without touching the cached list state. */
@@ -739,6 +742,12 @@ export function useMailbox(enabled: boolean = true, sport: MailboxAccount = 'vol
     }
     return msg
   }, [sport])
+
+  /** The list toolbar. `ids: 'all'` marks the whole inbox as read. */
+  const updateMessages = useCallback(async (action: MailboxListAction, ids: number[] | 'all') => {
+    await kscwApi(mailboxUrl(sport, '/messages'), { method: 'POST', body: ids === 'all' ? { action, all: true } : { action, ids } })
+    await refetch()
+  }, [refetch, sport])
 
   // Posts multipart/form-data (HTML body + attachment files) via a raw fetch —
   // kscwApi only speaks JSON, and attachments would exceed Directus's 1 MB JSON
@@ -916,5 +925,5 @@ export function useMailbox(enabled: boolean = true, sport: MailboxAccount = 'vol
     }
   }, [refetch, sport])
 
-  return { configured, messages, unread, lastSync, signatureHtml, isLoading, syncing, sending, refetch, sync, loadMessage, sendReply, searchMessages, assignThread, fetchGroups, fetchGroupCounts, previewBulk, previewMerge, expandGroups, lookupAddresses, sendBulk, groupSend, dismissGroupSend }
+  return { configured, messages, unread, lastSync, signatureHtml, isLoading, syncing, sending, refetch, sync, loadMessage, updateMessages, sendReply, searchMessages, assignThread, fetchGroups, fetchGroupCounts, previewBulk, previewMerge, expandGroups, lookupAddresses, sendBulk, groupSend, dismissGroupSend }
 }
