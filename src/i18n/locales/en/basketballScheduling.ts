@@ -412,7 +412,7 @@ export default {
   // ── Public opponent page (/terminplanung/bb/:token) ──
   bbPortalTitle: 'Game scheduling',
   bbPortalWelcome:
-    'KSC Wiedikon would like to agree the games against {{club}} before the ProBasket Spielplansitzung. Below are our home dates in the Kantonsschule Wiedikon.',
+    'Our home dates against {{club}}. We would like to agree the games before the ProBasket Spielplansitzung.',
   bbPortalArt18:
     'Games agreed by both clubs before the Spielplansitzung of {{date}} do not require attendance there (WSR Art. 18).',
   bbPortalStep1: 'Confirm or decline each game.',

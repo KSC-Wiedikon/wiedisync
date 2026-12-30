@@ -145,14 +145,14 @@ export default {
 
   // Algorithm rules (info panel)
   rulesTitle: 'Règles de l\'algorithme',
-  rulesModeVb: 'Le service dépend du niveau de l\'équipe à domicile : 4e/5e ligue (tous) et DU23 → une équipe fait marqueur + tableau (combiné, sans licence). 3e ligue et plus, et HU23 → marqueur séparé (avec licence) + tableau. HU20 → arbitre + tableau de la même équipe (sans licence).',
+  rulesModeVb: '4e/5e ligue, DU23 : une équipe, marqueur + tableau, sans licence. 3e ligue et plus, HU23 : marqueur avec licence, plus tableau. HU20 : arbitre + tableau d\'une même équipe, sans licence.',
   refereeCount: 'Arbitre',
   refereeTag: 'Arb',
   noRefereeAvailable: 'Aucun arbitre disponible',
-  rulesModeBb: 'Basketball : une équipe de service par match à domicile fournit tous les officiels (marqueur, chronométreur et opérateur des 24s si nécessaire).',
+  rulesModeBb: 'Une équipe de service par match à domicile : marqueur, chronométreur et, si nécessaire, opérateur des 24s.',
   rulesHardTitle: 'Règles strictes — l\'équipe est exclue',
   rulesSoftTitle: 'Règles souples — points (chaque équipe démarre à 100, le meilleur score gagne)',
-  rulesExisting: 'Les matchs avec une attribution déjà enregistrée restent inchangés.',
+  rulesExisting: 'Les attributions enregistrées restent.',
   ruleVbHardGame: 'L\'équipe joue un match qui chevauche celui-ci (un créneau plus tôt/tard le même jour est ok)',
   ruleVbHardDoltschi: 'Döltschi : équipes U uniquement (HU20, HU23-1, DU23-1, DU23-2)',
   ruleVbHardDuty: 'L\'équipe a déjà un service le même jour',

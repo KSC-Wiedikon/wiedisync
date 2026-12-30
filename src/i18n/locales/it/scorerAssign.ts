@@ -145,14 +145,14 @@ export default {
 
   // Algorithm rules (info panel)
   rulesTitle: 'Regole dell\'algoritmo',
-  rulesModeVb: 'Il servizio dipende dal livello della squadra di casa: 4ª/5ª lega (tutti) e DU23 → una squadra fa refertista + tabellone (combinato, senza licenza). 3ª lega e superiori, e HU23 → refertista separato (con licenza) + tabellone. HU20 → arbitro + tabellone della stessa squadra (senza licenza).',
+  rulesModeVb: '4ª/5ª lega, DU23: una squadra, refertista + tabellone, senza licenza. 3ª lega e superiori, HU23: refertista con licenza, più tabellone. HU20: arbitro + tabellone di una squadra, senza licenza.',
   refereeCount: 'Arbitro',
   refereeTag: 'Arb',
   noRefereeAvailable: 'Nessun arbitro disponibile',
-  rulesModeBb: 'Basket: una squadra di servizio per partita casalinga fornisce tutti gli ufficiali (refertista, cronometrista e operatore dei 24s se necessario).',
+  rulesModeBb: 'Una squadra di servizio per partita in casa: refertista, cronometrista e, se serve, operatore dei 24s.',
   rulesHardTitle: 'Regole rigide — la squadra è esclusa',
   rulesSoftTitle: 'Regole flessibili — punti (ogni squadra parte da 100, vince il punteggio più alto)',
-  rulesExisting: 'Le partite con un\'assegnazione già salvata restano invariate.',
+  rulesExisting: 'Le assegnazioni salvate restano.',
   ruleVbHardGame: 'La squadra gioca una partita sovrapposta a questa (uno slot prima/dopo lo stesso giorno va bene)',
   ruleVbHardDoltschi: 'Döltschi: solo squadre U (HU20, HU23-1, DU23-1, DU23-2)',
   ruleVbHardDuty: 'La squadra ha già un servizio lo stesso giorno',

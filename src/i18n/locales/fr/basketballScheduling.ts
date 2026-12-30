@@ -416,7 +416,7 @@ export default {
   // ── Page publique pour l’adversaire (/terminplanung/bb/:token) ──
   bbPortalTitle: 'Planification des matchs',
   bbPortalWelcome:
-    'Le KSC Wiedikon souhaite fixer les matchs contre {{club}} avant la séance de planification de ProBasket. Voici nos dates à domicile à la Kantonsschule Wiedikon.',
+    'Nos dates à domicile contre {{club}}. Nous aimerions fixer les matchs avant la séance de planification de ProBasket.',
   bbPortalArt18:
     'Les matchs convenus entre les deux clubs avant la séance du {{date}} n’exigent aucune présence à celle-ci (WSR art. 18).',
   bbPortalStep1: 'Confirmez ou refusez chaque match.',

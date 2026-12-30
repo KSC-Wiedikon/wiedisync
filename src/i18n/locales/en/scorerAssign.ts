@@ -145,14 +145,14 @@ export default {
 
   // Algorithm rules (info panel)
   rulesTitle: 'Algorithm rules',
-  rulesModeVb: 'Duty depends on the home team\'s level: 4th/5th league (all genders) and DU23 → one team does scorer + Täfeler (combined, no licence). 3rd league and up, and HU23 → separate scorer (needs a licence) + Täfeler. HU20 → referee + Täfeler from the same team (no licence).',
+  rulesModeVb: '4th/5th league, DU23: one team, scorer + Täfeler, no licence. 3rd league and up, HU23: scorer with licence, plus Täfeler. HU20: referee + Täfeler from one team, no licence.',
   refereeCount: 'Referee',
   refereeTag: 'Ref',
   noRefereeAvailable: 'No referee available',
-  rulesModeBb: 'Basketball: one duty team per home game supplies all officials (scorer, timekeeper, and 24s operator when required).',
+  rulesModeBb: 'One duty team per home game: scorer, timekeeper and, if needed, 24s operator.',
   rulesHardTitle: 'Hard rules: team is excluded',
   rulesSoftTitle: 'Soft rules: points (each team starts at 100, highest score wins)',
-  rulesExisting: 'Games that already have a saved assignment are kept unchanged.',
+  rulesExisting: 'Saved assignments stay.',
   ruleVbHardGame: 'Team plays a game overlapping this one (an earlier/later slot the same day is fine)',
   ruleVbHardDoltschi: 'Döltschi: Under teams only (HU20, HU23-1, DU23-1, DU23-2)',
   ruleVbHardDuty: 'Team already has a duty the same day',

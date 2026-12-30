@@ -145,14 +145,14 @@ export default {
 
   // Algorithm rules (info panel)
   rulesTitle: 'Regle vom Algorithmus',
-  rulesModeVb: 'De Dienst richtet sich nach de Stufe vom Heimteam: 4./5. Liga (alli) und DU23 → ei Team macht Schriiber + Täfeler (kombiniert, kei Lizänz). 3. Liga und höcher sowie HU23 → separate Schriiber (mit Lizänz) + Täfeler. HU20 → Schiedsrichter + Täfeler vom gliiche Team (kei Lizänz).',
+  rulesModeVb: '4./5. Liga, DU23: ei Team, Schriiber + Täfeler, kei Lizänz. 3. Liga und höcher, HU23: Schriiber mit Lizänz, dezue Täfeler. HU20: Schiedsrichter + Täfeler vo eim Team, kei Lizänz.',
   refereeCount: 'Schiedsrichter',
   refereeTag: 'SR',
   noRefereeAvailable: 'Kei Schiedsrichter verfüegbar',
-  rulesModeBb: 'Basketball: ei Dienst-Team pro Heimspiel stellt alli Offizielle (Aaschriiber, Ziitnehmer und bi Bedarf 24s-Operator).',
+  rulesModeBb: 'Ei Dienst-Team pro Heimspiel: Aaschriiber, Ziitnehmer und bi Bedarf 24s-Operator.',
   rulesHardTitle: 'Harti Regle — s Team wird usgschlosse',
   rulesSoftTitle: 'Weichi Regle — Pünkt (jedes Team fangt bi 100 aa, di höchscht Punktzahl gwinnt)',
-  rulesExisting: 'Spiel, wo scho e gspeicherti Zueteilig händ, bliibed unveränderet.',
+  rulesExisting: 'Gspeichereti Zueteilige bliibed.',
   ruleVbHardGame: 'S Team spielt es Spiel, wo sich ziitlich mit dem überschniidet (en früechere/spötere Slot am gliiche Tag isch ok)',
   ruleVbHardDoltschi: 'Döltschi: nur U-Teams (HU20, HU23-1, DU23-1, DU23-2)',
   ruleVbHardDuty: 'S Team hät am gliiche Tag scho en Dienst',

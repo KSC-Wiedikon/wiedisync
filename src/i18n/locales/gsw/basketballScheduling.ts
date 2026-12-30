@@ -416,7 +416,7 @@ export default {
   // ── Öffentlichi Gägnersiite (/terminplanung/bb/:token) ──
   bbPortalTitle: 'Spielplanig',
   bbPortalWelcome:
-    'De KSC Wiedikon wett d Spiel gäge {{club}} wänn möglich scho vor de ProBasket-Spielplansitzig fixiere. Da unde sind eusi Heimspieltermin i de Kantonsschule Wiedikon.',
+    'Eusi Heimspieltermin gäge {{club}}. Mir wänd d Spiel wänn möglich vor de ProBasket-Spielplansitzig fixiere.',
   bbPortalArt18:
     'Spiel, wo bis zur Spielplansitzig vom {{date}} im Iiverständnis vo beide Klubs abgmacht sind, bruuched det kei Aawäseheit (WSR Art. 18).',
   bbPortalStep1: 'Pro Spiel en Termin bestätige oder ablehne.',

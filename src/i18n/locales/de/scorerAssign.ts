@@ -145,14 +145,14 @@ export default {
 
   // Algorithm rules (info panel)
   rulesTitle: 'Regeln des Algorithmus',
-  rulesModeVb: 'Der Dienst richtet sich nach der Stufe des Heimteams: 4./5. Liga (alle) und DU23 → ein Team macht Schreiber + Täfeler (kombiniert, keine Lizenz). 3. Liga und höher sowie HU23 → separater Schreiber (mit Lizenz) + Täfeler. HU20 → Schiedsrichter + Täfeler vom selben Team (keine Lizenz).',
+  rulesModeVb: '4./5. Liga, DU23: ein Team, Schreiber + Täfeler, keine Lizenz. 3. Liga und höher, HU23: Schreiber mit Lizenz, dazu Täfeler. HU20: Schiedsrichter + Täfeler von einem Team, keine Lizenz.',
   refereeCount: 'Schiedsrichter',
   refereeTag: 'SR',
   noRefereeAvailable: 'Kein Schiedsrichter verfügbar',
-  rulesModeBb: 'Basketball: ein Dienst-Team pro Heimspiel stellt alle Offiziellen (Anschreiber, Zeitnehmer und bei Bedarf 24s-Operator).',
+  rulesModeBb: 'Ein Dienst-Team pro Heimspiel: Anschreiber, Zeitnehmer und bei Bedarf 24s-Operator.',
   rulesHardTitle: 'Harte Regeln – Team wird ausgeschlossen',
   rulesSoftTitle: 'Weiche Regeln – Punkte (jedes Team startet bei 100, höchste Punktzahl gewinnt)',
-  rulesExisting: 'Spiele mit bereits gespeicherter Zuteilung bleiben unverändert.',
+  rulesExisting: 'Gespeicherte Zuteilungen bleiben.',
   ruleVbHardGame: 'Team spielt ein zeitlich überlappendes Spiel (ein früherer/späterer Slot am selben Tag ist ok)',
   ruleVbHardDoltschi: 'Döltschi: nur U-Teams (HU20, HU23-1, DU23-1, DU23-2)',
   ruleVbHardDuty: 'Team hat am selben Tag bereits einen Dienst',

@@ -416,7 +416,7 @@ export default {
   // ── Öffentliche Gegnerseite (/terminplanung/bb/:token) ──
   bbPortalTitle: 'Spielplanung',
   bbPortalWelcome:
-    'KSC Wiedikon möchte die Spiele gegen {{club}} wenn möglich schon vor der ProBasket-Spielplansitzung fixieren. Unten stehen unsere Heimspieltermine in der Kantonsschule Wiedikon.',
+    'Unsere Heimspieltermine gegen {{club}}. Wir möchten die Spiele wenn möglich vor der ProBasket-Spielplansitzung fixieren.',
   bbPortalArt18:
     'Spiele, die bis zur Spielplansitzung vom {{date}} im Einverständnis beider Klubs abgemacht sind, brauchen dort keine Anwesenheit (WSR Art. 18).',
   bbPortalStep1: 'Pro Spiel einen Termin bestätigen oder ablehnen.',
