@@ -51,9 +51,9 @@ test.describe('Scorer page', () => {
     await page.goto('/scorer')
 
     // test_user is not a coach, should see permissions notice
-    // English: "Scorer assignments can only be managed by admins and coaches."
+    // English: "Only admins and coaches can assign duties."
     await expect(
-      page.getByText(/can only be managed|kann nur von/),
+      page.getByText(/Only admins and coaches|Nur Admins und Trainer/),
     ).toBeVisible({ timeout: 20_000 })
   })
 

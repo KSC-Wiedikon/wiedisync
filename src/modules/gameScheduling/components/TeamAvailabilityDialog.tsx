@@ -218,7 +218,6 @@ export default function TeamAvailabilityDialog({ kscwTeamId, kscwTeamName, seaso
 
               <div>
                 <h4 className="mb-1 text-sm font-medium text-foreground/85">{t('awayBlockedTitle')}</h4>
-                <p className="mb-1 text-xs text-muted-foreground">{t('awayBlockedHint')}</p>
                 <p className="text-sm break-words text-foreground/85">
                   {mergeDateRanges(data.blocked_away_strict).join(', ') || '—'}
                 </p>

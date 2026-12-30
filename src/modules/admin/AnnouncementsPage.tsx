@@ -688,7 +688,6 @@ export default function AnnouncementsPage() {
                   </div>
                 ))}
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">{t('rolesHint')}</p>
             </div>
           )}
 

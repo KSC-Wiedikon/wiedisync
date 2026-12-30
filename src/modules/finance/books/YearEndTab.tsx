@@ -133,7 +133,6 @@ function AnnualAccounts({ fiscalYearId }: { fiscalYearId?: string | number | nul
   return (
     <section className={card}>
       <h3 className="text-sm font-semibold text-foreground"><FileText className="mr-1 inline h-4 w-4" />{t('bkAnnual')}</h3>
-      <p className="text-xs text-muted-foreground">{t('bkAnnualIntro')}</p>
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" onClick={() => setBook('native')}>{t('bkBookNative')}</Button>
         <Button type="button" variant="outline" onClick={() => setBook('clubdesk')}>{t('bkBookClubdesk')}</Button>

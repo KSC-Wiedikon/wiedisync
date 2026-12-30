@@ -36,7 +36,6 @@ export default function FinanceDuesPage() {
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">{t('myDuesTitle')}</h1>
           <GuideHelpButton />
         </div>
-        <p className="mt-1 text-sm text-muted-foreground">{t('myDuesSubtitle')}</p>
       </div>
 
       {/* Payout IBAN — the canonical add/edit/check place (was in profile editor) */}

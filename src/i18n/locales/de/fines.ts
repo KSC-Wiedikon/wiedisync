@@ -1,6 +1,5 @@
 export default {
   title: 'Bussen',
-  subtitle: 'Offene, bezahlte und erlassene Bussen',
   empty: 'Noch keine Bussen',
   emptyMember: 'Keine Bussen für dich',
   emptyTeam: 'Keine Teambussen.',
@@ -53,7 +52,7 @@ export default {
   targetLabel: 'Wer wird gebüsst?',
   targetMember: 'Ein Mitglied',
   targetTeam: 'Das ganze Team',
-  targetTeamHint: 'Diese Busse schuldet das Team – kein persönliches Saldo ändert sich. Eskalationsstufen gelten nicht, gib den Betrag selbst ein.',
+  targetTeamHint: 'Das Team schuldet diese Busse: Betrag selbst eingeben.',
   issueFineForTeam: 'Busse vergeben – {{name}} (Team)',
   teamFineRow: 'Ganzes Team',
   amountPlaceholderTeam: 'Betrag eingeben',
@@ -83,7 +82,7 @@ export default {
   payToClubKasse: 'Vereinskasse',
 
   previewLine: '{{ordinal}} {{categoryLabel}} {{window}} → {{amount}}',
-  previewNoRule: 'Keine Regel für diese Kategorie. Bitte Betrag manuell eingeben.',
+  previewNoRule: 'Keine Regel: Betrag eingeben.',
   previewError: 'Betrag konnte nicht berechnet werden – bitte manuell eingeben.',
 
   outstanding: 'Offen: {{amount}}',
@@ -93,14 +92,12 @@ export default {
   outstandingView: 'Ansehen',
 
   lateConfirmTitle: 'Späte Bestätigung',
-  lateConfirmBody: '{{name}} wurde nach der Frist bestätigt. Busse vergeben?',
   lateConfirmApply: '{{amount}} vergeben',
   lateConfirmSkip: 'Überspringen',
 
   settingsTitle: 'Bussen',
-  settingsDescription: 'Eskalationsstufen und Reset-Fenster pro Kategorie – mit eigener Staffel für Trainings, Spiele oder Events, wo du sie brauchst.',
   settingsEnabled: 'Aktiviert',
-  settingsLateSigninSweep: 'Solange dies aktiv ist, wird jede Person, die bis zur Frist nicht geantwortet hat, am nächsten Morgen automatisch als nicht dabei eingetragen und gebüsst.',
+  settingsLateSigninSweep: 'Keine Antwort bis zur Frist: abgemeldet und gebüsst.',
   settingsResetWindow: 'Reset-Fenster',
   settingsTiers: 'Eskalationsstufen',
   settingsAddTier: 'Stufe hinzufügen',
@@ -118,12 +115,12 @@ export default {
   settingsTierAndAbove: 'Und alle weiteren',
   settingsTierAndAboveShort: 'Ab hier',
   settingsPerType: 'Pro Aktivitätstyp',
-  settingsPerTypeHint: 'Aus: eine Staffel für alle Aktivitäten. An: Trainings, Spiele und Events haben je eigene Stufen und ein eigenes Reset-Fenster und zählen ihre Vergehen getrennt.',
+  settingsPerTypeHint: 'Ein: eigene Stufen für Trainings, Spiele und Anlässe',
   settingsTypeTraining: 'Trainings',
   settingsTypeGame: 'Spiele',
   settingsTypeEvent: 'Events',
   settingsOverrideOff: 'Aus – keine Bussen für diesen Aktivitätstyp.',
-  settingsPerTypeOffConfirm: 'Zurück zu einer Staffel für alle Aktivitäten? Die Stufen pro Aktivitätstyp werden gelöscht.',
+  settingsPerTypeOffConfirm: 'Eine Leiter für alles? Die separaten Stufen werden gelöscht.',
   settingsDownloadPdf: 'Zusammenfassung herunterladen (PDF)',
   settingsPdfError: 'PDF konnte nicht erstellt werden: {{error}}',
 

@@ -51,7 +51,6 @@ export default function MyPayoutsCard() {
       <h2 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
         <Banknote className="h-4 w-4 text-green-600 dark:text-green-400" /> {t('myPayoutsTitle')}
       </h2>
-      <p className="mt-0.5 text-xs text-muted-foreground">{t('myPayoutsSubtitle')}</p>
       <div className="-mx-4 mt-3 border-t border-border">
         <Table>
           <TableHeader>

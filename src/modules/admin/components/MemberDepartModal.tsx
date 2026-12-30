@@ -237,7 +237,6 @@ export default function MemberDepartModal({
         <div className="space-y-1">
           <label className="text-sm font-medium text-foreground">{t('explorerBulkDepartDate')}</label>
           <DatePicker value={exitDate} onChange={(v) => setExitDate(v || '')} disabled={running} />
-          <p className="text-xs text-muted-foreground">{t('explorerBulkDepartDateHint')}</p>
         </div>
 
         <div className="rounded-xl border border-hairline bg-surface-sunken p-3 text-sm">

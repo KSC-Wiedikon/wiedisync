@@ -548,7 +548,6 @@ export default function ErrorLogsPage() {
             <FileWarning className="h-5 w-5" />
             {t('errorLogsTitle')}
           </h1>
-          <p className="text-xs text-muted-foreground">{t('errorLogsDescription')}</p>
         </div>
         <Button
           onClick={() => { fetchLogs(); fetchDates(); fetchMuteRules() }}

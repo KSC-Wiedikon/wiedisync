@@ -1,6 +1,6 @@
 export default {
   title: 'Team-Verknüpfungen',
-  hint: 'Verknüpft Teams, die Trainer/Spieler teilen. „Gleiche Zeit“ hält sie zusammen; „Andere Zeit“ warnt bei Überschneidung; „Benachbart“ hält sie getrennt, aber direkt nacheinander.',
+  hint: 'Gleiche Zeit: zusammen. Andere Zeit: keine Überschneidung. Angrenzend: direkt nacheinander.',
   add: 'Verknüpfung hinzufügen',
   teamA: 'Team',
   teamB: 'Verknüpftes Team',

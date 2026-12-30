@@ -200,10 +200,10 @@ export default {
   cancelGameAction: 'Annulla partita',
   cancelShortAction: 'Annulla',
   reinstateAction: 'Ripristina',
-  cancelTrainingConfirm: 'Annullare questo allenamento? La squadra viene avvisata e lo slot palestra è liberato per altre squadre.',
-  cancelEventConfirm: 'Annullare questo evento? La squadra viene avvisata.',
-  cancelGameConfirm: 'Annullare questa partita? La squadra viene avvisata.',
-  reinstateTrainingConfirm: 'Ripristinare questo allenamento? Torna attivo e riprende il suo slot palestra.',
+  cancelTrainingConfirm: 'Annullare questo allenamento?',
+  cancelEventConfirm: 'Annullare questo evento?',
+  cancelGameConfirm: 'Annullare questa partita?',
+  reinstateTrainingConfirm: 'Ripristinare questo allenamento?',
   reinstateEventConfirm: 'Ripristinare questo evento?',
   reinstateGameConfirm: 'Ripristinare questa partita?',
   cancelReasonLabel: 'Motivo (facoltativo)',
@@ -238,7 +238,7 @@ export default {
 
   // Not found (catch-all route)
   notFoundTitle: 'Pagina non trovata',
-  notFoundText: 'Questa pagina non esiste — o non esiste più. L\'indirizzo potrebbe essere cambiato.',
+  notFoundText: 'Questa pagina non esiste.',
   notFoundHome: 'Vai alla home',
   notFoundBack: 'Indietro',
 
@@ -246,7 +246,7 @@ export default {
   sessionExpiredTitle: 'Sessione scaduta',
   sessionExpiredText: 'Sei stato disconnesso. Accedi di nuovo per continuare.',
   sessionExpiredAction: 'Accedi di nuovo',
-  appUpdatedRepeatAction: 'Wiedisync è stato aggiornato all\'ultima versione — ripeti l\'ultima azione.',
+  appUpdatedRepeatAction: 'App aggiornata. Ripeti l\'ultima azione.',
   householdAnsweringFor: 'Risposta per {{name}}',
   householdNotSetUp: 'Questo profilo non è ancora configurato — sei tornato al tuo account',
   householdNotWhileActing: 'Non disponibile mentre usi un altro account',

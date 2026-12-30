@@ -1,15 +1,14 @@
 export default {
   title: 'J+S-Export',
-  intro: 'Lade die beiden Jugend+Sport-CSV-Dateien (Aktivitäten und Anwesenheit) für ein Team und eine Saison herunter – bereit für den Import in die Nationale Datenbank Sport.',
   howtoTitle: 'So gehts',
-  howto1: 'Saison und Team wählen, dann beide CSV-Dateien herunterladen.',
-  howto2: 'In der NDS zuerst die Aktivitäten-Datei importieren, danach die Anwesenheits-Datei. Der Aktivitäten-Import ersetzt alle bereits erfassten Aktivitäten und Anwesenheiten im Kurs.',
-  howto3: 'Alle brauchen eine J+S-Personennummer. Personen ohne Nummer werden übersprungen und in einer Warnung aufgelistet.',
-  formatNote: 'Die Dateien sind semikolon-getrennt, UTF-8, mit Schweizer Punkt-Datum (TT.MM.JJJJ). Gemäss J+S-Vorgabe enthalten Wettkämpfe keine Zeit-, Dauer- und Ortsangabe, und jedes Training wird mit 90 Minuten erfasst (J+S akzeptiert nur 60, 75 oder 90).',
+  howto1: 'Saison und Team wählen, beide Dateien herunterladen.',
+  howto2: 'Zuerst Aktivitäten importieren, dann Anwesenheit. Das ersetzt alles, was schon im Kurs steht.',
+  howto3: 'Personen ohne J+S-Nummer werden übersprungen.',
+  formatNote: 'Jedes Training zählt 90 Minuten. Spiele haben keine Zeit und keinen Ort.',
   season: 'Saison',
   from: 'Von',
   to: 'Bis',
-  dateRangeHint: 'Standardmässig die ganze Saison. Grenze den Zeitraum ein, um zu steuern, welche Aktivitäten und Ereignisse enthalten sind.',
+  dateRangeHint: 'Standard: ganze Saison',
   team: 'Team',
   sport: 'Sportart',
   files: 'Dateien',
@@ -28,6 +27,5 @@ export default {
   exportError: 'Export fehlgeschlagen. Bitte erneut versuchen.',
   // EventForm toggle
   eventJsInScope: 'Für J+S relevant',
-  eventJsInScopeHint: 'Dieses Ereignis in den J+S-Aktivitäten- und Anwesenheits-Export aufnehmen.',
   eventJsType: 'J+S-Aktivitätstyp',
 } as const

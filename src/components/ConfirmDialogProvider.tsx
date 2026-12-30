@@ -14,6 +14,7 @@ import ConfirmDialog from './ConfirmDialog'
 import {
   ConfirmContext,
   PromptContext,
+  splitQuestion,
   type ConfirmFn,
   type ConfirmOptions,
   type PromptFn,
@@ -62,6 +63,10 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     setPromptState(null)
   }, [])
 
+  const asked = confirmState?.title ? confirmState : splitQuestion(confirmState?.message ?? '')
+  // "Cancel this training?" with Cancel / Confirm is a riddle; Yes / No is not.
+  const yesNo = !confirmState?.title && !confirmState?.confirmLabel && !!asked.title
+
   return (
     <ConfirmContext.Provider value={confirm}>
       <PromptContext.Provider value={prompt}>
@@ -69,9 +74,10 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
 
         <ConfirmDialog
           open={confirmState !== null}
-          title={confirmState?.title ?? t('confirmTitle')}
-          message={confirmState?.message ?? ''}
-          confirmLabel={confirmState?.confirmLabel}
+          title={asked.title ?? t('confirmTitle')}
+          message={asked.message}
+          confirmLabel={yesNo ? t('yes') : confirmState?.confirmLabel}
+          cancelLabel={yesNo ? t('no') : undefined}
           danger={confirmState?.danger}
           hold={confirmState?.hold}
           onConfirm={() => settleConfirm(true)}
@@ -79,12 +85,17 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
         />
 
         <Dialog open={promptState !== null} onOpenChange={(o) => { if (!o) settlePrompt(null) }}>
-          <DialogContent className="w-[calc(100%-2rem)] rounded-xl sm:max-w-md">
+          <DialogContent
+            className="w-[calc(100%-2rem)] rounded-xl sm:max-w-md"
+            {...(promptState?.title ? {} : { 'aria-describedby': undefined })}
+          >
             <DialogHeader>
-              <DialogTitle>{promptState?.title ?? t('confirmTitle')}</DialogTitle>
-              <DialogDescription className="whitespace-pre-line break-words">
-                {promptState?.message}
-              </DialogDescription>
+              <DialogTitle>{promptState?.title ?? promptState?.message ?? t('confirmTitle')}</DialogTitle>
+              {promptState?.title && (
+                <DialogDescription className="whitespace-pre-line break-words">
+                  {promptState.message}
+                </DialogDescription>
+              )}
             </DialogHeader>
             <form
               onSubmit={(e) => { e.preventDefault(); settlePrompt(promptValue) }}

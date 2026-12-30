@@ -128,7 +128,6 @@ export default function CarpoolEntryForm({ kind, direction, defaultDate, initial
             <Switch id={`${idp}-also-back`} checked={alsoBack} onCheckedChange={setAlsoBack} className="mt-0.5" />
             <span className="min-w-0">
               <span className="block text-sm font-medium text-foreground">{t('alsoBack')}</span>
-              <span className="block text-xs text-muted-foreground">{t('alsoBackHint')}</span>
             </span>
           </label>
           {alsoBack && (

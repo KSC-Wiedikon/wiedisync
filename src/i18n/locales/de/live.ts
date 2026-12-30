@@ -1,6 +1,5 @@
 export default {
   title: 'Live',
-  subtitle: 'Verfolge das Spiel live aus der Halle.',
 
   // Verbindungs- / Spielstatus
   statusLive: 'Live',
@@ -11,7 +10,7 @@ export default {
 
   // Leerer Zustand
   noMatch: 'Zurzeit kein Live-Spiel',
-  noMatchHint: 'Diese Seite aktualisiert sich automatisch, sobald die Anzeigetafel ein Spiel startet.',
+  noMatchHint: 'Aktualisiert sich automatisch.',
 
   // Sportart auf der Anzeigetafel
   sport_volleyball: 'Volleyball',
@@ -82,7 +81,7 @@ export default {
   nextSet: "Nächster Satz",
   finishMatch: "Spiel beenden",
   reopenMatch: "Spiel wieder öffnen",
-  finishEarlyConfirm: "Noch hat kein Team drei Sätze gewonnen. Spiel trotzdem beenden?",
+  finishEarlyConfirm: 'Spiel beenden? Noch hat kein Team drei Sätze gewonnen.',
   switchSides: "Seiten wechseln",
   switchDue: "8 Punkte – Seitenwechsel.",
   notNow: "Nicht jetzt",

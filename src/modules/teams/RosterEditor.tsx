@@ -358,7 +358,7 @@ export default function RosterEditor() {
         </h2>
 
         {members.length === 0 ? (
-          <EmptyState icon={<User className="h-10 w-10" />} title={t('noMembers')} description={t('noMembersDescription')} />
+          <EmptyState icon={<User className="h-10 w-10" />} title={t('noMembers')} />
         ) : (
           <div className="mt-4 overflow-hidden rounded-2xl border border-hairline bg-card shadow-card">
             <Table>
@@ -594,8 +594,7 @@ export default function RosterEditor() {
         open={removingId !== null}
         onClose={() => setRemovingId(null)}
         onConfirm={handleRemove}
-        title={t('removeConfirmTitle')}
-        message={t('removeConfirmMessage', {
+        title={t('removeConfirmMessage', {
           name: (() => {
             const m = asObj<Member>(members.find((mt) => mt.id === removingId)?.member)
             return m ? displayName(m) : ''
@@ -632,12 +631,12 @@ function SwitchToggle({ checked, onChange }: { checked: boolean; onChange: (v: b
 }
 
 /* ── Setting row with label + hint + control ── */
-function SettingRow({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) {
+function SettingRow({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4 px-4 py-3">
       <div className="min-w-0 flex-1">
         <div className="text-sm font-medium text-foreground">{label}</div>
-        <div className="text-xs italic text-muted-foreground">{hint}</div>
+        {hint && <div className="text-xs italic text-muted-foreground">{hint}</div>}
       </div>
       <div className="shrink-0">{children}</div>
     </div>
@@ -645,7 +644,7 @@ function SettingRow({ label, hint, children }: { label: string; hint: string; ch
 }
 
 function SocialLinkRow({ label, hint, value, onChange, placeholder }: {
-  label: string; hint: string; value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; placeholder: string
+  label: string; hint?: string; value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; placeholder: string
 }) {
   return (
     <div className="px-4 py-3">
@@ -865,7 +864,6 @@ function TeamSettingsSection({ team, staff, onUpdate }: {
   return (
     <div className="mt-8">
       <h2 className="text-lg font-semibold tracking-tight text-foreground">{t('teamSettings')}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">{t('teamSettingsDescription')}</p>
 
       <div className="mt-3 space-y-3">
         {/* Website */}
@@ -913,7 +911,7 @@ function TeamSettingsSection({ team, staff, onUpdate }: {
               <SettingRow label={t('featureOpenForGirls')} hint={t('featureOpenForGirlsHint')}>
                 <SwitchToggle checked={openForGirls} onChange={toggleOpenForGirls} />
               </SettingRow>
-              <SettingRow label={t('featureOpenForBoys')} hint={t('featureOpenForBoysHint')}>
+              <SettingRow label={t('featureOpenForBoys')}>
                 <SwitchToggle checked={openForBoys} onChange={toggleOpenForBoys} />
               </SettingRow>
             </>
@@ -931,7 +929,7 @@ function TeamSettingsSection({ team, staff, onUpdate }: {
               </div>
             </div>
           )}
-          <SettingRow label={t('showGuestsOnWebsite')} hint={t('showGuestsOnWebsiteHint')}>
+          <SettingRow label={t('showGuestsOnWebsite')}>
             <SwitchToggle checked={showGuests} onChange={toggleShowGuests} />
           </SettingRow>
           <SocialLinkRow
@@ -959,10 +957,10 @@ function TeamSettingsSection({ team, staff, onUpdate }: {
 
         {/* Features */}
         <SettingsGroup title={t('settingsFeatures')}>
-          <SettingRow label={t('featurePolls')} hint={t('featurePollsHint')}>
+          <SettingRow label={t('featurePolls')}>
             <SwitchToggle checked={settings.polls === true} onChange={() => toggleBool('polls')} />
           </SettingRow>
-          <SettingRow label={t('featureShowRsvpTime')} hint={t('featureShowRsvpTimeHint')}>
+          <SettingRow label={t('featureShowRsvpTime')}>
             <SwitchToggle checked={settings.show_rsvp_time === true} onChange={() => toggleBool('show_rsvp_time')} />
           </SettingRow>
         </SettingsGroup>
@@ -1001,7 +999,7 @@ function TeamSettingsSection({ team, staff, onUpdate }: {
               </div>
             </div>
           )}
-          <SettingRow label={t('settingsRequireNoteIfAbsent')} hint={t('settingsRequireNoteHint')}>
+          <SettingRow label={t('settingsRequireNoteIfAbsent')}>
             <SwitchToggle checked={settings.game_require_note_if_absent === true} onChange={() => toggleBool('game_require_note_if_absent')} />
           </SettingRow>
           <SettingRow label={t('settingsMinParticipants')} hint={t('settingsMinParticipantsGameHint')}>
@@ -1017,10 +1015,10 @@ function TeamSettingsSection({ team, staff, onUpdate }: {
           <SettingRow label={t('featureAutoConfirmTraining')} hint={t('featureAutoConfirmTrainingHint')}>
             <SwitchToggle checked={settings.training_auto_confirm === true} onChange={() => requestAutoConfirmToggle('training')} />
           </SettingRow>
-          <SettingRow label={t('settingsAutoCancelOnMin')} hint={t('settingsAutoCancelOnMinHint')}>
+          <SettingRow label={t('settingsAutoCancelOnMin')}>
             <SwitchToggle checked={settings.training_auto_cancel_on_min === true} onChange={() => toggleBool('training_auto_cancel_on_min')} />
           </SettingRow>
-          <SettingRow label={t('settingsRequireNoteIfAbsent')} hint={t('settingsRequireNoteHint')}>
+          <SettingRow label={t('settingsRequireNoteIfAbsent')}>
             <SwitchToggle checked={settings.training_require_note_if_absent === true} onChange={() => toggleBool('training_require_note_if_absent')} />
           </SettingRow>
           <SettingRow label={t('settingsMinParticipants')} hint={t('settingsMinParticipantsTrainingHint')}>

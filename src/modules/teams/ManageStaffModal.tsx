@@ -154,8 +154,7 @@ export default function ManageStaffModal({ open, onClose, team, onTeamUpdate }: 
         open={pendingRemove !== null}
         onClose={() => setPendingRemove(null)}
         onConfirm={handleRemove}
-        title={t('removeStaffTitle')}
-        message={t('removeStaffMessage', {
+        title={t('removeStaffMessage', {
           name: displayName(pendingRemove ? memberById.get(pendingRemove.id) : undefined),
           role: pendingRemove ? roleLabel[pendingRemove.role] : '',
         })}

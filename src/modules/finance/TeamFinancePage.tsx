@@ -138,7 +138,6 @@ export default function TeamFinancePage() {
           <Users className="h-5 w-5 text-primary dark:text-brand-300" />
           {t('teamFinanceTitle')}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('teamFinanceSubtitle')}</p>
       </div>
 
       {noTeams ? (

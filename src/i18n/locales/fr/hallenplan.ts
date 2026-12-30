@@ -1,7 +1,5 @@
 export default {
   title: 'Plan de salle',
-  subtitleDay: 'Vue journaliere de l\'occupation de la salle',
-  subtitleWeek: 'Vue hebdomadaire de l\'occupation de la salle',
 
   // Slot form
   hall: 'Salle',
@@ -41,13 +39,13 @@ export default {
   editSlot: 'Modifier le creneau',
   editSlotTitle: 'Modifier le creneau',
   newSlotTitle: 'Nouveau creneau',
-  deleteSlotConfirm: 'Voulez-vous vraiment supprimer ce creneau ?',
+  deleteSlotConfirm: 'Supprimer ce créneau ?',
   extraHalls: 'Salles supplémentaires',
   addExtraHall: 'Ajouter une salle',
   removeExtraHall: 'Retirer la salle',
   extraHallFrom: 'Dès',
   extraHallUntil: "Jusqu'à",
-  extraHallsHint: 'Un créneau, un entraînement. Laissez les heures vides pour utiliser la salle pendant tout le créneau.',
+  extraHallsHint: 'Heures vides = créneau entier',
   extraHallWindowInvalid: "L'horaire d'une salle supplémentaire doit être compris dans celui du créneau",
   selectPlaceholder: '-- Selectionner --',
 
@@ -63,8 +61,8 @@ export default {
   addNewClosure: 'Ajouter une fermeture',
   editClosure: 'Modifier la fermeture',
   noClosures: 'Aucune fermeture en cours',
-  deleteClosureConfirm: 'Voulez-vous vraiment supprimer cette fermeture de salle ?',
-  closuresSubtitle: 'Jours ou une salle est fermee. Une fermeture masque la salle dans le plan des salles, apparait dans le calendrier et le flux iCal, bloque les matchs a domicile et annule les entrainements ces jours-la.',
+  deleteClosureConfirm: 'Supprimer cette fermeture de salle ?',
+  closuresSubtitle: 'Bloque les matchs à domicile et annule les entraînements ces jours-là.',
   closuresScopeUpcoming: 'A venir',
   closuresScopeAll: 'Toutes',
   closuresColDates: 'Dates',
@@ -73,11 +71,11 @@ export default {
   closureUpdatedToast_one: 'Fermeture mise a jour : {{range}}, 1 salle',
   closureUpdatedToast_other: 'Fermeture mise a jour : {{range}}, {{count}} salles',
   closureDeletedToast: 'Fermeture supprimee',
-  closureSyncOwnedWarning: 'Cette source est geree par une synchronisation automatique — une fermeture enregistree ici sera supprimee au prochain passage. Utilisez « Admin » ou « Concierge » pour une fermeture manuelle.',
+  closureSyncOwnedWarning: 'La prochaine synchro la supprime. Utilise « Admin » ou « Concierge ».',
 
   // Hall-administration calendar (gcal) — per-entry closure override
   gcalEntriesTitle: 'Calendrier de la gestion des salles',
-  gcalEntriesSubtitle: 'Rien de ce que la gestion des salles inscrit dans ce calendrier ne s’applique avant ton approbation. Une entrée approuvée ferme les salles qu’elle nomme pour la journée — ou, si elle a une heure de début et de fin sur un seul jour, réserve seulement ces salles pour ce créneau et raccourcit ou annule uniquement les entraînements concernés. Refusée, elle n’a aucun effet. Si une entrée est déplacée, elle revient ici pour une nouvelle décision.',
+  gcalEntriesSubtitle: 'Rien ne se passe sans ton accord. Approuver raccourcit ou annule des entraînements.',
   gcalEntriesEmpty: 'Aucune entrée à venir de la gestion des salles',
   gcalColEntry: 'Entrée',
   gcalColStatus: 'Statut',
@@ -109,7 +107,7 @@ export default {
   gcalPushNotEligible: '—',
   gcalPushAction: 'Publier',
   gcalPushRemoveAction: 'Retirer',
-  gcalPushConfirm: 'Publier cette fermeture dans le calendrier de la gestion des salles? Elle apparaîtra comme une réservation du KSCW.',
+  gcalPushConfirm: 'Publier cette fermeture dans l\'agenda de l\'administration des salles ?',
   gcalPushRemoveConfirm: 'Retirer cette fermeture du calendrier de la gestion des salles?',
   gcalPushedToast: 'Publié dans le calendrier des salles',
   gcalPushRemovedToast: 'Retiré du calendrier des salles',
@@ -173,7 +171,7 @@ export default {
   claimSlotTitle: 'Reclamer du temps de salle',
   claimConfirm: 'Reclamer',
   claimRelease: 'Liberer',
-  claimReleaseConfirm: "Libérer cette réclamation ? L'entraînement sera aussi annulé.",
+  claimReleaseConfirm: "Libérer le créneau et annuler l'entraînement ?",
   claimAlreadyTaken: 'Ce creneau a deja ete reclame.',
   claimPastDate: 'Les creneaux passes ne peuvent pas etre reclames.',
   claimTeamLabel: 'Pour l\'equipe',
@@ -197,7 +195,7 @@ export default {
   goToTrainings: 'Aller aux entrainements',
   goToGames: 'Aller aux matchs',
   goToEvents: 'Aller aux événements',
-  clubEventBookingHint: 'Réservée par un événement du club. Les entraînements dans cette salle pendant ce créneau sont automatiquement raccourcis ou annulés.',
+  clubEventBookingHint: 'Les entraînements à ce moment sont raccourcis ou annulés.',
 
   // Available slots
   slotsAvailable: '{{count}} creneau(x) disponible(s)',
@@ -226,11 +224,10 @@ export default {
   // Registre des salles (/admin/hallenplan/halls)
   hallsNav: 'Salles',
   hallsTitle: 'Gerer les salles',
-  hallsSubtitle: 'Les lieux vers lesquels pointent chaque creneau, entrainement et match a domicile. Une salle doit exister ici avant qu\'une equipe puisse y recevoir un creneau.',
   addNewHall: 'Ajouter une salle',
   editHall: 'Modifier la salle',
   hallName: 'Nom',
-  hallNameHint: 'Choisir un lieu connu pour reprendre l\'adresse, ou simplement saisir un nom.',
+  hallNameHint: 'Un lieu connu remplit l\'adresse.',
   hallNamePlaceholder: 'p.ex. KWI A',
   hallAddress: 'Adresse',
   hallCity: 'Localite',

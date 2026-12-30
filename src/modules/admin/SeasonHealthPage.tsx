@@ -167,7 +167,6 @@ export default function SeasonHealthPage() {
     <div className="mb-4 flex flex-wrap items-start gap-3">
       <div className="min-w-0 flex-[1_1_16rem]">
         <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('title')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
         {report && (
           <p className="mt-1 text-xs text-muted-foreground">
             {t('seasonLine', { season: report.season, time: formatTimeZurich(report.generated_at) })}

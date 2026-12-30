@@ -1,6 +1,5 @@
 export default {
   title: 'Absences',
-  subtitle: 'Report absences and see who is away',
 
   // Tabs
   tabMyAbsences: 'My absences',
@@ -50,7 +49,6 @@ export default {
 
   // Delete dialog
   deleteTitle: 'Delete absence',
-  deleteMessage: 'Are you sure you want to delete this absence?',
 
   // Empty states
   noAbsences: 'No absences',
@@ -58,7 +56,6 @@ export default {
   noUpcomingAbsences: 'No upcoming absences.',
   showOlderAbsences: 'Show older absences ({{count}})',
   noTeamAbsences: 'No absences',
-  noTeamAbsencesDescription: 'No reported absences in this period.',
 
   // Team absence view
   fromTo: 'From',
@@ -67,7 +64,7 @@ export default {
   // Import
   importAbsences: 'Import',
   importTitle: 'Import absences',
-  importDescription: 'Upload a CSV or Excel file with multiple absences.',
+  importDescription: 'CSV or Excel',
   importDownloadTemplate: 'Download template',
   importPreview: 'Preview',
   importValidRows: '{{valid}} valid of {{total}}',
@@ -86,7 +83,7 @@ export default {
 
   // Blocking (game-scheduling relevance)
   blocking: 'Blocks game scheduling',
-  blockingHint: 'When on, these dates become unavailable for scheduling games. Turn it off for absences where you won\'t play anyway (e.g. injury, maternity leave) so the rest of the team can still be scheduled.',
+  blockingHint: 'Off: games can still be scheduled on these dates',
 
   // Weekly unavailability
   tabWeeklyUnavailability: 'Weekly unavailability',
@@ -100,13 +97,11 @@ export default {
   editedByTeamResponsibleOn: 'Edited by team responsible ({{name}}) on {{at}}',
   editedByAdminOn: 'Edited by admin ({{name}}) on {{at}}',
   detailsOnBehalfPlaceholder: 'Why are you logging this on behalf of the player?',
-  noteOnBehalfHint: 'You\'re editing on behalf of another player. Please leave a note explaining why. The note is visible to the player.',
+  noteOnBehalfHint: 'The player sees this note.',
   notePlaceholder: 'Additional information...',
   atLeastOneDay: 'Select at least one day',
   noWeeklyAbsences: 'No weekly unavailabilities',
-  noWeeklyAbsencesDescription: 'Set up recurring weekly unavailabilities.',
   deleteWeeklyTitle: 'Delete weekly unavailability',
-  deleteWeeklyMessage: 'Are you sure you want to delete this weekly unavailability?',
 
   // Day abbreviations
   dayMon: 'Mon',
@@ -128,7 +123,6 @@ export default {
   scopeMine: 'Mine',
   scopeTeam: 'Team',
   noTeamWeeklies: 'No team weekly unavailabilities',
-  noTeamWeekliesDescription: 'Nobody on this team has set up a recurring weekly unavailability yet.',
   // Member filter
   filterByMember: 'Filter by member',
   allMembers: 'All members',
@@ -152,16 +146,14 @@ export default {
   hallClosed: 'Hall closed',
   // Team blocking (migration 085) — coach/TR scheduling blackouts
   teamBlocks: 'Team blocks',
-  teamBlocksHint: 'Block all game scheduling for a team on these dates. This is a hard block, even when only a few players are away.',
   addTeamBlock: 'Add team block',
   noTeamBlocks: 'No upcoming team blocks.',
   teamBlocking: 'Team blocking',
   teamBlockTitle: 'New team block',
-  teamBlockHint: 'No games will be scheduled for this team on the selected dates (home or away).',
+  teamBlockHint: 'No home or away games on these dates',
   blockTeam: 'Team',
   blockTeamRequired: 'Please select a team',
   blockReason: 'Reason (optional)',
   blockReasonPlaceholder: 'e.g. Exam period, tournament prep',
   deleteTeamBlockTitle: 'Delete team block',
-  deleteTeamBlockMessage: 'Are you sure you want to delete this team block?',
 } as const

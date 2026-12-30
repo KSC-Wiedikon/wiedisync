@@ -745,7 +745,6 @@ function TeamDetailView() {
           <EmptyState
             icon={<User className="h-10 w-10" />}
             title={t('noMembers')}
-            description={t('noMembersDescription')}
             action={
               canManageTeam(teamId ?? '') ? (
                 <Link

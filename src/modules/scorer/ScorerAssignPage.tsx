@@ -872,9 +872,6 @@ export default function ScorerAssignPage() {
         <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('title')}</h1>
         <GuideHelpButton />
       </div>
-      <p className="mt-1 text-muted-foreground">
-        {sportTab === 'volleyball' ? t('subtitle') : t('subtitleBb')}
-      </p>
 
       {/* Sport, season and tabs — shared by both tabs */}
       <div className="mt-4 flex flex-wrap items-center gap-3">

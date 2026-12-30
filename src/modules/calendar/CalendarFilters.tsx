@@ -126,9 +126,6 @@ export default function CalendarFilters({ open, onClose, filters, onChange, allo
               <span className="block text-sm font-medium text-foreground/85">
                 {t('showHiddenAbsences')}
               </span>
-              <span className="block text-xs text-muted-foreground">
-                {t('showHiddenAbsencesHint')}
-              </span>
             </label>
           </div>
         )}

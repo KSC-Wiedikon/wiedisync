@@ -1,6 +1,5 @@
 export default {
   title: 'Amendes',
-  subtitle: 'Amendes ouvertes, payées et annulées',
   empty: 'Aucune amende pour le moment',
   emptyMember: 'Aucune amende pour toi',
   emptyTeam: 'Aucune amende d’équipe.',
@@ -53,7 +52,7 @@ export default {
   targetLabel: 'Qui reçoit l\'amende ?',
   targetMember: 'Un membre',
   targetTeam: 'Toute l\'équipe',
-  targetTeamHint: 'C\'est l\'équipe qui doit cette amende — aucun solde personnel ne change. Les paliers d\'escalade ne s\'appliquent pas, saisis le montant toi-même.',
+  targetTeamHint: 'Amende due par l\'équipe : saisis le montant toi-même.',
   issueFineForTeam: 'Émettre une amende — {{name}} (équipe)',
   teamFineRow: 'Toute l\'équipe',
   amountPlaceholderTeam: 'Saisir le montant',
@@ -83,7 +82,7 @@ export default {
   payToClubKasse: 'Caisse du club',
 
   previewLine: '{{ordinal}} {{categoryLabel}} {{window}} → {{amount}}',
-  previewNoRule: 'Aucune règle pour cette catégorie. Saisis un montant manuellement.',
+  previewNoRule: 'Pas de règle : saisis le montant.',
   previewError: 'Calcul du montant impossible — saisis manuellement.',
 
   outstanding: 'Dû : {{amount}}',
@@ -93,14 +92,12 @@ export default {
   outstandingView: 'Voir',
 
   lateConfirmTitle: 'Confirmation tardive',
-  lateConfirmBody: '{{name}} a été confirmé après la date limite. Émettre une amende ?',
   lateConfirmApply: 'Émettre {{amount}}',
   lateConfirmSkip: 'Passer',
 
   settingsTitle: 'Amendes',
-  settingsDescription: 'Paliers d’escalade et fenêtres de réinitialisation par catégorie – avec un barème propre aux entraînements, matchs ou événements là où tu en veux un.',
   settingsEnabled: 'Activé',
-  settingsLateSigninSweep: 'Tant que ceci est activé, toute personne qui n\'a pas répondu avant le délai est inscrite comme absente et sanctionnée automatiquement le lendemain matin.',
+  settingsLateSigninSweep: 'Pas de réponse avant le délai : absent·e et amende.',
   settingsResetWindow: 'Fenêtre de réinitialisation',
   settingsTiers: 'Paliers d’escalade',
   settingsAddTier: 'Ajouter un palier',
@@ -118,12 +115,12 @@ export default {
   settingsTierAndAbove: 'Et toutes les suivantes',
   settingsTierAndAboveShort: 'Et plus',
   settingsPerType: 'Par type d’activité',
-  settingsPerTypeHint: 'Désactivé : un seul barème pour toutes les activités. Activé : entraînements, matchs et événements ont chacun leurs paliers et leur fenêtre de réinitialisation, et comptent leurs infractions séparément.',
+  settingsPerTypeHint: 'Activé : paliers séparés pour entraînements, matchs et événements',
   settingsTypeTraining: 'Entraînements',
   settingsTypeGame: 'Matchs',
   settingsTypeEvent: 'Événements',
   settingsOverrideOff: 'Désactivé – pas d’amende pour ce type d’activité.',
-  settingsPerTypeOffConfirm: 'Revenir à un seul barème pour toutes les activités ? Les paliers par type d’activité seront supprimés.',
+  settingsPerTypeOffConfirm: 'Une seule échelle pour tout ? Les paliers séparés sont supprimés.',
   settingsDownloadPdf: 'Télécharger le récapitulatif (PDF)',
   settingsPdfError: 'Impossible de créer le PDF : {{error}}',
 

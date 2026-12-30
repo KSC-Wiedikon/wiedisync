@@ -137,7 +137,6 @@ export default function DunningConsole() {
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-muted-foreground">{t('dunHint')}</p>
       {err && <p className="text-sm text-red-600 dark:text-red-400">{err}</p>}
       {isLoading ? (
         <DunningSkeleton />

@@ -1,6 +1,5 @@
 export default {
   title: 'Absenzen',
-  subtitle: 'Zentrale Absenzverwaltung',
 
   // Tabs
   tabMyAbsences: 'Meine Absenzen',
@@ -50,7 +49,6 @@ export default {
 
   // Delete dialog
   deleteTitle: 'Absenz löschen',
-  deleteMessage: 'Bist du sicher, dass du diese Absenz löschen willst?',
 
   // Empty states
   noAbsences: 'Keine Absenzen',
@@ -58,7 +56,6 @@ export default {
   noUpcomingAbsences: 'Keine aktuellen Absenzen.',
   showOlderAbsences: 'Ältere Absenzen anzeigen ({{count}})',
   noTeamAbsences: 'Keine Absenzen',
-  noTeamAbsencesDescription: 'Keine gemeldeten Absenzen in diesem Zeitraum.',
 
   // Team absence view
   fromTo: 'Von',
@@ -67,7 +64,7 @@ export default {
   // Import
   importAbsences: 'Importieren',
   importTitle: 'Absenzen importieren',
-  importDescription: 'Lade eine CSV- oder Excel-Datei mit mehreren Absenzen hoch.',
+  importDescription: 'CSV oder Excel',
   importDownloadTemplate: 'Vorlage herunterladen',
   importPreview: 'Vorschau',
   importValidRows: '{{valid}} gültig von {{total}}',
@@ -86,7 +83,7 @@ export default {
 
   // Blocking (game-scheduling relevance)
   blocking: 'Blockiert die Spielplanung',
-  blockingHint: 'Wenn aktiv, sind diese Tage für die Spielplanung nicht verfügbar. Schalte es aus bei Absenzen, bei denen du ohnehin nicht spielst (z. B. Verletzung, Mutterschaftsurlaub), damit das restliche Team trotzdem eingeplant werden kann.',
+  blockingHint: 'Aus: Spiele können an diesen Daten trotzdem angesetzt werden',
 
   // Weekly unavailability
   tabWeeklyUnavailability: 'Wöchentliche Abwesenheit',
@@ -100,13 +97,11 @@ export default {
   editedByTeamResponsibleOn: 'Bearbeitet von der Teamverantwortlichen ({{name}}) am {{at}}',
   editedByAdminOn: 'Bearbeitet vom Admin ({{name}}) am {{at}}',
   detailsOnBehalfPlaceholder: 'Warum trägst du das stellvertretend für die Spielerin/den Spieler ein?',
-  noteOnBehalfHint: 'Du bearbeitest stellvertretend für eine andere Person. Bitte hinterlasse eine Notiz mit dem Grund. Die Notiz ist für die betroffene Person sichtbar.',
+  noteOnBehalfHint: 'Die Notiz ist für die Person sichtbar.',
   notePlaceholder: 'Zusätzliche Informationen...',
   atLeastOneDay: 'Mindestens ein Tag wählen',
   noWeeklyAbsences: 'Keine wöchentlichen Abwesenheiten',
-  noWeeklyAbsencesDescription: 'Richte regelmässige wöchentliche Abwesenheiten ein.',
   deleteWeeklyTitle: 'Wöchentliche Abwesenheit löschen',
-  deleteWeeklyMessage: 'Bist du sicher, dass du diese wöchentliche Abwesenheit löschen willst?',
 
   // Day abbreviations
   dayMon: 'Mo',
@@ -128,7 +123,6 @@ export default {
   scopeMine: 'Meine',
   scopeTeam: 'Team',
   noTeamWeeklies: 'Keine wöchentlichen Abwesenheiten im Team',
-  noTeamWeekliesDescription: 'Niemand in diesem Team hat eine wöchentliche Abwesenheit hinterlegt.',
   // Member filter
   filterByMember: 'Nach Mitglied filtern',
   allMembers: 'Alle Mitglieder',
@@ -151,16 +145,14 @@ export default {
   hallClosed: 'Halle geschlossen',
   // Team blocking (migration 085) — coach/TR scheduling blackouts
   teamBlocks: 'Team-Sperren',
-  teamBlocksHint: 'Sperrt die Spielplanung für ein Team an diesen Tagen – eine harte Sperre, auch wenn nur wenige Spieler fehlen.',
   addTeamBlock: 'Team-Sperre hinzufügen',
   noTeamBlocks: 'Keine bevorstehenden Team-Sperren.',
   teamBlocking: 'Team-Sperre',
   teamBlockTitle: 'Neue Team-Sperre',
-  teamBlockHint: 'Für dieses Team werden an den gewählten Tagen keine Spiele angesetzt (Heim oder Auswärts).',
+  teamBlockHint: 'Keine Heim- und Auswärtsspiele an diesen Daten',
   blockTeam: 'Team',
   blockTeamRequired: 'Bitte wähle ein Team',
   blockReason: 'Grund (optional)',
   blockReasonPlaceholder: 'z. B. Prüfungszeit, Turniervorbereitung',
   deleteTeamBlockTitle: 'Team-Sperre löschen',
-  deleteTeamBlockMessage: 'Bist du sicher, dass du diese Team-Sperre löschen willst?',
 } as const

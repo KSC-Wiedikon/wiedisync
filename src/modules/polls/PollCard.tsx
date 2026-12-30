@@ -133,7 +133,7 @@ export default function PollCard({ poll, canManage, onClose, onDelete }: PollCar
   }
 
   const handleDelete = async () => {
-    if (await confirm({ message: t('confirmDelete'), danger: true })) {
+    if (await confirm({ message: t('confirmDelete'), confirmLabel: t('common:delete'), danger: true })) {
       onDelete(poll.id)
     }
   }

@@ -725,7 +725,6 @@ export default function RecurringTrainingModal({ open, onClose, onGenerated, sel
           <Switch checked={requireNoteIfAbsent} onCheckedChange={setRequireNoteIfAbsent} />
           <div>
             <span>{t('requireNoteIfAbsent', { ns: 'participation' })}</span>
-            <p className="text-xs text-muted-foreground">{t('requireNoteIfAbsentHint', { ns: 'participation' })}</p>
           </div>
         </div>
 

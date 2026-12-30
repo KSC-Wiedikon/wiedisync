@@ -72,7 +72,7 @@ function Journal({ fyId, fyClosed, fyLoading }: { fyId: string; fyClosed?: boole
   const refresh = () => qc.invalidateQueries({ queryKey: ['finance'] })
 
   async function reverse(id: number) { setBusy(id); try { await reverseLedgerEntry(id); refresh() } catch (e) { toast.error(apiErr(e, t('ledActionError'))) } finally { setBusy(null) } }
-  async function remove(id: number) { if (!(await confirm({ message: t('ledDeleteSure'), danger: true }))) return; setBusy(id); try { await deleteLedgerEntry(id); refresh() } catch (e) { toast.error(apiErr(e, t('ledActionError'))) } finally { setBusy(null) } }
+  async function remove(id: number) { if (!(await confirm({ message: t('ledDeleteSure'), confirmLabel: t('common:delete'), danger: true }))) return; setBusy(id); try { await deleteLedgerEntry(id); refresh() } catch (e) { toast.error(apiErr(e, t('ledActionError'))) } finally { setBusy(null) } }
 
   const rows = entries ?? []
   // `rows` used to mean both "no bookings" and "not read yet" — over the club's book of
@@ -216,8 +216,7 @@ function Accounts() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-muted-foreground">{t('ledAccountsHint')}</p>
+      <div className="flex justify-end">
         <Button type="button" onClick={() => setOpen(true)}><Plus className="h-4 w-4" />{t('ledNewAccount')}</Button>
       </div>
       {isLoading ? (

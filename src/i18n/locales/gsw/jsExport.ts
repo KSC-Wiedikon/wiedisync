@@ -1,15 +1,14 @@
 export default {
   title: 'J+S-Export',
-  intro: 'Lad di zwei Jugend+Sport-CSV-Dateie (Aktivitäte und Aawäseheit) für es Team und e Saison abe, parat zum Importiere i d Nationale Datenbank Sport.',
   howtoTitle: 'So gahts',
-  howto1: 'Wähl e Saison und es Team und lad dänn beidi CSV-Dateie abe.',
-  howto2: 'Importier i de NDS zerscht d Aktivitäte-Datei und dänn d Aawäseheits-Datei — de Import vo de Aktivitäte ersetzt alli Aktivitäte und Aawäseheite, wo scho i dem Kurs sind.',
-  howto3: 'Alli bruuched e J+S-Personenummere. Wer keini hät, wird übersprunge und inere Warnig ufgfüehrt.',
-  formatNote: 'D Dateie sind mit Semikolon trännt, UTF-8, mit Schwiizer Datum mit Pünkt (TT.MM.JJJJ). Nach de J+S-Regle händ Spiel kei Ziit, Dauer oder Ort, und jedes Training wird mit 90 Minute gmäldet (J+S nimmt nur 60, 75 oder 90).',
+  howto1: 'Saison und Team wähle, beidi Dateie abelade.',
+  howto2: 'Zerscht Aktivitäte importiere, dänn Aawäseheit. Das ersetzt alles, wo scho im Kurs staht.',
+  howto3: 'Persone ohni J+S-Nummere werded übersprunge.',
+  formatNote: 'Jedes Training zellt 90 Minute. Spiel händ kei Ziit und kei Ort.',
   season: 'Saison',
   from: 'Vo',
   to: 'Bis',
-  dateRangeHint: 'Standardmässig di ganz Saison. Mit eme chürzere Ziitruum bestimmsch, weli Aktivitäte und Aaläss drin sind.',
+  dateRangeHint: 'Standard: di ganz Saison',
   team: 'Team',
   sport: 'Sportart',
   files: 'Dateie',
@@ -28,6 +27,5 @@ export default {
   exportError: 'De Export isch fählgschlage. Bitte probiers nomal.',
   // EventForm toggle
   eventJsInScope: 'Zellt für J+S',
-  eventJsInScopeHint: 'De Aalass im J+S-Export vo Aktivitäte und Aawäseheit mitnäh.',
   eventJsType: 'J+S-Aktivitätstyp',
 } as const
