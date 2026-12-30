@@ -5,19 +5,21 @@
  * (incoming) + SES SMTP (outgoing). Migadu's send quota is never consumed —
  * only a human sending from Migadu webmail touches it.
  *
- * FOUR accounts (see ACCOUNTS): spielplanung@volleyball.kscw.ch /
+ * The accounts (see ACCOUNTS): spielplanung@volleyball.kscw.ch /
  * spielplanung@basketball.kscw.ch
  * for the Spielplanung dashboard, admin@wiedisync.kscw.ch for club
  * correspondence (migration 222), and vis_transfers@mail.kscw.ch for transfer
  * casework. The module name and the `scheduling_emails` table predate all but
- * the first two — `account` is a partition key, not a sport.
+ * the first two — `account` is a partition key, not a sport. Since migration 471 every
+ * other club mailbox is here too (contact, scorer, waitlist, finance, board); their
+ * passwords come from the Emails Garage (email_accounts), not from env.
  *
  * The club account additionally supports a GROUP SEND (see the bulk route at
  * the bottom): pick an audience, get one personalised message per recipient.
  *
  * Routes come in two families, sharing the same handlers so they can't drift:
  *   /admin/terminplanung/mailbox*  → Spielplanung, account from ?sport=
- *   /admin/mailbox*                → club admin, account pinned
+ *   /admin/mailbox*                → every club mailbox, account from ?box= (default admin)
  * The split is a security boundary, not cosmetics: the Spielplanung gate grants
  * is_spielplaner, which must never imply access to the club's general inbox.
  *
@@ -70,8 +72,9 @@ import { applyMergeFields, mergeValues, usedMergeFields } from './merge-fields.j
 import {
   SCHEDULING_SIGNATURE_LIGHT_HTML, SCHEDULING_SIGNATURE_TEXT,
   SCHEDULING_SIGNATURE_BASKETBALL_LIGHT_HTML, SCHEDULING_SIGNATURE_BASKETBALL_TEXT,
-  ADMIN_SIGNATURE_LIGHT_HTML, ADMIN_SIGNATURE_BRANDED_HTML, ADMIN_SIGNATURE_TEXT,
+  ADMIN_SIGNATURE_LIGHT_HTML, ADMIN_SIGNATURE_BRANDED_HTML, ADMIN_SIGNATURE_TEXT, boxSignature,
 } from './scheduling-signature.js'
+import { decryptSecret, vaultKey } from './email-accounts.js'
 import { sanitizeOutgoingHtml } from './mail-html-sanitize.js'
 import { feeCategoryLabel } from './member-values.js'
 
@@ -90,6 +93,21 @@ const SYNC_DAYS = Number(process.env.SCHEDULING_MAILBOX_SYNC_DAYS || 60)
 // Exported so other modules send FROM the same identity instead of re-declaring
 // it (basketball-portal.js uses ACCOUNTS.basketball for the club-portal mail).
 // Read-only for consumers — mutating an entry would silently reconfigure IMAP.
+/** A mailbox whose password lives in the Emails Garage — see loadGaragePasswords. */
+const garageBox = (key, address, fromName, role, extra = {}) => ({
+  sport: key,
+  garage: true,
+  imapUser: address,
+  imapPassword: '',
+  fromAddress: address,
+  fromName,
+  msgIdDomain: address.split('@')[1],
+  branded: true,
+  ...boxSignature(role, address),
+  groupAddress: '',
+  ...extra,
+})
+
 export const ACCOUNTS = {
   volleyball: {
     sport: 'volleyball',
@@ -172,6 +190,44 @@ export const ACCOUNTS = {
     // opening a mail must not mark it read for everyone.
     perUserReads: true,
   },
+  board: garageBox('board', 'board@mail.kscw.ch', 'KSC Wiedikon Vorstand', 'Vorstand', { perUserReads: true }),
+  finance: garageBox('finance', 'finance@mail.kscw.ch', 'KSC Wiedikon Finanzen', 'Finanzen'),
+  contact_volleyball: garageBox('contact_volleyball', 'contact@volleyball.kscw.ch', 'KSC Wiedikon Volleyball', 'Volleyball'),
+  scorer: garageBox('scorer', 'scorer@volleyball.kscw.ch', 'KSC Wiedikon Schreiberausbildung', 'Schreiberausbildung Volleyball'),
+  contact_basketball: garageBox('contact_basketball', 'contact@basketball.kscw.ch', 'KSC Wiedikon Basketball', 'Basketball'),
+  waitlist: garageBox('waitlist', 'waitlist@basketball.kscw.ch', 'KSC Wiedikon Basketball', 'Warteliste Basketball'),
+  finance_basketball: garageBox('finance_basketball', 'finance@basketball.kscw.ch', 'KSC Wiedikon Basketball Finanzen', 'Finanzen Basketball'),
+}
+
+const GARAGE_TTL_MS = 60_000
+let garageLoadedAt = 0
+/**
+ * Fill in the garage boxes' passwords, at most once a minute. A box with no stored
+ * password (or a vault key that does not match, as on dev after a refresh) stays
+ * "not configured"; it must never take the other mailboxes down with it.
+ */
+async function loadGaragePasswords(database, log) {
+  if (Date.now() - garageLoadedAt < GARAGE_TTL_MS) return
+  garageLoadedAt = Date.now()
+  try {
+    const key = vaultKey()
+    const boxes = Object.values(ACCOUNTS).filter((a) => a.garage)
+    const rows = key
+      ? await database('email_accounts').whereRaw('lower(address) = ANY(?)', [boxes.map((a) => a.imapUser)])
+        .whereNotNull('password_enc').select('address', 'password_enc')
+      : []
+    const byAddress = new Map(rows.map((r) => [r.address.toLowerCase(), r.password_enc]))
+    for (const acct of boxes) {
+      const enc = byAddress.get(acct.imapUser)
+      try { acct.imapPassword = enc ? decryptSecret(enc, key) : '' } catch (err) {
+        acct.imapPassword = ''
+        log.warn(`Mailbox ${acct.sport}: stored password cannot be decrypted: ${err.message}`)
+      }
+    }
+  } catch (err) {
+    garageLoadedAt = 0
+    log.warn(`Mailbox passwords could not be loaded: ${err.message}`)
+  }
 }
 
 // Repost commit gate: only actually send to the group when explicitly enabled
@@ -187,14 +243,11 @@ const accountConfigured = (acct) => Boolean(acct && acct.imapPassword)
 // Resolve a sport param to an ACCOUNTS entry, defaulting to volleyball for
 // back-compat. Returns null for an unknown sport so the route can 400.
 //
-// `admin` is NOT reachable this way: it isn't a sport, and the Spielplanung
-// routes must not become a second door to the club mailbox (their gate grants
-// is_spielplaner, which must never imply club-admin mail access). The
-// /admin/mailbox routes pin the account explicitly via adminAccount() instead.
+// Only the scheduling accounts are reachable this way; every other mailbox is
+// opened by its key on the /admin/mailbox routes (boxAccount).
 function resolveAccount(raw) {
   const sport = String(raw || 'volleyball').toLowerCase()
-  if (sport === 'admin') return null
-  return ACCOUNTS[sport] || null
+  return ['volleyball', 'basketball'].includes(sport) ? ACCOUNTS[sport] : null
 }
 
 /** The HTML part of everything a mailbox sends: the club box in the branded
@@ -204,9 +257,10 @@ function outgoingHtml(acct, contentHtml) {
   return `<div style="font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;font-size:14px;line-height:1.5">${contentHtml}</div><br>${acct.signatureHtml}`
 }
 
-/** The club-admin mailbox account, for the /admin/mailbox route family. */
-function adminAccount() {
-  return ACCOUNTS.admin
+/** The mailbox a /admin/mailbox request names in ?box= (default: the club mailbox). Null when unknown. */
+function boxAccount(req) {
+  const key = String(req.query.box || 'admin')
+  return Object.hasOwn(ACCOUNTS, key) ? ACCOUNTS[key] : null
 }
 
 /** Accounts whose read state is per-user (migration 222) rather than the shared read_at. */
@@ -403,7 +457,9 @@ async function syncFolder(client, database, log, folder, direction, since, acct)
   let processed = 0
   try {
     const uidValidity = client.mailbox?.uidValidity ? String(client.mailbox.uidValidity) : null
-    const uids = await client.search({ since }, { uid: true })
+    // First sync of a mailbox takes its whole history; after that the window is enough.
+    const known = await database('scheduling_emails').where({ account: acct.sport, folder }).first('id')
+    const uids = await client.search(known ? { since } : { all: true }, { uid: true })
     if (!uids || uids.length === 0) return 0
     // Cheap delta: skip UIDs we already hold for this account+folder, so the
     // 10-min cron doesn't re-download the whole window every run. Message-ID
@@ -417,10 +473,12 @@ async function syncFolder(client, database, log, folder, direction, since, acct)
     const todo = uids.filter((u) => !existingSet.has(Number(u)))
     for (const uid of todo) {
       try {
-        const msg = await client.fetchOne(String(uid), { source: true, internalDate: true }, { uid: true })
+        const msg = await client.fetchOne(String(uid), { source: true, internalDate: true, flags: true }, { uid: true })
         if (!msg || !msg.source) continue
         const parsed = await simpleParser(msg.source)
         const row = parsedToRow(parsed, { account: acct.sport, folder, uid, uidValidity, internalDate: msg.internalDate, direction })
+        // Read in webmail already: do not show the imported history as unread.
+        if (acct.garage && !acct.perUserReads && msg.flags?.has('\\Seen')) row.read_at = new Date().toISOString()
         // App-sent replies are inserted at send time with folder=null; when the
         // Sent sync later sees the appended copy, merge folder/uid back in so
         // attachments stay streamable. Everything else: first writer wins.
@@ -620,6 +678,7 @@ const bulkSendRunningFor = new Set()
 // the run to one account (a UI "Check now" for the active toggle); omitted (the
 // cron) syncs every configured account. One IMAP login per account, sequential.
 export async function runMailboxSync(database, log, onlySport = null) {
+  await loadGaragePasswords(database, log)
   const accounts = Object.values(ACCOUNTS).filter(
     (a) => accountConfigured(a) && (!onlySport || a.sport === onlySport),
   )
@@ -672,9 +731,26 @@ export function mailboxAccountAllowed(key, roles, { isSpielplaner = false } = {}
   // another section's players' eligibility correspondence. Deliberately NOT
   // is_spielplaner: scheduling a fixture is unrelated to a player's eligibility.
   if (key === 'vis_transfers') return list.includes('vb_admin')
+  if (key === 'contact_volleyball' || key === 'scorer') return list.includes('vb_admin')
+  if (key === 'contact_basketball' || key === 'waitlist') return list.includes('bb_admin')
+  if (key === 'board') return list.includes('board')
+  if (key === 'finance' || key === 'finance_basketball') return list.includes('finance')
   // No `admin` branch by design — admin/superuser already returned true above,
   // and nothing below that tier may read the club inbox.
   return false
+}
+
+/**
+ * Whose members a group mail from this box may reach: null = the whole club, else
+ * one section. A caller who holds the box only as a sport admin is kept to their own
+ * section, because the other section's register is closed to them (M7).
+ */
+export function mailboxGroupScope(key, roles) {
+  const list = Array.isArray(roles) ? roles : []
+  if (list.includes('admin') || list.includes('superuser')) return null
+  if (['volleyball', 'vis_transfers', 'contact_volleyball', 'scorer'].includes(key)) return 'volleyball'
+  if (['basketball', 'contact_basketball', 'waitlist'].includes(key)) return 'basketball'
+  return null
 }
 
 export function registerSchedulingMailbox(router, { database, logger }) {
@@ -694,17 +770,43 @@ export function registerSchedulingMailbox(router, { database, logger }) {
   //                bb_admin: the club inbox carries general correspondence, and
   //                a scheduler or a sport-scoped admin has no business in it.
   //                Board access was considered and explicitly rejected.
-  //                ⚠ If you widen this, widen the frontend guard on
-  //                /admin/mailbox in the same commit or people get a 403 from a
-  //                nav item they can see.
-  async function authForAccount(req, key) {
-    if (req.accountability?.admin) return true
+  // The other boxes: see mailboxAccountAllowed. ⚠ If you widen a rule there, widen
+  // `canOpenMailbox` (src/lib/mailboxAccess.ts) in the same commit, or people miss
+  // the menu entry for a mailbox they may open.
+  async function callerRoles(req) {
+    if (req.accountability?.admin) return { roles: ['admin'], isSpielplaner: false }
     const userId = req.accountability?.user
-    if (!userId) return false
-    const member = await database('members').where('user', userId).select('role', 'is_scheduler').first()
-    if (!member) return false
+    const member = userId
+      ? await database('members').where('user', userId).select('role', 'is_scheduler').first()
+      : null
+    if (!member) return { roles: [], isSpielplaner: false }
     const roles = member.role ? (typeof member.role === 'string' ? JSON.parse(member.role) : member.role) : []
-    return mailboxAccountAllowed(key, roles, { isSpielplaner: member.is_scheduler === true })
+    return { roles, isSpielplaner: member.is_scheduler === true }
+  }
+
+  async function authForAccount(req, key) {
+    const { roles, isSpielplaner } = await callerRoles(req)
+    if (!mailboxAccountAllowed(key, roles, { isSpielplaner })) return false
+    await loadGaragePasswords(database, log)
+    return true
+  }
+
+  /**
+   * Gate for the group-mail routes. Answers the request and returns null when refused,
+   * else the account and the member ids the caller may reach (null = the whole club).
+   * Deliberately without isSpielplaner: planning fixtures is no licence to mail a section.
+   */
+  async function groupAccess(req, res) {
+    const acct = boxAccount(req)
+    if (!acct) { res.status(400).json({ error: 'Unknown mailbox' }); return null }
+    const { roles } = await callerRoles(req)
+    if (!mailboxAccountAllowed(acct.sport, roles)) { res.status(403).json({ error: 'Admin only' }); return null }
+    await loadGaragePasswords(database, log)
+    const section = mailboxGroupScope(acct.sport, roles)
+    if (!section) return { acct, section: null, reach: null }
+    const sets = await Promise.all([`sektion:${section}`, `sport:${section}`].map((key) => resolveMemberAudience(
+      database, log, MAILBOX_GROUPS.find((g) => g.key === key).spec, `mailbox/scope/${key}`)))
+    return { acct, section, reach: new Set(sets.flat()) }
   }
 
   /** members.id for the caller — the per-user read state keys on it. */
@@ -791,10 +893,29 @@ export function registerSchedulingMailbox(router, { database, logger }) {
 
   // Every mailbox route below is registered TWICE: under
   // /admin/terminplanung/mailbox (Spielplanung — account from ?sport=) and under
-  // /admin/mailbox (the club-admin account, pinned). The handlers are shared, so
+  // /admin/mailbox (any mailbox, named in ?box=). The handlers are shared, so
   // the two families can't drift; only account resolution differs.
   const schedulingAccount = (req) => resolveAccount(req.query.sport)
-  const pinnedAdmin = () => adminAccount()
+
+  // GET /kscw/admin/mailbox/accounts — the mailboxes this caller may open, for the selector.
+  router.get('/admin/mailbox/accounts', async (req, res) => {
+    try {
+      const { roles, isSpielplaner } = await callerRoles(req)
+      const allowed = Object.values(ACCOUNTS).filter((a) => mailboxAccountAllowed(a.sport, roles, { isSpielplaner }))
+      if (allowed.length === 0) return res.status(403).json({ error: 'Admin only' })
+      await loadGaragePasswords(database, log)
+      const memberId = await callerMemberId(req)
+      res.json({
+        accounts: await Promise.all(allowed.map(async (a) => ({
+          key: a.sport,
+          address: a.fromAddress,
+          configured: accountConfigured(a),
+          can_group: mailboxAccountAllowed(a.sport, roles),
+          unread: await unreadCount(a, memberId),
+        }))),
+      })
+    } catch (err) { fail(res, 'mailbox/accounts', err, req) }
+  })
 
   // GET /kscw/{admin/terminplanung/mailbox,admin/mailbox} — message list (no
   // bodies) + unread count + last sync heartbeat. Opponent matching happens in
@@ -838,7 +959,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
     } catch (err) { fail(res, 'mailbox/list', err, req) }
   }
   router.get('/admin/terminplanung/mailbox', listHandler(schedulingAccount))
-  router.get('/admin/mailbox', listHandler(pinnedAdmin))
+  router.get('/admin/mailbox', listHandler(boxAccount))
 
   // GET .../mailbox/message/:id — full body; opening an inbound message IS the
   // read action. For the Spielplanung accounts that stamps the shared read_at;
@@ -860,7 +981,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
     } catch (err) { fail(res, 'mailbox/message', err, req) }
   }
   router.get('/admin/terminplanung/mailbox/message/:id', messageHandler(schedulingAccount))
-  router.get('/admin/mailbox/message/:id', messageHandler(pinnedAdmin))
+  router.get('/admin/mailbox/message/:id', messageHandler(boxAccount))
 
   // POST /kscw/admin/terminplanung/mailbox/assign — manual opponent override.
   // Body: { ids: number[], opponent_id: number|null }. Pins a whole email chain
@@ -920,12 +1041,13 @@ export function registerSchedulingMailbox(router, { database, logger }) {
     } catch (err) { fail(res, 'admin/terminplanung/mailbox/sync', err, req) }
   })
 
-  // POST /kscw/admin/mailbox/sync — "Check now" for the club mailbox only. No
+  // POST /kscw/admin/mailbox/sync — "Check now" for the mailbox in ?box=. No
   // no-account branch here: the cron's sync-everything path stays on the
   // terminplanung route, which already syncs every configured account (incl.
   // this one, since runMailboxSync iterates ACCOUNTS).
   router.post('/admin/mailbox/sync', async (req, res) => {
-    const acct = adminAccount()
+    const acct = boxAccount(req)
+    if (!acct) return res.status(400).json({ error: 'Unknown mailbox' })
     if (!(await authForAccount(req, acct.sport))) return res.status(403).json({ error: 'Admin only' })
     try {
       res.json(await runMailboxSync(database, log, acct.sport))
@@ -1135,7 +1257,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
     } catch (err) { fail(res, 'mailbox/reply', err, req) }
   }
   router.post('/admin/terminplanung/mailbox/reply', replyHandler(schedulingAccount))
-  router.post('/admin/mailbox/reply', replyHandler(pinnedAdmin))
+  router.post('/admin/mailbox/reply', replyHandler(boxAccount))
 
   // ── Drafts (migration 462) ────────────────────────────────────────────
   // Shared per account. The browser keeps its own copy first (offline), then
@@ -1212,13 +1334,13 @@ export function registerSchedulingMailbox(router, { database, logger }) {
   }
 
   router.get('/admin/terminplanung/mailbox/drafts', draftsListHandler(schedulingAccount))
-  router.get('/admin/mailbox/drafts', draftsListHandler(pinnedAdmin))
+  router.get('/admin/mailbox/drafts', draftsListHandler(boxAccount))
   router.patch('/admin/terminplanung/mailbox/drafts/:id', draftSaveHandler(schedulingAccount))
-  router.patch('/admin/mailbox/drafts/:id', draftSaveHandler(pinnedAdmin))
+  router.patch('/admin/mailbox/drafts/:id', draftSaveHandler(boxAccount))
   router.delete('/admin/terminplanung/mailbox/drafts/:id', draftDeleteHandler(schedulingAccount))
-  router.delete('/admin/mailbox/drafts/:id', draftDeleteHandler(pinnedAdmin))
+  router.delete('/admin/mailbox/drafts/:id', draftDeleteHandler(boxAccount))
 
-  // ── Group send (club mailbox only) ──────────────────────────────────────
+  // ── Group send ──────────────────────────────────────────────────────────
   //
   // Mailing a team or a subgroup, the way ClubDesk does it. Two properties make
   // this different from the reply handler above, and both are the point:
@@ -1231,9 +1353,8 @@ export function registerSchedulingMailbox(router, { database, logger }) {
   //     announcement fanout uses, so "all Schreiber" means the same set of
   //     people in both places.
   //
-  // Deliberately registered on the /admin/mailbox family ONLY. The Spielplanung
-  // gate grants is_spielplaner, which must never imply the ability to mail the
-  // whole club.
+  // Registered on the /admin/mailbox family ONLY, behind groupAccess: whoever may
+  // write from a mailbox may mail groups from it, a sport admin only their section.
 
   /** Resolve a group key (fixed group or `team:<id>`) to how it should be
    *  resolved: an audience spec against `members`, or the ClubDesk contact
@@ -1291,7 +1412,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
    * Dedupe happens ONCE over the fully combined set, never per clause — a coach
    * of D1 reached by both a role clause and a team clause is still mailed once.
    */
-  async function resolveRecipients(clauses, label, explicit = null) {
+  async function resolveRecipients(clauses, label, explicit = null, reach = null) {
     const memberIds = new Set()
     const clubdeskRows = []
 
@@ -1325,6 +1446,13 @@ export function registerSchedulingMailbox(router, { database, logger }) {
     }
     if (explicit?.emails?.length) {
       clubdeskRows.push(...await resolveRegisterEmails(database, explicit.emails))
+    }
+
+    // Applied last, over everything, so no chip, pick or paste gets past the section.
+    // Register contacts belong to no section, so a section-bound caller reaches none.
+    if (reach) {
+      for (const id of memberIds) if (!reach.has(id)) memberIds.delete(id)
+      clubdeskRows.length = 0
     }
 
     const memberRows = memberIds.size > 0
@@ -1399,7 +1527,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
    * announcement about the coming season and the wrong one for "here is your
    * invoice". An unknown category derives to '' and is never guessed.
    */
-  async function enrichForMergeFields(recipients) {
+  async function enrichForMergeFields(recipients, { fees = true } = {}) {
     const ids = recipients.map((r) => Number(r.id)).filter((n) => Number.isInteger(n) && n > 0)
     if (ids.length === 0) return recipients
     const season = currentSeasonShort()
@@ -1443,8 +1571,9 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       const category = m.fee_category || ''
       return {
         ...r,
-        fee_category: category ? feeCategoryLabel(category) : '', // the wording members know
-        fee_amount: category ? deriveMitgliederbeitrag(category, m, { isGuest: guests.has(id), dutyFree: dutyFree.has(id) }) : '',
+        // Fees are closed to sport admins on the member record, so here too.
+        fee_category: fees && category ? feeCategoryLabel(category) : '', // the wording members know
+        fee_amount: fees && category ? deriveMitgliederbeitrag(category, m, { isGuest: guests.has(id), dutyFree: dutyFree.has(id) }) : '',
         teams: (teamsById.get(id) || []).join(', '),
       }
     })
@@ -1452,15 +1581,21 @@ export function registerSchedulingMailbox(router, { database, logger }) {
 
   // GET /kscw/admin/mailbox/groups — the picker's catalogue, with live counts.
   router.get('/admin/mailbox/groups', async (req, res) => {
-    const acct = pinnedAdmin()
-    if (!(await authForAccount(req, acct.sport))) return res.status(403).json({ error: 'Admin only' })
+    const access = await groupAccess(req, res)
+    if (!access) return
+    const { acct, section, reach } = access
     try {
-      const [teams, ...counts] = await Promise.all([
+      const inReach = (ids) => (reach ? ids.filter((id) => reach.has(id)).length : ids.length)
+      const [allTeams, ...allCounts] = await Promise.all([
         teamAudienceCounts(database),
         ...MAILBOX_GROUPS.map(g => (g.source === 'clubdesk'
-          ? resolveClubdeskRecipients(database, g.status).then(rows => rows.length)
-          : resolveMemberAudience(database, log, g.spec, `mailbox/${g.key}`).then(ids => ids.length))),
+          ? (reach ? 0 : resolveClubdeskRecipients(database, g.status).then(rows => rows.length))
+          : resolveMemberAudience(database, log, g.spec, `mailbox/${g.key}`).then(inReach))),
       ])
+      // A section-bound caller is offered only what holds someone they may reach.
+      const teams = allTeams.filter(t => !section || t.sport === section)
+      const groups = MAILBOX_GROUPS.map((g, i) => ({ key: g.key, section: g.section ?? 'roles', count: allCounts[i] }))
+        .filter(g => !section || g.count > 0)
       // Season chips. Offered only when the club actually has more than one
       // season on file — a single-season club would just see a chip that
       // narrows nothing. Newest first; no count, because a season is a filter
@@ -1474,7 +1609,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
         : []
 
       res.json({
-        groups: MAILBOX_GROUPS.map((g, i) => ({ key: g.key, section: g.section ?? 'roles', count: counts[i] })),
+        groups,
         teams: teams.map(t => ({ key: `team:${t.id}`, section: 'teams', name: t.name, sport: t.sport, gender: t.gender, count: t.count })),
         seasons,
         // The signature the server appends to every send. Returned so the
@@ -1536,8 +1671,9 @@ export function registerSchedulingMailbox(router, { database, logger }) {
   // combineClauseSets is the same function the send uses, so the arithmetic on
   // the chip and the arithmetic in the preview cannot diverge.
   router.post('/admin/mailbox/group-counts', async (req, res) => {
-    const acct = pinnedAdmin()
-    if (!(await authForAccount(req, acct.sport))) return res.status(403).json({ error: 'Admin only' })
+    const access = await groupAccess(req, res)
+    if (!access) return
+    const { reach } = access
     try {
       const { season, keys } = splitSeason(parseList((req.body || {}).draft))
       const sets = await audienceIndex(season)
@@ -1549,7 +1685,10 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       const draftEntries = keys.map(k => sets.get(k)).filter(Boolean)
 
       const counts = {}
-      for (const [key, entry] of sets) counts[key] = combineClauseSets([...draftEntries, entry]).size
+      for (const [key, entry] of sets) {
+        const ids = combineClauseSets([...draftEntries, entry])
+        counts[key] = reach ? [...ids].filter((id) => reach.has(id)).length : ids.size
+      }
       res.json({ counts, season: season || null })
     } catch (err) { fail(res, 'mailbox/group-counts', err, req) }
   })
@@ -1606,8 +1745,9 @@ export function registerSchedulingMailbox(router, { database, logger }) {
   // way, and the club's admins can already read member addresses in the admin
   // area — this exposes nothing they could not already list.
   router.post('/admin/mailbox/expand', async (req, res) => {
-    const acct = pinnedAdmin()
-    if (!(await authForAccount(req, acct.sport))) return res.status(403).json({ error: 'Admin only' })
+    const access = await groupAccess(req, res)
+    if (!access) return
+    const { reach } = access
     try {
       const body = req.body || {}
       const clauses = parseClauses(body)
@@ -1620,7 +1760,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       // the people who would be mailed — anyone filtered out for a missing
       // address, an opt-out or a suppression never appears as a chip at all.
       const label = clauses.map(c => c.join(' + ')).join(', ')
-      const { recipients, audienceSize, skipped } = await resolveRecipients(resolved.sources, `mailbox/expand/${label}`)
+      const { recipients, audienceSize, skipped } = await resolveRecipients(resolved.sources, `mailbox/expand/${label}`, null, reach)
 
       res.json({
         groups: clauses.flat(),
@@ -1645,8 +1785,9 @@ export function registerSchedulingMailbox(router, { database, logger }) {
   // address that is nobody in the club is reported back, never silently mailed
   // and never silently dropped.
   router.post('/admin/mailbox/lookup', async (req, res) => {
-    const acct = pinnedAdmin()
-    if (!(await authForAccount(req, acct.sport))) return res.status(403).json({ error: 'Admin only' })
+    const access = await groupAccess(req, res)
+    if (!access) return
+    const { reach } = access
     try {
       const raw = Array.isArray(req.body?.emails) ? req.body.emails : []
       // Bounded for the same reason the composer is: a paste is operator input,
@@ -1665,16 +1806,17 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       const wanted = [...new Set(cleanAddresses(unwrapped).map((e) => e.toLowerCase()))]
       if (wanted.length === 0) return res.status(400).json({ error: 'No addresses' })
 
-      const memberRows = await database('members')
+      const memberRows = (await database('members')
         .whereIn(database.raw('LOWER(BTRIM(email))'), wanted)
-        .select('id', 'email', 'first_name', 'last_name', 'email_notify_announcements')
+        .select('id', 'email', 'first_name', 'last_name', 'email_notify_announcements'))
+        .filter((r) => !reach || reach.has(r.id))
 
       // Anything that is not a member may still be a register contact (a former
       // member has no member row at all) — the same fallback the send uses for
       // individually-picked addresses, so a chip made here is a chip the send
       // can resolve.
       const matchedMember = new Set(memberRows.map((r) => String(r.email).trim().toLowerCase()))
-      const registerRows = await resolveRegisterEmails(
+      const registerRows = reach ? [] : await resolveRegisterEmails(
         database,
         wanted.filter((e) => !matchedMember.has(e)),
       )
@@ -1727,8 +1869,9 @@ export function registerSchedulingMailbox(router, { database, logger }) {
   // send would reach, and CLAUDE.md forbids test-mailing real members. Always
   // preview first; the frontend requires it before enabling Send.
   router.post('/admin/mailbox/bulk', async (req, res) => {
-    const acct = pinnedAdmin()
-    if (!(await authForAccount(req, acct.sport))) return res.status(403).json({ error: 'Admin only' })
+    const access = await groupAccess(req, res)
+    if (!access) return
+    const { acct, reach } = access
     // Set once this run owns the in-flight claim; released in the `finally`.
     let sendKey = null
     // Hoisted for the catch below: everything inside the try is block-scoped, and a
@@ -1801,6 +1944,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
         sources,
         `mailbox/${groupKey}`,
         hasExplicit ? { memberIds: explicitMemberIds, emails: explicitEmails } : null,
+        reach,
       )
 
       // Read before the dry-run branch: the preview has to know which merge
@@ -1811,7 +1955,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       // Merge data costs three queries, so it is fetched only when the message
       // actually references a field — most sends reference none.
       const merged = usedFields.length > 0 && recipients.length > 0
-        ? await enrichForMergeFields(recipients)
+        ? await enrichForMergeFields(recipients, { fees: !reach })
         : recipients
 
       if (dryRun) {
@@ -2149,7 +2293,8 @@ export function registerSchedulingMailbox(router, { database, logger }) {
   // GET /kscw/admin/mailbox/bulk/status/:id — progress or end result of one
   // group send. What the page polls after the 202, and after a reload.
   router.get('/admin/mailbox/bulk/status/:id', async (req, res) => {
-    const acct = pinnedAdmin()
+    const acct = boxAccount(req)
+    if (!acct) return res.status(400).json({ error: 'Unknown mailbox' })
     if (!(await authForAccount(req, acct.sport))) return res.status(403).json({ error: 'Admin only' })
     try {
       const row = await database('scheduling_emails')
@@ -2201,5 +2346,5 @@ export function registerSchedulingMailbox(router, { database, logger }) {
     } catch (err) { fail(res, 'mailbox/attachment', err, req) }
   }
   router.get('/admin/terminplanung/mailbox/attachment/:id/:index', attachmentHandler(schedulingAccount))
-  router.get('/admin/mailbox/attachment/:id/:index', attachmentHandler(pinnedAdmin))
+  router.get('/admin/mailbox/attachment/:id/:index', attachmentHandler(boxAccount))
 }

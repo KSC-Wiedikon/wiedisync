@@ -2302,11 +2302,11 @@ export default {
         },
         {
           "t": "h",
-          "text": "Posta del club"
+          "text": "Caselle di posta"
         },
         {
           "t": "p",
-          "text": "**Admin → E-mail del club → Posta del club** è la casella condivisa, riservata ad admin e superutente. Leggi **In arrivo** e **Inviati**, **Controlla la posta** e usa **Nuova e-mail**, **Rispondi**, **Rispondi a tutti** o **Inoltra**; la **Firma** del club si aggiunge da sola. Un'e-mail normale (**A** più **Cc**) è una copia condivisa con al massimo 50 indirizzi; per elenchi più grandi serve **Scrivere a un gruppo**."
+          "text": "**Admin → E-mail del club → Caselle di posta** contiene le caselle condivise del club. Scegli un indirizzo in alto; vedi quelli che il tuo ruolo può usare: tutti per gli admin del club, **board@** per il comitato, quelli della propria sezione per gli admin sport, **finance@** per il cassiere. Leggi **In arrivo** e **Inviati**, **Controlla la posta** e usa **Nuova e-mail**, **Rispondi**, **Rispondi a tutti** o **Inoltra**; la **Firma** del club si aggiunge da sola. Un'e-mail normale (**A** più **Cc**) è una copia condivisa con al massimo 50 indirizzi; per elenchi più grandi serve **Scrivere a un gruppo**."
         },
         {
           "t": "h",
@@ -2470,7 +2470,7 @@ export default {
             "**Pianificazione & palestre**: **Pianificazione** (vedi la sezione Spielplanung), **Fasce palestra** con palestre e chiusure (vedi la sezione Amministrazione del piano palestra) e **Trova palestre**.",
             "**Operazioni di gara**: **Assegnazione refertisti** (vedi la sezione Assegnare i servizi segnapunti); **Arbitri pallavolo** associa gli arbitri alle squadre coperte (la sincronizzazione settimanale riaggiunge chi ha la licenza); **Spese arbitrali** (sola lettura).",
             "**Membri & comunicazione**: **Iscrizioni** e **Annunci** (vedi le sezioni Iscrizioni e Comunicazione del club); **Trasferimenti** internazionali (**Verifica VIS adesso** interroga la FIVB); **Feedback volley**.",
-            "**E-mail del club**: **Posta del club** (solo admin del club), **Modelli e-mail**, **Garage delle e-mail** con caselle e password del club.",
+            "**E-mail del club**: **Caselle di posta** (gli indirizzi che il tuo ruolo può usare), **Modelli e-mail**, **Garage delle e-mail** con caselle e password del club.",
             "**Dati & analisi**: **Banca dati** (vedi la sezione Banca dati e workspace SQL) e **Statistiche**."
           ]
         },

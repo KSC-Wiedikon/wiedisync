@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { CalendarClock, LayoutGrid, Search } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
+import { canOpenMailbox } from '../../lib/mailboxAccess'
 import { buildAdminNav, type AdminAccess, type AdminNavEntry } from '../../lib/adminNav'
 import { SCHEDULING_ORIGIN } from '../../lib/api'
 import { openExternalApp } from '../../utils/pwa'
@@ -24,13 +25,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 
 const ACCESS_LABEL: Record<AdminAccess, string> = {
   admin: 'hubAccessAdmin',
-  globalAdmin: 'hubAccessGlobal',
   superadmin: 'hubAccessSuper',
 }
 
 const ACCESS_STYLE: Record<AdminAccess, string> = {
   admin: 'bg-muted text-muted-foreground dark:bg-brand-800',
-  globalAdmin: 'bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
   superadmin: 'bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
 }
 
@@ -38,7 +37,7 @@ export default function AdminHubPage() {
   const { t } = useTranslation('admin')
   const { t: tNav } = useTranslation('nav')
   const navigate = useNavigate()
-  const { isAdmin, isGlobalAdmin, isSuperAdmin, isVbAdmin, is_spielplaner } = useAuth()
+  const { isAdmin, isGlobalAdmin, isSuperAdmin, isVbAdmin, isVorstand, isFinance, is_spielplaner } = useAuth()
   const [query, setQuery] = useState('')
 
   // Scheduling lives on its own subdomain in every deployed environment; on
@@ -50,7 +49,7 @@ export default function AdminHubPage() {
     () =>
       buildAdminNav({
         isAdmin,
-        isGlobalAdmin,
+        mailbox: canOpenMailbox({ isAdmin, isVorstand, isFinance }),
         isSuperAdmin,
         volleyballAdmin: isGlobalAdmin || isVbAdmin,
         scheduling: {
@@ -62,7 +61,7 @@ export default function AdminHubPage() {
           access: 'admin',
         },
       }),
-    [isAdmin, isGlobalAdmin, isSuperAdmin, isVbAdmin, schedTo, schedExternal],
+    [isAdmin, isGlobalAdmin, isSuperAdmin, isVbAdmin, isVorstand, isFinance, schedTo, schedExternal],
   )
 
   // Flatten to rows once — the table is one list so a search hit in "Club email"

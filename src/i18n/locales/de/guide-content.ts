@@ -2276,7 +2276,7 @@ export default {
       "body": [
         {
           "t": "p",
-          "text": "Vereinsnews erreichen die Mitglieder in der App (News-Karte, Glocke) und auf Wunsch per Push oder E-Mail. **Gruppe anschreiben** verschickt personalisierte Massenmails aus dem gemeinsamen Vereinspostfach."
+          "text": "Vereinsnews erreichen die Mitglieder in der App (News-Karte, Glocke) und auf Wunsch per Push oder E-Mail. **Gruppe anschreiben** verschickt personalisierte Massenmails aus dem Postfach, das du gerade offen hast. Sport-Admins erreichen ihre eigene Abteilung."
         },
         {
           "t": "h",
@@ -2302,11 +2302,11 @@ export default {
         },
         {
           "t": "h",
-          "text": "Vereinspostfach"
+          "text": "Postfächer"
         },
         {
           "t": "p",
-          "text": "**Admin → Vereins-E-Mail → Vereinspostfach** ist der gemeinsame Posteingang, nur für die Rollen Admin und Superuser. Lies **Posteingang** und **Gesendet**, drücke **Mails abrufen** und nutze **Neue E-Mail**, **Antworten**, **Allen antworten** oder **Weiterleiten**. Die **Signatur** des Vereins wird automatisch angehängt. Eine normale E-Mail (**An** plus **Cc**) ist eine gemeinsame Kopie an höchstens 50 Adressen; für grössere Listen brauchst du **Gruppe anschreiben**."
+          "text": "**Admin → Vereins-E-Mail → Postfächer** enthält die gemeinsamen Postfächer des Vereins. Wähle oben eine Adresse; du siehst jene, die deine Rolle nutzen darf: Vereinsadmins alle, der Vorstand **board@**, Sport-Admins jene ihrer Abteilung, der Kassier **finance@**. Lies **Posteingang** und **Gesendet**, drücke **Mails abrufen** und nutze **Neue E-Mail**, **Antworten**, **Allen antworten** oder **Weiterleiten**. Die **Signatur** des Vereins wird automatisch angehängt. Eine normale E-Mail (**An** plus **Cc**) ist eine gemeinsame Kopie an höchstens 50 Adressen; für grössere Listen brauchst du **Gruppe anschreiben**."
         },
         {
           "t": "h",
@@ -2470,7 +2470,7 @@ export default {
             "**Planung & Hallen**: **Spielplanung** (siehe Abschnitt Spielplanung), **Hallenplan** mit Hallen und Sperrungen (siehe Abschnitt Hallenplan-Administration) und **Hallenfinder** (freie städtische Hallen).",
             "**Spielbetrieb**: **Schreiber-Zuteilung** (siehe Abschnitt Schreiberdienste zuteilen); **Volley-Schiedsrichter** ordnet Schiedsrichter den Teams zu, die sie abdecken (der wöchentliche Sync fügt lizenzierte wieder hinzu); **Schiedsrichterkosten** (nur Lesezugriff).",
             "**Mitglieder & Kommunikation**: **Anmeldungen** und **Mitteilungen** (eigene Abschnitte); **Transfers** für internationale Transfers (**VIS jetzt prüfen** fragt bei der FIVB nach); **Volley Feedback**, die Umfrageergebnisse.",
-            "**Vereins-E-Mail**: **Vereinspostfach** (nur Vereinsadmins), **E-Mail-Vorlagen**, **E-Mail-Garage** mit jedem Vereinspostfach und Passwort.",
+            "**Vereins-E-Mail**: **Postfächer** (die Adressen, die deine Rolle nutzen darf), **E-Mail-Vorlagen**, **E-Mail-Garage** mit jedem Vereinspostfach und Passwort.",
             "**Daten & Auswertungen**: **Datenbank** (siehe Abschnitt Datenbank und SQL-Workspace) und **Vereinsstatistik** (Kader, Lizenzen, Schreiberabdeckung)."
           ]
         },
