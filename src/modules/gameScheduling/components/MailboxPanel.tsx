@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import DOMPurify from 'dompurify'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { ChevronDown, ClipboardList, Paperclip, Trash2, Users, X } from 'lucide-react'
+import { CheckCheck, ChevronDown, ClipboardList, Mail, MailOpen, Paperclip, Trash2, Users, X } from 'lucide-react'
 import { useConfirm } from '../../../components/ConfirmProvider'
 import { Badge } from '../../../components/ui/badge'
 import { Button } from '../../../components/ui/button'
+import { Checkbox } from '../../../components/ui/checkbox'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../../../components/ui/dialog'
 import { Table, TableBody, TableCell, TableRow } from '../../../components/ui/table'
@@ -33,6 +34,7 @@ import {
   type MailboxBulkPreview,
   type MailboxGroup,
   type MailboxGroupsResponse,
+  type MailboxListAction,
   type MailboxMessage,
   type MailboxMessageFull,
   type MailboxRecipient,
@@ -733,6 +735,37 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', address, c
     }
   }
 
+  // ── List toolbar ──────────────────────────────────────────────────────
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<number>>(new Set())
+  const [acting, setActing] = useState(false)
+  const toggleSelected = (ids: number[], on: boolean) => setSelectedIds((cur) => {
+    const next = new Set(cur)
+    for (const id of ids) if (on) next.add(id); else next.delete(id)
+    return next
+  })
+
+  /** Runs a toolbar action. False when it was cancelled or failed. */
+  const act = async (action: MailboxListAction, ids: number[] | 'all'): Promise<boolean> => {
+    if (action === 'delete' && !(await confirm({ message: t('mailboxDeleteConfirm', { count: ids.length }), danger: true }))) return false
+    if (ids === 'all' && !(await confirm({ message: t('mailboxMarkAllReadConfirm', { count: unread }) }))) return false
+    setActing(true)
+    try {
+      await mailbox.updateMessages(action, ids)
+      // Search results are their own copy of the list, so patch them here.
+      const hit = (id: number) => ids === 'all' || ids.includes(id)
+      setResults((r) => r && (action === 'delete'
+        ? r.filter((m) => !hit(m.id))
+        : r.map((m) => (hit(m.id) && m.direction === 'in' ? { ...m, read_at: action === 'read' ? new Date().toISOString() : null } : m))))
+      setSelectedIds(new Set())
+      return true
+    } catch (err) {
+      toast.error((err as { body?: { error?: string } })?.body?.error || t('mailboxActionFailed'))
+      return false
+    } finally {
+      setActing(false)
+    }
+  }
+
   const handleSync = async () => {
     try {
       await mailbox.sync()
@@ -879,12 +912,12 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', address, c
       ? (msg.from_name || msg.from_address || '—')
       : `→ ${parseGroupSendSummary(msg.to_addresses) ? displayTo(msg.to_addresses) : ((msg.to_addresses || '').split(',')[0] || '—')}`
 
-  const renderRows = (list: MailboxMessage[], showChip: boolean) => (
+  const renderRows = (list: MailboxMessage[]) => (
     <Table>
       <TableBody>
         {list.map((msg) => {
           const isUnread = msg.direction === 'in' && !msg.read_at
-          const chipOpp = showChip ? opponentForMessage(msg) : null
+          const chipOpp = opponentForMessage(msg)
           const when = msg.date_sent ? formatDateTimeCompact(msg.date_sent) : '—'
           const who = correspondent(msg)
           return (
@@ -892,7 +925,17 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', address, c
               key={msg.id}
               onClick={() => void openMessage(msg.id)}
               className="cursor-pointer"
+              data-state={selectedIds.has(msg.id) ? 'selected' : undefined}
             >
+              <TableCell className="w-11 p-0 align-top" onClick={(e) => e.stopPropagation()}>
+                <label className="flex h-11 w-11 cursor-pointer items-center justify-center sm:h-10">
+                  <Checkbox
+                    checked={selectedIds.has(msg.id)}
+                    onCheckedChange={(on) => toggleSelected([msg.id], on === true)}
+                    aria-label={t('mailboxSelectMail', { subject: msg.subject || t('mailboxNoSubject') })}
+                  />
+                </label>
+              </TableCell>
               {/* Date — own column on ≥sm; folded into the content cell on mobile so it can't eat the subject's width */}
               <TableCell className="hidden whitespace-nowrap align-top text-xs text-muted-foreground sm:table-cell">
                 {when}
@@ -1019,13 +1062,45 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', address, c
     .filter(inFolder)
     .filter((m) => !effectiveTeamFilter || messageInTeam(m, effectiveTeamFilter))
   const visible = searchActive ? list : (showAll ? list : list.slice(0, COLLAPSED_COUNT))
+  // Only what is on screen can be selected, so a hidden mail is never deleted by surprise.
+  const selected = visible.filter((m) => selectedIds.has(m.id))
+  const allSelected = visible.length > 0 && selected.length === visible.length
+  const toolbar = () => {
+    const ids = selected.map((m) => m.id)
+    const inbox = folder === 'inbox'
+    return (
+      <div className="mb-1 flex min-h-11 flex-wrap items-center gap-2 border-b border-border pb-1" role="toolbar" aria-label={t('mailboxToolbar')}>
+        <label className="flex h-11 w-11 cursor-pointer items-center justify-center sm:h-9">
+          <Checkbox
+            checked={allSelected ? true : selected.length > 0 ? 'indeterminate' : false}
+            onCheckedChange={() => toggleSelected(visible.map((m) => m.id), !allSelected)}
+            aria-label={t('mailboxSelectAll')}
+          />
+        </label>
+        {selected.length > 0 ? (
+          <>
+            <span className="text-xs tabular-nums text-muted-foreground">{t('mailboxSelected', { count: selected.length })}</span>
+            {inbox && selected.some((m) => !m.read_at) && (
+              <Button size="sm" variant="outline" disabled={acting} icon={<MailOpen />} onClick={() => void act('read', ids)}>{t('mailboxMarkRead')}</Button>
+            )}
+            {inbox && selected.some((m) => m.read_at) && (
+              <Button size="sm" variant="outline" disabled={acting} icon={<Mail />} onClick={() => void act('unread', ids)}>{t('mailboxMarkUnread')}</Button>
+            )}
+            <Button size="sm" variant="danger-outline" disabled={acting} icon={<Trash2 />} onClick={() => void act('delete', ids)}>{t('mailboxDelete')}</Button>
+          </>
+        ) : inbox && unread > 0 && !searchActive ? (
+          <Button size="sm" variant="ghost" disabled={acting} icon={<CheckCheck />} onClick={() => void act('read', 'all')}>{t('mailboxMarkAllRead')}</Button>
+        ) : null}
+      </div>
+    )
+  }
   const inboxCount = messages.reduce((n, m) => n + (m.direction === 'in' ? 1 : 0), 0)
   const sentCount = messages.length - inboxCount
 
   const folderTab = (key: Folder, label: string, count: number) => (
     <Button
       type="button"
-      onClick={() => { setFolder(key); setShowAll(false) }}
+      onClick={() => { setFolder(key); setShowAll(false); setSelectedIds(new Set()) }}
       variant="ghost"
       size="sm"
       className={`gap-1.5 text-sm ${
@@ -1770,7 +1845,8 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', address, c
                 <p className="text-sm text-muted-foreground">{searchActive ? t('mailboxSearchEmpty') : t('mailboxFolderEmpty')}</p>
               ) : (
                 <>
-                  {renderRows(visible, true)}
+                  {toolbar()}
+                  {renderRows(visible)}
                   {!searchActive && list.length > COLLAPSED_COUNT && (
                     <Button
                       type="button"
@@ -1930,6 +2006,10 @@ export default function MailboxPanel({ mailbox, sport = 'volleyball', address, c
                   </>
                 )}
                 <Button size="sm" variant="outline" onClick={() => startForward(detail)}>{t('mailboxForward')}</Button>
+                {detail.direction === 'in' && (
+                  <Button size="sm" variant="outline" disabled={acting} onClick={() => void act('unread', [detail.id]).then((ok) => { if (ok) setDetail(null) })}>{t('mailboxMarkUnread')}</Button>
+                )}
+                <Button size="sm" variant="danger-outline" disabled={acting} onClick={() => void act('delete', [detail.id]).then((ok) => { if (ok) setDetail(null) })}>{t('mailboxDelete')}</Button>
               </div>
             </>
           )}

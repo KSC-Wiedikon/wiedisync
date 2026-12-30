@@ -4,7 +4,7 @@ import { Coffee, ScrollText } from 'lucide-react'
 import { Badge } from '../../components/ui/badge'
 import { useDonateVisible } from '../support/donateConfig'
 
-const APP_VERSION = '2.83.0'
+const APP_VERSION = '2.84.0'
 
 interface ChangelogEntry {
   version: string
@@ -13,6 +13,14 @@ interface ChangelogEntry {
 }
 
 const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.84.0',
+    date: '30.12.2026',
+    sections: [
+      { title: 'Added', items: ['Mailboxes have a toolbar: select mails to mark them as read or unread, or to delete them. Mark all as read clears the whole inbox.', 'New mailbox finance@volleyball.kscw.ch.'] },
+      { title: 'Changed', items: ['Mails from every mailbox have the same look and signature, with the first name of the person who sends them.'] },
+    ],
+  },
   {
     version: '2.83.0',
     date: '30.12.2026',
