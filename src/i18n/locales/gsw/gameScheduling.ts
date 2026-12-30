@@ -588,6 +588,8 @@ export default {
   mailboxNew: 'Neui E-Mail',
   mailboxPageTitle: 'Poschtfach',
   mailboxAdminPageTitle: 'Poschtfächer',
+  mailboxNewMails_one: '{{count}} neui E-Mail',
+  mailboxNewMails_other: '{{count}} neui E-Mails',
   mailboxSelect: 'Poschtfach uswähle',
   mailboxListFailed: 'D Poschtfächer händ nöd chöne glade werde. Probier s nomal.',
   mailboxSportVolleyball: 'Volleyball',

@@ -1,3 +1,4 @@
+import NewMailDot from './NewMailDot'
 import { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -102,6 +103,7 @@ function NavCategory({
       >
         {item.icon}
         <span className="flex-1">{item.label}</span>
+        <NewMailDot count={item.newMail ?? 0} />
       </DropdownMenuItem>
     )
   }
@@ -113,6 +115,7 @@ function NavCategory({
           className={`relative flex h-9 items-center gap-1 whitespace-nowrap rounded-xl px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isActive ? TRIGGER_ACTIVE : TRIGGER_IDLE}`}
         >
           {label}
+          <NewMailDot count={flat.reduce((n, i) => n + (i.newMail ?? 0), 0)} />
           <ChevronDown className="h-3.5 w-3.5 opacity-60" />
         </button>
       </DropdownMenuTrigger>

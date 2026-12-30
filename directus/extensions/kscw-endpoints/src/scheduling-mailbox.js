@@ -269,6 +269,7 @@ const usesPerUserReads = (acct) => acct?.perUserReads === true
 // Body columns are text; cap to keep pathological messages from bloating rows.
 const MAX_BODY_CHARS = 500_000
 const LIST_LIMIT = 500
+const NEW_MAIL_DAYS = 14
 
 // Outgoing-attachment limits. SES accepts large messages but many receiving
 // servers cap at ~25 MB, so 10 MB total is a safe, generous ceiling for the
@@ -835,7 +836,8 @@ export function registerSchedulingMailbox(router, { database, logger }) {
   }
 
   /** Unread inbound count for this account, honouring per-user reads. */
-  async function unreadCount(acct, memberId) {
+  async function unreadCount(acct, memberId, since = null) {
+    const recent = (col) => (q) => { if (since) q.where(col, '>', since) }
     if (usesPerUserReads(acct)) {
       // No linked members row — a bare Directus superadmin (an ops identity, not
       // a daily reader; every app admin/superuser has a member row by
@@ -847,6 +849,7 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       if (!memberId) {
         const [{ count }] = await database('scheduling_emails')
           .where({ account: acct.sport, direction: 'in' })
+          .modify(recent('date_sent'))
           .count('id as count')
         return Number(count)
       }
@@ -856,12 +859,14 @@ export function registerSchedulingMailbox(router, { database, logger }) {
           this.select(database.raw('1')).from('scheduling_email_reads as r')
             .whereRaw('r.email = e.id').where('r.member', memberId)
         })
+        .modify(recent('e.date_sent'))
         .count('e.id as count')
       return Number(count)
     }
     const [{ count }] = await database('scheduling_emails')
       .where({ account: acct.sport, direction: 'in' })
       .whereNull('read_at')
+      .modify(recent('date_sent'))
       .count('id as count')
     return Number(count)
   }
@@ -905,13 +910,16 @@ export function registerSchedulingMailbox(router, { database, logger }) {
       if (allowed.length === 0) return res.status(403).json({ error: 'Admin only' })
       await loadGaragePasswords(database, log)
       const memberId = await callerMemberId(req)
+      // Only recent mail counts as new: the menu dot must be able to go out, and some
+      // boxes hold hundreds of old mails nobody ever opened in the app.
+      const newSince = new Date(Date.now() - NEW_MAIL_DAYS * 86400000).toISOString()
       res.json({
         accounts: await Promise.all(allowed.map(async (a) => ({
           key: a.sport,
           address: a.fromAddress,
           configured: accountConfigured(a),
           can_group: mailboxAccountAllowed(a.sport, roles),
-          unread: await unreadCount(a, memberId),
+          unread: await unreadCount(a, memberId, newSince),
         }))),
       })
     } catch (err) { fail(res, 'mailbox/accounts', err, req) }

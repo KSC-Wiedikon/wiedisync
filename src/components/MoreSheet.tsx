@@ -17,6 +17,8 @@ import { Bell, LayoutGrid, UserX, PenSquare, PartyPopper, CalendarClock, LogIn, 
 import { memberDisplayName } from '../utils/relations'
 import { SCHEDULING_ORIGIN, externalAccountingOrigin } from '../lib/api'
 import { buildAdminGroups, buildSuperadminItems, type AdminNavEntry } from '../lib/adminNav'
+import NewMailDot from './NewMailDot'
+import { useNewMailCount } from '../hooks/useMailboxAccounts'
 import { canOpenMailbox } from '../lib/mailboxAccess'
 import { buildFinanceGroups, navItemActive, type FinanceNavEntry } from '../lib/financeNav'
 import { handlePWAExternalClick } from '../utils/pwa'
@@ -266,6 +268,7 @@ export default function MoreSheet({ onClose, unreadNotifications = 0, onOpenNoti
 
   // Shared renderer for the internal admin/superadmin NavLinks — identical markup
   // per item, so drive both sections off their arrays instead of copy-pasting.
+  const newMail = useNewMailCount()
   const renderNavItem = (item: NavItem) => (
     <NavLink
       key={item.to}
@@ -281,6 +284,7 @@ export default function MoreSheet({ onClose, unreadNotifications = 0, onOpenNoti
     >
       {item.icon}
       {t(item.labelKey)}
+      {item.to === '/admin/mailbox' && <NewMailDot count={newMail} className="ml-auto" />}
     </NavLink>
   )
 

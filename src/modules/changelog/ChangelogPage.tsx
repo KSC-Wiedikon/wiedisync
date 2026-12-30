@@ -16,7 +16,7 @@ const CHANGELOG: ChangelogEntry[] = [
   {
     version: '2.83.0',
     date: '30.12.2026',
-    sections: [{ title: 'Added', items: ['All club mailboxes are now in one place. Under Admin, open Mailboxes and choose an address at the top: read, answer, write and send group emails from it. You see the addresses your role may use.'] }],
+    sections: [{ title: 'Added', items: ['All club mailboxes are now in one place. Under Admin, open Mailboxes and choose an address at the top: read, answer, write and send group emails from it. You see the addresses your role may use. A red dot in the menu shows new mail.'] }],
   },
   {
     version: '2.82.0',
