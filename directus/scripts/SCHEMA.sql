@@ -2,7 +2,7 @@
 -- KSCW SCHEMA baseline — GENERATED, DO NOT EDIT BY HAND
 -- ============================================================================
 --
--- Generated:   2026-12-30T08:04:29.656Z
+-- Generated:   2026-12-30T11:23:20.694Z
 -- Source:      prod (db=postgres)
 -- Generator:   directus/scripts/regenerate-baseline.mjs
 --
@@ -29,7 +29,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 5rVj3kMc3XOxcykKPKZqvb5TXWFAoKOiHv1kKt2MkW1E76CUT71V8omfsjAJn7o
+\restrict aLJV3uGIYsSK3smkbcPRwoeZcZbpd5CAHuarMdkjfHieeMivNGr6c0hLIra8RMV
 
 -- Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)
 -- Dumped by pg_dump version 16.16 (Debian 16.16-1.pgdg13+1)
@@ -11684,7 +11684,7 @@ CREATE TABLE public.mailbox_drafts (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_by integer,
     updated_by_name text,
-    CONSTRAINT mailbox_drafts_account_check CHECK ((account = ANY (ARRAY['volleyball'::text, 'basketball'::text, 'admin'::text, 'vis_transfers'::text, 'board'::text, 'finance'::text, 'contact_volleyball'::text, 'scorer'::text, 'contact_basketball'::text, 'waitlist'::text, 'finance_basketball'::text])))
+    CONSTRAINT mailbox_drafts_account_check CHECK ((account = ANY (ARRAY['volleyball'::text, 'basketball'::text, 'admin'::text, 'vis_transfers'::text, 'board'::text, 'finance'::text, 'contact_volleyball'::text, 'scorer'::text, 'contact_basketball'::text, 'waitlist'::text, 'finance_basketball'::text, 'finance_volleyball'::text])))
 );
 
 
@@ -12966,7 +12966,7 @@ CREATE TABLE public.scheduling_emails (
     group_reposted_at timestamp with time zone,
     recipients jsonb,
     send_status jsonb,
-    CONSTRAINT scheduling_emails_account_check CHECK (((account)::text = ANY (ARRAY[('volleyball'::character varying)::text, ('basketball'::character varying)::text, ('admin'::character varying)::text, ('vis_transfers'::character varying)::text, ('board'::character varying)::text, ('finance'::character varying)::text, ('contact_volleyball'::character varying)::text, ('scorer'::character varying)::text, ('contact_basketball'::character varying)::text, ('waitlist'::character varying)::text, ('finance_basketball'::character varying)::text]))),
+    CONSTRAINT scheduling_emails_account_check CHECK (((account)::text = ANY ((ARRAY['volleyball'::character varying, 'basketball'::character varying, 'admin'::character varying, 'vis_transfers'::character varying, 'board'::character varying, 'finance'::character varying, 'contact_volleyball'::character varying, 'scorer'::character varying, 'contact_basketball'::character varying, 'waitlist'::character varying, 'finance_basketball'::character varying, 'finance_volleyball'::character varying])::text[]))),
     CONSTRAINT scheduling_emails_direction_check CHECK (((direction)::text = ANY (ARRAY[('in'::character varying)::text, ('out'::character varying)::text])))
 );
 
@@ -22468,7 +22468,7 @@ ALTER TABLE public.volley_feedback ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 5rVj3kMc3XOxcykKPKZqvb5TXWFAoKOiHv1kKt2MkW1E76CUT71V8omfsjAJn7o
+\unrestrict aLJV3uGIYsSK3smkbcPRwoeZcZbpd5CAHuarMdkjfHieeMivNGr6c0hLIra8RMV
 
 
 
@@ -22486,7 +22486,7 @@ CREATE TRIGGER trg_directus_users_revoke_managed AFTER UPDATE OF email, status, 
 
 
 -- ============================================================================
--- Migration tracker seed — 477 migration(s) already in the schema above.
+-- Migration tracker seed — 478 migration(s) already in the schema above.
 -- GENERATED with the snapshot; do not hand-edit.
 -- ============================================================================
 -- Schema-qualified: pg_dump's header emptied search_path for this session.
@@ -22976,6 +22976,7 @@ FROM (VALUES
   ('469-participation-visibility-scoped.sql'),
   ('470-slot-claim-creates-training.sql'),
   ('471-club-mailbox-accounts.sql'),
-  ('472-mailbox-account-length.sql')
+  ('472-mailbox-account-length.sql'),
+  ('473-finance-volleyball-mailbox.sql')
 ) AS v(fname)
 ON CONFLICT (filename) DO NOTHING;
