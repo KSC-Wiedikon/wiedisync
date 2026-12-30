@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useReportPageLoading } from '../../hooks/usePageReady'
-import { kscwApi } from '../../lib/api'
+import { useMailboxAccounts } from '../../hooks/useMailboxAccounts'
 import { useMailbox, type MailboxAccountInfo } from '../gameScheduling/hooks/useMailbox'
 import MailboxPanel from '../gameScheduling/components/MailboxPanel'
 
@@ -18,15 +18,9 @@ import MailboxPanel from '../gameScheduling/components/MailboxPanel'
 export default function AdminMailboxPage() {
   const { t } = useTranslation('gameScheduling')
   const [params, setParams] = useSearchParams()
-  const [accounts, setAccounts] = useState<MailboxAccountInfo[] | null>(null)
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    kscwApi<{ accounts: MailboxAccountInfo[] }>('/admin/mailbox/accounts')
-      .then((r) => setAccounts(r.accounts))
-      .catch(() => setFailed(true))
-  }, [])
-  useReportPageLoading(accounts === null && !failed)
+  const { data, isError: failed, refetch } = useMailboxAccounts()
+  const accounts = data?.accounts
+  useReportPageLoading(!accounts && !failed)
 
   const active = accounts?.find((a) => a.key === params.get('box'))
     ?? accounts?.find((a) => a.key === 'admin') ?? accounts?.[0]
@@ -58,15 +52,18 @@ export default function AdminMailboxPage() {
           </Select>
         )}
       </div>
-      {failed && <p className="text-sm text-muted-foreground">{t('mailboxListFailed')}</p>}
-      {active && <OpenMailbox key={active.key} account={active} />}
+      {failed && !accounts && <p className="text-sm text-muted-foreground">{t('mailboxListFailed')}</p>}
+      {active && <OpenMailbox key={active.key} account={active} onRead={refetch} />}
     </div>
   )
 }
 
 /** Keyed by account, so switching starts clean; an unfinished mail is kept in Drafts. */
-function OpenMailbox({ account }: { account: MailboxAccountInfo }) {
+function OpenMailbox({ account, onRead }: { account: MailboxAccountInfo; onRead: () => unknown }) {
   const mailbox = useMailbox(true, account.key)
+  // Reading a mail or fetching new ones changes this box's count, so refresh the dots.
+  const { unread, configured } = mailbox
+  useEffect(() => { if (configured) void onRead() }, [unread, configured, onRead])
   return (
     <MailboxPanel
       mailbox={mailbox}

@@ -6,7 +6,7 @@ All notable changes to Wiedisync, the KSC Wiedikon members' platform. This file 
 
 ### Added
 
-- All club mailboxes are now in one place. Under Admin, open Mailboxes and choose an address at the top: read, answer, write and send group emails from it. You see the addresses your role may use.
+- All club mailboxes are now in one place. Under Admin, open Mailboxes and choose an address at the top: read, answer, write and send group emails from it. You see the addresses your role may use. A red dot in the menu shows new mail.
 
 ## v2.82.0 — 2026-12-29
 

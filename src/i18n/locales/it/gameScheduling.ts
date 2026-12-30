@@ -568,6 +568,8 @@ export default {
   mailboxNew: 'Nuova e-mail',
   mailboxPageTitle: 'Posta',
   mailboxAdminPageTitle: 'Caselle di posta',
+  mailboxNewMails_one: '{{count}} nuova e-mail',
+  mailboxNewMails_other: '{{count}} nuove e-mail',
   mailboxSelect: 'Scegli una casella',
   mailboxListFailed: 'Non è stato possibile caricare le caselle. Riprova.',
   mailboxSportVolleyball: 'Volleyball',

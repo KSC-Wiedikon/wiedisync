@@ -209,6 +209,7 @@ export interface MailboxAccountInfo {
   address: string
   configured: boolean
   can_group: boolean
+  /** Unread mail of the last 14 days. */
   unread: number
 }
 

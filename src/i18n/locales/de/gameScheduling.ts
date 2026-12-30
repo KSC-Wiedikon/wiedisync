@@ -596,6 +596,8 @@ export default {
   mailboxNew: 'Neue E-Mail',
   mailboxPageTitle: 'Postfach',
   mailboxAdminPageTitle: 'Postfächer',
+  mailboxNewMails_one: '{{count}} neue E-Mail',
+  mailboxNewMails_other: '{{count}} neue E-Mails',
   mailboxSelect: 'Postfach wählen',
   mailboxListFailed: 'Die Postfächer konnten nicht geladen werden. Versuch es nochmals.',
   mailboxSportVolleyball: 'Volleyball',

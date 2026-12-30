@@ -567,6 +567,8 @@ export default {
   mailboxNew: 'Nouvel e-mail',
   mailboxPageTitle: 'Messagerie',
   mailboxAdminPageTitle: 'Boîtes mail',
+  mailboxNewMails_one: '{{count}} nouvel e-mail',
+  mailboxNewMails_other: '{{count}} nouveaux e-mails',
   mailboxSelect: 'Choisir une boîte mail',
   mailboxListFailed: "Les boîtes mail n'ont pas pu être chargées. Réessayez.",
   mailboxSportVolleyball: 'Volleyball',

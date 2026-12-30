@@ -598,6 +598,8 @@ export default {
   mailboxNew: 'New email',
   mailboxPageTitle: 'Mailbox',
   mailboxAdminPageTitle: 'Mailboxes',
+  mailboxNewMails_one: '{{count}} new email',
+  mailboxNewMails_other: '{{count}} new emails',
   mailboxSelect: 'Choose a mailbox',
   mailboxListFailed: 'The mailboxes could not be loaded. Try again.',
   mailboxSportVolleyball: 'Volleyball',

@@ -6,6 +6,7 @@ import { useAuth } from './useAuth'
 import { useAdminMode } from './useAdminMode'
 import { SCHEDULING_ORIGIN, externalAccountingOrigin } from '../lib/api'
 import { buildAdminGroups, buildSuperadminItems, type AdminNavEntry } from '../lib/adminNav'
+import { useNewMailCount } from './useMailboxAccounts'
 import { canOpenMailbox } from '../lib/mailboxAccess'
 import { buildFinanceGroups, type FinanceNavEntry } from '../lib/financeNav'
 import {
@@ -21,6 +22,8 @@ export interface NavItem {
   icon: React.ReactNode
   href?: string
   external?: boolean
+  /** New-mail count, shown as a red dot. */
+  newMail?: number
 }
 
 /**
@@ -45,6 +48,7 @@ export function useNavItems(isLoggedIn: boolean, isApproved: boolean) {
   // Basketball youth tournaments — coach/TR of a tournament team, or bb admin.
   const showTournaments = useShowTournaments(isLoggedIn, isApproved)
   const liveNow = useLiveNow()
+  const newMail = useNewMailCount()
   const { pathname } = useLocation()
   const showLive = liveNow.live || pathname.startsWith('/live')
   const publicItems: NavItem[] = [
@@ -138,6 +142,7 @@ export function useNavItems(isLoggedIn: boolean, isApproved: boolean) {
     external: 'external' in e ? e.external : undefined,
     label: t(e.labelKey),
     icon: <e.icon className={iconClass} />,
+    newMail: e.to === '/admin/mailbox' ? newMail : undefined,
   })
   const schedulingItem: NavItem | null = schedulingEntry ? toNavItem(schedulingEntry) : null
   return {
